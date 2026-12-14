@@ -50,7 +50,7 @@ pub(crate) fn install_in(data: &Path, system: &[PathBuf], image: &Path) -> io::R
     let image = image
         .to_str()
         .filter(|image| !image.contains(['\n', '\r']))
-        .ok_or_else(|| io::Error::other("the AppImage's path can't go in a desktop entry"))?;
+        .ok_or_else(|| io::Error::other("AppImage 的路徑無法寫入桌面項目"))?;
     let name = format!("{APP_ID}.desktop");
     let applications = data.join("applications");
     let path = applications.join(&name);
@@ -139,7 +139,7 @@ pub(crate) fn xdg_home(variable: &str, fallback: &str) -> Option<PathBuf> {
 pub(crate) fn write(path: &Path, contents: &[u8]) -> io::Result<()> {
     use std::{io::Write, os::unix::fs::PermissionsExt};
     let folder = path.parent().ok_or_else(|| {
-        io::Error::new(io::ErrorKind::InvalidInput, "desktop entry has no parent")
+        io::Error::new(io::ErrorKind::InvalidInput, "桌面項目沒有上層資料夾")
     })?;
     std::fs::create_dir_all(folder)?;
     let mut file = tempfile::NamedTempFile::new_in(folder)?;

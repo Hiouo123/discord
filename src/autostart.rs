@@ -87,7 +87,7 @@ fn command_mode(command: &str) -> Autostart {
 pub(crate) fn path_text(path: PathBuf) -> std::io::Result<String> {
     path.into_os_string()
         .into_string()
-        .map_err(|path| std::io::Error::other(format!("{} isn't valid Unicode", path.display())))
+        .map_err(|path| std::io::Error::other(format!("{} 不是有效的 Unicode", path.display())))
 }
 
 /// One argument of the command line, quoted when it holds a space, as
@@ -154,7 +154,7 @@ mod linux {
     }
 
     pub fn write(command: &[String]) -> std::io::Result<()> {
-        let config = config().ok_or_else(|| std::io::Error::other("no home folder"))?;
+        let config = config().ok_or_else(|| std::io::Error::other("找不到家目錄"))?;
         write_entry(&config, command)
     }
 
@@ -209,7 +209,7 @@ mod linux {
             .collect();
         let text = format!(
             "[Desktop Entry]\nType=Application\nName=Yapfast\n\
-             Comment=Starts Yapfast when you sign in\n\
+             Comment=登入時啟動 Yapfast\n\
              Exec={}\nIcon={}\nTerminal=false\nX-GNOME-Autostart-enabled=true\n",
             exec.join(" "),
             crate::icon::APP_ID,
@@ -452,7 +452,7 @@ mod none {
 
     pub fn write(_: &[String]) -> std::io::Result<()> {
         Err(std::io::Error::other(
-            "starting at sign-in isn't supported here",
+            "此處不支援登入時自動啟動",
         ))
     }
 

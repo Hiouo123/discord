@@ -358,7 +358,7 @@ impl Watcher {
         {
             let _ = (runtime, sink);
             report(Status {
-                reach: Reach::Focused("Yapfast can't watch keys in other apps on this system yet"),
+                reach: Reach::Focused("Yapfast 目前無法在此系統上監看其他應用程式的按鍵"),
                 given: HashMap::new(),
             });
         }
@@ -461,7 +461,7 @@ mod linux {
                             );
                             report(Status {
                                 reach: Reach::Focused(
-                                    "Your desktop doesn't offer Yapfast global shortcuts",
+                                    "你的桌面環境未提供 Yapfast 全域快捷鍵",
                                 ),
                                 given: HashMap::new(),
                             });
@@ -480,7 +480,7 @@ mod linux {
                 Err(error) => {
                     tracing::info!(error = format!("{error:#}"), "no global keybinds on X11");
                     report(Status {
-                        reach: Reach::Focused("Yapfast couldn't watch keys in other apps"),
+                        reach: Reach::Focused("Yapfast 無法監看其他應用程式的按鍵"),
                         given: HashMap::new(),
                     });
                     None
@@ -724,7 +724,7 @@ mod linux {
                             Err(error) => {
                                 tracing::warn!(%error, "lost the X server's keys");
                                 report(Status {
-                                    reach: Reach::Focused("Yapfast lost the X server's keys"),
+                                    reach: Reach::Focused("Yapfast 無法再接收 X 伺服器的按鍵"),
                                     given: HashMap::new(),
                                 });
                                 break;
@@ -1224,7 +1224,7 @@ mod windows {
                     tracing::warn!("Windows didn't install the keybind hooks");
                     report(Status {
                         reach: Reach::Focused(
-                            "Windows didn't let Yapfast watch keys in other apps",
+                            "Windows 未允許 Yapfast 監看其他應用程式的按鍵",
                         ),
                         given: HashMap::new(),
                     });

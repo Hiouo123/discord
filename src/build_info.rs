@@ -34,9 +34,9 @@ pub fn build_plugin_helper_for_cargo_run() -> anyhow::Result<()> {
     }
     // Keep --target-dir and custom profiles such as fast and measure.
     let exe = env::current_exe()?;
-    let dir = exe.parent().context("missing Cargo profile directory")?;
-    let target = dir.parent().context("missing Cargo target directory")?;
-    let profile = dir.file_name().context("missing Cargo profile")?;
+    let dir = exe.parent().context("找不到 Cargo profile 資料夾")?;
+    let target = dir.parent().context("找不到 Cargo target 資料夾")?;
+    let profile = dir.file_name().context("找不到 Cargo profile")?;
     let profile = if profile == "debug" {
         OsStr::new("dev")
     } else {
@@ -62,10 +62,10 @@ pub fn build_plugin_helper_for_cargo_run() -> anyhow::Result<()> {
         .arg("--target-dir")
         .arg(target)
         .status()
-        .context("could not start Cargo for the plugin helper")?;
+        .context("無法為外掛輔助程式啟動 Cargo")?;
     anyhow::ensure!(
         status.success(),
-        "could not build the plugin helper ({status})"
+        "無法建置外掛輔助程式（{status}）"
     );
     Ok(())
 }
@@ -92,10 +92,10 @@ pub enum Channel {
 impl Channel {
     pub fn label(self) -> &'static str {
         match self {
-            Channel::Stable => "Stable",
-            Channel::Nightly => "Nightly",
-            Channel::Prerelease => "Pre-release",
-            Channel::Development => "Development build",
+            Channel::Stable => "穩定版",
+            Channel::Nightly => "每夜版",
+            Channel::Prerelease => "預覽版",
+            Channel::Development => "開發版",
         }
     }
 

@@ -63,7 +63,7 @@ mod none {
 
     pub fn set(_: &Path, _: bool) -> std::io::Result<()> {
         Err(std::io::Error::other(
-            "opening Discord links here isn't supported on this platform",
+            "此平台不支援在此開啟 Discord 連結",
         ))
     }
 
@@ -170,12 +170,12 @@ mod windows {
     /// Registers Yapfast's own scheme for this copy, as the installer
     /// does, so a portable copy can be handed `yapfast:` links too.
     fn register_yapfast(root: &Path, ours: &str) -> io::Result<()> {
-        set_string(YAPFAST_PROTOCOL, None, "URL:Yapfast Protocol")?;
+        set_string(YAPFAST_PROTOCOL, None, "URL:Yapfast 通訊協定")?;
         set_string(YAPFAST_PROTOCOL, Some("URL Protocol"), "")?;
         let program = super::command(root)?
             .into_iter()
             .next()
-            .ok_or_else(|| io::Error::other("Yapfast's own path is unavailable"))?;
+            .ok_or_else(|| io::Error::other("無法取得 Yapfast 本身的路徑"))?;
         set_string(
             YAPFAST_ICON,
             None,
@@ -385,11 +385,11 @@ mod linux {
     }
 
     pub fn set(root: &Path, enabled: bool) -> io::Result<()> {
-        let list = list().ok_or_else(|| io::Error::other("no home folder"))?;
+        let list = list().ok_or_else(|| io::Error::other("找不到家目錄"))?;
         if enabled {
             desktop_entry::install();
             if !desktop_exists() {
-                return Err(io::Error::other("Yapfast's desktop entry isn't installed"));
+                return Err(io::Error::other("Yapfast 的桌面項目尚未安裝"));
             }
         }
         apply(&list, &root.join(PREVIOUS), enabled)
@@ -549,7 +549,7 @@ mod linux {
         let folder = target.parent().ok_or_else(|| {
             io::Error::new(
                 io::ErrorKind::InvalidInput,
-                "MIME applications list has no parent",
+                "MIME 應用程式清單沒有上層資料夾",
             )
         })?;
         std::fs::create_dir_all(folder)?;

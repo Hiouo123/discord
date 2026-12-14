@@ -131,7 +131,7 @@ fn main() -> Result<()> {
         links.extend(link_arguments(&mut arguments));
     }
     if links.len() > 1 {
-        bail!("specify one Discord link");
+        bail!("請只指定一個 Discord 連結");
     }
 
     #[cfg(all(windows, feature = "desktop"))]
@@ -180,20 +180,20 @@ fn main() -> Result<()> {
         #[cfg(feature = "desktop")]
         [argument] if argument == RELEASE_DISCORD_LINKS => {
             protocol::set_discord_enabled(&yapfast_core::default_directory()?, false)
-                .context("could not give Discord links back")
+                .context("無法交還 Discord 連結的開啟方式")
         }
         [argument] if argument == "--smoke-test" => {
             runtime.block_on(runtime.spawn(yapfast_core::check_build()))?;
             println!(
-                "Yapfast {}: Tokio, LiveKit{}{} build check passed.",
+                "Yapfast {}：Tokio、LiveKit{}{} 建置檢查通過。",
                 env!("CARGO_PKG_VERSION"),
                 if cfg!(feature = "matrix") {
-                    ", Matrix SDK, MatrixRTC"
+                    "、Matrix SDK、MatrixRTC"
                 } else {
                     ""
                 },
                 if cfg!(feature = "discord") {
-                    ", Discord voice"
+                    "、Discord 語音"
                 } else {
                     ""
                 },
@@ -220,13 +220,13 @@ fn main() -> Result<()> {
 
             Ok(())
         }
-        _ => bail!("unknown argument; run yapfast --help"),
+        _ => bail!("未知參數；請執行 yapfast --help"),
     }
 }
 
 fn start_runtime() -> Result<BackgroundRuntime> {
     yapfast_core::init_tls()?;
-    BackgroundRuntime::new().context("could not start background workers")
+    BackgroundRuntime::new().context("無法啟動背景執行緒")
 }
 
 fn log_link_notice((refused, unsupported): (Option<usize>, bool)) {
@@ -262,15 +262,15 @@ fn has_console() -> bool {
 /// in this build's window.
 fn help() -> String {
     let window = if cfg!(feature = "desktop") {
-        "Without arguments, opens Yapfast's window and restores a saved session.\n\
-         --renderer selects tiny-skia (software) or wgpu (gpu) for this start, over the setting.\n\
-         If wgpu fails to start, Yapfast restarts with tiny-skia.\n\
-         --background starts in the system tray with a saved session, as starting at sign-in does.\n\
-         --no-plugins starts without the plugin system for this run, keeping which plugins are enabled for the next.\n\
-         LINK opens a Discord server, channel, message, profile or invite link in Yapfast.\n\
-         --release-discord-links gives discord:// links back to the app that had them, as uninstalling does.\n"
+        "不帶參數時，開啟 Yapfast 視窗並還原已儲存的工作階段。\n\
+         --renderer 為本次啟動選擇 tiny-skia（software）或 wgpu（gpu），優先於設定。\n\
+         若 wgpu 啟動失敗，Yapfast 會以 tiny-skia 重新啟動。\n\
+         --background 以已儲存的工作階段在系統匣中啟動，如同登入時自動啟動。\n\
+         --no-plugins 本次啟動不載入外掛系統，並保留下次啟用的外掛設定。\n\
+         LINK 在 Yapfast 中開啟 Discord 伺服器、頻道、訊息、個人檔案或邀請連結。\n\
+         --release-discord-links 將 discord:// 連結交還原本處理的應用程式，如同解除安裝時。\n"
     } else {
-        "This build has no window; only the commands below that need none run.\n"
+        "此建置沒有視窗；只能執行下方不需要視窗的指令。\n"
     };
     let links = if cfg!(feature = "desktop") {
         " | --release-discord-links"
@@ -278,7 +278,7 @@ fn help() -> String {
         ""
     };
     format!(
-        "Usage: yapfast [--preview] [--data-dir PATH] [--renderer gpu|software] [--background] [--no-plugins] [--default-theme] [--theme-dev FOLDER] [LINK]\n\
+        "用法：yapfast [--preview] [--data-dir PATH] [--renderer gpu|software] [--background] [--no-plugins] [--default-theme] [--theme-dev FOLDER] [LINK]\n\
          \x20      yapfast [--smoke-test | --version | --help{links}]\n\
          \x20      yapfast --call-experiment [--resume PATH]\n\
          \x20      yapfast [--voice-demo | --audio-devices]\n\
@@ -292,19 +292,19 @@ fn help() -> String {
          \x20      yapfast session logout [--data-dir PATH]\n\
          \n\
          {window}\
-         --theme-dev FOLDER shows the theme in FOLDER and shows it again each time a file in it is saved.\n\
-         --default-theme starts in the default look, keeping the theme chosen; Ctrl+Shift+T turns a theme off while Yapfast runs.\n\
-         --preview opens local sample conversations without connecting to Matrix.\n\
-         --smoke-test checks the linked stack without signing in or opening audio devices.\n\
-         --version prints which build this is: its version, whether it is a stable release, a nightly or a development build, and its commit.\n\
-         --call-experiment creates disposable local accounts and checks encrypted synthetic audio. Start scripts/test-stack up first.\n\
-         --voice-demo creates two local accounts and a server with encrypted text and voice channels.\n\
-         --audio-devices lists native audio devices and cameras without recording.\n\
-         theme check FOLDER [--marketplace] runs an install's checks on a theme's folder, and with --marketplace a listing's.\n\
-         theme install FOLDER [--data-dir FOLDER] installs a checked local theme.\n\
-         theme new NAME [--light] [--from THEME] [--author NAME] [--id ID] [--dir FOLDER] [--data-dir FOLDER] makes a theme's folder from the template or another theme.\n\
-         theme export THEME FOLDER [--author NAME] [--data-dir FOLDER] writes one of your own themes as a package. See docs/themes.md.\n\
-         Session commands support password sign-in. Secrets are read from stdin."
+         --theme-dev FOLDER 顯示 FOLDER 中的主題，並在其中檔案每次儲存時重新顯示。\n\
+         --default-theme 以預設外觀啟動，並保留所選主題；Yapfast 執行時按 Ctrl+Shift+T 可關閉主題。\n\
+         --preview 開啟本機範例對話，不連接 Matrix。\n\
+         --smoke-test 檢查連結的技術堆疊，不登入也不開啟音訊裝置。\n\
+         --version 印出此建置的資訊：版本、屬於穩定版、每夜版或開發版，以及其 commit。\n\
+         --call-experiment 建立可拋棄的本機帳號並檢查加密合成音訊。請先執行 scripts/test-stack up。\n\
+         --voice-demo 建立兩個本機帳號，以及一個具有加密文字與語音頻道的伺服器。\n\
+         --audio-devices 列出原生音訊裝置與相機，不進行錄製。\n\
+         theme check FOLDER [--marketplace] 對主題資料夾執行安裝檢查，加上 --marketplace 時則執行市集刊登檢查。\n\
+         theme install FOLDER [--data-dir FOLDER] 安裝已檢查的本機主題。\n\
+         theme new NAME [--light] [--from THEME] [--author NAME] [--id ID] [--dir FOLDER] [--data-dir FOLDER] 從範本或另一個主題建立主題資料夾。\n\
+         theme export THEME FOLDER [--author NAME] [--data-dir FOLDER] 將你自己的主題寫出為套件。請參閱 docs/themes.md。\n\
+         session 指令支援密碼登入。機密資料從 stdin 讀取。"
     )
 }
 
@@ -394,7 +394,7 @@ fn finish_update(prepared: update::install::Prepared, arguments: &[String]) -> R
 /// [`Start::restart_arguments`].
 #[cfg(feature = "desktop")]
 fn relaunch(arguments: &[String], gpu_failure: Option<&str>, link: Option<&str>) -> Result<()> {
-    let program = std::env::current_exe().context("could not find Yapfast to restart it")?;
+    let program = std::env::current_exe().context("找不到 Yapfast，無法重新啟動")?;
     relaunch_program(&program, arguments, gpu_failure, link)
 }
 
@@ -426,13 +426,13 @@ fn relaunch_program(
     #[cfg(unix)]
     {
         use std::os::unix::process::CommandExt;
-        Err(command.exec()).context("could not restart Yapfast")
+        Err(command.exec()).context("無法重新啟動 Yapfast")
     }
     #[cfg(not(unix))]
     {
         // Waiting for the replacement would keep this process and its stopped
         // window alive until the new client closes.
-        command.spawn().context("could not restart Yapfast")?;
+        command.spawn().context("無法重新啟動 Yapfast")?;
         std::process::exit(0);
     }
 }
@@ -548,7 +548,7 @@ fn run_desktop(
 #[cfg(not(feature = "desktop"))]
 fn launch(_: std::path::PathBuf, _: bool, _: Start<'_>, _: (Option<usize>, bool)) -> Result<()> {
     bail!(
-        "this build has no desktop UI; run --help for headless commands or rebuild with default features"
+        "此建置沒有桌面介面；請執行 --help 查看無介面指令，或以預設功能重新建置"
     )
 }
 
@@ -626,7 +626,7 @@ fn theme_dev_argument(arguments: &mut Vec<String>) -> Result<Option<std::path::P
         .filter(|folder| !folder.starts_with("--"))
         .cloned()
     else {
-        bail!("--theme-dev needs the folder of a theme");
+        bail!("--theme-dev 需要主題資料夾");
     };
     arguments.drain(index..index + 2);
     Ok(Some(folder.into()))
@@ -643,11 +643,11 @@ fn renderer_argument(arguments: &mut Vec<String>) -> Result<Option<&'static str>
     let renderer = match arguments.get(index + 1).map(String::as_str) {
         Some("gpu") => "gpu",
         Some("software") => "software",
-        _ => bail!("--renderer requires gpu or software"),
+        _ => bail!("--renderer 需要 gpu 或 software"),
     };
     arguments.drain(index..index + 2);
     if arguments.iter().any(|argument| argument == "--renderer") {
-        bail!("specify --renderer once");
+        bail!("--renderer 只能指定一次");
     }
     Ok(Some(renderer))
 }

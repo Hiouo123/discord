@@ -281,7 +281,7 @@ mod linux {
             ksni::ToolTip {
                 title: "Yapfast".into(),
                 description: if self.shown.unread {
-                    "Unread messages".into()
+                    "有未讀訊息".into()
                 } else {
                     String::new()
                 },
@@ -302,15 +302,15 @@ mod linux {
                 }
                 .into()
             };
-            let mut menu = vec![item("Open Yapfast", Choice::Open)];
+            let mut menu = vec![item("開啟 Yapfast", Choice::Open)];
             if self.shown.call {
-                menu.push(item("Disconnect", Choice::Disconnect));
+                menu.push(item("中斷連線", Choice::Disconnect));
             }
             menu.push(MenuItem::Separator);
-            menu.push(item("Check for updates", Choice::CheckForUpdates));
-            menu.push(item("Restart Yapfast", Choice::Restart));
+            menu.push(item("檢查更新", Choice::CheckForUpdates));
+            menu.push(item("重新啟動 Yapfast", Choice::Restart));
             menu.push(MenuItem::Separator);
-            menu.push(item("Quit", Choice::Quit));
+            menu.push(item("結束", Choice::Quit));
             menu
         }
 
@@ -412,7 +412,7 @@ mod windows {
                 let window = CreateWindowExW(
                     0,
                     w!("YapfastTray"),
-                    w!("Open Yapfast"),
+                    w!("開啟 Yapfast"),
                     WS_OVERLAPPED,
                     0,
                     0,
@@ -572,15 +572,15 @@ mod windows {
                     ..std::mem::zeroed()
                 },
             );
-            AppendMenuW(menu, MF_STRING, OPEN, w!("Open Yapfast"));
+            AppendMenuW(menu, MF_STRING, OPEN, w!("開啟 Yapfast"));
             if call {
-                AppendMenuW(menu, MF_STRING, DISCONNECT, w!("Disconnect"));
+                AppendMenuW(menu, MF_STRING, DISCONNECT, w!("中斷連線"));
             }
             AppendMenuW(menu, MF_SEPARATOR, 0, std::ptr::null());
-            AppendMenuW(menu, MF_STRING, CHECK_FOR_UPDATES, w!("Check for updates"));
-            AppendMenuW(menu, MF_STRING, RESTART, w!("Restart Yapfast"));
+            AppendMenuW(menu, MF_STRING, CHECK_FOR_UPDATES, w!("檢查更新"));
+            AppendMenuW(menu, MF_STRING, RESTART, w!("重新啟動 Yapfast"));
             AppendMenuW(menu, MF_SEPARATOR, 0, std::ptr::null());
-            AppendMenuW(menu, MF_STRING, QUIT, w!("Quit"));
+            AppendMenuW(menu, MF_STRING, QUIT, w!("結束"));
             SetMenuDefaultItem(menu, OPEN as u32, 0);
             let mut at = POINT { x: 0, y: 0 };
             GetCursorPos(&mut at);

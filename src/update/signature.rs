@@ -54,7 +54,7 @@ pub fn comment(tag: &str) -> String {
 /// the release's own tag in its trusted comment. The reason it isn't is what
 /// About shows.
 pub fn verify(keys: &Keys, sums: &[u8], signature: &str, release: &Release) -> Result<(), String> {
-    const BAD: &str = "The release's signature doesn't check out, so nothing was installed.";
+    const BAD: &str = "此發行版的簽章驗證失敗，因此未安裝任何內容。";
     let signature = Signature::decode(signature).map_err(|_| BAD)?;
     let keys = if release.version.is_nightly() {
         keys.nightly
@@ -72,7 +72,7 @@ pub fn verify(keys: &Keys, sums: &[u8], signature: &str, release: &Release) -> R
     // signature is.
     if signature.trusted_comment() != comment(&release.tag) {
         return Err(
-            "The release's signature is for another release, so nothing was installed.".into(),
+            "此發行版的簽章屬於另一個發行版，因此未安裝任何內容。".into(),
         );
     }
     Ok(())

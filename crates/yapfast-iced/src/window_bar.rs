@@ -266,9 +266,9 @@ impl Default for MentionFilter {
 
 /// The filter menu's boxes, by their rows' keys, as Discord's client words
 /// them.
-pub const INCLUDE_EVERYONE: (&str, &str) = ("everyone", "Include @everyone mentions");
-pub const INCLUDE_ROLES: (&str, &str) = ("roles", "Include @role mentions");
-pub const INCLUDE_ALL_SERVERS: (&str, &str) = ("all-servers", "Include all servers");
+pub const INCLUDE_EVERYONE: (&str, &str) = ("everyone", "包含 @everyone 的提及");
+pub const INCLUDE_ROLES: (&str, &str) = ("roles", "包含身分組的提及");
+pub const INCLUDE_ALL_SERVERS: (&str, &str) = ("all-servers", "包含所有伺服器");
 
 impl MentionFilter {
     /// What Discord is asked for under it, `server` being the one the open
@@ -1254,7 +1254,7 @@ pub fn window_bar(app: &App) -> Option<Element<'_, Message>> {
     let place = if !workspace {
         "Yapfast".to_owned()
     } else if app.sidebar.header.server.is_none() {
-        "Direct Messages".to_owned()
+        "私訊".to_owned()
     } else {
         app.sidebar.header.name.clone()
     };
@@ -1269,7 +1269,7 @@ pub fn window_bar(app: &App) -> Option<Element<'_, Message>> {
     let friends = workspace
         && app.sidebar.header.server.is_none()
         && crate::friends::dm_screen(app) == Some(DmScreen::Friends);
-    let place = if friends { "Friends".to_owned() } else { place };
+    let place = if friends { "好友".to_owned() } else { place };
     let middle = row![
         app.look()
             .glyph(
@@ -1288,7 +1288,7 @@ pub fn window_bar(app: &App) -> Option<Element<'_, Message>> {
         bar_button(
             app,
             Icon::ArrowLeft,
-            "Back",
+            "返回",
             back.then_some(Event::Back),
             false,
             BarSize::Arrow
@@ -1296,7 +1296,7 @@ pub fn window_bar(app: &App) -> Option<Element<'_, Message>> {
         bar_button(
             app,
             Icon::ArrowRight,
-            "Forward",
+            "前進",
             forward.then_some(Event::Forward),
             false,
             BarSize::Arrow
@@ -1314,7 +1314,7 @@ pub fn window_bar(app: &App) -> Option<Element<'_, Message>> {
                 bar_button(
                     app,
                     Icon::Inbox,
-                    "Inbox",
+                    "收件匣",
                     Some(Event::Inbox),
                     app.inbox.is_some(),
                     BarSize::Tool
@@ -1322,7 +1322,7 @@ pub fn window_bar(app: &App) -> Option<Element<'_, Message>> {
                 bar_button(
                     app,
                     Icon::Help,
-                    "Help",
+                    "說明",
                     Some(Event::Help),
                     false,
                     BarSize::Tool
@@ -1715,7 +1715,7 @@ pub fn inbox_view(app: &App) -> Option<Element<'_, Message>> {
         Tab::Mentions => look
             .icon_button(
                 Icon::FiltersHorizontal,
-                "Filter",
+                "篩選",
                 Message::Bar(Event::MentionsFilter),
             )
             .size(FILTER_BUTTON, 18),
@@ -1724,7 +1724,7 @@ pub fn inbox_view(app: &App) -> Option<Element<'_, Message>> {
     let friends = look
         .icon_button(
             Icon::Users,
-            "View Friend Requests",
+            "查看好友邀請",
             Message::Bar(Event::InboxFriendRequests),
         )
         .size(FILTER_BUTTON, 16);
@@ -1742,7 +1742,7 @@ pub fn inbox_view(app: &App) -> Option<Element<'_, Message>> {
     let head = column![
         row![
             look.glyph(Icon::Inbox, 20, theme.text),
-            text("Inbox")
+            text("收件匣")
                 .size(16)
                 .font(theme.font("headings", BOLD))
                 .color(theme.text),
@@ -1752,7 +1752,7 @@ pub fn inbox_view(app: &App) -> Option<Element<'_, Message>> {
         .spacing(8)
         .height(TITLE_ROW)
         .align_y(Alignment::Center),
-        row![tab("Unreads", Tab::Unreads), tab("Mentions", Tab::Mentions)].spacing(4),
+        row![tab("未讀", Tab::Unreads), tab("提及", Tab::Mentions)].spacing(4),
     ]
     .spacing(16)
     .padding(iced::Padding {
@@ -1785,11 +1785,11 @@ pub fn inbox_view(app: &App) -> Option<Element<'_, Message>> {
         if inbox.mentions.is_empty() && inbox.more.is_empty() {
             // As Discord's tab says it with nothing to list.
             column![
-                text("You made it through everything!")
+                text("你已經全部看完了！")
                     .size(16)
                     .font(BOLD)
                     .color(theme.text),
-                text("Whenever someone mentions you it will be saved here for 7 days.")
+                text("當有人提及你時，訊息會在這裡保存 7 天。")
                     .size(14)
                     .color(theme.muted)
                     .align_x(Alignment::Center),
@@ -1811,7 +1811,7 @@ pub fn inbox_view(app: &App) -> Option<Element<'_, Message>> {
             }
             if !inbox.more.is_empty() {
                 list = list.push(
-                    text("More channels with mentions")
+                    text("更多有提及的頻道")
                         .size(12)
                         .color(theme.muted),
                 );

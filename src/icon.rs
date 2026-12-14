@@ -34,11 +34,11 @@ pub fn prepare(path: &Path) -> Result<Vec<u8>, String> {
     let mut bytes = Vec::new();
     std::fs::File::open(path)
         .and_then(|file| file.take(MAX_FILE + 1).read_to_end(&mut bytes))
-        .map_err(|_| "Could not read the chosen image.")?;
+        .map_err(|_| "無法讀取所選圖片。")?;
     if bytes.len() as u64 > MAX_FILE {
-        return Err("Choose an image no larger than 8 MiB.".into());
+        return Err("請選擇不超過 8 MiB 的圖片。".into());
     }
-    let invalid = "Choose a readable PNG, ICO, JPEG or WebP image.";
+    let invalid = "請選擇可讀取的 PNG、ICO、JPEG 或 WebP 圖片。";
     let mut reader = ImageReader::new(Cursor::new(bytes))
         .with_guessed_format()
         .map_err(|_| invalid)?;
@@ -54,7 +54,7 @@ pub fn prepare(path: &Path) -> Result<Vec<u8>, String> {
     limits.max_alloc = Some(128 * 1024 * 1024);
     reader.limits(limits);
     let decoded = reader.decode().map_err(|err| match err {
-        image::ImageError::Limits(_) => "Choose an image up to 4096 × 4096 pixels.",
+        image::ImageError::Limits(_) => "請選擇最大 4096 × 4096 像素的圖片。",
         _ => invalid,
     })?;
     let mut resized = if (decoded.width(), decoded.height()) == (ICON_SIZE, ICON_SIZE) {
@@ -77,13 +77,13 @@ pub fn prepare(path: &Path) -> Result<Vec<u8>, String> {
     let mut png = Cursor::new(Vec::new());
     resized
         .write_to(&mut png, ImageFormat::Png)
-        .map_err(|_| "Could not prepare the icon.")?;
+        .map_err(|_| "無法準備圖示。")?;
     Ok(png.into_inner())
 }
 
 /// Replaces the saved copy only once the new file is complete.
 pub fn save(root: &Path, target: IconTarget, png: &[u8]) -> Result<(), String> {
-    let save = "Could not save the icon in Yapfast’s data folder.";
+    let save = "無法將圖示儲存到 Yapfast 的資料資料夾。";
     std::fs::create_dir_all(root).map_err(|_| save)?;
     let mut file = tempfile::NamedTempFile::new_in(root).map_err(|_| save)?;
     file.write_all(png).map_err(|_| save)?;

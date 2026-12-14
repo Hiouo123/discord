@@ -35,8 +35,8 @@ pub fn run(root: &Path, launch: impl FnOnce() -> anyhow::Result<()>) -> anyhow::
             (error, detail)
         }
         Err(_) => (
-            anyhow::anyhow!("Yapfast panicked"),
-            panic.unwrap_or_else(|| "The desktop thread panicked.".to_owned()),
+            anyhow::anyhow!("Yapfast 已當機"),
+            panic.unwrap_or_else(|| "桌面執行緒已當機。".to_owned()),
         ),
     };
     report(root, &detail);

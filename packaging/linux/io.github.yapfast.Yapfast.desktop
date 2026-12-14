@@ -2,7 +2,9 @@
 Type=Application
 Name=Yapfast
 GenericName=Chat
+GenericName[zh_TW]=聊天
 Comment=Chat and voice for Matrix and Discord
+Comment[zh_TW]=Matrix 與 Discord 的聊天與語音
 Exec=yapfast --open-link %u
 Icon=io.github.yapfast.Yapfast
 Terminal=false

@@ -529,7 +529,7 @@ fn install_offer(release: &Release) -> (bool, String) {
             let megabytes = target.asset().size.div_ceil(1_000_000);
             (
                 true,
-                format!("{megabytes} MB. Yapfast restarts when it's done."),
+                format!("{megabytes} MB。完成後 Yapfast 會重新啟動。"),
             )
         }
         Err(_) if update::source().manager().is_some() => (false, String::new()),
@@ -605,18 +605,18 @@ impl yapfast_iced::Updates for Shell {
         if let Some(installing) = &updating.installing {
             let (stage, fraction) = installing.read();
             (shown.install_text, shown.install_progress) = match (stage, fraction) {
-                (Stage::Starting, _) => ("Preparing…".to_owned(), -1.0),
+                (Stage::Starting, _) => ("準備中…".to_owned(), -1.0),
                 (Stage::Downloading, Some(done)) => {
-                    (format!("Downloading {:.0}%", done * 100.0), done)
+                    (format!("下載中 {:.0}%", done * 100.0), done)
                 }
-                (Stage::Downloading, None) => ("Downloading".to_owned(), -1.0),
-                (Stage::Testing, _) => ("Checking the update…".to_owned(), -1.0),
-                (Stage::Installing, _) => ("Restarting…".to_owned(), 1.0),
+                (Stage::Downloading, None) => ("下載中".to_owned(), -1.0),
+                (Stage::Testing, _) => ("正在檢查更新…".to_owned(), -1.0),
+                (Stage::Installing, _) => ("重新啟動中…".to_owned(), 1.0),
                 (Stage::Cancelled, _) => (String::new(), -1.0),
             };
             shown.can_cancel = matches!(stage, Stage::Starting | Stage::Downloading);
         } else if updating.prepared.is_some() {
-            (shown.install_text, shown.install_progress) = ("Restarting…".to_owned(), 1.0);
+            (shown.install_text, shown.install_progress) = ("重新啟動中…".to_owned(), 1.0);
         }
         shown
     }
