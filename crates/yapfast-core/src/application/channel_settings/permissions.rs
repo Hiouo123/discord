@@ -21,26 +21,26 @@ const APPS: &[u32] = &[31, 39, 50];
 pub fn channel_groups(kind: ChannelKind) -> &'static [(&'static str, &'static [u32])] {
     match kind {
         ChannelKind::Text => &[
-            ("General Channel Permissions", GENERAL),
-            ("Membership Permissions", MEMBERSHIP),
-            ("Text Channel Permissions", TEXT),
-            ("Apps Permissions", APPS),
+            ("一般頻道權限", GENERAL),
+            ("成員資格權限", MEMBERSHIP),
+            ("文字頻道權限", TEXT),
+            ("應用程式權限", APPS),
         ],
         ChannelKind::Voice => &[
-            ("General Channel Permissions", GENERAL),
-            ("Membership Permissions", MEMBERSHIP),
-            ("Voice Channel Permissions", VOICE),
-            ("Voice Channel Chat Permissions", VOICE_CHAT),
-            ("Events Permissions", EVENTS),
-            ("Apps Permissions", APPS),
+            ("一般頻道權限", GENERAL),
+            ("成員資格權限", MEMBERSHIP),
+            ("語音頻道權限", VOICE),
+            ("語音頻道聊天權限", VOICE_CHAT),
+            ("活動權限", EVENTS),
+            ("應用程式權限", APPS),
         ],
         ChannelKind::Category => &[
-            ("General Category Permissions", GENERAL),
-            ("Membership Permissions", MEMBERSHIP),
-            ("Text Channel Permissions", TEXT),
-            ("Voice Channel Permissions", VOICE),
-            ("Apps Permissions", APPS),
-            ("Events Permissions", EVENTS),
+            ("一般類別權限", GENERAL),
+            ("成員資格權限", MEMBERSHIP),
+            ("文字頻道權限", TEXT),
+            ("語音頻道權限", VOICE),
+            ("應用程式權限", APPS),
+            ("活動權限", EVENTS),
         ],
     }
 }
@@ -58,312 +58,312 @@ pub fn channel_permission(
     let these = |one: &'static str, many: &'static str| if category { many } else { one };
     match bit {
         10 => (
-            these("View Channel", "View Channels"),
+            these("檢視頻道", "檢視頻道"),
             match (everyone, kind) {
                 (true, Category) => {
-                    "Allows members to view these channels by default. Disabling this for @everyone will make text channels private. Disabling this and the Connect permission for @everyone will make voice channels private."
+                    "允許成員預設檢視這些頻道。對 @everyone 停用此權限會使文字頻道成為私人頻道。對 @everyone 停用此權限與「連線」權限會使語音頻道成為私人頻道。"
                 }
                 (true, Voice) => {
-                    "Allows members to view this channel by default. Disabling this and the Connect permission for @everyone will make this channel private."
+                    "允許成員預設檢視此頻道。對 @everyone 停用此權限與「連線」權限會使此頻道成為私人頻道。"
                 }
                 (true, _) => {
-                    "Allows members to view this channel by default. Disabling this for @everyone will make this channel private."
+                    "允許成員預設檢視此頻道。對 @everyone 停用此權限會使此頻道成為私人頻道。"
                 }
                 (false, _) => these(
-                    "Allows members to view this channel by default.",
-                    "Allows members to view these channels by default.",
+                    "允許成員預設檢視此頻道。",
+                    "允許成員預設檢視這些頻道。",
                 ),
             },
         ),
         4 => (
-            these("Manage Channel", "Manage Channels"),
+            these("管理頻道", "管理頻道"),
             match kind {
                 Category => {
-                    "Allows members to change these channels’ name, description, and text / voice settings. They can also delete these channels."
+                    "允許成員變更這些頻道的名稱、簡介與文字／語音設定。他們也可以刪除這些頻道。"
                 }
                 Voice => {
-                    "Allows members to change this channel’s name, description, and voice settings. They can also delete the channel."
+                    "允許成員變更此頻道的名稱、簡介與語音設定。他們也可以刪除此頻道。"
                 }
                 _ => {
-                    "Allows members to change this channel’s name, description, and text settings. They can also delete the channel."
+                    "允許成員變更此頻道的名稱、簡介與文字設定。他們也可以刪除此頻道。"
                 }
             },
         ),
         28 => (
-            "Manage Permissions",
+            "管理權限",
             these(
-                "Allows members to change this channel’s permissions.",
-                "Allows members to change these channels’ permissions.",
+                "允許成員變更此頻道的權限。",
+                "允許成員變更這些頻道的權限。",
             ),
         ),
         29 => (
-            "Manage Webhooks",
+            "管理 Webhook",
             these(
-                "Allows members to create, edit, or delete webhooks in this channel, which can post messages from other apps or sites.",
-                "Allows members to create, edit, or delete webhooks in these channels, which can post messages from other apps or sites.",
+                "允許成員在此頻道中建立、編輯或刪除 Webhook，Webhook 可發布來自其他應用程式或網站的訊息。",
+                "允許成員在這些頻道中建立、編輯或刪除 Webhook，Webhook 可發布來自其他應用程式或網站的訊息。",
             ),
         ),
         0 => (
-            "Create Invite",
+            "建立邀請",
             match kind {
                 Category => {
-                    "Allows members to invite new people to this server via a direct invite link to these channels."
+                    "允許成員透過指向這些頻道的直接邀請連結，邀請新人加入此伺服器。"
                 }
                 Voice => {
-                    "Allows members to invite new people to this server via a direct invite link to this channel. The recipient will automatically join the voice channel if they have permission to connect."
+                    "允許成員透過指向此頻道的直接邀請連結，邀請新人加入此伺服器。若受邀者有連線權限，會自動加入語音頻道。"
                 }
                 _ => {
-                    "Allows members to invite new people to this server via a direct invite link to this channel."
+                    "允許成員透過指向此頻道的直接邀請連結，邀請新人加入此伺服器。"
                 }
             },
         ),
         11 => (
-            these("Send Messages", "Send Messages and Create Posts"),
+            these("傳送訊息", "傳送訊息與建立貼文"),
             these(
-                "Allows members to send messages in this channel.",
-                "Allow members to send messages and create posts in these channels.",
+                "允許成員在此頻道中傳送訊息。",
+                "允許成員在這些頻道中傳送訊息並建立貼文。",
             ),
         ),
         14 => (
-            "Embed Links",
+            "嵌入連結",
             these(
-                "Allows links that members share to show embedded content in this channel.",
-                "Allows links that members share to show embedded content in these channels.",
+                "允許成員分享的連結在此頻道中顯示嵌入內容。",
+                "允許成員分享的連結在這些頻道中顯示嵌入內容。",
             ),
         ),
         15 => (
-            "Attach Files",
+            "附加檔案",
             these(
-                "Allows members to upload files or media in this channel.",
-                "Allows members to upload files or media in these channels.",
+                "允許成員在此頻道中上傳檔案或媒體。",
+                "允許成員在這些頻道中上傳檔案或媒體。",
             ),
         ),
         6 => (
-            "Add Reactions",
+            "新增反應",
             match kind {
                 Category => {
-                    "Allows members to add new emoji reactions to a message in these channels. If this permission is disabled, members can still react using any existing reactions on a message."
+                    "允許成員在這些頻道中為訊息新增新的表情符號反應。停用此權限時，成員仍可使用訊息上已有的反應。"
                 }
                 Voice => {
-                    "Allows members to add new emoji reactions to a message in this channel and send reactions in voice channels. If this permission is disabled, members can still react using any existing reactions on a message."
+                    "允許成員在此頻道中為訊息新增新的表情符號反應，並在語音頻道中傳送反應。停用此權限時，成員仍可使用訊息上已有的反應。"
                 }
                 _ => {
-                    "Allows members to add new emoji reactions to a message in this channel. If this permission is disabled, members can still react using any existing reactions on a message."
+                    "允許成員在此頻道中為訊息新增新的表情符號反應。停用此權限時，成員仍可使用訊息上已有的反應。"
                 }
             },
         ),
         18 => (
-            "Use External Emoji",
+            "使用外部表情符號",
             these(
-                "Allows members to use emoji from other servers in this channel, if they’re a Discord Nitro member.",
-                "Allows members to use emoji from other servers in these channels, if they’re a Discord Nitro member.",
+                "若成員為 Discord Nitro 會員，允許其在此頻道中使用其他伺服器的表情符號。",
+                "若成員為 Discord Nitro 會員，允許其在這些頻道中使用其他伺服器的表情符號。",
             ),
         ),
         37 => (
-            "Use External Stickers",
+            "使用外部貼圖",
             these(
-                "Allows members to use stickers from other servers in this channel, if they’re a Discord Nitro member.",
-                "Allows members to use stickers from other servers in these channels, if they’re a Discord Nitro member.",
+                "若成員為 Discord Nitro 會員，允許其在此頻道中使用其他伺服器的貼圖。",
+                "若成員為 Discord Nitro 會員，允許其在這些頻道中使用其他伺服器的貼圖。",
             ),
         ),
         17 => (
-            "Mention @everyone, @here, and All Roles",
+            "提及 @everyone、@here 與所有身分組",
             these(
-                "Allows members to use @everyone or @here (only online members) in this channel. They can also @mention all roles in this channel, even if the role’s “Allow anyone to mention this role” permission is disabled.",
-                "Allows members to use @everyone or @here (only online members) in these channels. They can also @mention all roles in these channels, even if the role’s “Allow anyone to mention this role” permission is disabled.",
+                "允許成員在此頻道中使用 @everyone 或 @here（僅上線成員）。他們也可以在此頻道中提及所有身分組，即使該身分組的「允許任何人提及此身分組」權限已停用。",
+                "允許成員在這些頻道中使用 @everyone 或 @here（僅上線成員）。他們也可以在這些頻道中提及所有身分組，即使該身分組的「允許任何人提及此身分組」權限已停用。",
             ),
         ),
         13 => (
-            "Manage Messages",
+            "管理訊息",
             these(
-                "Allows members to delete or remove embeds from messages by other members in this channel.",
-                "Allows members to delete or remove embeds from messages by other members in these channels.",
+                "允許成員刪除此頻道中其他成員訊息的嵌入內容，或將其移除。",
+                "允許成員刪除這些頻道中其他成員訊息的嵌入內容，或將其移除。",
             ),
         ),
         51 => (
-            "Pin Messages",
+            "釘選訊息",
             these(
-                "Allows members to pin or unpin any message in this channel.",
-                "Allows members to pin or unpin any message in these channels.",
+                "允許成員釘選或取消釘選此頻道中的任何訊息。",
+                "允許成員釘選或取消釘選這些頻道中的任何訊息。",
             ),
         ),
         52 => (
-            "Bypass Slowmode",
+            "略過慢速模式",
             these(
-                "Allows members to send messages in this channel without being affected by slowmode.",
-                "Allows members to send messages in these channels without being affected by slowmode.",
+                "允許成員在此頻道中傳送訊息，不受慢速模式影響。",
+                "允許成員在這些頻道中傳送訊息，不受慢速模式影響。",
             ),
         ),
         16 => (
-            "Read Message History",
+            "閱讀訊息紀錄",
             these(
-                "Allows members to read previous messages sent in this channel. If this permission is disabled, members only see messages sent when they are online.",
-                "Allows members to read previous messages sent in these channels. If this permission is disabled, members only see messages sent when they are online.",
+                "允許成員閱讀此頻道中先前傳送的訊息。停用此權限時，成員只能看到自己上線期間傳送的訊息。",
+                "允許成員閱讀這些頻道中先前傳送的訊息。停用此權限時，成員只能看到自己上線期間傳送的訊息。",
             ),
         ),
         12 => (
-            "Send Text-to-Speech Messages",
+            "傳送文字轉語音訊息",
             these(
-                "Allows members to send text-to-speech messages in this channel by starting a message with /tts. These messages can be heard by anyone focused on this channel.",
-                "Allows members to send text-to-speech messages in these channels by starting a message with /tts. These messages can be heard by anyone focused on that channel.",
+                "允許成員在此頻道中以 /tts 開頭傳送文字轉語音訊息。任何正在查看此頻道的人都能聽見這些訊息。",
+                "允許成員在這些頻道中以 /tts 開頭傳送文字轉語音訊息。任何正在查看該頻道的人都能聽見這些訊息。",
             ),
         ),
         31 => (
-            "Use Application Commands",
+            "使用應用程式指令",
             these(
-                "Allows members to use commands from applications in this channel, including slash commands and context menu commands.",
-                "Allows members to use commands from applications in these channels, including slash commands and context menu commands.",
+                "允許成員在此頻道中使用應用程式指令，包括斜線指令與右鍵選單指令。",
+                "允許成員在這些頻道中使用應用程式指令，包括斜線指令與右鍵選單指令。",
             ),
         ),
         46 => (
-            "Send Voice Messages",
+            "傳送語音訊息",
             these(
-                "Allows members to send voice messages in this channel. Requires the \"Attach Files\" permission as well.",
-                "Allows members to send voice messages in these channels. Requires the \"Attach Files\" permission as well.",
+                "允許成員在此頻道中傳送語音訊息。也需要「附加檔案」權限。",
+                "允許成員在這些頻道中傳送語音訊息。也需要「附加檔案」權限。",
             ),
         ),
         49 => (
-            "Create Polls",
+            "建立投票",
             these(
-                "Allows members to create polls in this channel.",
-                "Allows members to create polls in these channels.",
+                "允許成員在此頻道中建立投票。",
+                "允許成員在這些頻道中建立投票。",
             ),
         ),
         20 => (
-            "Connect",
+            "連線",
             match (everyone, category) {
                 (true, true) => {
-                    "Allows members to join these voice channels and hear others. Disabling this and the View Channel permissions for @everyone will make these channels private."
+                    "允許成員加入這些語音頻道並聽見他人。若對 @everyone 停用此權限與「檢視頻道」權限，這些頻道將成為私人頻道。"
                 }
                 (true, false) => {
-                    "Allows members to join this voice channel and hear others. Disabling this and the View Channel permissions for @everyone will make this channel private."
+                    "允許成員加入此語音頻道並聽見他人。若對 @everyone 停用此權限與「檢視頻道」權限，此頻道將成為私人頻道。"
                 }
-                (false, true) => "Allows members to join these voice channels and hear others.",
-                (false, false) => "Allows members to join this voice channel and hear others.",
+                (false, true) => "允許成員加入這些語音頻道並聽見他人。",
+                (false, false) => "允許成員加入此語音頻道並聽見他人。",
             },
         ),
         21 => (
-            "Speak",
+            "說話",
             these(
-                "Allows members to talk in this voice channel. If this permission is disabled, members are default muted until somebody with the “Mute Members” permission un-mutes them.",
-                "Allows members to talk in these voice channels. If this permission is disabled, members are default muted until somebody with the “Mute Members” permission un-mutes them.",
+                "允許成員在此語音頻道中說話。停用此權限時，成員預設為靜音，直到具「靜音成員」權限者解除其靜音。",
+                "允許成員在這些語音頻道中說話。停用此權限時，成員預設為靜音，直到具「靜音成員」權限者解除其靜音。",
             ),
         ),
         9 => (
-            "Video",
+            "影片",
             these(
-                "Allows members to share their video, screen share, or stream a game in this voice channel.",
-                "Allows members to share their video, screen share, or stream a game in these voice channels.",
+                "允許成員在此語音頻道中分享影片、畫面或直播遊戲。",
+                "允許成員在這些語音頻道中分享影片、畫面或直播遊戲。",
             ),
         ),
         39 => (
-            "Use Activities",
+            "使用活動",
             these(
-                "Allows members to use Activities in this channel.",
-                "Allows members to use Activities in these channels.",
+                "允許成員在此頻道中使用活動。",
+                "允許成員在這些頻道中使用活動。",
             ),
         ),
         50 => (
-            "Use External Apps",
+            "使用外部應用程式",
             these(
-                "Allows apps that members have added to their account to post messages in this channel. When disabled, the messages will be private.",
-                "Allows apps that members have added to their account to post messages in these channels. When disabled, the messages will be private.",
+                "允許成員已加入帳號的應用程式在此頻道中發布訊息。停用時，訊息將為私人訊息。",
+                "允許成員已加入帳號的應用程式在這些頻道中發布訊息。停用時，訊息將為私人訊息。",
             ),
         ),
         42 => (
-            "Use Soundboard",
+            "使用音效板",
             these(
-                "Allows members to send sounds from server soundboard in this voice channel.",
-                "Allows members to send sounds from server soundboard in these voice channels.",
+                "允許成員在此語音頻道中播放伺服器音效板音效。",
+                "允許成員在這些語音頻道中播放伺服器音效板音效。",
             ),
         ),
         45 => (
-            "Use External Sounds",
-            "Allows members to use sounds from other servers, if they're a Discord Nitro member.",
+            "使用外部音效",
+            "若成員為 Discord Nitro 會員，允許其使用其他伺服器的音效。",
         ),
         25 => (
-            "Use Voice Activity",
+            "使用語音活動",
             these(
-                "Allows members to speak in this voice channel by simply talking. If this permission is disabled, members are required to use Push-to-talk. Good for controlling background noise or noisy members.",
-                "Allows members to speak in these voice channels by simply talking. If this permission is disabled, members are required to use Push-to-talk. Good for controlling background noise or noisy members.",
+                "允許成員在此語音頻道中直接說話。停用此權限時，成員必須使用按鍵說話。適合控制背景噪音或吵雜的成員。",
+                "允許成員在這些語音頻道中直接說話。停用此權限時，成員必須使用按鍵說話。適合控制背景噪音或吵雜的成員。",
             ),
         ),
         8 => (
-            "Priority Speaker",
+            "優先發言者",
             these(
-                "Allows members to be more easily heard in this voice channel. When activated, the volume of others without this permission will be automatically lowered. Priority Speaker is activated by using the Push to Talk (Priority) keybind.",
-                "Allows members to be more easily heard in these voice channels. When activated, the volume of others without this permission will be automatically lowered. Priority Speaker is activated by using the Push to Talk (Priority) keybind.",
+                "讓成員在此語音頻道中更容易被聽見。啟用時，沒有此權限者的音量會自動降低。使用「按鍵說話（優先）」快速鍵可啟用優先發言者。",
+                "讓成員在這些語音頻道中更容易被聽見。啟用時，沒有此權限者的音量會自動降低。使用「按鍵說話（優先）」快速鍵可啟用優先發言者。",
             ),
         ),
         22 => (
-            "Mute Members",
+            "靜音成員",
             these(
-                "Allows members to mute other members in this voice channel for everyone.",
-                "Allows members to mute other members in these voice channels for everyone.",
+                "允許成員在此語音頻道中將其他成員靜音（對所有人）。",
+                "允許成員在這些語音頻道中將其他成員靜音（對所有人）。",
             ),
         ),
         23 => (
-            "Deafen Members",
+            "拒聽成員",
             these(
-                "Allows members to deafen other members in this voice channel, which means they won’t be able to speak or hear others.",
-                "Allows members to deafen other members in these voice channels, which means they won’t be able to speak or hear others.",
+                "允許成員在此語音頻道中將其他成員拒聽，使其無法說話或聽見他人。",
+                "允許成員在這些語音頻道中將其他成員拒聽，使其無法說話或聽見他人。",
             ),
         ),
         24 => (
-            "Move Members",
+            "移動成員",
             these(
-                "Allows members to disconnect other members from this channel. They will also be able to move somebody into other channels that they have this permission in.",
-                "Allows members to disconnect other members from these channels. They will also be able to move somebody into other channels that they have this permission in.",
+                "允許成員中斷其他成員在此頻道的連線。他們也能將人移至自己具此權限的其他頻道。",
+                "允許成員中斷其他成員在這些頻道的連線。他們也能將人移至自己具此權限的其他頻道。",
             ),
         ),
         34 => (
-            these("Manage Threads", "Manage Threads and Posts"),
+            these("管理討論串", "管理討論串與貼文"),
             these(
-                "Allows members to rename, delete, close, and turn on slow mode for threads in this channel. They can also view private threads.",
-                "Allows members to rename, delete, close, and turn on slow mode for threads and posts in these channels. They can also view private threads.",
+                "允許成員重新命名、刪除、關閉此頻道中的討論串，並為其開啟慢速模式。他們也可以檢視私人討論串。",
+                "允許成員重新命名、刪除、關閉這些頻道中的討論串與貼文，並為其開啟慢速模式。他們也可以檢視私人討論串。",
             ),
         ),
         35 => (
-            "Create Public Threads",
+            "建立公開討論串",
             these(
-                "Allow members to create threads that everyone in this channel can view.",
-                "Allow members to create threads that everyone in these channels can view.",
+                "允許成員建立此頻道中所有人都能查看的討論串。",
+                "允許成員建立這些頻道中所有人都能查看的討論串。",
             ),
         ),
         36 => (
-            "Create Private Threads",
+            "建立私人討論串",
             these(
-                "Allow members to create invite-only threads in this channel.",
-                "Allow members to create invite-only threads in these channels.",
+                "允許成員在此頻道中建立僅限受邀者的討論串。",
+                "允許成員在這些頻道中建立僅限受邀者的討論串。",
             ),
         ),
         38 => (
             these(
-                "Send Messages in Threads",
-                "Send Messages in Threads and Posts",
+                "在討論串中傳送訊息",
+                "在討論串與貼文中傳送訊息",
             ),
             these(
-                "Allow members to send messages in threads under this channel.",
-                "Allow members to send messages in threads and posts under these channels.",
+                "允許成員在此頻道下的討論串中傳送訊息。",
+                "允許成員在這些頻道下的討論串與貼文中傳送訊息。",
             ),
         ),
         33 => (
-            "Manage Events",
+            "管理活動",
             these(
-                "Allows members to edit and cancel events in this channel.",
-                "Allows members to edit and cancel events in these channels.",
+                "允許成員編輯與取消此頻道中的活動。",
+                "允許成員編輯與取消這些頻道中的活動。",
             ),
         ),
         44 => (
-            "Create Events",
+            "建立活動",
             these(
-                "Allows members to create events in this channel.",
-                "Allows members to create events in these channels.",
+                "允許成員在此頻道中建立活動。",
+                "允許成員在這些頻道中建立活動。",
             ),
         ),
         48 => (
-            "Set Voice Channel Status",
-            "Allows members to create and edit voice channel status.",
+            "設定語音頻道狀態",
+            "允許成員建立與編輯語音頻道狀態。",
         ),
         _ => ("", ""),
     }
@@ -399,11 +399,11 @@ mod tests {
         }
         assert_eq!(
             channel_permission(10, ChannelKind::Text, true).1,
-            "Allows members to view this channel by default. Disabling this for @everyone will make this channel private."
+            "允許成員預設檢視此頻道。對 @everyone 停用此權限會使此頻道成為私人頻道。"
         );
         assert_eq!(
             channel_permission(4, ChannelKind::Category, false).0,
-            "Manage Channels"
+            "管理頻道"
         );
     }
 }

@@ -95,11 +95,11 @@ impl Application {
             return vec![];
         }
         if password.is_empty() {
-            self.state.username_error = Some("Enter your current password.".into());
+            self.state.username_error = Some("請輸入你目前的密碼。".into());
             return vec![];
         }
         if self.state.account_username.as_deref() == Some(username.as_str()) {
-            self.state.username_error = Some("That's already your username.".into());
+            self.state.username_error = Some("那已經是你的使用者名稱了。".into());
             return vec![];
         }
         self.state.username_saving = true;
@@ -290,9 +290,9 @@ impl Application {
                         title: room.name.clone(),
                         body: match caller {
                             Some(caller) if room.person.is_none() => {
-                                format!("{} is calling", caller.name)
+                                format!("{} 正在來電", caller.name)
                             }
-                            _ => "Incoming call".into(),
+                            _ => "來電".into(),
                         },
                         picture: room
                             .avatar
@@ -335,7 +335,7 @@ impl Application {
             // one, the service turned Yapfast away.
             Progress::Expired if *link == DiscordLink::Starting => {
                 *link = DiscordLink::Failed(
-                    "Discord's login service closed the connection. Try again.".into(),
+                    "Discord 登入服務已關閉連線。請再試一次。".into(),
                 );
             }
             Progress::Expired => {
@@ -386,7 +386,7 @@ impl Application {
                 .as_ref()
                 .is_some_and(|account| account.premium_type > 0)
             {
-                return Err("A custom emoji in a status needs Discord Nitro.");
+                return Err("狀態中使用自訂表情符號需要 Discord Nitro。");
             }
             return snapshot
                 .servers
@@ -408,10 +408,10 @@ impl Application {
                         chat::EMOJI_PICTURE_SIZE,
                     ),
                 })
-                .ok_or("None of your servers has that emoji.");
+                .ok_or("你的伺服器中沒有那個表情符號。");
         }
         let _ = name;
-        Err("Discord isn't linked on this device.")
+        Err("此裝置尚未連結 Discord。")
     }
 
     pub(super) fn change_relationship(
@@ -713,8 +713,8 @@ impl Application {
                 self.state.account_nameplate = account.nameplate.clone().map(Into::into);
             }
             self.state.account_status = Some(match &snapshot.status {
-                Status::Online => "Online".into(),
-                Status::Connecting => "Connecting to Discord...".into(),
+                Status::Online => "上線".into(),
+                Status::Connecting => "正在連線至 Discord…".into(),
                 Status::Offline(reason) | Status::Stopped { reason, .. } => reason.clone(),
             });
         }
@@ -1182,13 +1182,13 @@ fn validate_discord_username(username: &str) -> Result<(), &'static str> {
         .bytes()
         .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'.')
     {
-        return Err("Please only use numbers, letters, underscores _ , or periods.");
+        return Err("請僅使用數字、字母、底線 _ 或句點。");
     }
     if username.contains("..") {
-        return Err("Username cannot contain repeating dots.");
+        return Err("使用者名稱不能包含重複的句點。");
     }
     if username.len() < 2 || username.len() > 32 {
-        return Err("This must be 2\u{2013}32 characters.");
+        return Err("必須為 2\u{2013}32 個字元。");
     }
     Ok(())
 }

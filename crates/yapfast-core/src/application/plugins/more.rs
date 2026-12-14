@@ -343,7 +343,7 @@ fn share_source(
             .into_iter()
             .find(|device| id_is(&device.id) && named(&device.name, None))
             .map(|device| Source::Camera(device.id))
-            .ok_or_else(|| "no camera like that is here".to_owned());
+            .ok_or_else(|| "這裡沒有那樣的相機".to_owned());
     }
     if crate::stream_worker::portal_picks() {
         return Ok(Source::Screen);
@@ -363,9 +363,9 @@ fn share_source(
         .map(|listed| listed.source)
         .ok_or_else(|| {
             if window {
-                "no window like that is open: give its id or a name its title holds".to_owned()
+                "沒有開啟那樣的視窗：請提供其 ID，或其標題包含的名稱".to_owned()
             } else {
-                "no screen like that is here".to_owned()
+                "這裡沒有那樣的畫面".to_owned()
             }
         })
 }
@@ -414,7 +414,7 @@ impl Application {
 
 fn not_in_a_call() -> HostReturn {
     HostReturn::Error {
-        message: "this account isn't in a call".to_owned(),
+        message: "此帳號不在通話中".to_owned(),
     }
 }
 
@@ -571,7 +571,7 @@ impl Application {
                     return (
                         Vec::new(),
                         HostReturn::Error {
-                            message: format!("no call rings this account in {}", asked.room),
+                            message: format!("{} 中沒有通話會響鈴此帳號", asked.room),
                         },
                     );
                 }
@@ -631,13 +631,13 @@ impl Application {
                 let mut parts: Vec<Part> = Vec::new();
                 for id in &asked.parts {
                     let part = if crate::plugins::ui::protected_part(id) {
-                        Err(format!("no plugin can hide `{id}`"))
+                        Err(format!("沒有外掛可以隱藏 `{id}`"))
                     } else {
                         match Part::from_id(id) {
                             Some(part) if part.hideable() => Ok(part),
-                            Some(_) => Err(format!("`{id}` can't be hidden")),
+                            Some(_) => Err(format!("`{id}` 無法隱藏")),
                             None => Err(format!(
-                                "`{id}` isn't a part of the window; the parts are {}",
+                                "`{id}` 不是視窗的一部分；各部分為 {}",
                                 Part::ALL
                                     .iter()
                                     .filter(|part| part.hideable())
@@ -668,7 +668,7 @@ impl Application {
                             Vec::new(),
                             HostReturn::Error {
                                 message: format!(
-                                    "Yapfast's warnings use `{name}`, so no plugin can set it"
+                                    "Yapfast 的警告使用 `{name}`，因此沒有外掛可以設定它"
                                 ),
                             },
                         );
@@ -678,7 +678,7 @@ impl Application {
                             Vec::new(),
                             HostReturn::Error {
                                 message: format!(
-                                    "Yapfast has no colour named `{name}`; ui.colors lists them"
+                                    "Yapfast 沒有名為 `{name}` 的顏色；ui.colors 會列出它們"
                                 ),
                             },
                         );
@@ -688,7 +688,7 @@ impl Application {
                             Vec::new(),
                             HostReturn::Error {
                                 message: format!(
-                                    "`{value}` for `{name}` isn't #rgb, #rrggbb or #rrggbbaa"
+                                    "`{name}` 的 `{value}` 不是 #rgb、#rrggbb 或 #rrggbbaa"
                                 ),
                             },
                         );
@@ -778,7 +778,7 @@ impl Application {
                     return (
                         Vec::new(),
                         HostReturn::Error {
-                            message: format!("the rail has no folder `{}`", asked.folder),
+                            message: format!("側欄沒有資料夾 `{}`", asked.folder),
                         },
                     );
                 }
@@ -807,17 +807,17 @@ impl Application {
                     )
                 };
                 if voice.deafened {
-                    return refused("the soundboard doesn't play while you're deafened");
+                    return refused("你處於拒聽狀態時，音效板不會播放");
                 }
                 if voice
                     .participants
                     .iter()
                     .any(|person| person.local && (person.server_muted || person.speaking_blocked))
                 {
-                    return refused("the soundboard doesn't play while the server mutes you");
+                    return refused("伺服器將你靜音時，音效板不會播放");
                 }
                 let Some(groups) = voice.soundboard.as_deref() else {
-                    return refused("this call has no soundboard you may use");
+                    return refused("此通話沒有你可使用的音效板");
                 };
                 let offered = groups.iter().flat_map(|group| &group.sounds).find(|sound| {
                     sound.id == asked.sound
@@ -831,7 +831,7 @@ impl Application {
                         Vec::new(),
                         HostReturn::Error {
                             message: format!(
-                                "the soundboard doesn't offer sound {} in this call",
+                                "音效板在此通話中不提供音效 {}",
                                 asked.sound
                             ),
                         },
@@ -852,7 +852,7 @@ impl Application {
                     return (
                         Vec::new(),
                         HostReturn::Error {
-                            message: format!("`{}` isn't one of Yapfast's sounds", asked.sound),
+                            message: format!("`{}` 不是 Yapfast 的音效之一", asked.sound),
                         },
                     );
                 };
@@ -877,7 +877,7 @@ impl Application {
                     return (
                         Vec::new(),
                         HostReturn::Error {
-                            message: "no room shows in split view".to_owned(),
+                            message: "分割檢視中沒有顯示任何房間".to_owned(),
                         },
                     );
                 }
@@ -948,7 +948,7 @@ impl Application {
                     return (
                         Vec::new(),
                         HostReturn::Error {
-                            message: format!("no pane `{}`", asked.pane),
+                            message: format!("沒有窗格 `{}`", asked.pane),
                         },
                     );
                 };
@@ -962,7 +962,7 @@ impl Application {
                     return (
                         Vec::new(),
                         HostReturn::Error {
-                            message: format!("no plugin folds `{}`", asked.pane),
+                            message: format!("沒有外掛可以摺疊 `{}`", asked.pane),
                         },
                     );
                 }
@@ -977,7 +977,7 @@ impl Application {
             _ => (
                 Vec::new(),
                 HostReturn::Error {
-                    message: "this call is answered by Discord, later".to_owned(),
+                    message: "此通話稍後會由 Discord 回應".to_owned(),
                 },
             ),
         }

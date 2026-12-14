@@ -27,7 +27,7 @@ pub const STICKER_DESCRIPTION_LIMIT: usize = 100;
 /// Discord's API takes up to 200 characters of related emoji.
 const STICKER_TAGS_LIMIT: usize = 200;
 
-const NO_SLOTS: &str = "This server does not have any open emoji slots!";
+const NO_SLOTS: &str = "此伺服器沒有任何可用的表情符號欄位！";
 
 /// Something done on Emoji. Upload Emoji chooses a file, which
 /// [`Action::PickServerPicture`] reads.

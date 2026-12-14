@@ -66,13 +66,13 @@ impl PollDraft {
     /// What's too long to post, if anything.
     pub fn problem(&self) -> Option<&'static str> {
         if self.question.chars().count() > QUESTION_LIMIT {
-            Some("The question can be at most 300 characters.")
+            Some("問題最多 300 個字元。")
         } else if self
             .answers
             .iter()
             .any(|answer| answer.text.chars().count() > ANSWER_LIMIT)
         {
-            Some("Answers can be at most 55 characters.")
+            Some("答案最多 55 個字元。")
         } else {
             None
         }

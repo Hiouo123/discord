@@ -22,8 +22,8 @@ impl Application {
         let member = &member;
         let discord = room.network == Network::Discord;
         let role = match member.role {
-            Role::Admin => Some("Admin"),
-            Role::Moderator => Some("Moderator"),
+            Role::Admin => Some("管理員"),
+            Role::Moderator => Some("版主"),
             Role::Member => None,
         };
         let profile = Profile {
@@ -256,7 +256,7 @@ impl Application {
                 Ok(profile) => fill_profile(view, profile),
                 Err(_) if view.kept => {}
                 Err(_) => {
-                    view.note = Some("Discord didn't share the rest of this profile.".into());
+                    view.note = Some("Discord 未分享此個人檔案的其餘內容。".into());
                 }
             }
             view.kept = false;
@@ -701,7 +701,7 @@ impl Application {
             }
             Err(error) => {
                 links.remove(at);
-                self.state.notice = Some(format!("Couldn't open the button's link: {error}"));
+                self.state.notice = Some(format!("無法開啟按鈕的連結：{error}"));
                 vec![]
             }
         }

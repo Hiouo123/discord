@@ -147,13 +147,13 @@ impl Application {
         };
         let title = post.title.trim().to_owned();
         let problem = if title.is_empty() {
-            Some("A title is required")
+            Some("必須填寫標題")
         } else if !files.is_empty() && !can_attach {
-            Some("You don't have permission to attach files here.")
+            Some("你沒有在此附加檔案的權限。")
         } else if post.body.trim().is_empty() && files.is_empty() {
-            Some("A message is required")
+            Some("必須填寫訊息")
         } else if require_tag && post.tags.is_empty() {
-            Some("A tag is required to create a post in this channel")
+            Some("在此頻道建立貼文必須加上標籤")
         } else {
             None
         };

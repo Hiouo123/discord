@@ -149,21 +149,21 @@ impl PageState {
         let registry = self
             .registry
             .as_ref()
-            .ok_or("the marketplace was closed before it was read")?;
+            .ok_or("市集在讀取前已關閉")?;
         let selection = match ask {
             Ask::Bulk { .. } => {
-                let run = self.bulk.as_ref().ok_or("the selection was closed")?;
+                let run = self.bulk.as_ref().ok_or("選擇已關閉")?;
                 Some(&run.reviewed)
             }
             Ask::Bring { .. } => Some(&self.bring.reviewed),
             _ => None,
         };
         if selection.is_some_and(|seen| !seen.ptr_eq(&Arc::downgrade(registry))) {
-            return Err("the marketplace changed, review the selection again".into());
+            return Err("市集已變更，請再次檢視選擇".into());
         }
         let entry = registry
             .entry(ask.id())
-            .ok_or("the marketplace doesn't list it")?;
+            .ok_or("市集未列出它")?;
         Ok((registry, entry))
     }
 
@@ -182,7 +182,7 @@ impl PageState {
             || network.any(|host| !entry.network.contains(host))
         {
             return Err(format!(
-                "{} asks for more than the marketplace lists for it, so it was skipped",
+                "{} 要求的權限比市集列出的更多，因此已略過它",
                 entry.name
             ));
         }
@@ -190,7 +190,7 @@ impl PageState {
             && !self.bring.powerful
             && page::has_powerful(capabilities)
         {
-            return Err("it asks for a powerful permission, and the box saying you understand wasn't ticked".into());
+            return Err("它要求強大的權限，而表示你已了解的核取方塊未勾選".into());
         }
         Ok(())
     }
@@ -202,10 +202,10 @@ impl PageState {
     ) -> Result<(page::Review, Permissions), String> {
         let id = ask.id();
         if fetched.id.as_str() != id {
-            return Err(format!("Expected {id}, received {}", fetched.id));
+            return Err(format!("預期 {id}，收到 {}", fetched.id));
         }
         let (mut review, permissions) = fetched.review_and_permissions();
-        let permissions = permissions.ok_or("the plugin manifest could not be read")?;
+        let permissions = permissions.ok_or("無法讀取外掛資訊清單")?;
         // A URL install updates from its own source, even if a listing shares its id.
         if matches!(ask, Ask::Update { listed: false, .. }) {
             return Ok((review, permissions));
@@ -560,7 +560,7 @@ impl Application {
                 if !matches {
                     self.plugins_bring_failed(
                         item,
-                        "The installed copy differs from the marketplace listing. Review it separately before turning it on.".into(),
+                        "已安裝的副本與市集清單不同。啟用前請另外檢視它。".into(),
                     );
                 } else if let Err(why) = self.plugin_page.check_selection(
                     &ask,
@@ -580,7 +580,7 @@ impl Application {
                 continue;
             }
             if self.state.plugins.is_none() {
-                let why = self.plugins_unavailable("it can't be installed");
+                let why = self.plugins_unavailable("無法安裝它");
                 self.plugins_bring_failed(item, why);
                 continue;
             }
@@ -630,7 +630,7 @@ impl Application {
                 .state
                 .plugins
                 .as_mut()
-                .ok_or_else(|| "the plugin system isn't running".to_owned())?;
+                .ok_or_else(|| "外掛系統未執行".to_owned())?;
             plugins
                 .install(&fetched.into_package())
                 .map_err(|error| format!("{error:#}"))
@@ -648,7 +648,7 @@ impl Application {
     /// number past a setting's range is brought to its nearest end.
     fn plugins_bring_finish(&mut self, item: page::BringItem, already: bool) -> Vec<AppEffect> {
         let Ok(id) = PluginId::parse(&item.id) else {
-            self.plugins_bring_failed(item, "its id isn't a plugin id".into());
+            self.plugins_bring_failed(item, "它的 ID 不是外掛 ID".into());
             return Vec::new();
         };
         let (applied, refused) = match self.state.plugins.as_mut() {
@@ -689,7 +689,7 @@ impl Application {
         let chosen = change(plugins.limits());
         if let Err(error) = plugins.set_limits(chosen) {
             self.state.notice = Some(format!(
-                "These limits apply now, but couldn't be saved: {error:#}"
+                "這些限制現在已生效，但無法儲存：{error:#}"
             ));
         }
         vec![AppEffect::Plugin(crate::application::plugins::Effect::Page)]
@@ -721,19 +721,19 @@ impl Application {
                 if let Some(plugins) = self.state.plugins.as_mut()
                     && let Err(error) = plugins.revoke_powerful(&id, capability)
                 {
-                    self.state.notice = Some(format!("Couldn't take {name} back: {error:#}"));
+                    self.state.notice = Some(format!("無法收回 {name}：{error:#}"));
                 }
                 return vec![AppEffect::Plugin(crate::application::plugins::Effect::Page)];
             }
         };
         let (Ok(id), Ok(pattern)) = (PluginId::parse(plugin), HostPattern::parse(host)) else {
-            self.state.notice = Some(format!("Couldn't take {host} back from {plugin}"));
+            self.state.notice = Some(format!("無法從 {plugin} 收回 {host}"));
             return Vec::new();
         };
         if let Some(plugins) = self.state.plugins.as_ref()
             && let Err(error) = plugins.revoke_host(&id, &pattern)
         {
-            self.state.notice = Some(format!("Couldn't take {host} back: {error:#}"));
+            self.state.notice = Some(format!("無法收回 {host}：{error:#}"));
             return Vec::new();
         }
         // A question about the host that was just taken back has its answer:
@@ -807,7 +807,7 @@ impl Application {
                 self.plugin_page.find = Find::Failed {
                     url,
                     error: FetchError::Unavailable(
-                        self.plugins_unavailable("no repository can be read"),
+                        self.plugins_unavailable("無法讀取任何儲存庫"),
                     ),
                 };
                 return;
@@ -828,7 +828,7 @@ impl Application {
             return;
         }
         if self.state.plugins.is_none() {
-            let why = self.plugins_unavailable("no repository can be read");
+            let why = self.plugins_unavailable("無法讀取任何儲存庫");
             self.plugin_page.progress.insert(id, Progress::Failed(why));
             return;
         }
@@ -1015,7 +1015,7 @@ impl Application {
             .iter()
             .any(|installed| installed.id == id);
         let Some(plugins) = self.state.plugins.as_mut() else {
-            let why = self.plugins_unavailable("it can't be installed");
+            let why = self.plugins_unavailable("無法安裝它");
             self.plugin_page
                 .progress
                 .insert(id.to_owned(), Progress::Failed(why.clone()));
@@ -1108,8 +1108,7 @@ impl Application {
             return;
         }
         self.state.notice = Some(format!(
-            "{name} asks for more than it had, so Update all stopped there. {} more can be \
-             updated from their rows.",
+            "{name} 要求的權限比之前更多，因此「全部更新」停在那裡。還有 {} 個可從其列更新。",
             left.len()
         ));
     }
@@ -1149,8 +1148,7 @@ impl Application {
             // update goes by that, as it would have without the second read.
             Err(error) if refreshed && self.plugin_page.registry.is_some() => {
                 self.state.notice = Some(format!(
-                    "The marketplace couldn't be read again ({error}), so this is the copy \
-                     read earlier."
+                    "無法再次讀取市集（{error}），因此這是先前讀取的副本。"
                 ));
             }
             Err(error) => {
@@ -1249,7 +1247,7 @@ impl Application {
             }
             None => {
                 self.plugin_page.catalog =
-                    Catalog::Failed(self.plugins_unavailable("there's no marketplace to browse"));
+                    Catalog::Failed(self.plugins_unavailable("沒有可瀏覽的市集"));
             }
         }
         vec![AppEffect::Plugin(crate::application::plugins::Effect::Page)]
@@ -1324,7 +1322,7 @@ impl Application {
             .cloned()
         else {
             self.state.notice = Some(format!(
-                "The marketplace doesn't list {plugin}. Reload the page to read it again."
+                "市集未列出 {plugin}。重新載入頁面以再次讀取。"
             ));
             return Vec::new();
         };
@@ -1366,8 +1364,7 @@ impl Application {
                 };
                 if installed.source.is_empty() {
                     self.state.notice = Some(format!(
-                        "{} comes from a folder, and reloads when its files change, so there is \
-                         nothing to update from.",
+                        "{} 來自資料夾，檔案變更時會重新載入，因此沒有可更新的來源。",
                         installed.name
                     ));
                     return Vec::new();
@@ -1432,9 +1429,9 @@ impl Application {
     /// choice, so it says so rather than blaming a system that didn't fail.
     fn plugins_unavailable(&self, then: &str) -> String {
         if crate::plugins::safe_mode() {
-            format!("Plugins are off in this run (--no-plugins), so {then}.")
+            format!("本次執行已關閉外掛（--no-plugins），因此{then}。")
         } else {
-            format!("The plugin system isn't running, so {then}.")
+            format!("外掛系統未執行，因此{then}。")
         }
     }
 
@@ -1457,7 +1454,7 @@ impl Application {
         }
         let why = match self.plugin_page.progress.get(&id) {
             Some(Progress::Failed(why)) => why.clone(),
-            _ => "it couldn't be written".to_owned(),
+            _ => "無法寫入它".to_owned(),
         };
         self.plugin_page.find = Find::Failed {
             url: source,
@@ -1500,9 +1497,9 @@ impl Application {
                 .and_then(|registry| registry.entry(id));
             let name = entry.map_or_else(|| id.clone(), |entry| entry.name.clone());
             let state = if installed.contains(id) {
-                BulkState::Skipped("already installed".into())
+                BulkState::Skipped("已安裝".into())
             } else if entry.is_none() {
-                BulkState::Failed("the marketplace doesn't list it any more".into())
+                BulkState::Failed("市集不再列出它".into())
             } else {
                 run.queue.push_back(id.clone());
                 BulkState::Waiting
@@ -1543,7 +1540,7 @@ impl Application {
                 .map(marketplace::Entry::url);
             let Some(url) = url else {
                 if let Some(run) = self.plugin_page.bulk.as_mut() {
-                    run.state(&id, BulkState::Failed("the marketplace was closed".into()));
+                    run.state(&id, BulkState::Failed("市集已關閉".into()));
                 }
                 continue;
             };
@@ -1568,7 +1565,7 @@ impl Application {
         };
         for row in &mut run.rows {
             if row.state == BulkState::Waiting {
-                row.state = BulkState::Skipped("stopped before it started".into());
+                row.state = BulkState::Skipped("在開始前已停止".into());
             }
         }
         run.queue.clear();
@@ -1592,14 +1589,14 @@ impl Application {
         };
         let name = fetched.review().name;
         let Some(plugins) = self.state.plugins.as_mut() else {
-            self.state.notice = Some(self.plugins_unavailable("nothing can be installed"));
+            self.state.notice = Some(self.plugins_unavailable("沒有可安裝的項目"));
             return Vec::new();
         };
         match plugins.install(&fetched.into_package()) {
             // The row it becomes offers the switch, so nothing has to say so.
             Ok(()) => vec![AppEffect::Plugin(crate::application::plugins::Effect::Page)],
             Err(error) => {
-                self.state.notice = Some(format!("Couldn't install {name}: {error:#}"));
+                self.state.notice = Some(format!("無法安裝 {name}：{error:#}"));
                 Vec::new()
             }
         }
@@ -1609,19 +1606,19 @@ impl Application {
     /// reloads it: the development loop.
     fn plugins_load_folder(&mut self, folder: &std::path::Path) -> Vec<AppEffect> {
         let Some(plugins) = self.state.plugins.as_mut() else {
-            self.state.notice = Some(self.plugins_unavailable("no folder can be loaded"));
+            self.state.notice = Some(self.plugins_unavailable("無法載入任何資料夾"));
             return Vec::new();
         };
         match plugins.load_folder(folder) {
             Ok(plugin) => {
                 self.state.notice = Some(format!(
-                    "{plugin} is loaded from {} and reloads when it changes.",
+                    "{plugin} 從 {} 載入，變更時會重新載入。",
                     folder.display()
                 ));
                 vec![AppEffect::Plugin(crate::application::plugins::Effect::Page)]
             }
             Err(error) => {
-                self.state.notice = Some(format!("Couldn't load {}: {error:#}", folder.display()));
+                self.state.notice = Some(format!("無法載入 {}：{error:#}", folder.display()));
                 Vec::new()
             }
         }
@@ -1632,7 +1629,7 @@ impl Application {
         let parsed = match PluginId::parse(plugin) {
             Ok(id) => id,
             Err(error) => {
-                self.state.notice = Some(format!("Couldn't remove {plugin}: {error}"));
+                self.state.notice = Some(format!("無法移除 {plugin}：{error}"));
                 return Vec::new();
             }
         };
@@ -1642,7 +1639,7 @@ impl Application {
         match plugins.uninstall(&parsed, delete_data) {
             Ok(()) => vec![AppEffect::Plugin(crate::application::plugins::Effect::Page)],
             Err(error) => {
-                self.state.notice = Some(format!("Couldn't remove {plugin}: {error}"));
+                self.state.notice = Some(format!("無法移除 {plugin}：{error}"));
                 Vec::new()
             }
         }
@@ -1656,14 +1653,14 @@ impl Application {
         let parsed = match PluginId::parse(plugin) {
             Ok(id) => id,
             Err(error) => {
-                self.state.notice = Some(format!("Couldn't roll {plugin} back: {error}"));
+                self.state.notice = Some(format!("無法復原 {plugin}：{error}"));
                 return Vec::new();
             }
         };
         match plugins.roll_back(&parsed) {
             Ok(()) => vec![AppEffect::Plugin(crate::application::plugins::Effect::Page)],
             Err(error) => {
-                self.state.notice = Some(format!("Couldn't roll {plugin} back: {error}"));
+                self.state.notice = Some(format!("無法復原 {plugin}：{error}"));
                 Vec::new()
             }
         }
@@ -2522,7 +2519,7 @@ mod tests {
         assert_eq!(bulk.counts(), (0, 1, 1));
         assert_eq!(
             bulk.rows[0].state,
-            BulkState::Skipped("already installed".into())
+            BulkState::Skipped("已安裝".into())
         );
         assert!(bulk.finished(), "nothing was left to fetch");
     }

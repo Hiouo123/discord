@@ -218,12 +218,11 @@ impl Application {
         let friends =
             self.state.navigation == Navigation::DirectMessages && self.state.dm_screen.is_some();
         if self.state.selected.is_none() && !friends {
-            return Err("nothing is open to show it beside".to_owned());
+            return Err("沒有開啟的項目可在旁顯示它".to_owned());
         }
         if !self.state.can_show_beside(&room) {
             return Err(format!(
-                "{room} can't show beside the open room: it's the open one, or not a Discord \
-                 channel, thread or DM with messages to show"
+                "{room} 無法在開啟的房間旁顯示：它就是開啟的那個，或不是有訊息可顯示的 Discord 頻道、討論串或私訊"
             ));
         }
         let mut effects = self.close_aside();
@@ -246,7 +245,7 @@ impl Application {
             self.state.aside.as_ref().map(|aside| aside.room.clone()),
             self.state.selected.clone(),
         ) else {
-            return Err("nothing shows beside the open room".to_owned());
+            return Err("開啟的房間旁沒有顯示任何項目".to_owned());
         };
         let can = self.state.rooms.iter().any(|room| {
             room.id == main
@@ -258,7 +257,7 @@ impl Application {
         });
         if !can {
             return Err(format!(
-                "{main} can't show beside: it isn't a Discord text room"
+                "{main} 無法在旁顯示：它不是 Discord 文字房間"
             ));
         }
         let mut effects = self.close_aside();

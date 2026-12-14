@@ -15,10 +15,10 @@ pub const MEMBER_PAGE_SIZES: [usize; 4] = [12, 25, 50, 100];
 /// Discord's orders, after its own: by when members joined the server,
 /// newest or oldest first, then by when they joined Discord.
 pub const MEMBER_SORTS: [&str; 4] = [
-    "Member Since (Newest first)",
-    "Member Since (Oldest first)",
-    "Joined Discord (Newest first)",
-    "Joined Discord (Oldest first)",
+    "成為成員時間（最新優先）",
+    "成為成員時間（最舊優先）",
+    "加入 Discord 時間（最新優先）",
+    "加入 Discord 時間（最舊優先）",
 ];
 
 /// Something done on Members.

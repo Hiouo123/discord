@@ -318,7 +318,7 @@ impl Application {
             .unwrap_or_default();
         let body = self.outgoing_body(&edit.room, &edit.text, kept);
         if body.len() > chat::MAX_MESSAGE_BYTES {
-            self.state.notice = Some("Keep messages under 16 KB.".into());
+            self.state.notice = Some("訊息請保持在 16 KB 以下。".into());
             return vec![];
         }
         if self.state.preview {
@@ -538,7 +538,7 @@ impl Application {
         let text = silent_text.map_or(draft.as_str(), str::trim_start);
         let body = self.outgoing_body(&id, text, Vec::new());
         if body.len() > chat::MAX_MESSAGE_BYTES {
-            self.state.notice = Some("Keep messages under 16 KB.".into());
+            self.state.notice = Some("訊息請保持在 16 KB 以下。".into());
             return vec![];
         }
         if self.state.preview {
@@ -547,11 +547,11 @@ impl Application {
             messages.push(Arc::new(ChatMessage {
                 id: item.clone(),
                 item,
-                author: "You".into(),
-                sender: "You".into(),
+                author: "你".into(),
+                sender: "你".into(),
                 formatted: has_markdown(&body),
                 body,
-                time: "Local preview".into(),
+                time: "本機預覽".into(),
                 own: true,
                 reply: match compose {
                     Some(Compose::Reply {
@@ -596,7 +596,7 @@ impl Application {
                 .iter()
                 .any(|room| room.id == id && room.can_attach)
         {
-            self.state.notice = Some("You don't have permission to attach files here.".into());
+            self.state.notice = Some("你沒有在此附加檔案的權限。".into());
             return vec![];
         }
         self.state.sending = Some(id.clone());
@@ -730,7 +730,7 @@ pub(super) fn has_markdown(body: &str) -> bool {
 
 /// Why a message can't take another file.
 pub(super) fn too_many_files() -> String {
-    format!("A message carries up to {} files.", chat::MAX_FILES)
+    format!("一則訊息最多可附帶 {} 個檔案。", chat::MAX_FILES)
 }
 
 /// Adds files to a message's, up to as many and as large as it takes:

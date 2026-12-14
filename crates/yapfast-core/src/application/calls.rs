@@ -336,7 +336,7 @@ impl Application {
                         name: room.name.clone(),
                         participants: vec![voice::Participant {
                             id: "preview-you".into(),
-                            user: "You".into(),
+                            user: "你".into(),
                             person: "preview-you".into(),
                             local: true,
                             muted: true,

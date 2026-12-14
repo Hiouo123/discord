@@ -23,7 +23,7 @@ fn interaction_nonce() -> String {
 
 /// What a message says under its controls when its bot didn't answer in
 /// time, as Discord's client.
-const NO_ANSWER: &str = "The application did not respond";
+const NO_ANSWER: &str = "應用程式沒有回應";
 
 /// The interactions sent and not yet answered, oldest first, by nonce.
 #[derive(Default)]
@@ -297,7 +297,7 @@ impl InteractionModal {
             parsed.push(ModalField {
                 label: outer_label
                     .or_else(|| inner["label"].as_str())
-                    .unwrap_or("Answer")
+                    .unwrap_or("答案")
                     .to_owned(),
                 description: row["description"].as_str().unwrap_or_default().to_owned(),
                 custom_id: custom_id.to_owned(),
@@ -575,7 +575,7 @@ impl Application {
                     .map(|role| SelectChoice {
                         label: format!("@{}", role.name),
                         value: role.id,
-                        description: "Role".into(),
+                        description: "身分組".into(),
                         selected: false,
                         ..Default::default()
                     }),
@@ -606,7 +606,7 @@ impl Application {
                             Some(SelectChoice {
                                 value: category.id.strip_prefix(&prefix)?.to_owned(),
                                 label: category.name,
-                                description: "Category".into(),
+                                description: "類別".into(),
                                 selected: false,
                                 ..Default::default()
                             })
@@ -758,7 +758,7 @@ impl Application {
             .map(|choice| choice.value.clone())
             .collect();
         if values.len() < menu.min || values.len() > menu.max {
-            self.state.notice = Some("Choose the required number of options.".into());
+            self.state.notice = Some("請選擇所需的選項數量。".into());
             return vec![];
         }
         let menu = self.state.select_menu.take().unwrap();
@@ -920,7 +920,7 @@ impl Application {
             self.command_answered(nonce, None, false);
         }
         let Some(mut modal) = InteractionModal::parse(raw) else {
-            self.state.notice = Some("Yapfast couldn't show this app's form.".into());
+            self.state.notice = Some("Yapfast 無法顯示此應用程式的表單。".into());
             return;
         };
         if modal.guild_id.is_none() {
@@ -1054,7 +1054,7 @@ impl Application {
             .min(MOST_FILES.saturating_sub(carried));
         if files.len() > room {
             let notice = format!(
-                "{} takes up to {} files.",
+                "{} 最多可接受 {} 個檔案。",
                 field.label,
                 field.max_values.min(MOST_FILES)
             );
@@ -1084,7 +1084,7 @@ impl Application {
             return vec![];
         }
         if !modal.valid() {
-            modal.error = Some("Complete the required fields before submitting.".into());
+            modal.error = Some("提交前請填寫必填欄位。".into());
             return vec![];
         }
         let nonce = self.state.interactions.nonce();
@@ -1323,7 +1323,7 @@ mod tests {
         assert!(app.state.interaction_modal.is_none());
         assert_eq!(
             app.state.notice.as_deref(),
-            Some("Yapfast couldn't show this app's form.")
+            Some("Yapfast 無法顯示此應用程式的表單。")
         );
         assert!(app.state.interactions.pending.is_empty());
     }
@@ -1893,7 +1893,7 @@ mod tests {
         });
         assert_eq!(
             app.state.notice.as_deref(),
-            Some("Screenshots takes up to 2 files.")
+            Some("Screenshots 最多可接受 2 個檔案。")
         );
         app.dispatch(Action::RemoveModalFile { index: 4, file: 0 });
         app.dispatch(Action::AddModalFiles {

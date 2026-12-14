@@ -114,17 +114,17 @@ impl ChannelSettingsScreen {
         let (_, draft) = self.overview.as_ref()?;
         let name = channel_name(&draft.name, self.kind);
         if name.is_empty() {
-            return Some("Give it a name.".into());
+            return Some("請為它命名。".into());
         }
         if name.chars().count() > places::CHANNEL_NAME_LIMIT {
             return Some(format!(
-                "Names can be up to {} characters.",
+                "名稱最多 {} 個字元。",
                 places::CHANNEL_NAME_LIMIT
             ));
         }
         if draft.topic.chars().count() > places::CHANNEL_TOPIC_LIMIT {
             return Some(format!(
-                "Topics can be up to {} characters.",
+                "主題最多 {} 個字元。",
                 places::CHANNEL_TOPIC_LIMIT
             ));
         }

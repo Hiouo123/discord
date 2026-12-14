@@ -361,8 +361,8 @@ impl OpenAsk {
     pub fn dialog_title(&self) -> String {
         let size = size_text(self.max_bytes);
         match &self.title {
-            Some(title) => format!("{}: {title} (up to {size})", self.plugin_name),
-            None => format!("Choose a file for {} (up to {size})", self.plugin_name),
+            Some(title) => format!("{}：{title}（最多 {size}）", self.plugin_name),
+            None => format!("為 {} 選擇檔案（最多 {size}）", self.plugin_name),
         }
     }
 }
@@ -382,7 +382,7 @@ pub struct OpenedFile {
 /// A size in plain words: `64 MB`, `512 KB`, `900 bytes`.
 pub fn size_text(bytes: u64) -> String {
     match bytes {
-        0..1024 => format!("{bytes} bytes"),
+        0..1024 => format!("{bytes} 位元組"),
         1024..1_048_576 => format!("{} KB", bytes / 1024),
         _ => {
             let mb = bytes as f64 / 1_048_576.0;
@@ -409,11 +409,11 @@ pub fn hold_opened(
         .map(|name| name.to_string_lossy().into_owned())
         .unwrap_or_else(|| "file".to_owned());
     let size = std::fs::metadata(picked)
-        .map_err(|error| format!("{name} couldn't be read: {error}"))?
+        .map_err(|error| format!("無法讀取 {name}：{error}"))?
         .len();
     if size > max_bytes {
         return Err(format!(
-            "{name} is {}, and a plugin can open files up to {}",
+            "{name} 為 {}，而外掛可開啟最多 {} 的檔案",
             size_text(size),
             size_text(max_bytes)
         ));
@@ -422,7 +422,7 @@ pub fn hold_opened(
         std::fs::create_dir_all(folder).map_err(|error| error.to_string())?;
     }
     let mut source =
-        std::fs::File::open(picked).map_err(|error| format!("{name} couldn't be read: {error}"))?;
+        std::fs::File::open(picked).map_err(|error| format!("無法讀取 {name}：{error}"))?;
     let mut head = [0u8; 16];
     let read = source.read(&mut head).map_err(|error| error.to_string())?;
     let mut copy = std::fs::File::create(hold).map_err(|error| error.to_string())?;
@@ -433,7 +433,7 @@ pub fn hold_opened(
         + read as u64;
     if copied > max_bytes {
         let _ = std::fs::remove_file(hold);
-        return Err(format!("{name} grew past the size a plugin can open"));
+        return Err(format!("{name} 已超過外掛可開啟的大小"));
     }
     Ok(OpenedFile {
         kind: yapfast_plugin_api::call::FileOpened::type_of(&name, &head[..read]).to_owned(),
@@ -529,7 +529,7 @@ impl Application {
                     "could not read the plugin store; starting without plugins"
                 );
                 // The page says what can't be done, and this says why.
-                self.state.notice = Some(format!("The plugin system couldn't start: {error:#}"));
+                self.state.notice = Some(format!("外掛系統無法啟動：{error:#}"));
                 return vec![];
             }
         };
@@ -666,13 +666,13 @@ impl Application {
             Action::SignInLink { plugin, query } => {
                 let result = match (PluginId::parse(&plugin), self.state.plugins.as_ref()) {
                     (Ok(id), Some(plugins)) => plugins.sign_in_link(&id, &query),
-                    (Err(_), _) => Err(anyhow::anyhow!("that sign-in link names no plugin")),
-                    (_, None) => Err(anyhow::anyhow!("plugins are off")),
+                    (Err(_), _) => Err(anyhow::anyhow!("該登入連結未指定任何外掛")),
+                    (_, None) => Err(anyhow::anyhow!("外掛已關閉")),
                 };
                 match result {
                     Ok(()) => self.state.plugin_sign_in = None,
                     Err(error) => {
-                        self.state.notice = Some(format!("A sign-in link was ignored: {error:#}"));
+                        self.state.notice = Some(format!("已忽略登入連結：{error:#}"));
                     }
                 }
                 vec![AppEffect::Plugin(Effect::Page)]
@@ -691,7 +691,7 @@ impl Application {
                 if let Some(plugins) = self.state.plugins.as_mut()
                     && let Err(error) = plugins.answer_powerful(&plugin, capability, allow, folder)
                 {
-                    self.state.notice = Some(format!("Couldn't keep that answer: {error:#}"));
+                    self.state.notice = Some(format!("無法保留該回應：{error:#}"));
                 }
                 vec![AppEffect::Plugin(Effect::Page)]
             }
@@ -699,7 +699,7 @@ impl Application {
                 if let Some(plugins) = self.state.plugins.as_mut()
                     && let Err(error) = plugins.set_powerful_enabled(enabled)
                 {
-                    self.state.notice = Some(format!("Couldn't change that: {error:#}"));
+                    self.state.notice = Some(format!("無法變更該項目：{error:#}"));
                 }
                 vec![AppEffect::Plugin(Effect::Page)]
             }
@@ -710,7 +710,7 @@ impl Application {
                         yapfast_plugin_api::capability::Capability::MessagesSendAgent,
                     )
                 {
-                    self.state.notice = Some(format!("Couldn't stop it: {error:#}"));
+                    self.state.notice = Some(format!("無法停止它：{error:#}"));
                 }
                 if self
                     .state
@@ -899,8 +899,7 @@ impl Application {
                     call,
                     HostReturn::Denied {
                         reason: format!(
-                            "{plugin} already has a save dialog open: one at a time, and the \
-                             person answers it first"
+                            "{plugin} 已有開啟的儲存對話框：一次一個，請先由使用者回應它"
                         ),
                     },
                 );
@@ -941,8 +940,7 @@ impl Application {
                 call,
                 HostReturn::Denied {
                     reason: format!(
-                        "{plugin} already has a file dialog open: one at a time, and the \
-                         person answers it first"
+                        "{plugin} 已有開啟的檔案對話框：一次一個，請先由使用者回應它"
                     ),
                 },
             );
@@ -983,7 +981,7 @@ impl Application {
             Ok(true) => {}
             Err(error) => {
                 self.state.notice = Some(format!(
-                    "Where {plugin} runs changed, and couldn't be written down, so it lasts until Yapfast closes: {error:#}"
+                    "{plugin} 的執行位置已變更，但無法記錄下來，因此僅持續到 Yapfast 關閉為止：{error:#}"
                 ));
             }
         }
@@ -1159,8 +1157,8 @@ impl Application {
         };
         if let Err(error) = result {
             self.state.notice = Some(format!(
-                "Couldn't {} {plugin}: {error}",
-                if enabled { "enable" } else { "disable" }
+                "無法{} {plugin}：{error}",
+                if enabled { "啟用" } else { "停用" }
             ));
             return vec![];
         }
@@ -1194,7 +1192,7 @@ impl Application {
         });
         if let (Some(folder), Some(plugins)) = (folder, self.state.plugins.as_mut()) {
             if let Err(error) = plugins.load_folder(&folder) {
-                self.state.notice = Some(format!("Couldn't reload {plugin}: {error:#}"));
+                self.state.notice = Some(format!("無法重新載入 {plugin}：{error:#}"));
             }
             return vec![AppEffect::Plugin(Effect::Page)];
         }
@@ -1219,7 +1217,7 @@ impl Application {
         let pattern = match yapfast_plugin_api::capability::HostPattern::parse(host) {
             Ok(pattern) => pattern,
             Err(error) => {
-                self.state.notice = Some(format!("Couldn't answer about {host}: {error}"));
+                self.state.notice = Some(format!("無法回應關於 {host} 的問題：{error}"));
                 return self.close_consent();
             }
         };
@@ -1231,7 +1229,7 @@ impl Application {
         if let Some(plugins) = self.state.plugins.as_ref()
             && let Err(error) = plugins.answer_consent(plugin, &pattern, allow, lasts)
         {
-            self.state.notice = Some(format!("Couldn't answer about {host}: {error:#}"));
+            self.state.notice = Some(format!("無法回應關於 {host} 的問題：{error:#}"));
         }
         self.close_consent()
     }
@@ -1662,7 +1660,7 @@ fn with_brought_picture<T>(
         }
     ));
     std::fs::write(&path, image)
-        .map_err(|error| format!("could not read that picture: {error}"))?;
+        .map_err(|error| format!("無法讀取該圖片：{error}"))?;
     let read = read(&path);
     let _ = std::fs::remove_file(&path);
     read
@@ -1679,7 +1677,7 @@ fn answered(outcome: Result<Vec<AppEffect>, String>) -> (Vec<AppEffect>, HostRet
 /// The answer to a plugin that named something this account can't see.
 fn not_listed(place: &str) -> HostReturn {
     HostReturn::Error {
-        message: format!("{place} isn't a conversation or server this account can see"),
+        message: format!("{place} 不是此帳號可查看的對話或伺服器"),
     }
 }
 

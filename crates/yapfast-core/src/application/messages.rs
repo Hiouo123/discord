@@ -322,7 +322,7 @@ impl Application {
         }
         if self.state.preview {
             self.update_sample(&room, &item, |message| {
-                message.body = "Message deleted".into();
+                message.body = "訊息已刪除".into();
                 message.deleted = true;
                 message.reactions.clear();
                 message.can_reply = false;
@@ -650,7 +650,7 @@ impl Application {
         forwarding.note = note;
         forwarding.error = None;
         if self.state.preview {
-            self.state.notice = Some("Message forwarded.".into());
+            self.state.notice = Some("訊息已轉寄。".into());
         } else {
             self.forwards.push(ForwardSent {
                 request,
@@ -682,9 +682,9 @@ impl Application {
             Arc::new(ChatMessage {
                 id: item.clone(),
                 item,
-                author: "You".into(),
-                sender: "You".into(),
-                time: "Local preview".into(),
+                author: "你".into(),
+                sender: "你".into(),
+                time: "本機預覽".into(),
                 own: true,
                 body,
                 formatted,
@@ -761,16 +761,16 @@ impl Application {
         let (unsent, unforwarded) = (places(&notes_unsent), places(&failed));
         if let Some((_, why)) = notes_unsent.first() {
             self.state.notice = Some(format!(
-                "Forwarded, but the message you added didn't go to {unsent}: {why}"
+                "已轉寄，但你新增的訊息未傳送至 {unsent}：{why}"
             ));
         } else if failed.is_empty() {
-            self.state.notice = Some("Message forwarded.".into());
+            self.state.notice = Some("訊息已轉寄。".into());
         }
         let Some((_, why)) = failed.first() else {
             return;
         };
         forwarding.error = Some(format!(
-            "The message couldn't be forwarded to {unforwarded}: {why}"
+            "訊息無法轉寄至 {unforwarded}：{why}"
         ));
         forwarding.chosen = failed.into_iter().map(|(id, _)| id).collect();
         // They list first, as Discord's dialog opens again with them chosen.
@@ -1037,7 +1037,7 @@ impl Application {
             }
         } else if !seeking.unread {
             self.state.notice =
-                Some("Yapfast couldn't find that message. It may have been deleted.".into());
+                Some("Yapfast 找不到該訊息。它可能已被刪除。".into());
         }
         vec![]
     }

@@ -28,131 +28,131 @@ const DISCORD_EPOCH: u64 = 1_420_070_400_000;
 /// Discord's "Filter by Action", in its order: each action's number and
 /// name.
 pub const AUDIT_ACTIONS: [(u16, &str); 68] = [
-    (1, "Update Server"),
-    (10, "Create Channel"),
-    (11, "Update Channel"),
-    (12, "Delete Channel"),
-    (13, "Create Channel Permissions"),
-    (14, "Update Channel Permissions"),
-    (15, "Delete Channel Permissions"),
-    (16, "Move Channel"),
-    (20, "Kick Member"),
-    (21, "Prune Members"),
-    (22, "Ban Member"),
-    (23, "Unban Member"),
-    (24, "Update Member"),
-    (25, "Update Member Roles"),
-    (26, "Move Member"),
-    (27, "Disconnect Member"),
-    (28, "Add Bot"),
-    (110, "Create Thread"),
-    (111, "Update Thread"),
-    (112, "Delete Thread"),
-    (30, "Create Role"),
-    (31, "Update Role"),
-    (32, "Delete Role"),
-    (33, "Move Role"),
-    (163, "Create Customization Question"),
-    (164, "Update Customization Question"),
-    (165, "Delete Customization Question"),
-    (166, "Create Onboarding"),
-    (167, "Update Onboarding"),
-    (190, "Create Server Guide"),
-    (191, "Update Server Guide"),
-    (40, "Create Invite"),
-    (41, "Update Invite"),
-    (42, "Delete Invite"),
-    (50, "Create Webhook"),
-    (51, "Update Webhook"),
-    (52, "Delete Webhook"),
-    (60, "Create Emoji"),
-    (61, "Update Emoji"),
-    (62, "Delete Emoji"),
-    (72, "Delete Messages"),
-    (73, "Bulk Delete Messages"),
-    (74, "Pin Message"),
-    (75, "Unpin Message"),
-    (80, "Create Integration"),
-    (81, "Update Integration"),
-    (82, "Delete Integration"),
-    (90, "Create Sticker"),
-    (91, "Update Sticker"),
-    (92, "Delete Sticker"),
-    (83, "Start Stage"),
-    (84, "Update Stage"),
-    (85, "End Stage"),
-    (100, "Create Event"),
-    (101, "Update Event"),
-    (102, "Cancel Event"),
-    (121, "Update Command Permissions"),
-    (143, "AutoMod Block Message"),
-    (140, "Create AutoMod Rule"),
-    (141, "Update AutoMod Rule"),
-    (142, "Cancel AutoMod Rule"),
-    (171, "Feature Item on Home"),
-    (172, "Remove Item from Home"),
-    (130, "Create Soundboard Sound"),
-    (131, "Update Soundboard Sound"),
-    (132, "Delete Soundboard Sound"),
-    (192, "Create Voice Channel Status"),
-    (193, "Delete Voice Channel Status"),
+    (1, "更新伺服器"),
+    (10, "建立頻道"),
+    (11, "更新頻道"),
+    (12, "刪除頻道"),
+    (13, "建立頻道權限"),
+    (14, "更新頻道權限"),
+    (15, "刪除頻道權限"),
+    (16, "移動頻道"),
+    (20, "踢出成員"),
+    (21, "清除成員"),
+    (22, "停權成員"),
+    (23, "解除停權成員"),
+    (24, "更新成員"),
+    (25, "更新成員身分組"),
+    (26, "移動成員"),
+    (27, "中斷成員連線"),
+    (28, "新增機器人"),
+    (110, "建立討論串"),
+    (111, "更新討論串"),
+    (112, "刪除討論串"),
+    (30, "建立身分組"),
+    (31, "更新身分組"),
+    (32, "刪除身分組"),
+    (33, "移動身分組"),
+    (163, "建立自訂問題"),
+    (164, "更新自訂問題"),
+    (165, "刪除自訂問題"),
+    (166, "建立新手引導"),
+    (167, "更新新手引導"),
+    (190, "建立伺服器指南"),
+    (191, "更新伺服器指南"),
+    (40, "建立邀請"),
+    (41, "更新邀請"),
+    (42, "刪除邀請"),
+    (50, "建立 Webhook"),
+    (51, "更新 Webhook"),
+    (52, "刪除 Webhook"),
+    (60, "建立表情符號"),
+    (61, "更新表情符號"),
+    (62, "刪除表情符號"),
+    (72, "刪除訊息"),
+    (73, "大量刪除訊息"),
+    (74, "釘選訊息"),
+    (75, "取消釘選訊息"),
+    (80, "建立整合"),
+    (81, "更新整合"),
+    (82, "刪除整合"),
+    (90, "建立貼圖"),
+    (91, "更新貼圖"),
+    (92, "刪除貼圖"),
+    (83, "開始舞台"),
+    (84, "更新舞台"),
+    (85, "結束舞台"),
+    (100, "建立活動"),
+    (101, "更新活動"),
+    (102, "取消活動"),
+    (121, "更新指令權限"),
+    (143, "AutoMod 封鎖訊息"),
+    (140, "建立 AutoMod 規則"),
+    (141, "更新 AutoMod 規則"),
+    (142, "取消 AutoMod 規則"),
+    (171, "在首頁精選項目"),
+    (172, "從首頁移除項目"),
+    (130, "建立音效板音效"),
+    (131, "更新音效板音效"),
+    (132, "刪除音效板音效"),
+    (192, "建立語音頻道狀態"),
+    (193, "刪除語音頻道狀態"),
 ];
 
 /// The permissions a change grants or denies, by bit, in the order and
 /// with the names Discord's log lists them.
 const PERMISSION_NAMES: [(u8, &str); 52] = [
-    (0, "Create Invite"),
-    (1, "Kick Members"),
-    (2, "Ban Members"),
-    (3, "Administrator"),
-    (4, "Manage Channels"),
-    (5, "Manage Server"),
-    (19, "View Server Insights"),
-    (41, "View Server Subscription Insights"),
-    (26, "Change Nickname"),
-    (27, "Manage Nicknames"),
-    (28, "Manage Roles"),
-    (29, "Manage Webhooks"),
-    (43, "Create Expressions"),
-    (30, "Manage Expressions"),
-    (7, "View Audit Log"),
-    (10, "View Channels"),
-    (11, "Send Messages"),
-    (12, "Send TTS Messages"),
-    (31, "Use Application Commands"),
-    (13, "Manage Messages"),
-    (14, "Embed Links"),
-    (15, "Attach Files"),
-    (16, "Read Message History"),
-    (17, "Mention @everyone, @here, and All Roles"),
-    (18, "Use External Emoji"),
-    (37, "Use External Stickers"),
-    (6, "Add Reactions"),
-    (20, "Connect"),
-    (21, "Speak"),
-    (22, "Mute Members"),
-    (23, "Deafen Members"),
-    (24, "Move Members"),
-    (25, "Use Voice Activity"),
-    (8, "Priority Speaker"),
-    (9, "Video"),
-    (42, "Use Soundboard"),
-    (45, "Use External Sounds"),
-    (32, "Request to Speak"),
-    (39, "Use Activities"),
-    (44, "Create Events"),
-    (33, "Manage Events"),
-    (35, "Create Public Threads"),
-    (36, "Create Private Threads"),
-    (38, "Send Messages in Threads"),
-    (34, "Manage Threads"),
-    (40, "Timeout Members"),
-    (48, "Set Voice Channel Status"),
-    (49, "Create Polls"),
-    (46, "Send Voice Messages"),
-    (50, "Use External Apps"),
-    (51, "Pin Messages"),
-    (52, "Bypass Slowmode"),
+    (0, "建立邀請"),
+    (1, "踢出成員"),
+    (2, "停權成員"),
+    (3, "管理員"),
+    (4, "管理頻道"),
+    (5, "管理伺服器"),
+    (19, "檢視伺服器洞察"),
+    (41, "檢視伺服器訂閱洞察"),
+    (26, "變更暱稱"),
+    (27, "管理暱稱"),
+    (28, "管理身分組"),
+    (29, "管理 Webhook"),
+    (43, "建立表情"),
+    (30, "管理表情"),
+    (7, "檢視稽核紀錄"),
+    (10, "檢視頻道"),
+    (11, "傳送訊息"),
+    (12, "傳送 TTS 訊息"),
+    (31, "使用應用程式指令"),
+    (13, "管理訊息"),
+    (14, "嵌入連結"),
+    (15, "附加檔案"),
+    (16, "閱讀訊息紀錄"),
+    (17, "提及 @everyone、@here 與所有身分組"),
+    (18, "使用外部表情符號"),
+    (37, "使用外部貼圖"),
+    (6, "新增反應"),
+    (20, "連線"),
+    (21, "說話"),
+    (22, "靜音成員"),
+    (23, "拒聽成員"),
+    (24, "移動成員"),
+    (25, "使用語音活動"),
+    (8, "優先發言者"),
+    (9, "影片"),
+    (42, "使用音效板"),
+    (45, "使用外部音效"),
+    (32, "申請發言"),
+    (39, "使用活動"),
+    (44, "建立活動"),
+    (33, "管理活動"),
+    (35, "建立公開討論串"),
+    (36, "建立私人討論串"),
+    (38, "在討論串中傳送訊息"),
+    (34, "管理討論串"),
+    (40, "將成員逾時"),
+    (48, "設定語音頻道狀態"),
+    (49, "建立投票"),
+    (46, "傳送語音訊息"),
+    (50, "使用外部應用程式"),
+    (51, "釘選訊息"),
+    (52, "略過慢速模式"),
 ];
 
 /// A piece of a sentence: plain, in bold, or a time in bold, which the
@@ -703,8 +703,8 @@ fn permission_names(bits: u64, channel: bool) -> Vec<String> {
         .iter()
         .filter(|(bit, _)| bits & (1 << bit) != 0)
         .map(|&(bit, name)| match (bit, channel) {
-            (4, true) => "Manage Channel".to_owned(),
-            (10, true) => "View Channel".to_owned(),
+            (4, true) => "管理頻道".to_owned(),
+            (10, true) => "檢視頻道".to_owned(),
             _ => name.to_owned(),
         })
         .collect()
@@ -740,8 +740,8 @@ impl Render<'_> {
             (Some(user), _) => user.name.clone(),
             (None, Some("twitch")) => "Twitch".to_owned(),
             (None, Some("youtube")) => "YouTube".to_owned(),
-            (None, Some(_)) => "Unknown Integration".to_owned(),
-            (None, None) => "Unknown User".to_owned(),
+            (None, Some(_)) => "未知整合".to_owned(),
+            (None, None) => "未知使用者".to_owned(),
         };
         // AutoMod's rows show its avatar in Discord's client, not the
         // user's; Yapfast has none to show.
@@ -795,7 +795,7 @@ impl Render<'_> {
             | Target::Home
             | Target::Verification
             | Target::Profile => Some(self.known.guild()),
-            Target::HomeSettings => Some("Server Guide".to_owned()),
+            Target::HomeSettings => Some("伺服器指南".to_owned()),
             Target::Channel | Target::Overwrite => id
                 .and_then(|id| self.known.channel(id))
                 .or_else(|| named("name")),
@@ -822,7 +822,7 @@ impl Render<'_> {
             | Target::Command => listed("name"),
             Target::Sticker | Target::Soundboard => named("name"),
             Target::Stage => named("topic"),
-            Target::Prompt => changed("title").or_else(|| id.map(|_| "[empty]".to_owned())),
+            Target::Prompt => changed("title").or_else(|| id.map(|_| "[空白]".to_owned())),
         }
     }
 
@@ -858,192 +858,192 @@ impl Render<'_> {
                 .and_then(|change| change.new.as_u64())
         };
         let in_channel = |mut spans: Vec<Piece>| {
-            spans.extend([t(" in "), b(self.channel(entry))]);
+            spans.extend([t(" 於 "), b(self.channel(entry))]);
             spans
         };
         match entry.action {
-            1 | 11 => did("made changes to"),
+            1 | 11 => did("變更了"),
             10 => did(match new_type() {
-                Some(13) => "created a stage channel",
-                Some(2) => "created a voice channel",
-                Some(4) => "created a category",
-                Some(15) => "created a forum channel",
-                Some(16) => "created a media channel",
-                Some(5) => "created an announcement channel",
-                _ => "created a text channel",
+                Some(13) => "建立了舞台頻道",
+                Some(2) => "建立了語音頻道",
+                Some(4) => "建立了類別",
+                Some(15) => "建立了論壇頻道",
+                Some(16) => "建立了媒體頻道",
+                Some(5) => "建立了公告頻道",
+                _ => "建立了文字頻道",
             }),
-            12 => did("removed"),
-            13 => did("created channel overrides for"),
-            14 => did("updated channel overrides for"),
-            15 => did("removed channel overrides for"),
+            12 => did("移除了"),
+            13 => did("為以下對象建立了頻道覆寫："),
+            14 => did("更新了以下對象的頻道覆寫："),
+            15 => did("移除了以下對象的頻道覆寫："),
             16 => vec![
                 b(actor),
-                t(" moved "),
-                b(plural(count, "a channel", "# channels")),
+                t(" 移動了 "),
+                b(plural(count, "一個頻道", "# 個頻道")),
             ],
-            20 => did("kicked"),
+            20 => did("踢出了"),
             21 => {
                 let removed = number(&options["members_removed"])
                     .filter(|removed| *removed != 0)
                     .unwrap_or(count);
                 vec![
                     b(actor),
-                    t(" pruned "),
-                    b(plural(removed, "a member", "# members")),
+                    t(" 清除了 "),
+                    b(plural(removed, "一位成員", "# 位成員")),
                 ]
             }
-            22 => did("banned"),
-            23 => did("removed the ban for"),
-            24 => did("updated"),
-            25 => did("updated roles for"),
+            22 => did("停權了"),
+            23 => did("移除了以下使用者的停權："),
+            24 => did("更新了"),
+            25 => did("更新了以下使用者的身分組："),
             26 | 27 => self.moved(entry, actor, count),
             28 => {
-                let mut spans = did("added");
-                spans.push(t(" to the server"));
+                let mut spans = did("新增了");
+                spans.push(t(" 至伺服器"));
                 spans
             }
-            30 => did("created the role"),
-            31 => did("updated the role"),
-            32 => did("deleted the role"),
+            30 => did("建立了身分組"),
+            31 => did("更新了身分組"),
+            32 => did("刪除了身分組"),
             33 => vec![
                 b(actor),
-                t(" moved "),
-                b(plural(count, "a role", "# roles")),
+                t(" 移動了 "),
+                b(plural(count, "一個身分組", "# 個身分組")),
             ],
-            40 => did("created an invite"),
-            41 => did("updated an invite"),
-            42 => did("deleted an invite"),
-            50 => did("created the webhook"),
-            51 => did("updated the webhook"),
-            52 => did("deleted the webhook"),
-            60 => did("created the emoji"),
-            61 => did("updated the emoji"),
-            62 => did("deleted the emoji"),
+            40 => did("建立了邀請"),
+            41 => did("更新了邀請"),
+            42 => did("刪除了邀請"),
+            50 => did("建立了 Webhook"),
+            51 => did("更新了 Webhook"),
+            52 => did("刪除了 Webhook"),
+            60 => did("建立了表情符號"),
+            61 => did("更新了表情符號"),
+            62 => did("刪除了表情符號"),
             72 => in_channel(vec![
                 b(actor),
-                t(" deleted "),
-                b(plural(count, "a message", "# messages")),
-                t(" by "),
+                t(" 刪除了 "),
+                b(plural(count, "一則訊息", "# 則訊息")),
+                t(" 由 "),
                 b(target),
             ]),
             73 => vec![
                 b(actor),
-                t(" deleted "),
-                b(plural(count, "a message", "# messages")),
-                t(" in "),
+                t(" 刪除了 "),
+                b(plural(count, "一則訊息", "# 則訊息")),
+                t(" 於 "),
                 b(target),
             ],
-            74 => in_channel(did("pinned a message by")),
-            75 => in_channel(did("unpinned a message by")),
-            80 => did("added an integration for"),
-            81 => did("updated the integration for"),
-            82 => did("deleted the integration for"),
+            74 => in_channel(did("釘選了以下使用者的訊息：")),
+            75 => in_channel(did("取消釘選了以下使用者的訊息：")),
+            80 => did("為以下項目新增了整合："),
+            81 => did("更新了以下項目的整合："),
+            82 => did("刪除了以下項目的整合："),
             83 => vec![
                 b(actor),
-                t(" started the stage for "),
+                t(" 開始了舞台活動："),
                 b(self.channel(entry)),
             ],
             84 => vec![
                 b(actor),
-                t(" updated the stage for "),
+                t(" 更新了舞台活動："),
                 b(self.channel(entry)),
             ],
             85 if entry.user.is_none() => vec![
-                t("Discord ended the stage for "),
+                t("Discord 結束了舞台活動："),
                 b(self.channel(entry)),
-                t(" due to inactivity."),
+                t("，因閒置。"),
             ],
-            85 => vec![b(actor), t(" ended the stage for "), b(self.channel(entry))],
-            90 => did("created the sticker"),
-            91 => did("updated the sticker"),
-            92 => did("deleted the sticker"),
-            100 => did("scheduled the event"),
-            101 => did("updated the scheduled event"),
-            102 => did("canceled the scheduled event"),
+            85 => vec![b(actor), t(" 結束了舞台活動："), b(self.channel(entry))],
+            90 => did("建立了貼圖"),
+            91 => did("更新了貼圖"),
+            92 => did("刪除了貼圖"),
+            100 => did("排程了活動"),
+            101 => did("更新了排程活動"),
+            102 => did("取消了排程活動"),
             110 => did(match new_type() {
-                Some(12) => "created a private thread",
-                Some(10) => "created an announcement thread",
-                _ => "created a thread",
+                Some(12) => "建立了私人討論串",
+                Some(10) => "建立了公告討論串",
+                _ => "建立了討論串",
             }),
-            111 => did("made changes to the thread"),
-            112 => did("deleted the thread"),
-            121 => did("updated permissions for"),
-            130 => only("uploaded a Soundboard sound"),
-            131 => only("updated a Soundboard sound"),
-            132 => only("deleted a Soundboard sound"),
-            140 => did("created AutoMod rule"),
-            141 => did("updated AutoMod rule"),
-            142 => did("deleted AutoMod rule"),
-            143 => in_channel(vec![t("AutoMod blocked a message sent by "), b(target)]),
+            111 => did("變更了討論串"),
+            112 => did("刪除了討論串"),
+            121 => did("更新了以下對象的權限："),
+            130 => only("上傳了音效板音效"),
+            131 => only("更新了音效板音效"),
+            132 => only("刪除了音效板音效"),
+            140 => did("建立了 AutoMod 規則"),
+            141 => did("更新了 AutoMod 規則"),
+            142 => did("刪除了 AutoMod 規則"),
+            143 => in_channel(vec![t("AutoMod 封鎖了以下使用者傳送的訊息："), b(target)]),
             144 if options["auto_moderation_rule_trigger_type"].as_str() == Some("6") => vec![
-                t("AutoMod flagged "),
+                t("AutoMod 標記了 "),
                 b(actor),
-                t(" for violating content in their user profile"),
+                t("，因其使用者個人檔案內容違規"),
             ],
-            144 => in_channel(vec![t("AutoMod flagged a message sent by "), b(target)]),
+            144 => in_channel(vec![t("AutoMod 標記了以下使用者傳送的訊息："), b(target)]),
             145 => vec![
-                t("AutoMod timed out "),
+                t("AutoMod 將以下使用者逾時："),
                 b(target),
-                t(" for a message posted in "),
+                t("，針對發布於以下頻道的訊息："),
                 b(self.channel(entry)),
             ],
             146 => vec![
-                t("AutoMod quarantined "),
+                t("AutoMod 隔離了 "),
                 b(actor),
-                t(" for violating content in their user profile"),
+                t("，因其使用者個人檔案內容違規"),
             ],
-            150 => only("applied for monetization"),
-            151 => only("accepted terms for monetization"),
-            163 => only("created a new customization question"),
-            164 => did("updated the customization question"),
-            165 => did("deleted the customization question"),
-            166 => only("started onboarding for this server"),
-            167 => only("updated onboarding for this server"),
+            150 => only("申請了營利"),
+            151 => only("接受了營利條款"),
+            163 => only("建立了新的自訂問題"),
+            164 => did("更新了自訂問題"),
+            165 => did("刪除了自訂問題"),
+            166 => only("為此伺服器開始了新手引導"),
+            167 => only("更新了此伺服器的新手引導"),
             171 => only(
                 match changes
                     .iter()
                     .find(|change| change.key == "entity_type")
                     .and_then(|change| change.new.as_str())
                 {
-                    Some("message") => "featured a message on Home",
-                    Some("forum_post") => "featured a forum post on Home",
-                    _ => "featured something on Home",
+                    Some("message") => "在首頁精選了訊息",
+                    Some("forum_post") => "在首頁精選了論壇貼文",
+                    _ => "在首頁精選了某項目",
                 },
             ),
-            172 => only("removed an item from Home"),
+            172 => only("從首頁移除了項目"),
             // Discord's client has no sentence for a blocked harmful link.
             180 => vec![],
-            190 => only("created the Server Guide for this server"),
-            191 => only("updated the Server Guide for this server"),
+            190 => only("為此伺服器建立了伺服器指南"),
+            191 => only("更新了此伺服器的伺服器指南"),
             192 => vec![
                 b(actor),
-                t(" set a Voice Channel Status in "),
+                t(" 設定了語音頻道狀態，位於 "),
                 b(self.channel(entry)),
             ],
             193 => vec![
                 b(actor),
-                t(" removed a Voice Channel Status in "),
+                t(" 移除了語音頻道狀態，位於 "),
                 b(self.channel(entry)),
             ],
             200..=202 => {
                 let verb = if entry.action == 202 {
-                    "reset an event recurrence for"
+                    "重設了以下活動的重複設定："
                 } else {
-                    "updated an event recurrence for"
+                    "更新了以下活動的重複設定："
                 };
                 let day = options["event_exception_id"]
                     .as_str()
                     .map(|id| crate::clock::day(seconds(id)))
                     .unwrap_or_default();
                 let mut spans = did(verb);
-                spans.extend([t(" at "), b(day)]);
+                spans.extend([t(" 於 "), b(day)]);
                 spans
             }
-            210 => only("updated member application settings"),
-            211 => only("updated server profile settings"),
-            212 => only("updated Pin Messages permission"),
-            213 => only("updated Bypass Slowmode permission"),
-            _ => only("made changes"),
+            210 => only("更新了成員申請設定"),
+            211 => only("已更新伺服器個人檔案設定"),
+            212 => only("更新了釘選訊息權限"),
+            213 => only("更新了略過慢速模式權限"),
+            _ => only("做了變更"),
         }
     }
 
@@ -1055,24 +1055,24 @@ impl Render<'_> {
         let member = options["member_id"].as_str().and_then(|id| self.user(id));
         let who = match (unique, options["unique_overflow"].as_str()) {
             (None, _) => None,
-            (Some(unique), Some("1")) => Some(format!("{unique}+ users")),
+            (Some(unique), Some("1")) => Some(format!("{unique}+ 位使用者")),
             (Some(1), _) if member.is_some() => member,
-            (Some(unique), _) => Some(plural(unique, "# user", "# users")),
+            (Some(unique), _) => Some(plural(unique, "# 位使用者", "# 位使用者")),
         };
         let mut spans = vec![
             b(actor),
-            t(if moving { " moved " } else { " disconnected " }),
+            t(if moving { " 移動了 " } else { " 中斷了 " }),
             b(who
                 .clone()
-                .unwrap_or_else(|| plural(count, "a user", "# users"))),
+                .unwrap_or_else(|| plural(count, "一位使用者", "# 位使用者"))),
         ];
         if moving {
-            spans.extend([t(" to "), b(self.channel(entry))]);
+            spans.extend([t(" 至 "), b(self.channel(entry))]);
         } else {
-            spans.push(t(" from voice"));
+            spans.push(t("（語音）"));
         }
         if who.is_some() {
-            spans.extend([t(" ("), b(plural(count, "# action", "# actions")), t(")")]);
+            spans.extend([t(" ("), b(plural(count, "# 個動作", "# 個動作")), t(")")]);
         }
         spans
     }
@@ -1091,7 +1091,7 @@ impl Render<'_> {
             }
             if key == "reason" && target != Target::Profile {
                 if let Some(reason) = shown(&change.new) {
-                    lines.push(line(vec![t("With reason "), b(reason)]));
+                    lines.push(line(vec![t("原因："), b(reason)]));
                 }
                 continue;
             }
@@ -1117,30 +1117,30 @@ impl Render<'_> {
             "bitrate" => (number(value)? / 1000).to_string(),
             "color" => format!("#{:06X}", number(value)?),
             "max_age" => match number(value)? {
-                1800 => "30 minutes".to_owned(),
-                3600 => "1 hour".to_owned(),
-                21600 => "6 hours".to_owned(),
-                43200 => "12 hours".to_owned(),
-                86400 => "1 day".to_owned(),
-                604_800 => "7 days".to_owned(),
-                1_209_600 => "14 days".to_owned(),
-                2_592_000 => "30 days".to_owned(),
-                5_184_000 => "60 days".to_owned(),
-                0 => "Never".to_owned(),
+                1800 => "30 分鐘".to_owned(),
+                3600 => "1 小時".to_owned(),
+                21600 => "6 小時".to_owned(),
+                43200 => "12 小時".to_owned(),
+                86400 => "1 天".to_owned(),
+                604_800 => "7 天".to_owned(),
+                1_209_600 => "14 天".to_owned(),
+                2_592_000 => "30 天".to_owned(),
+                5_184_000 => "60 天".to_owned(),
+                0 => "永不".to_owned(),
                 other => other.to_string(),
             },
             "video_quality_mode" => match number(value)? {
                 2 => "720p".to_owned(),
-                _ => "Auto".to_owned(),
+                _ => "自動".to_owned(),
             },
             "type" => match number(value)? {
-                0 => "Text Channel".to_owned(),
-                2 => "Voice Channel".to_owned(),
-                4 => "Category".to_owned(),
-                5 => "Announcement Channel".to_owned(),
-                13 => "Stage Channel".to_owned(),
-                15 => "Forum Channel".to_owned(),
-                16 => "Media Channel".to_owned(),
+                0 => "文字頻道".to_owned(),
+                2 => "語音頻道".to_owned(),
+                4 => "類別".to_owned(),
+                5 => "公告頻道".to_owned(),
+                13 => "舞台頻道".to_owned(),
+                15 => "論壇頻道".to_owned(),
+                16 => "媒體頻道".to_owned(),
                 other => other.to_string(),
             },
             _ => shown(value)?,
@@ -1161,7 +1161,7 @@ impl Render<'_> {
         match (target, key) {
             (Target::Role, "permissions") => {
                 let (was, now) = (number(old).unwrap_or(0), number(new).unwrap_or(0));
-                for (bits, what) in [(now & !was, "Granted"), (was & !now, "Denied")] {
+                for (bits, what) in [(now & !was, "已授予"), (was & !now, "已拒絕")] {
                     if bits == 0 {
                         continue;
                     }
@@ -1171,7 +1171,7 @@ impl Render<'_> {
                             b(what),
                             t(format!(
                                 " {}",
-                                plural(items.len() as u64, "permission", "permissions")
+                                plural(items.len() as u64, "權限", "權限")
                             )),
                         ]),
                         items,
@@ -1182,8 +1182,8 @@ impl Render<'_> {
             (Target::Channel | Target::Overwrite, "allow" | "deny") => {
                 let subtarget = self.subtarget(entry);
                 let (was, now) = (number(old).unwrap_or(0), number(new).unwrap_or(0));
-                let set = if key == "allow" { "Granted" } else { "Denied" };
-                for (bits, what) in [(now & !was, set), (was & !now, "Reset")] {
+                let set = if key == "allow" { "已授予" } else { "已拒絕" };
+                for (bits, what) in [(now & !was, set), (was & !now, "已重設")] {
                     if bits == 0 {
                         continue;
                     }
@@ -1192,8 +1192,8 @@ impl Render<'_> {
                         words: Words::new(vec![
                             b(what),
                             t(format!(
-                                " {} for ",
-                                plural(items.len() as u64, "a permission", "permissions")
+                                " {}，適用於 ",
+                                plural(items.len() as u64, "一項權限", "權限")
                             )),
                             b(subtarget.clone()),
                         ]),
@@ -1205,15 +1205,15 @@ impl Render<'_> {
             (Target::Guild, "system_channel_flags") => {
                 let (was, now) = (number(old).unwrap_or(0), number(new).unwrap_or(0));
                 for (bit, what) in [
-                    (1, "welcome messages"),
-                    (2, "boost notifications"),
-                    (4, "server setup tips"),
-                    (8, "welcome stickers"),
+                    (1, "歡迎訊息"),
+                    (2, "加成通知"),
+                    (4, "伺服器設定提示"),
+                    (8, "歡迎貼圖"),
                 ] {
                     if (was ^ now) & bit != 0 {
                         lines.push(line(vec![
-                            t(format!("Set system channel {what} to ")),
-                            b((now & bit == 0).to_string()),
+                            t(format!("已將系統頻道{what}設定為 ")),
+                            b(if now & bit == 0 { "開啟" } else { "關閉" }),
                         ]));
                     }
                 }
@@ -1222,12 +1222,12 @@ impl Render<'_> {
             (Target::Channel | Target::Thread, "flags") => {
                 let (was, now) = (number(old).unwrap_or(0), number(new).unwrap_or(0));
                 let flags = [
-                    (1, "Removed channel from Home", "Added channel back to Home"),
-                    (2, "Pinned", "Unpinned"),
+                    (1, "已從首頁移除頻道", "已將頻道加回首頁"),
+                    (2, "已釘選", "已取消釘選"),
                     (
                         4,
-                        "Removed channel from Active Now",
-                        "Added channel back to Active Now",
+                        "已從「目前活動中」移除頻道",
+                        "已將頻道加回「目前活動中」",
                     ),
                 ];
                 let removed = flags
@@ -1242,9 +1242,9 @@ impl Render<'_> {
                 if !items.is_empty() {
                     lines.push(AuditLine {
                         words: Words::new(vec![t(if target == Target::Thread {
-                            "Updated thread properties"
+                            "已更新討論串屬性"
                         } else {
-                            "Changed channel settings"
+                            "已變更頻道設定"
                         })]),
                         items,
                     });
@@ -1258,13 +1258,13 @@ impl Render<'_> {
                     .flatten()
                     .filter_map(|role| role["name"].as_str().map(str::to_owned))
                     .collect();
-                let what = if key == "$add" { "Added" } else { "Removed" };
+                let what = if key == "$add" { "已新增" } else { "已移除" };
                 lines.push(AuditLine {
                     words: Words::new(vec![
                         b(what),
                         t(format!(
                             " {}",
-                            plural(items.len() as u64, "a role", "some roles")
+                            plural(items.len() as u64, "一個身分組", "一些身分組")
                         )),
                     ]),
                     items,
@@ -1280,8 +1280,8 @@ impl Render<'_> {
                     .collect();
                 lines.push(AuditLine {
                     words: Words::new(vec![
-                        t("With "),
-                        b(plural(items.len() as u64, "a role", "some roles")),
+                        t("附帶 "),
+                        b(plural(items.len() as u64, "一個身分組", "一些身分組")),
                     ]),
                     items,
                 });
@@ -1342,7 +1342,7 @@ impl Render<'_> {
                     .ok()
                     .map(|guild| (guild - 1).to_string());
                 if all.as_deref() == Some(id) {
-                    Some("all channels".to_owned())
+                    Some("所有頻道".to_owned())
                 } else {
                     self.known.channel(id)
                 }
@@ -1350,9 +1350,9 @@ impl Render<'_> {
         }
         .unwrap_or_else(|| id.to_owned());
         Some(match change.new["permission"].as_bool() {
-            Some(true) => vec![b("Granted"), t(" permission for "), b(name)],
-            Some(false) => vec![b("Denied"), t(" permission for "), b(name)],
-            None => vec![b("Removed override"), t(" for "), b(name)],
+            Some(true) => vec![b("已授予"), t(" 權限，適用於 "), b(name)],
+            Some(false) => vec![b("已拒絕"), t(" 權限，適用於 "), b(name)],
+            None => vec![b("已移除覆寫"), t(" 給 "), b(name)],
         })
     }
 
@@ -1375,9 +1375,9 @@ impl Render<'_> {
         // "Changed the name from A to B".
         let from_to = |text: &str| {
             Some(vec![
-                t(format!("{text} from ")),
+                t(format!("{text}，來自 ")),
                 b(old.clone().unwrap_or_default()),
-                t(" to "),
+                t(" 至 "),
                 b(new_text()),
             ])
         };
@@ -1398,7 +1398,7 @@ impl Render<'_> {
             } else {
                 Some(vec![
                     t(format!("{one_other} ")),
-                    b(plural(count, "# second", "# seconds")),
+                    b(plural(count, "# 秒", "# 秒")),
                 ])
             }
         };
@@ -1409,7 +1409,7 @@ impl Render<'_> {
             } else {
                 Some(vec![
                     t(format!("{one_other} ")),
-                    b(plural(count, "# minute", "# minutes")),
+                    b(plural(count, "# 分鐘", "# 分鐘")),
                 ])
             }
         };
@@ -1436,7 +1436,7 @@ impl Render<'_> {
                 })
                 .collect();
             if names.is_empty() {
-                "None".to_owned()
+                "無".to_owned()
             } else {
                 names.join(", ")
             }
@@ -1452,160 +1452,160 @@ impl Render<'_> {
         };
         match (target, key) {
             (Target::Guild, _) => match key {
-                "name" => set("Set the server name to"),
-                "description" if new.is_none() => bold_first("Cleared", " the server description"),
-                "description" => set("Set the server description to"),
-                "icon_hash" => Some(vec![t("Set the server icon")]),
-                "splash_hash" => Some(vec![t("Set the server invite background")]),
-                "discovery_splash_hash" => Some(vec![t("Set the Server Discovery background")]),
-                "banner_hash" if new.is_none() => Some(vec![t("Removed the server banner")]),
-                "banner_hash" => Some(vec![t("Set the server banner")]),
-                "owner_id" => set("Passed ownership to"),
-                "region" => set("Set the voice region to"),
-                "preferred_locale" => set("Set the preferred locale to"),
-                "afk_channel_id" if new.is_none() => bold_first("Cleared", " the inactive channel"),
-                "afk_channel_id" => set("Set the inactive channel to"),
+                "name" => set("已將伺服器名稱設定為"),
+                "description" if new.is_none() => bold_first("已清除", " 伺服器簡介"),
+                "description" => set("已將伺服器簡介設定為"),
+                "icon_hash" => Some(vec![t("已設定伺服器圖示")]),
+                "splash_hash" => Some(vec![t("已設定伺服器邀請背景")]),
+                "discovery_splash_hash" => Some(vec![t("已設定伺服器探索背景")]),
+                "banner_hash" if new.is_none() => Some(vec![t("已移除伺服器橫幅")]),
+                "banner_hash" => Some(vec![t("已設定伺服器橫幅")]),
+                "owner_id" => set("已將擁有權轉交給"),
+                "region" => set("已將語音地區設定為"),
+                "preferred_locale" => set("已將偏好地區設定設為"),
+                "afk_channel_id" if new.is_none() => bold_first("已清除", " 閒置頻道"),
+                "afk_channel_id" => set("已將閒置頻道設定為"),
                 "afk_timeout" => Some(vec![
-                    t("Set the inactive timeout to "),
+                    t("已將閒置逾時設定為 "),
                     b(new_text()),
-                    t(" minutes"),
+                    t(" 分鐘"),
                 ]),
                 "system_channel_id" if new.is_none() => {
-                    bold_first("Disabled", " the welcome notification messages")
+                    bold_first("已停用", " 歡迎通知訊息")
                 }
-                "system_channel_id" => set("Set the welcome notification channel to"),
-                "rules_channel_id" if new.is_none() => bold_first("Cleared", " the rules channel"),
-                "rules_channel_id" => set("Set the rules channel to"),
+                "system_channel_id" => set("已將歡迎通知頻道設定為"),
+                "rules_channel_id" if new.is_none() => bold_first("已清除", " 規則頻道"),
+                "rules_channel_id" => set("已將規則頻道設定為"),
                 "public_updates_channel_id" if new.is_none() => {
-                    bold_first("Cleared", " the Community Server updates channel")
+                    bold_first("已清除", " 社群伺服器更新頻道")
                 }
-                "public_updates_channel_id" => set("Set the Community Server updates channel to"),
+                "public_updates_channel_id" => set("已將社群伺服器更新頻道設定為"),
                 "mfa_level" => match level? {
-                    0 => bold_first("Disabled", " two-factor authentication requirement"),
-                    1 => bold_first("Enabled", " two-factor authentication requirement"),
+                    0 => bold_first("已停用", " 雙重驗證要求"),
+                    1 => bold_first("已啟用", " 雙重驗證要求"),
                     _ => None,
                 },
-                "widget_enabled" if on => bold_first("Enabled", " the widget"),
-                "widget_enabled" => bold_first("Disabled", " the widget"),
+                "widget_enabled" if on => bold_first("已啟用", " 小工具"),
+                "widget_enabled" => bold_first("已停用", " 小工具"),
                 "widget_channel_id" if new.is_none() => {
-                    bold_first("Removed", " the widget channel")
+                    bold_first("已移除", " 小工具頻道")
                 }
-                "widget_channel_id" => set("Set the widget channel to"),
+                "widget_channel_id" => set("已將小工具頻道設定為"),
                 "verification_level" => Some(vec![
-                    t("Set the server verification level to "),
-                    b(*["None", "Low", "Medium", "High", "Very High"]
+                    t("已將伺服器驗證等級設定為 "),
+                    b(*["無", "低", "中", "高", "非常高"]
                         .get(usize::try_from(level?).ok()?)?),
                 ]),
                 "default_message_notifications" => Some(vec![
-                    t("Set the default message notification setting to "),
-                    b(*["All Messages", "Only Mentions"].get(usize::try_from(level?).ok()?)?),
+                    t("已將預設訊息通知設定設為 "),
+                    b(*["所有訊息", "僅提及"].get(usize::try_from(level?).ok()?)?),
                 ]),
                 "vanity_url_code" if new.is_none() => {
-                    bold_first("Removed", " the Custom Invite Link")
+                    bold_first("已移除", " 自訂邀請連結")
                 }
-                "vanity_url_code" => set("Set the Custom Invite Link to"),
+                "vanity_url_code" => set("已將自訂邀請連結設定為"),
                 "explicit_content_filter" => match level? {
-                    0 => bold_first("Disabled", " the explicit content filter"),
+                    0 => bold_first("已停用", " 明確內容篩選器"),
                     1 => Some(vec![
-                        t("Set the explicit content filter to scan messages from "),
-                        b("members without a role"),
+                        t("已將明確內容篩選器設定為掃描以下來源的訊息："),
+                        b("沒有身分組的成員"),
                     ]),
                     2 => Some(vec![
-                        t("Set the explicit content filter to scan messages from "),
-                        b("all members"),
+                        t("已將明確內容篩選器設定為掃描以下來源的訊息："),
+                        b("所有成員"),
                     ]),
                     _ => None,
                 },
                 "premium_progress_bar_enabled" => Some(vec![
-                    t("Turned "),
-                    b(if on { "on" } else { "off" }),
-                    t(" the Boost progress bar"),
+                    t("已將"),
+                    b(if on { "開啟" } else { "關閉" }),
+                    t(" 加成進度條"),
                 ]),
-                "triggered_rule_name" => set("Detected by rule"),
+                "triggered_rule_name" => set("由規則偵測"),
                 _ => None,
             },
             (Target::Channel | Target::Overwrite, _) => match key {
-                "name" => made("Set the name to", "Changed the name"),
-                "position" => made("In position", "Moved"),
-                "topic" if both => set("Changed the topic to"),
-                "topic" if new.is_some() => set("Set the topic to"),
-                "topic" if old.is_some() => bold_first("Cleared", " the topic"),
-                "bitrate" if old_value.is_null() => set("Set the bitrate to"),
-                "bitrate" => set("Changed the bitrate to"),
-                "rtc_region" if both => from_to("Changed the region override"),
-                "rtc_region" if new.is_some() => set("Set the region override to"),
-                "rtc_region" if old.is_some() => Some(vec![t("Removed the region override")]),
-                "user_limit" if old_value.is_null() => set("Set the user limit to"),
-                "user_limit" => set("Changed the user limit to"),
+                "name" => made("已將名稱設定為", "已變更名稱"),
+                "position" => made("位於位置", "已移動"),
+                "topic" if both => set("已將主題變更為"),
+                "topic" if new.is_some() => set("已將主題設定為"),
+                "topic" if old.is_some() => bold_first("已清除", " 主題"),
+                "bitrate" if old_value.is_null() => set("已將位元率設定為"),
+                "bitrate" => set("已將位元率變更為"),
+                "rtc_region" if both => from_to("已變更地區覆寫"),
+                "rtc_region" if new.is_some() => set("已將地區覆寫設定為"),
+                "rtc_region" if old.is_some() => Some(vec![t("已移除地區覆寫")]),
+                "user_limit" if old_value.is_null() => set("已將使用者上限設定為"),
+                "user_limit" => set("已將使用者上限變更為"),
                 "rate_limit_per_user" if old_value.is_null() => {
-                    seconds_plural("Set slowmode disabled", "Set slowmode to")
+                    seconds_plural("已停用慢速模式", "已將慢速模式設定為")
                 }
-                "rate_limit_per_user" => seconds_plural("Disabled slowmode", "Set slowmode to"),
+                "rate_limit_per_user" => seconds_plural("已停用慢速模式", "已將慢速模式設定為"),
                 "nsfw" => either(
-                    "Marked the channel as age-restricted",
-                    "Unmarked the channel as age-restricted",
+                    "已將頻道標記為年齡限制",
+                    "已取消頻道的年齡限制標記",
                 ),
-                "type" => made("Set the type to", "Changed the type"),
-                "video_quality_mode" => set("Set the video quality mode to"),
+                "type" => made("已將類型設定為", "已變更類型"),
+                "video_quality_mode" => set("已將影片品質模式設定為"),
                 "default_auto_archive_duration" if old_value.is_null() => minutes_plural(
-                    "Removed default hide duration",
-                    "Set default hide duration to",
+                    "已移除預設隱藏時間",
+                    "已將預設隱藏時間設定為",
                 ),
                 "default_auto_archive_duration" => minutes_plural(
-                    "Removed default hide duration",
-                    "Changed default hide duration to",
+                    "已移除預設隱藏時間",
+                    "已將預設隱藏時間變更為",
                 ),
                 "default_thread_rate_limit_per_user" if both => Some(vec![
-                    t("Changed default thread slowmode to "),
-                    b(plural(level?, "# second", "# seconds")),
+                    t("已將討論串預設慢速模式變更為 "),
+                    b(plural(level?, "# 秒", "# 秒")),
                 ]),
                 "default_thread_rate_limit_per_user" if new.is_some() => Some(vec![
-                    t("Set default thread slowmode to "),
-                    b(plural(level?, "# second", "# seconds")),
+                    t("已將討論串預設慢速模式設定為 "),
+                    b(plural(level?, "# 秒", "# 秒")),
                 ]),
                 "default_thread_rate_limit_per_user" if old.is_some() => {
-                    Some(vec![t("Disabled default thread slowmode")])
+                    Some(vec![t("已停用討論串預設慢速模式")])
                 }
                 _ => None,
             },
             (Target::User, _) => match key {
-                "nick" if both => from_to("Changed their nickname"),
-                "nick" if new.is_some() => set("Set their nickname to"),
+                "nick" if both => from_to("已變更其暱稱"),
+                "nick" if new.is_some() => set("已將其暱稱設定為"),
                 "nick" if old.is_some() => Some(vec![
-                    b("Removed"),
-                    t(" their nickname of "),
+                    b("已移除"),
+                    t(" 其暱稱："),
                     b(old.clone()?),
                 ]),
                 "deaf" => Some(vec![
-                    b(if on { "Deafened" } else { "Undeafened" }),
-                    t(" them"),
+                    b(if on { "已拒聽" } else { "已解除拒聽" }),
+                    t("他們"),
                 ]),
-                "mute" => Some(vec![b(if on { "Muted" } else { "Unmuted" }), t(" them")]),
+                "mute" => Some(vec![b(if on { "已靜音" } else { "已解除靜音" }), t("他們")]),
                 "prune_delete_days" => Some(vec![
-                    t("For "),
-                    b(plural(level?, "a day", "# days")),
-                    t(" of inactivity"),
+                    t("持續 "),
+                    b(plural(level?, "一天", "# 天")),
+                    t(" 閒置"),
                 ]),
                 "communication_disabled_until" if new.is_some() => {
-                    time("Set timeout for user until")
+                    time("已將使用者逾時設定至")
                 }
-                "communication_disabled_until" if old.is_some() => Some(vec![t("Removed timeout")]),
+                "communication_disabled_until" if old.is_some() => Some(vec![t("已移除逾時")]),
                 "bypasses_verification" => either(
-                    "manually verified them",
-                    "removed their manual verification",
+                    "手動驗證了他們",
+                    "移除了其手動驗證",
                 ),
-                "triggered_rule_name" => set("Detected by rule"),
+                "triggered_rule_name" => set("由規則偵測"),
                 _ => None,
             },
             (Target::Role, _) => match key {
-                "name" => made("With the name", "Changed the name"),
-                "description" => made("With the description", "Changed the description"),
-                "color" if new.as_deref() == Some("#000000") => Some(vec![t("With no color")]),
-                "color" => set("Set the color to"),
+                "name" => made("名稱為", "已變更名稱"),
+                "description" => made("附帶簡介", "已變更簡介"),
+                "color" if new.as_deref() == Some("#000000") => Some(vec![t("沒有顏色")]),
+                "color" => set("已將顏色設定為"),
                 "colors" => {
                     let hex = |key: &str| number(&new_value[key]).map(|rgb| format!("#{rgb:06X}"));
                     if new_value["secondary_color"].is_null() {
-                        Some(vec![t("With no gradient")])
+                        Some(vec![t("沒有漸層")])
                     } else {
                         let colors: Vec<String> =
                             ["primary_color", "secondary_color", "tertiary_color"]
@@ -1613,132 +1613,132 @@ impl Render<'_> {
                                 .filter_map(|key| hex(key))
                                 .collect();
                         Some(vec![t(format!(
-                            "Set the gradient to [{}]",
+                            "已將漸層設定為 [{}]",
                             colors.join(", ")
                         ))])
                     }
                 }
-                "hoist" => either("Hoisted", "Not hoisted"),
-                "mentionable" => either("Mentionable", "Not mentionable"),
-                "icon_hash" => Some(vec![t("Set the icon")]),
-                "unicode_emoji" => Some(vec![t("Set the unicode emoji")]),
+                "hoist" => either("已分開顯示", "未分開顯示"),
+                "mentionable" => either("可提及", "不可提及"),
+                "icon_hash" => Some(vec![t("已設定圖示")]),
+                "unicode_emoji" => Some(vec![t("已設定 Unicode 表情符號")]),
                 _ => None,
             },
             (Target::Invite, _) => match key {
-                "code" => set("With code"),
-                "channel_id" => set("For channel"),
+                "code" => set("代碼為"),
+                "channel_id" => set("頻道"),
                 "max_uses" if level == Some(0) => {
-                    Some(vec![t("Which has "), b("unlimited"), t(" uses")])
+                    Some(vec![t("其有 "), b("無限制"), t(" 次使用")])
                 }
-                "max_uses" => Some(vec![t("Which expires after "), b(new_text()), t(" uses")]),
-                "max_age" if level == Some(0) => Some(vec![t("Which "), b("never"), t(" expires")]),
-                "max_age" => set("Which expires after"),
-                "temporary" => Some(vec![t("With temporary "), b(if on { "on" } else { "off" })]),
+                "max_uses" => Some(vec![t("其在以下時間後到期："), b(new_text()), t(" 次使用")]),
+                "max_age" if level == Some(0) => Some(vec![t("其"), b("永不"), t(" 到期")]),
+                "max_age" => set("其到期時間為"),
+                "temporary" => Some(vec![t("臨時邀請："), b(if on { "開啟" } else { "關閉" })]),
                 "flags" if level == Some(1) => {
-                    Some(vec![t("Which is a "), b("guest"), t(" invite")])
+                    Some(vec![t("其為"), b("訪客"), t(" 邀請")])
                 }
                 _ => None,
             },
             (Target::Webhook, _) => match key {
-                "channel_id" if old_value.is_null() => set("With channel"),
-                "channel_id" => set("Changed the channel to"),
-                "name" => made("With name", "Changed the name"),
-                "avatar_hash" => Some(vec![t("Changed the avatar")]),
+                "channel_id" if old_value.is_null() => set("頻道為"),
+                "channel_id" => set("已將頻道變更為"),
+                "name" => made("名稱為", "已變更名稱"),
+                "avatar_hash" => Some(vec![t("已變更頭像")]),
                 _ => None,
             },
-            (Target::Emoji, "name") => made("With the name", "Changed the name"),
+            (Target::Emoji, "name") => made("名稱為", "已變更名稱"),
             (Target::Sticker, _) => match key {
-                "name" => made("With the name", "Changed the name"),
-                "tags" => made("With the tags", "Changed the tags"),
-                "description" => made("With the description", "Changed the description"),
+                "name" => made("名稱為", "已變更名稱"),
+                "tags" => made("附帶標籤", "已變更標籤"),
+                "description" => made("附帶簡介", "已變更簡介"),
                 _ => None,
             },
             (Target::Integration, _) => match key {
-                "enable_emoticons" => either("Enabled emoticons", "Disabled custom emoticons"),
+                "enable_emoticons" => either("已啟用表情", "已停用自訂表情"),
                 "expire_behavior" => Some(vec![
-                    t("Set the expired sub behavior to "),
-                    b(*["Remove Role", "Kick"].get(usize::try_from(level?).ok()?)?),
+                    t("已將到期訂閱行為設定為 "),
+                    b(*["移除身分組", "踢出"].get(usize::try_from(level?).ok()?)?),
                 ]),
                 "expire_grace_period" => Some(vec![
-                    t("Set the expire grace period to "),
-                    b(plural(level?, "a day", "# days")),
+                    t("已將到期寬限期設定為 "),
+                    b(plural(level?, "一天", "# 天")),
                 ]),
                 _ => None,
             },
             (Target::Stage, _) => match key {
-                "topic" if old_value.is_null() => set("Set the topic to"),
-                "topic" => set("Changed the topic to"),
+                "topic" if old_value.is_null() => set("已將主題設定為"),
+                "topic" => set("已將主題變更為"),
                 "privacy_level" => privacy(level?),
                 _ => None,
             },
             (Target::Event, _) => match key {
-                "name" => set("With the name"),
-                "description" => set("Set the description to"),
+                "name" => set("名稱為"),
+                "description" => set("已將簡介設定為"),
                 "privacy_level" => privacy(level?),
                 "status" => Some(vec![
-                    t("Set the status to "),
-                    b(*["", "Scheduled", "Active", "Completed", "Canceled"]
+                    t("已將狀態設定為 "),
+                    b(*["", "已排程", "啟用中", "已完成", "已取消"]
                         .get(usize::try_from(level?).ok()?)
                         .filter(|status| !status.is_empty())?),
                 ]),
                 "entity_type" => match level? {
-                    0 => Some(vec![t("Linked to "), b("Nothing")]),
-                    1 => Some(vec![t("Linked with a "), b("Stage")]),
-                    2 => Some(vec![t("Linked with a "), b("Voice Channel")]),
-                    3 => Some(vec![t("Linked "), b("externally")]),
+                    0 => Some(vec![t("已連結至 "), b("無")]),
+                    1 => Some(vec![t("已連結，類型為 "), b("舞台")]),
+                    2 => Some(vec![t("已連結，類型為 "), b("語音頻道")]),
+                    3 => Some(vec![t("已連結 "), b("外部")]),
                     _ => None,
                 },
-                "channel_id" if new.is_none() => Some(vec![t("Removed the channel")]),
-                "channel_id" => set("Set the channel to"),
-                "location" if new.is_none() => Some(vec![t("Removed the location")]),
-                "location" => set("Set the location to"),
-                "image_hash" if new.is_none() => Some(vec![t("Removed the cover image")]),
-                "image_hash" => Some(vec![t("Set the cover image")]),
+                "channel_id" if new.is_none() => Some(vec![t("已移除頻道")]),
+                "channel_id" => set("已將頻道設定為"),
+                "location" if new.is_none() => Some(vec![t("已移除地點")]),
+                "location" => set("已將地點設定為"),
+                "image_hash" if new.is_none() => Some(vec![t("已移除封面圖片")]),
+                "image_hash" => Some(vec![t("已設定封面圖片")]),
                 _ => None,
             },
             (Target::EventException, _) => match key {
-                "scheduled_start_time" if new.is_none() => Some(vec![t("Reset the start time")]),
+                "scheduled_start_time" if new.is_none() => Some(vec![t("已重設開始時間")]),
                 // Discord's client says "start" for the end, too.
                 "scheduled_start_time" | "scheduled_end_time" if new.is_some() => {
-                    time("Set the start time to")
+                    time("已將開始時間設定為")
                 }
-                "scheduled_end_time" => Some(vec![t("Reset the end time")]),
+                "scheduled_end_time" => Some(vec![t("已重設結束時間")]),
                 "is_canceled"
                     if on && (!old_value.is_null() || new_value == &Value::Bool(true)) =>
                 {
-                    Some(vec![t("Canceled this event")])
+                    Some(vec![t("已取消此活動")])
                 }
-                "is_canceled" if truthy(old_value) && !on => Some(vec![t("Restored this event")]),
+                "is_canceled" if truthy(old_value) && !on => Some(vec![t("已還原此活動")]),
                 _ => None,
             },
             (Target::Thread, _) => match key {
-                "name" => made("Set the name to", "Changed the name"),
-                "archived" => either("Closed the thread", "Reopened the thread"),
+                "name" => made("已將名稱設定為", "已變更名稱"),
+                "archived" => either("已關閉討論串", "已重新開啟討論串"),
                 "locked" => either(
-                    "Locked the thread, restricting it to only be opened by moderators",
-                    "Unlocked the thread, allowing it to be opened by non-moderators",
+                    "已鎖定討論串，限制僅管理員可開啟",
+                    "已解除討論串鎖定，允許非管理員開啟",
                 ),
                 "invitable" => either(
-                    "Allowed non-moderators to add members to the thread",
-                    "Disallowed non-moderators from adding members to the thread",
+                    "允許非管理員將成員加入討論串",
+                    "禁止非管理員將成員加入討論串",
                 ),
                 "auto_archive_duration" if old_value.is_null() => {
-                    minutes_plural("Removed auto hide duration", "Set auto hide duration to")
+                    minutes_plural("已移除自動隱藏時間", "已將自動隱藏時間設定為")
                 }
                 "auto_archive_duration" => minutes_plural(
-                    "Removed auto hide duration",
-                    "Changed auto hide duration to",
+                    "已移除自動隱藏時間",
+                    "已將自動隱藏時間變更為",
                 ),
                 "rate_limit_per_user" if old_value.is_null() => {
-                    seconds_plural("Set slowmode disabled", "Set slowmode to")
+                    seconds_plural("已停用慢速模式", "已將慢速模式設定為")
                 }
-                "rate_limit_per_user" => seconds_plural("Disabled slowmode", "Set slowmode to"),
+                "rate_limit_per_user" => seconds_plural("已停用慢速模式", "已將慢速模式設定為"),
                 _ => None,
             },
             (Target::AutoMod, _) => match key {
-                "name" => set("Set the name to"),
-                "trigger_type" => set("Set the trigger type to"),
-                "event_type" => set("Set the event type to"),
+                "name" => set("已將名稱設定為"),
+                "trigger_type" => set("已將觸發類型設定為"),
+                "event_type" => set("已將活動類型設定為"),
                 "enabled" => {
                     let enabled = if new_value.is_null() {
                         old_value
@@ -1746,68 +1746,68 @@ impl Render<'_> {
                         new_value
                     };
                     Some(vec![t(if enabled == &Value::Bool(true) {
-                        "Enabled rule"
+                        "已啟用規則"
                     } else {
-                        "Disabled rule"
+                        "已停用規則"
                     })])
                 }
-                "exempt_roles" => Some(vec![t("Set exempt roles to "), b(names(new_value, true))]),
+                "exempt_roles" => Some(vec![t("已將豁免身分組設定為 "), b(names(new_value, true))]),
                 "exempt_channels" => Some(vec![
-                    t("Set exempt channels to "),
+                    t("已將豁免頻道設定為 "),
                     b(names(new_value, false)),
                 ]),
                 "trigger_metadata" => match new_value["keyword_filter"].as_array() {
                     Some(_) => Some(vec![
-                        t("Set trigger metadata "),
+                        t("已設定觸發中繼資料 "),
                         b(format!(
-                            "keywords to {}",
+                            "關鍵字至 {}",
                             quoted(&new_value["keyword_filter"])
                         )),
                     ]),
-                    None => Some(vec![t("Set trigger metadata "), b(new_value.to_string())]),
+                    None => Some(vec![t("已設定觸發中繼資料 "), b(new_value.to_string())]),
                 },
-                "$add_keyword_filter" => Some(vec![t("added keywords "), b(quoted(new_value))]),
+                "$add_keyword_filter" => Some(vec![t("新增了關鍵字 "), b(quoted(new_value))]),
                 "$remove_keyword_filter" => {
-                    Some(vec![t("removed keywords "), b(quoted(new_value))])
+                    Some(vec![t("移除了關鍵字 "), b(quoted(new_value))])
                 }
                 "$add_regex_patterns" => {
-                    Some(vec![t("added regex patterns "), b(quoted(new_value))])
+                    Some(vec![t("新增了正規表示式模式 "), b(quoted(new_value))])
                 }
                 "$remove_regex_patterns" => {
-                    Some(vec![t("removed regex patterns "), b(quoted(new_value))])
+                    Some(vec![t("移除了正規表示式模式 "), b(quoted(new_value))])
                 }
                 "$add_allow_list" => {
-                    Some(vec![t("added allow list keywords "), b(quoted(new_value))])
+                    Some(vec![t("新增了允許清單關鍵字 "), b(quoted(new_value))])
                 }
                 "$remove_allow_list" => Some(vec![
-                    t("removed allow list keywords "),
+                    t("移除了允許清單關鍵字 "),
                     b(quoted(new_value)),
                 ]),
                 _ => None,
             },
             (Target::Soundboard, _) => match key {
-                "name" => made("With the name", "Changed the name"),
-                "volume" => made("With the volume set to", "Changed the volume"),
-                "emoji_name" if both => from_to("Changed the emoji"),
-                "emoji_name" if new.is_some() => set("With the emoji"),
+                "name" => made("名稱為", "已變更名稱"),
+                "volume" => made("音量設定為", "已變更音量"),
+                "emoji_name" if both => from_to("已變更表情符號"),
+                "emoji_name" if new.is_some() => set("附帶表情符號"),
                 "emoji_name" if old.is_some() => {
-                    Some(vec![t("Removed the emoji "), b(old.clone()?)])
+                    Some(vec![t("已移除表情符號 "), b(old.clone()?)])
                 }
                 _ => None,
             },
-            (Target::VoiceStatus, "status") => set("Set to"),
+            (Target::VoiceStatus, "status") => set("設定為"),
             (Target::Prompt, _) => match key {
-                "title" if old_value.is_null() => Some(vec![t("Set the title to empty")]),
-                "title" => from_to("Changed the title"),
-                "description" => made("Set the description to", "Changed the description"),
-                "options" => Some(vec![t("Changed answers for customization question")]),
+                "title" if old_value.is_null() => Some(vec![t("已將標題設定為空白")]),
+                "title" => from_to("已變更標題"),
+                "description" => made("已將簡介設定為", "已變更簡介"),
+                "options" => Some(vec![t("已變更自訂問題的答案")]),
                 "single_select" => either(
-                    "Set the customization question to single select",
-                    "Set the customization question to multi select",
+                    "已將自訂問題設定為單選",
+                    "已將自訂問題設定為多選",
                 ),
                 "required" => either(
-                    "Set the customization question to required",
-                    "Set the customization question to optional",
+                    "已將自訂問題設定為必填",
+                    "已將自訂問題設定為選填",
                 ),
                 _ => None,
             },
@@ -1815,54 +1815,54 @@ impl Render<'_> {
                 "default_channel_ids" => {
                     let count = new_value.as_array().map_or(0, Vec::len) as u64;
                     Some(vec![t(format!(
-                        "Set {}",
-                        plural(count, "# default channel", "# default channels")
+                        "已設定 {}",
+                        plural(count, "# 個預設頻道", "# 個預設頻道")
                     ))])
                 }
                 "enable_default_channels" => either(
-                    "Set default channels to enabled",
-                    "Set default channels to disabled",
+                    "已將預設頻道設定為啟用",
+                    "已將預設頻道設定為停用",
                 ),
                 "enable_onboarding_prompts" => either(
-                    "Set customization questions to enabled",
-                    "Set customization questions to disabled",
+                    "已將自訂問題設定為啟用",
+                    "已將自訂問題設定為停用",
                 ),
-                "enabled" => either("Enabled Onboarding", "Disabled Onboarding"),
+                "enabled" => either("已啟用新手引導", "已停用新手引導"),
                 "mode" => match level? {
-                    1 => Some(vec![t("Set onboarding to Advanced Mode")]),
-                    0 => Some(vec![t("Set onboarding to Regular Mode")]),
+                    1 => Some(vec![t("已將新手引導設定為進階模式")]),
+                    0 => Some(vec![t("已將新手引導設定為一般模式")]),
                     _ => None,
                 },
                 _ => None,
             },
             (Target::HomeSettings, _) => match key {
-                "welcome_message" => Some(vec![t("Changed the welcome message")]),
-                "new_member_actions" => Some(vec![t("Changed the new member To Dos")]),
-                "resource_channels" => Some(vec![t("Changed resource channels")]),
+                "welcome_message" => Some(vec![t("已變更歡迎訊息")]),
+                "new_member_actions" => Some(vec![t("已變更新成員待辦事項")]),
+                "resource_channels" => Some(vec![t("已變更資源頻道")]),
                 _ => None,
             },
             (Target::Verification, _) => match key {
                 "verification_enabled" => Some(vec![t(if new_value == &Value::Bool(true) {
-                    "Enabled join settings"
+                    "已啟用加入設定"
                 } else {
-                    "Disabled join settings"
+                    "已停用加入設定"
                 })]),
                 "manual_approval_enabled" => Some(vec![t(if new_value == &Value::Bool(true) {
-                    "Manual verification enabled"
+                    "已啟用手動驗證"
                 } else {
-                    "Manual verification disabled"
+                    "已停用手動驗證"
                 })]),
                 _ => None,
             },
             (Target::Profile, _) => match key {
-                "description" => Some(vec![t("Updated server description")]),
-                "brand_color_primary" => Some(vec![t("Updated profile banner color")]),
-                "custom_banner_hash" => Some(vec![t("Updated profile banner")]),
-                "traits" => Some(vec![t("Updated profile traits")]),
-                "game_application_ids" => Some(vec![t("Updated profile games played")]),
-                "visibility" => Some(vec![t("Updated profile visibility")]),
-                "server_tag" if new.is_none() => bold_first("Disabled", " the server tag"),
-                "server_tag" => set("Updated server tag to"),
+                "description" => Some(vec![t("已更新伺服器簡介")]),
+                "brand_color_primary" => Some(vec![t("已更新個人檔案橫幅顏色")]),
+                "custom_banner_hash" => Some(vec![t("已更新個人檔案橫幅")]),
+                "traits" => Some(vec![t("已更新個人檔案特徵")]),
+                "game_application_ids" => Some(vec![t("已更新個人檔案遊玩的遊戲")]),
+                "visibility" => Some(vec![t("已更新個人檔案可見性")]),
+                "server_tag" if new.is_none() => bold_first("已停用", " 伺服器標籤"),
+                "server_tag" => set("已將伺服器標籤更新為"),
                 _ => None,
             },
             _ => None,
@@ -1873,11 +1873,11 @@ impl Render<'_> {
 /// A stage's or event's privacy, as Discord words it.
 fn privacy(level: u64) -> Option<Vec<Piece>> {
     let name = match level {
-        2 => "Closed",
-        1 => "Public",
+        2 => "已關閉",
+        1 => "公開",
         _ => return None,
     };
-    Some(vec![t("Set the privacy level to "), b(name)])
+    Some(vec![t("已將隱私等級設定為 "), b(name)])
 }
 
 /// A forum's change of tags, as Discord's log words the first: one added,
@@ -1902,18 +1902,18 @@ fn tag_change(old: &Value, new: &Value) -> Option<Vec<Piece>> {
             .map(|(_, name)| name.clone())
     };
     if let Some(name) = missing(&now, &was) {
-        return Some(vec![t("Added tag "), b(name)]);
+        return Some(vec![t("已新增標籤 "), b(name)]);
     }
     if let Some(name) = missing(&was, &now) {
-        return Some(vec![t("Deleted tag "), b(name)]);
+        return Some(vec![t("已刪除標籤 "), b(name)]);
     }
     now.iter().find_map(|(id, name)| {
         let (_, before) = was.iter().find(|(other, _)| other == id)?;
         (before != name).then(|| {
             vec![
-                t("Updated tag from "),
+                t("已將標籤從以下項目更新："),
                 b(before.clone()),
-                t(" to "),
+                t(" 至 "),
                 b(name.clone()),
             ]
         })

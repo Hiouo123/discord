@@ -17,7 +17,7 @@ use crate::{
     voice::{self, JoinSound, Phase},
 };
 
-const CAPTCHA_NOTICE: &str = "Discord asked for a captcha. Complete it in your browser.";
+const CAPTCHA_NOTICE: &str = "Discord 要求進行驗證碼驗證。請在瀏覽器中完成。";
 
 mod activity_panel;
 mod arrange;
@@ -136,12 +136,12 @@ const MENTION_SUGGESTIONS: usize = 8;
 const MENTION_GROUPS: usize = 4;
 
 /// The end of the typing line after two or more names.
-const ARE_TYPING: &str = " are typing...";
+const ARE_TYPING: &str = " 正在輸入…";
 
 /// Discord's client starts a slowmode's wait this much past its length.
 const SLOWMODE_MARGIN_MS: u64 = 100;
 
-const STOPPED: &str = "The connection has stopped. Restart Yapfast to restore your session.";
+const STOPPED: &str = "連線已停止。重新啟動 Yapfast 以還原你的工作階段。";
 
 /// Reactions offered before someone has used any, in order, outside
 /// Discord.
@@ -1578,10 +1578,10 @@ impl AppState {
     pub fn typing_line(&self) -> Vec<(&str, bool)> {
         match self.typing_names() {
             [] => Vec::new(),
-            [one] => vec![(one.as_str(), true), (" is typing...", false)],
+            [one] => vec![(one.as_str(), true), (" 正在輸入…", false)],
             [one, two] => vec![
                 (one.as_str(), true),
-                (" and ", false),
+                (" 和 ", false),
                 (two.as_str(), true),
                 (ARE_TYPING, false),
             ],
@@ -1589,11 +1589,11 @@ impl AppState {
                 (one.as_str(), true),
                 (", ", false),
                 (two.as_str(), true),
-                (" and ", false),
+                (" 和 ", false),
                 (three.as_str(), true),
                 (ARE_TYPING, false),
             ],
-            _ => vec![("Several people", true), (ARE_TYPING, false)],
+            _ => vec![("數人", true), (ARE_TYPING, false)],
         }
     }
 
@@ -1603,7 +1603,7 @@ impl AppState {
     pub fn typing_line_short(&self) -> Option<[(&'static str, bool); 2]> {
         (1..=3)
             .contains(&self.typing_names().len())
-            .then_some([("Multiple people", true), (ARE_TYPING, false)])
+            .then_some([("多人", true), (ARE_TYPING, false)])
     }
 
     fn typing_names(&self) -> &[String] {
@@ -5790,9 +5790,9 @@ impl Application {
         let title = match (place, server) {
             (Some(place), _) if place.direct && place.person.is_some() => author,
             (Some(place), Some(server)) if server.discord => {
-                format!("{author} in #{} ({})", place.name, server.name)
+                format!("{author} 於 #{}（{}）", place.name, server.name)
             }
-            (Some(place), _) => format!("{author} in {}", place.name),
+            (Some(place), _) => format!("{author} 於 {}", place.name),
             (None, _) => author,
         };
         let picture = avatar.and_then(|avatar| self.state.pictures.get(&avatar).cloned());
@@ -6434,7 +6434,7 @@ impl Application {
                         Ok(note) => dialog.text = Some(note),
                         Err(error) => {
                             dialog.text = Some(String::new());
-                            dialog.error = Some(format!("Couldn't load your note: {error}"));
+                            dialog.error = Some(format!("無法載入你的備註：{error}"));
                         }
                     }
                 }
@@ -6463,24 +6463,24 @@ impl Application {
             }
             Event::ChannelFavorited(result) => {
                 if let Err(error) = result {
-                    self.state.notice = Some(format!("Couldn't save your Favorites: {error}"));
+                    self.state.notice = Some(format!("無法儲存你的我的最愛：{error}"));
                 }
             }
             Event::ServerFiled(result) => {
                 if let Err(error) = result {
-                    self.state.notice = Some(format!("Couldn't save your server folders: {error}"));
+                    self.state.notice = Some(format!("無法儲存你的伺服器資料夾：{error}"));
                 }
             }
             Event::StatusSet(result) => {
                 if let Err(error) = result {
-                    self.state.notice = Some(format!("Couldn't change your status: {error}"));
+                    self.state.notice = Some(format!("無法變更你的狀態：{error}"));
                 }
             }
             Event::SoundboardVolumeSet(Err(error)) => {
-                self.state.notice = Some(format!("Couldn't change the soundboard volume: {error}"));
+                self.state.notice = Some(format!("無法變更音效板音量：{error}"));
             }
             Event::JoinSoundSet(Err(error)) => {
-                self.state.notice = Some(format!("Couldn't change your entrance sound: {error}"));
+                self.state.notice = Some(format!("無法變更你的進場音效：{error}"));
             }
             Event::SoundboardVolumeSet(Ok(())) | Event::JoinSoundSet(Ok(())) => {}
             Event::SoundCatalog(result) => match result {
@@ -6496,14 +6496,14 @@ impl Application {
                 }
                 Err(error) => {
                     self.state.notice =
-                        Some(format!("Couldn't list the soundboard's sounds: {error}"));
+                        Some(format!("無法列出音效板的音效：{error}"));
                 }
             },
             Event::ShowGameSet(result) => {
                 if let Err(error) = result {
                     self.state.discord_show_game = !self.state.discord_show_game;
                     self.state.notice = Some(format!(
-                        "Couldn't change sharing the game you play: {error}"
+                        "無法變更你遊玩遊戲的分享設定：{error}"
                     ));
                 }
             }
@@ -6648,7 +6648,7 @@ impl Application {
             Event::Saved { room, name, result } => {
                 if self.state.selected.as_ref() == Some(&room) {
                     self.state.notice = Some(match result {
-                        Ok(()) => format!("Saved {name}."),
+                        Ok(()) => format!("已儲存 {name}。"),
                         Err(error) => error.into(),
                     });
                 }
@@ -6662,7 +6662,7 @@ impl Application {
                 self.state.busy = false;
                 self.state.trusted = trusted;
                 self.state.notice = error.map(str::to_owned).or_else(|| {
-                    (!trusted).then(|| "This device is still unverified. Verify it in another client or enter your recovery key.".into())
+                    (!trusted).then(|| "此裝置仍未驗證。請在其他用戶端驗證它，或輸入你的復原金鑰。".into())
                 });
             }
             Event::Sync(online) => self.state.online = online,
@@ -6701,9 +6701,9 @@ impl Application {
     fn start(&mut self, start: chat::Start) -> Vec<Effect> {
         self.state.busy = true;
         self.state.notice = Some(if cfg!(feature = "matrix") {
-            "Connecting to Matrix...".into()
+            "正在連線至 Matrix…".into()
         } else {
-            "Connecting to Discord...".into()
+            "正在連線至 Discord…".into()
         });
         vec![Effect::Start(start)]
     }
@@ -7019,7 +7019,7 @@ impl Application {
             }
             None if favorites.len() >= yapfast_discord::frecency::MOST_FAVORITE_EMOJIS => {
                 self.state.notice = Some(format!(
-                    "You can have up to {} favourite emoji.",
+                    "你最多可以有 {} 個最愛表情符號。",
                     yapfast_discord::frecency::MOST_FAVORITE_EMOJIS
                 ));
                 return vec![];

@@ -105,7 +105,7 @@ impl Application {
                 }
                 vec![AppEffect::ConfirmOpen {
                     url,
-                    plugin: format!("{name} ({plugin}), to sign in to {provider}"),
+                    plugin: format!("{name}（{plugin}），以登入 {provider}"),
                 }]
             }
             News::Notice(Notice::SignInEnded { plugin }) => {

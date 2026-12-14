@@ -97,7 +97,7 @@ impl Application {
                         plugin,
                         call,
                         HostReturn::Error {
-                            message: format!("`{code}` isn't an invite's code or link"),
+                            message: format!("`{code}` 不是邀請碼或邀請連結"),
                         },
                     );
                     return Vec::new();
@@ -183,7 +183,7 @@ impl Application {
         max_seconds: Option<u32>,
     ) -> Vec<AppEffect> {
         if let Some(shown) = &self.state.plugin_recording {
-            let message = format!("{} is recording the microphone already", shown.by);
+            let message = format!("{} 已經在錄製麥克風", shown.by);
             self.plugins_reply(&plugin, call, HostReturn::Error { message });
             return Vec::new();
         }
@@ -406,7 +406,7 @@ impl Application {
             .filter_map(|server| crate::discord::parse_server(&server.id))
             .collect();
         if joined.is_empty() {
-            return Err("the account has no Discord servers to arrange".to_owned());
+            return Err("此帳號沒有可整理的 Discord 伺服器".to_owned());
         }
         let taken: Vec<u64> = self
             .state
@@ -423,10 +423,10 @@ impl Application {
             for server in &entry.servers {
                 let guild = crate::discord::parse_server(server).unwrap_or(server);
                 if !joined.contains(&guild) {
-                    return Err(format!("the account isn't in a server `{server}`"));
+                    return Err(format!("此帳號不在伺服器 `{server}` 中"));
                 }
                 if placed.iter().any(|known| known == guild) {
-                    return Err(format!("`{server}` is in the list twice"));
+                    return Err(format!("`{server}` 在清單中出現兩次"));
                 }
                 placed.push(guild.to_owned());
                 servers.push(guild.to_owned());
@@ -447,7 +447,7 @@ impl Application {
                 Some(id) => crate::discord::parse_folder(id)
                     .unwrap_or(id)
                     .parse::<i64>()
-                    .map_err(|_| format!("`{id}` isn't a folder's id"))?
+                    .map_err(|_| format!("`{id}` 不是資料夾的 ID"))?
                     .to_string(),
                 None => {
                     while taken.contains(&fresh) {
@@ -464,14 +464,14 @@ impl Application {
             if let Some(name) = &name {
                 if name.chars().count() > yapfast_plugin_api::call::ArrangeServers::NAME_CHARS {
                     return Err(format!(
-                        "a folder's name is at most {} characters",
+                        "資料夾名稱最多 {} 個字元",
                         yapfast_plugin_api::call::ArrangeServers::NAME_CHARS
                     ));
                 }
                 yapfast_plugin_api::text::check(name)
-                    .map_err(|why| format!("a folder's name: {why}"))?;
+                    .map_err(|why| format!("資料夾名稱：{why}"))?;
             }
-            yapfast_plugin_api::text::check_colour("a folder's colour", folder.colour.as_deref())?;
+            yapfast_plugin_api::text::check_colour("資料夾的顏色", folder.colour.as_deref())?;
             arranged.push(crate::chat::ArrangedEntry {
                 folder: id,
                 name,
@@ -503,7 +503,7 @@ pub(super) fn moderation(
     use yapfast_plugin_api::call::Moderate;
     if !Moderate::ACTIONS.contains(&asked.action.as_str()) {
         return Err(format!(
-            "`{}` isn't something discord.moderate does; it does {}",
+            "`{}` 不是 discord.moderate 能做的事；它能做 {}",
             asked.action,
             Moderate::ACTIONS.join(", ")
         ));
@@ -514,21 +514,21 @@ pub(super) fn moderation(
             .unwrap_or(id);
         (!id.is_empty() && id.bytes().all(|byte| byte.is_ascii_digit())).then(|| id.to_owned())
     };
-    asked.server = bare(&asked.server).ok_or("`server` isn't a Discord server's id")?;
-    asked.person = bare(&asked.person).ok_or("`person` isn't a Discord member's id")?;
+    asked.server = bare(&asked.server).ok_or("`server` 不是 Discord 伺服器的 ID")?;
+    asked.person = bare(&asked.person).ok_or("`person` 不是 Discord 成員的 ID")?;
     match asked.action.as_str() {
         "timeout" => match asked.minutes {
             Some(minutes) if (1..=Moderate::MAX_MINUTES).contains(&minutes) => {}
             _ => {
                 return Err(format!(
-                    "a timeout takes `minutes`, 1 to {}",
+                    "逾時需要 `minutes`，範圍 1 到 {}",
                     Moderate::MAX_MINUTES
                 ));
             }
         },
         "add_role" | "remove_role" => {
             let role = asked.role.as_deref().and_then(bare);
-            asked.role = Some(role.ok_or("`role` names the role to give or take")?);
+            asked.role = Some(role.ok_or("`role` 指定要給予或移除的身分組")?);
         }
         "move" => {
             let channel = asked.channel.as_deref().map(|channel| {
@@ -539,7 +539,7 @@ pub(super) fn moderation(
             asked.channel = Some(
                 channel
                     .and_then(|channel| bare(&channel))
-                    .ok_or("`channel` names the voice channel to move them to")?,
+                    .ok_or("`channel` 指定要將他們移至的語音頻道")?,
             );
         }
         _ => {}
@@ -549,13 +549,13 @@ pub(super) fn moderation(
         .is_some_and(|seconds| seconds > Moderate::MAX_DELETE_SECONDS)
     {
         return Err(format!(
-            "`delete_seconds` is at most {}",
+            "`delete_seconds` 最多為 {}",
             Moderate::MAX_DELETE_SECONDS
         ));
     }
     if asked.reason.chars().count() > Moderate::REASON_CHARS {
         return Err(format!(
-            "a reason is at most {} characters",
+            "原因最多 {} 個字元",
             Moderate::REASON_CHARS
         ));
     }

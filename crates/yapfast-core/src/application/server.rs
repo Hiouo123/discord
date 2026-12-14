@@ -381,7 +381,7 @@ impl Application {
             return vec![];
         }
         if !self.state.discord_online {
-            let failed = Err("Discord is out of reach".to_owned());
+            let failed = Err("無法連線至 Discord".to_owned());
             self.state.tag_server = Some((server, failed));
             return vec![];
         }

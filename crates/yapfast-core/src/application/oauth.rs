@@ -75,7 +75,7 @@ impl Application {
                     // none: another would add the bot where it didn't ask.
                     if dialog.guild.is_none() {
                         dialog.error =
-                            Some("The link adds it only to a server you can't add apps to.".into());
+                            Some("此連結只會將它加入你無法新增應用程式的伺服器。".into());
                     }
                 } else if dialog.guild.is_none() {
                     dialog.guild = preview
@@ -126,7 +126,7 @@ impl Application {
         if preview.guild_install && dialog.guild.is_none() {
             if !preview.guild_locked {
                 dialog.error =
-                    Some("Pick a server you manage first, or ask its admin to add it.".into());
+                    Some("請先選擇你管理的伺服器，或請其管理員加入它。".into());
             }
             return vec![];
         }

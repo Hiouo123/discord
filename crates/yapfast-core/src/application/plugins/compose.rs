@@ -295,7 +295,7 @@ impl Application {
         let staged = self.state.staged.entry(room).or_default();
         if staged.len() >= crate::chat::MAX_FILES {
             self.state.notice = Some(format!(
-                "A message carries up to {} files.",
+                "一則訊息最多可附帶 {} 個檔案。",
                 crate::chat::MAX_FILES
             ));
             return vec![];
@@ -314,7 +314,7 @@ impl Application {
     ) -> Vec<AppEffect> {
         if self.pending_uploads.contains_key(&id) {
             let by = self.plugin_name(plugin);
-            self.state.notice = Some(format!("{by} is working on {name}."));
+            self.state.notice = Some(format!("{by} 正在處理 {name}。"));
         }
         vec![]
     }
@@ -360,7 +360,7 @@ impl Application {
         let files = self.state.staged.entry(room).or_default();
         if files.len() >= crate::chat::MAX_FILES {
             self.state.notice = Some(format!(
-                "A message carries up to {} files.",
+                "一則訊息最多可附帶 {} 個檔案。",
                 crate::chat::MAX_FILES
             ));
             return effects;

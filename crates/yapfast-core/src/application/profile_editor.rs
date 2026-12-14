@@ -634,7 +634,7 @@ impl Application {
                     && picked.mime == "image/gif"
                     && !editor.animated() =>
             {
-                editor.error = Some("An animated avatar takes Nitro.".into());
+                editor.error = Some("動態頭像需要 Nitro。".into());
             }
             Ok(picked) => {
                 editor.picture_edits += 1;

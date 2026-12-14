@@ -1201,17 +1201,17 @@ impl Application {
         let problem = if deleting {
             None
         } else if settings.name.is_empty() {
-            Some("Give it a name.".to_owned())
+            Some("請為它命名。".to_owned())
         } else if settings.name.chars().count() > CHANNEL_NAME_LIMIT {
             Some(format!(
-                "Names can be up to {CHANNEL_NAME_LIMIT} characters."
+                "名稱最多 {CHANNEL_NAME_LIMIT} 個字元。"
             ))
         } else if settings.topic.chars().count() > CHANNEL_TOPIC_LIMIT {
             Some(format!(
-                "Topics can be up to {CHANNEL_TOPIC_LIMIT} characters."
+                "主題最多 {CHANNEL_TOPIC_LIMIT} 個字元。"
             ))
         } else if !SLOWMODES.contains(&settings.slowmode) {
-            Some("Pick one of the slowmodes.".to_owned())
+            Some("請選擇其中一種慢速模式。".to_owned())
         } else {
             None
         };

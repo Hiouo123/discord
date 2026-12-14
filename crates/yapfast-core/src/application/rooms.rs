@@ -1132,7 +1132,7 @@ impl Application {
             // the account, so Yapfast doesn't ask.
             self.state.room_ready = true;
             self.state.notice =
-                Some("Your roles on this Discord server don't let you read this channel.".into());
+                Some("你在這台 Discord 伺服器上的身分組不允許你閱讀此頻道。".into());
             effects.push(Effect::Backend(Command::CloseRoom));
         } else {
             effects.push(Effect::Backend(Command::Open(id)));

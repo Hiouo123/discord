@@ -103,33 +103,33 @@ impl AppState {
                 parts.push(format!("#{}", found.name));
             }
             if let Some(creator) = &preview.creator {
-                parts.push(format!("by {creator}"));
+                parts.push(format!("由 {creator} 建立"));
             }
             if let Some(count) = preview.interested_count {
-                parts.push(format!("{count} interested"));
+                parts.push(format!("{count} 人有興趣"));
             }
             parts.join(" · ")
         });
         let confirm = match preview {
-            Some(preview) if !preview.over && preview.interested => "Remove interest",
-            Some(preview) if !preview.over => "Interested",
+            Some(preview) if !preview.over && preview.interested => "移除興趣",
+            Some(preview) if !preview.over => "有興趣",
             _ => "",
         };
         let status = if dialog.resolving {
-            "Looking up the event..."
+            "正在查詢活動…"
         } else if dialog.marking {
-            "Saving..."
+            "儲存中…"
         } else if preview.is_some_and(|preview| preview.over) {
-            "This event has ended."
+            "此活動已結束。"
         } else if preview.is_some_and(|preview| preview.active) {
-            "This event is going on now."
+            "此活動正在進行中。"
         } else if preview.is_some_and(|preview| preview.interested) {
-            "You're interested in this event."
+            "你對此活動有興趣。"
         } else {
             ""
         };
         Some(EventPrompt {
-            title: "Event",
+            title: "活動",
             found: preview.is_some(),
             name: preview.map_or_else(String::new, |preview| preview.name.clone()),
             when: when.unwrap_or_default(),
@@ -154,7 +154,7 @@ impl AppState {
                 parts.push(plan.clone());
             }
             if let Some(gifter) = &preview.gifter {
-                parts.push(format!("from {gifter}"));
+                parts.push(format!("來自 {gifter}"));
             }
             parts.join(" · ")
         });
@@ -162,29 +162,29 @@ impl AppState {
         let redeemable = !gift.redeemed && preview.is_some_and(GiftPreview::redeemable);
         let in_discord = !gift.redeemed && preview.is_some_and(|preview| preview.in_discord);
         let status = if gift.redeemed {
-            "Redeemed. Enjoy!"
+            "已兌換。好好享用！"
         } else if redeeming {
-            "Redeeming..."
+            "兌換中…"
         } else if gift.resolving {
-            "Looking up the gift..."
+            "正在查詢禮物…"
         } else if preview.is_some_and(|preview| preview.redeemed) {
-            "You've already redeemed this gift."
+            "你已經兌換過此禮物。"
         } else if preview.is_some_and(|preview| preview.spent) {
-            "This gift has already been redeemed."
+            "此禮物已被兌換。"
         } else if in_discord {
-            "This gift can only be redeemed in Discord. Open it in the browser to redeem it there."
+            "此禮物只能在 Discord 中兌換。請在瀏覽器中開啟它並在那裡兌換。"
         } else {
             ""
         };
         Some(GiftPrompt {
-            title: "You've been sent a gift",
+            title: "有人送你一份禮物",
             found: preview.is_some(),
             name: preview.map_or_else(String::new, |preview| preview.name.clone()),
             detail: detail.unwrap_or_default(),
             confirm: if redeemable {
-                "Redeem Gift"
+                "兌換禮物"
             } else if in_discord {
-                "Open in Browser"
+                "在瀏覽器中開啟"
             } else {
                 ""
             },
@@ -227,7 +227,7 @@ impl AppState {
                 .map(|wants| format!("- {wants}"))
                 .collect();
             if let Some(bits) = preview.permissions.filter(|bits| *bits != 0) {
-                lines.push(format!("- Bot permissions: {}", permission_names(bits)));
+                lines.push(format!("- 機器人權限：{}", permission_names(bits)));
             }
             match preview.redirect.as_deref() {
                 Some(url) if links::openable(url) => {
@@ -236,10 +236,10 @@ impl AppState {
                         .map(|(_, rest)| rest)
                         .and_then(|rest| rest.split(['/', '?', '#']).next())
                         .unwrap_or_default();
-                    lines.push(format!("Afterward, Discord sends you to {host}."));
+                    lines.push(format!("之後 Discord 會將你送往 {host}。"));
                 }
                 Some(url) => lines.push(format!(
-                    "Afterward, Discord hands its answer to {url}, which Yapfast won't open."
+                    "之後 Discord 會把回應交給 {url}，Yapfast 不會開啟它。"
                 )),
                 None => {}
             }
@@ -248,8 +248,7 @@ impl AppState {
         let mut warnings = Vec::new();
         if preview.is_some_and(|preview| preview.controls_client) {
             warnings.push(
-                "It asks to control your Discord client, which can do nearly anything \
-                 your account can. Authorize it only if you trust it with your account.",
+                "它要求控制你的 Discord 用戶端，幾乎能做你帳號能做的任何事。僅在你信任它能使用你的帳號時才授權。",
             );
         }
         if preview
@@ -257,8 +256,7 @@ impl AppState {
             .is_some_and(|bits| bits & ADMINISTRATOR != 0)
         {
             warnings.push(
-                "Its bot asks for Administrator: every permission in the server, \
-                 in every channel, whatever its roles allow.",
+                "它的機器人要求管理員權限：伺服器中的每項權限、在每個頻道中，無論其身分組允許什麼。",
             );
         }
         let locked = preview.is_some_and(|preview| preview.guild_install && preview.guild_locked);
@@ -273,27 +271,26 @@ impl AppState {
         let blocked =
             preview.is_some_and(|preview| preview.guild_install && dialog.guild.is_none());
         let status = if dialog.resolving {
-            "Looking up the application..."
+            "正在查詢應用程式…"
         } else if dialog.authorizing {
-            "Authorizing..."
+            "授權中…"
         } else if dialog.done && dialog.next.is_some() {
-            "Authorized. Discord sends you on to this address, which isn't a web page, \
-             so Yapfast doesn't open it. Copy it if the app asks for it."
+            "已授權。Discord 會將你送往這個地址，它不是網頁，因此 Yapfast 不會開啟它。若應用程式要求，請複製它。"
         } else if dialog.done {
-            "Authorized."
+            "已授權。"
         } else if !locked
             && preview.is_some_and(|preview| preview.guild_install && addable.is_empty())
         {
-            "You don't manage any server it can be added to."
+            "你沒有管理任何可加入它的伺服器。"
         } else if preview.is_some_and(|preview| preview.authorized) {
-            "You've authorized this before. Authorizing again is fine."
+            "你之前已授權過。再次授權也沒問題。"
         } else {
             ""
         };
         Some(OAuthPrompt {
             title: match preview {
-                Some(preview) => format!("Authorize {}", preview.name),
-                None => "Authorize".to_owned(),
+                Some(preview) => format!("授權 {}", preview.name),
+                None => "授權".to_owned(),
             },
             found: preview.is_some(),
             name: preview.map_or_else(String::new, |preview| preview.name.clone()),
@@ -307,7 +304,7 @@ impl AppState {
             guild_name: locked_to.unwrap_or_default(),
             address: dialog.next.clone().unwrap_or_default(),
             confirm: if preview.is_some() && !dialog.done && !blocked {
-                "Authorize"
+                "授權"
             } else {
                 ""
             },
@@ -336,18 +333,18 @@ pub fn permission_names(bits: u64) -> String {
     let more = (bits & !named).count_ones();
     let more = match (more, names.is_empty()) {
         (0, _) => None,
-        (1, true) => Some("1 permission Yapfast can't name".to_owned()),
-        (count, true) => Some(format!("{count} permissions Yapfast can't name")),
-        (1, false) => Some("1 more permission".to_owned()),
-        (count, false) => Some(format!("{count} more permissions")),
+        (1, true) => Some("有 1 項 Yapfast 無法命名的權限".to_owned()),
+        (count, true) => Some(format!("有 {count} 項 Yapfast 無法命名的權限")),
+        (1, false) => Some("還有 1 項權限".to_owned()),
+        (count, false) => Some(format!("還有 {count} 項權限")),
     };
     match (names.pop(), more) {
         (Some(last), Some(more)) => {
             names.push(last);
-            format!("{} and {more}", names.join(", "))
+            format!("{} 和 {more}", names.join(", "))
         }
         (Some(last), None) if names.is_empty() => last.to_owned(),
-        (Some(last), None) => format!("{} and {last}", names.join(", ")),
+        (Some(last), None) => format!("{} 和 {last}", names.join(", ")),
         (None, more) => more.unwrap_or_default(),
     }
 }

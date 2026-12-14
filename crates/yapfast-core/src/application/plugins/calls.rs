@@ -38,7 +38,7 @@ impl Application {
                     return (
                         Vec::new(),
                         yapfast_plugin_api::call::HostReturn::Error {
-                            message: format!("{room} isn't a conversation this account can see"),
+                            message: format!("{room} 不是此帳號可查看的對話"),
                         },
                     );
                 }
@@ -110,7 +110,7 @@ impl Application {
                         Vec::new(),
                         HostReturn::Error {
                             message: format!(
-                                "`{emoji}` isn't an emoji this message or this account has"
+                                "`{emoji}` 不是這則訊息或此帳號擁有的表情符號"
                             ),
                         },
                     );
@@ -225,7 +225,7 @@ impl Application {
                     .unwrap_or_default();
                 let alert = crate::chat::Alert {
                     room,
-                    title: format!("{name} plugin"),
+                    title: format!("{name} 外掛"),
                     body: text,
                     picture: None,
                     call: false,
@@ -293,7 +293,7 @@ impl Application {
                     None => (
                         Vec::new(),
                         HostReturn::Error {
-                            message: "Unknown Discord status".into(),
+                            message: "未知的 Discord 狀態".into(),
                         },
                     ),
                 },
@@ -391,7 +391,7 @@ impl Application {
                         effects,
                         HostReturn::Error {
                             message: format!(
-                                "this account can't open the settings of server {guild}"
+                                "此帳號無法開啟伺服器 {guild} 的設定"
                             ),
                         },
                     );
@@ -420,7 +420,7 @@ impl Application {
                         Vec::new(),
                         HostReturn::Error {
                             message: format!(
-                                "{message} isn't a message the open conversation holds"
+                                "{message} 不是開啟的對話所包含的訊息"
                             ),
                         },
                     );
@@ -457,7 +457,7 @@ impl Application {
                     Err(error) => (
                         Vec::new(),
                         HostReturn::Error {
-                            message: format!("could not write the reactions: {error}"),
+                            message: format!("無法寫入反應：{error}"),
                         },
                     ),
                 }
@@ -521,13 +521,13 @@ impl Application {
             AppCall::SaveFile { .. } => (
                 Vec::new(),
                 HostReturn::Error {
-                    message: "a save is answered by the dialog it opens".to_owned(),
+                    message: "儲存會由它開啟的對話框回應".to_owned(),
                 },
             ),
             AppCall::OpenFile(_) => (
                 Vec::new(),
                 HostReturn::Error {
-                    message: "a file is answered by the dialog it opens".to_owned(),
+                    message: "檔案會由它開啟的對話框回應".to_owned(),
                 },
             ),
             AppCall::Drafts => (Vec::new(), self.plugins_drafts()),
@@ -541,14 +541,14 @@ impl Application {
                 _ => (
                     Vec::new(),
                     HostReturn::Error {
-                        message: "this plugin isn't recording".to_owned(),
+                        message: "此外掛未在錄音".to_owned(),
                     },
                 ),
             },
             AppCall::Record { .. } => (
                 Vec::new(),
                 HostReturn::Error {
-                    message: "a recording is answered when it ends".to_owned(),
+                    message: "錄音會在結束時回應".to_owned(),
                 },
             ),
             AppCall::SetPluginActivity { .. }
@@ -571,7 +571,7 @@ impl Application {
             | AppCall::Spotify(_) => (
                 Vec::new(),
                 HostReturn::Error {
-                    message: "this call is answered by Discord, later".to_owned(),
+                    message: "此通話稍後會由 Discord 回應".to_owned(),
                 },
             ),
             AppCall::More(call) => self.plugins_more_call(plugin, call),
@@ -586,9 +586,7 @@ impl Application {
                         Vec::new(),
                         HostReturn::Error {
                             message: format!(
-                                "{room} has no call this account can join now: it isn't a \
-                                 voice channel or a DM with calls, it's locked, or Discord \
-                                 isn't connected"
+                                "{room} 沒有此帳號現在可加入的通話：它不是語音頻道或可通話的私訊、它已鎖定，或 Discord 尚未連線"
                             ),
                         },
                     );
@@ -607,13 +605,13 @@ impl Application {
                 Some(_) => (
                     Vec::new(),
                     HostReturn::Error {
-                        message: "Discord isn't connected".to_owned(),
+                        message: "Discord 尚未連線".to_owned(),
                     },
                 ),
                 None => (
                     Vec::new(),
                     HostReturn::Error {
-                        message: format!("`{code}` isn't an invite's code or link"),
+                        message: format!("`{code}` 不是邀請碼或邀請連結"),
                     },
                 ),
             },
@@ -718,7 +716,7 @@ impl Application {
             return (
                 Vec::new(),
                 HostReturn::Error {
-                    message: format!("no microphone has the id {id}"),
+                    message: format!("沒有 ID 為 {id} 的麥克風"),
                 },
             );
         }
@@ -728,7 +726,7 @@ impl Application {
             return (
                 Vec::new(),
                 HostReturn::Error {
-                    message: format!("no speaker has the id {id}"),
+                    message: format!("沒有 ID 為 {id} 的喇叭"),
                 },
             );
         }
@@ -846,7 +844,7 @@ impl Application {
     /// and the window isn't showing the preview that has no account behind it.
     pub(super) fn ready_for_discord(&self) -> Result<(), String> {
         if self.state.preview || self.state.discord_user.is_none() {
-            return Err("this Yapfast has no Discord account signed in".to_owned());
+            return Err("此 Yapfast 尚未登入 Discord 帳號".to_owned());
         }
         Ok(())
     }
@@ -898,16 +896,16 @@ impl Application {
     ) -> Result<Vec<AppEffect>, String> {
         if self.state.message(message).is_none() {
             return Err(format!(
-                "{message} isn't a message the open conversation holds"
+                "{message} 不是開啟的對話所包含的訊息"
             ));
         }
         let Some(open) = self.state.room_of(message) else {
             return Err(format!(
-                "{message} isn't a message the open conversation holds"
+                "{message} 不是開啟的對話所包含的訊息"
             ));
         };
         if open != room {
-            return Err(format!("{message} is in {open}, not {room}"));
+            return Err(format!("{message} 在 {open} 中，不在 {room} 中"));
         }
         let message = message.to_owned();
         Ok(if edit {
@@ -939,7 +937,7 @@ impl Application {
         hours: u8,
     ) -> Result<Vec<AppEffect>, String> {
         if !self.state.servers.iter().any(|listed| listed.id == server) {
-            return Err(format!("{server} isn't a server this account is in"));
+            return Err(format!("{server} 不是此帳號所在的伺服器"));
         }
         // The lengths Discord's own dialog offers; anything else takes the
         // longest, which is what pausing for good looks like there.
@@ -951,7 +949,7 @@ impl Application {
         };
         if !self.may(server, crate::chat::Permission::ManageServer) {
             return Err(format!(
-                "you don't have Manage Server in {server}, so a plugin can't pause its invites"
+                "你在 {server} 中沒有管理伺服器權限，因此外掛無法暫停其邀請"
             ));
         }
         Ok(vec![AppEffect::Backend(Command::Discord(
@@ -978,7 +976,7 @@ impl Application {
         self.may_add_expressions(server)?;
         let name = crate::application::emoji_name(name.trim());
         if name.chars().count() < 2 {
-            return Err("an emoji's name is at least two characters".to_owned());
+            return Err("表情符號名稱至少需要兩個字元".to_owned());
         }
         let picture = with_brought_picture(image, crate::discord_text::expressions::read_emoji)?;
         Ok(vec![AppEffect::Backend(Command::Discord(
@@ -996,7 +994,7 @@ impl Application {
         _name: &str,
         _image: &[u8],
     ) -> Result<Vec<AppEffect>, String> {
-        Err("this build has no Discord, so it has no emoji to add".to_owned())
+        Err("此版本沒有 Discord，因此沒有可新增的表情符號".to_owned())
     }
 
     /// The same for a server's stickers.
@@ -1012,7 +1010,7 @@ impl Application {
         self.may_add_expressions(server)?;
         let name = name.trim().to_owned();
         if name.is_empty() {
-            return Err("a sticker needs a name".to_owned());
+            return Err("貼圖需要名稱".to_owned());
         }
         let file = with_brought_picture(image, crate::discord_text::expressions::read_sticker)?;
         Ok(vec![AppEffect::Backend(Command::Discord(
@@ -1039,19 +1037,19 @@ impl Application {
         _description: &str,
         _image: &[u8],
     ) -> Result<Vec<AppEffect>, String> {
-        Err("this build has no Discord, so it has no stickers to add".to_owned())
+        Err("此版本沒有 Discord，因此沒有可新增的貼圖".to_owned())
     }
 
     /// Whether this account may add an emoji or a sticker to a server: what
     /// Emoji's and Stickers' own buttons ask for.
     pub(super) fn may_add_expressions(&self, server: &str) -> Result<(), String> {
         if !self.state.servers.iter().any(|listed| listed.id == server) {
-            return Err(format!("{server} isn't a server this account is in"));
+            return Err(format!("{server} 不是此帳號所在的伺服器"));
         }
         let rules = self.expression_rules(server);
         if !(rules.manage || rules.create) {
             return Err(format!(
-                "you may not add expressions in {server}, so a plugin can't either"
+                "你無法在 {server} 中新增表情，因此外掛也無法"
             ));
         }
         Ok(())
@@ -1072,7 +1070,7 @@ impl Application {
             .as_ref()
             .map(|plugins| plugins.attach_dir().join(plugin.as_str()))
         else {
-            return Err("the plugin system isn't running".to_owned());
+            return Err("外掛系統未執行".to_owned());
         };
         if let Ok(old) = std::fs::read_dir(&root) {
             let stale = std::time::Duration::from_secs(10 * 60);
@@ -1090,7 +1088,7 @@ impl Application {
         }
         let folder = root.join(crate::clock::now_ms().to_string());
         std::fs::create_dir_all(&folder)
-            .map_err(|error| format!("couldn't keep the plugin's files: {error}"))?;
+            .map_err(|error| format!("無法保留外掛的檔案：{error}"))?;
         made.into_iter()
             .map(|file| {
                 let name = if file.spoiler {
@@ -1100,7 +1098,7 @@ impl Application {
                 };
                 let path = folder.join(&name);
                 std::fs::write(&path, &file.bytes)
-                    .map_err(|error| format!("couldn't keep {name}: {error}"))?;
+                    .map_err(|error| format!("無法保留 {name}：{error}"))?;
                 Ok(path)
             })
             .collect()

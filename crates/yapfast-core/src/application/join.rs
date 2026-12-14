@@ -188,7 +188,7 @@ impl Application {
             .find(|account| account.id == self.state.discord_active)
             .map(|account| account.name.as_str())
             .filter(|name| !name.is_empty())
-            .map(|name| format!("{name}'s server"))
+            .map(|name| format!("{name} 的伺服器"))
             .unwrap_or_default();
         self.state.create_server = Some(CreateServerDialog {
             name: name.chars().take(SERVER_NAME_LIMIT).collect(),
@@ -269,7 +269,7 @@ impl Application {
         };
         let name = dialog.name.trim().to_owned();
         if name.chars().count() < 2 {
-            dialog.error = Some("Server name must be at least 2 characters.".into());
+            dialog.error = Some("伺服器名稱至少需要 2 個字元。".into());
             return vec![];
         }
         dialog.creating = true;
@@ -317,7 +317,7 @@ impl Application {
             return vec![];
         };
         let Some(code) = typed_code(&typed) else {
-            join.error = Some("Paste an invite link, such as https://discord.gg/yapfast.".into());
+            join.error = Some("貼上邀請連結，例如 https://discord.gg/yapfast。".into());
             return vec![];
         };
         *join = JoinDialog {
