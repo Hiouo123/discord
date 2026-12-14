@@ -303,7 +303,7 @@ impl Interaction {
             id: metadata["id"].as_str()?.to_owned(),
             user_id: id(&user["id"]).unwrap_or_default(),
             user: ready::display_name(user)
-                .unwrap_or("Discord user")
+                .unwrap_or("Discord 使用者")
                 .to_owned(),
             name: (used["type"].as_u64() != Some(COMPONENT_INTERACTION))
                 .then(|| id(&used["name"]))
@@ -312,7 +312,7 @@ impl Interaction {
             // The deprecated object has no type; it's for slash commands.
             command_type: used["command_type"].as_u64(),
             target_user: id(&used["target_user"]["id"]).map(|target| {
-                let name = ready::display_name(&used["target_user"]).unwrap_or("Discord user");
+                let name = ready::display_name(&used["target_user"]).unwrap_or("Discord 使用者");
                 (target, name.to_owned())
             }),
             target_message_id: id(&used["target_message_id"]),
@@ -765,11 +765,11 @@ pub fn nonce() -> String {
 fn lasted(ms: u64) -> String {
     let minutes = (ms + 30_000) / 60_000;
     match minutes {
-        0 => "a few seconds".into(),
-        1 => "a minute".into(),
-        2..45 => format!("{minutes} minutes"),
-        45..90 => "an hour".into(),
-        _ => format!("{} hours", (minutes + 30) / 60),
+        0 => "幾秒鐘".into(),
+        1 => "1 分鐘".into(),
+        2..45 => format!("{minutes} 分鐘"),
+        45..90 => "1 小時".into(),
+        _ => format!("{} 小時", (minutes + 30) / 60),
     }
 }
 
@@ -829,7 +829,7 @@ pub fn parse(value: &Value) -> Option<Message> {
         .then(|| {
             let user = value["mentions"].get(0)?;
             let id = user["id"].as_str().filter(|id| !id.is_empty())?;
-            let name = ready::display_name(user).unwrap_or("Discord user");
+            let name = ready::display_name(user).unwrap_or("Discord 使用者");
             Some((id.to_owned(), name.to_owned()))
         })
         .flatten();
@@ -847,41 +847,41 @@ pub fn parse(value: &Value) -> Option<Message> {
     let system = match kind {
         kind if written(kind) => None,
         RECIPIENT_ADD => Some(match recipient.as_ref() {
-            Some((_, name)) => format!("added {name} to the group."),
-            None => "added someone to the group.".to_owned(),
+            Some((_, name)) => format!("已將 {name} 加入群組。"),
+            None => "已將某人加入群組。".to_owned(),
         }),
         RECIPIENT_REMOVE => Some(match removed_recipient.as_ref() {
-            Some((_, name)) => format!("removed {name} from the group."),
-            None => "left the group.".to_owned(),
+            Some((_, name)) => format!("已將 {name} 移出群組。"),
+            None => "已離開群組。".to_owned(),
         }),
         CHANNEL_NAME_CHANGE => {
             let name = renamed.as_deref().unwrap_or_default();
             Some(if name.is_empty() {
-                "removed the custom group name.".to_owned()
+                "已移除自訂群組名稱。".to_owned()
             } else {
-                format!("changed the group name: {name}.")
+                format!("已將群組名稱改為：{name}。")
             })
         }
-        CHANNEL_ICON_CHANGE => Some("changed the group icon.".to_owned()),
+        CHANNEL_ICON_CHANGE => Some("已變更群組圖示。".to_owned()),
         THREAD_CREATED => Some(format!(
-            "started a thread: {}.",
+            "已建立討論串：{}。",
             value["content"].as_str().unwrap_or_default()
         )),
-        MEMBER_JOIN => Some("joined the server.".to_owned()),
+        MEMBER_JOIN => Some("已加入伺服器。".to_owned()),
         // Its author is the poll's.
         POLL_RESULT => Some(poll_result(&value["embeds"][0])),
-        PINNED => Some("pinned a message.".to_owned()),
+        PINNED => Some("已釘選一則訊息。".to_owned()),
         // Discord updates it with when the call ended.
         CALL => Some(
             match value["call"]["ended_timestamp"].as_str().and_then(iso_ms) {
                 Some(ended) => {
                     let started = value["id"].as_str().map_or(ended, snowflake_ms);
                     format!(
-                        "started a call that lasted {}.",
+                        "已開始通話，持續了 {}。",
                         lasted(ended.saturating_sub(started))
                     )
                 }
-                None => "started a call.".to_owned(),
+                None => "已開始通話。".to_owned(),
             },
         ),
         _ => return None,
@@ -1206,21 +1206,21 @@ fn poll_result(embed: &Value) -> String {
                 .map(|total| format!(" ({}%)", (votes * 100 + total / 2) / total))
                 .unwrap_or_default();
             format!(
-                "Winning answer: {emoji}{text}, {}{share}.",
+                "獲勝選項：{emoji}{text}，{}{share}。",
                 votes_text(votes)
             )
         }
-        _ => "There was no winner.".to_owned(),
+        _ => "沒有獲勝者。".to_owned(),
     };
-    format!("'s poll \u{201c}{question}\u{201d} has closed. {winner}")
+    format!("的投票「{question}」已結束。{winner}")
 }
 
 /// "1 vote", "3 votes".
 pub fn votes_text(votes: u64) -> String {
     if votes == 1 {
-        "1 vote".to_owned()
+        "1 票".to_owned()
     } else {
-        format!("{votes} votes")
+        format!("{votes} 票")
     }
 }
 
@@ -1369,7 +1369,7 @@ fn author_name(message: &Value) -> &str {
     message["member"]["nick"]
         .as_str()
         .or_else(|| ready::display_name(&message["author"]))
-        .unwrap_or("Discord user")
+        .unwrap_or("Discord 使用者")
 }
 
 /// Whether a user object is one of Discord's own accounts: the `system` user,
@@ -2451,17 +2451,17 @@ impl Names {
         if let Some(id) = tag.strip_prefix("@&") {
             digits(id).then(|| {
                 let name = server.and_then(|server| server.role_names.get(id));
-                format!("@{}", name.map_or("role", String::as_str))
+                format!("@{}", name.map_or("身分組", String::as_str))
             })
         } else if let Some(id) = tag.strip_prefix("@!").or_else(|| tag.strip_prefix('@')) {
-            digits(id).then(|| format!("@{}", self.name(guild, id).unwrap_or("Discord user")))
+            digits(id).then(|| format!("@{}", self.name(guild, id).unwrap_or("Discord 使用者")))
         } else if let Some(id) = tag.strip_prefix('#') {
             digits(id).then(|| {
                 // Anyone who may start a thread names it, and the name
                 // shows inside others' Markdown: it's escaped to show as
                 // typed.
                 let name = server.and_then(|server| server.channel_name(id));
-                format!("#{}", escape_markdown(name.unwrap_or("channel")))
+                format!("#{}", escape_markdown(name.unwrap_or("頻道")))
             })
         } else if let Some(emoji) = tag.strip_prefix("a:").or_else(|| tag.strip_prefix(':')) {
             let (name, id) = emoji.split_once(':')?;
@@ -2667,39 +2667,39 @@ fn relative(seconds: i64) -> String {
         (rounded(span / 60.0), rounded(span / 3600.0), rounded(days));
     let (months, years) = (rounded(days / 30.436_875), rounded(days / 365.242_5));
     let words = if rounded(span) < 60 {
-        "a few seconds".to_owned()
+        "幾秒鐘".to_owned()
     } else if minutes <= 1 {
-        "a minute".to_owned()
+        "1 分鐘".to_owned()
     } else if minutes < 60 {
-        format!("{minutes} minutes")
+        format!("{minutes} 分鐘")
     } else if hours <= 1 {
-        "an hour".to_owned()
+        "1 小時".to_owned()
     } else if hours < 22 {
-        format!("{hours} hours")
+        format!("{hours} 小時")
     } else if whole_days <= 1 {
-        "a day".to_owned()
+        "1 天".to_owned()
     } else if whole_days < 26 {
-        format!("{whole_days} days")
+        format!("{whole_days} 天")
     } else if months <= 1 {
-        "a month".to_owned()
+        "1 個月".to_owned()
     } else if months < 11 {
-        format!("{months} months")
+        format!("{months} 個月")
     } else if years <= 1 {
-        "a year".to_owned()
+        "1 年".to_owned()
     } else {
-        format!("{years} years")
+        format!("{years} 年")
     };
     if seconds >= 0 {
-        format!("in {words}")
+        format!("{words}後")
     } else {
-        format!("{words} ago")
+        format!("{words}前")
     }
 }
 
 /// A day in Unix milliseconds as profiles show it, in the local time zone: `6 Oct 2026`.
 pub fn date(ms: u64) -> String {
     local(i64::try_from(ms / 1000).unwrap_or(i64::MAX))
-        .format("%-d %b %Y")
+        .format("%Y 年 %-m 月 %-d 日")
         .to_string()
 }
 
@@ -2732,7 +2732,7 @@ mod tests {
             "message_reference": {"channel_id": "1", "message_id": "4"},
         }))
         .unwrap();
-        assert_eq!(notice.system.as_deref(), Some("pinned a message."));
+        assert_eq!(notice.system.as_deref(), Some("已釘選一則訊息。"));
         assert_eq!(notice.notice, Some(Notice::Pinned(Some("4".into()))));
         let joined = parse(&json!({
             "id": "6", "channel_id": "1", "type": 7, "content": "",
@@ -2750,7 +2750,7 @@ mod tests {
             "mentions": [{"id": "3", "username": "cara", "global_name": "Cara"}],
         }))
         .unwrap();
-        assert_eq!(added.system.as_deref(), Some("added Cara to the group."));
+        assert_eq!(added.system.as_deref(), Some("已將 Cara 加入群組。"));
         assert_eq!(
             added.notice,
             Some(Notice::RecipientAdd(Some(("3".into(), "Cara".into()))))
@@ -2763,7 +2763,7 @@ mod tests {
             "mentions": [{"id": "3", "username": "cara"}],
         }))
         .unwrap();
-        assert_eq!(left.system.as_deref(), Some("left the group."));
+        assert_eq!(left.system.as_deref(), Some("已離開群組。"));
         assert_eq!(left.notice, Some(Notice::RecipientRemove(None)));
         assert!(left.undeletable);
 
@@ -2841,7 +2841,7 @@ mod tests {
             "author": {"id": "2", "username": "bob"}, "content": "Sunday",
             "message_reference": {"channel_id": "700", "guild_id": "10"}}))
         .unwrap();
-        assert_eq!(notice.system.as_deref(), Some("started a thread: Sunday."));
+        assert_eq!(notice.system.as_deref(), Some("已建立討論串：Sunday。"));
         assert_eq!(
             notice.thread.map(|thread| thread.id).as_deref(),
             Some("700")
@@ -2917,12 +2917,12 @@ mod tests {
             )
             .and_then(|message| message.system)
         };
-        assert_eq!(call(Value::Null).as_deref(), Some("started a call."));
+        assert_eq!(call(Value::Null).as_deref(), Some("已開始通話。"));
         assert_eq!(
             call(json!("2015-01-01T00:07:10+00:00")).as_deref(),
-            Some("started a call that lasted 5 minutes.")
+            Some("已開始通話，持續了 5 分鐘。")
         );
-        assert_eq!(lasted(10_000), "a few seconds");
+        assert_eq!(lasted(10_000), "幾秒鐘");
         assert_eq!(lasted(50 * 60_000), "an hour");
         assert_eq!(lasted(150 * 60_000), "3 hours");
     }
@@ -3493,7 +3493,7 @@ mod tests {
                 field("victor_answer_text", "Pizza"),
                 field("victor_answer_emoji_name", "🍕"),
             ])),
-            "'s poll \u{201c}Lunch?\u{201d} has closed. Winning answer: 🍕 Pizza, 3 votes (75%)."
+            "的投票「Lunch?」已結束。獲勝選項：🍕 Pizza，3 票 (75%)。"
         );
         assert_eq!(
             notice(json!([
@@ -3627,7 +3627,7 @@ mod tests {
                 "<@2> <@!1> <@&30> in <#11> <:pog:5> <a:dance:6> <t:1791295500:t> <@9> a < b"
             ),
             format!(
-                "@Annie @me @Mods in #general :pog: :dance: {} @Discord user a < b",
+                "@Annie @me @Mods in #general :pog: :dance: {} @Discord 使用者 a < b",
                 local(1_791_295_500).format("%H:%M")
             )
         );
@@ -3666,11 +3666,11 @@ mod tests {
         // A channel the server doesn't list isn't a mention of anything.
         assert_eq!(
             names.render_mentions(Some(&server), "<#99>"),
-            ("#channel".to_owned(), vec![])
+            ("#頻道".to_owned(), vec![])
         );
         assert_eq!(
             names.render_mentions(None, "<#11>"),
-            ("#channel".to_owned(), vec![])
+            ("#頻道".to_owned(), vec![])
         );
         assert_eq!(
             names.render_mentions(
@@ -4103,23 +4103,23 @@ mod tests {
         let ago =
             |seconds: i64| timestamp_at(at, Some("R"), at + seconds, TimestampFormat::DEFAULT);
         let (minute, hour, day) = (60, 3600, 86_400);
-        assert_eq!(ago(10), "a few seconds ago");
-        assert_eq!(ago(55), "a few seconds ago", "under a minute");
-        assert_eq!(ago(-60), "in a minute");
-        assert_eq!(ago(89), "a minute ago");
-        assert_eq!(ago(5 * minute), "5 minutes ago");
-        assert_eq!(ago(50 * minute), "50 minutes ago", "minutes count to 59");
-        assert_eq!(ago(59 * minute), "59 minutes ago");
-        assert_eq!(ago(60 * minute), "an hour ago");
-        assert_eq!(ago(-3 * hour), "in 3 hours");
-        assert_eq!(ago(21 * hour), "21 hours ago");
-        assert_eq!(ago(22 * hour), "a day ago");
-        assert_eq!(ago(10 * day), "10 days ago");
-        assert_eq!(ago(25 * day), "25 days ago");
-        assert_eq!(ago(26 * day), "a month ago");
-        assert_eq!(ago(-90 * day), "in 3 months");
-        assert_eq!(ago(320 * day), "a year ago");
-        assert_eq!(ago(3 * 365 * day), "3 years ago");
+        assert_eq!(ago(10), "幾秒鐘前");
+        assert_eq!(ago(55), "幾秒鐘前", "under a minute");
+        assert_eq!(ago(-60), "1 分鐘後");
+        assert_eq!(ago(89), "1 分鐘前");
+        assert_eq!(ago(5 * minute), "5 分鐘前");
+        assert_eq!(ago(50 * minute), "50 分鐘前", "minutes count to 59");
+        assert_eq!(ago(59 * minute), "59 分鐘前");
+        assert_eq!(ago(60 * minute), "1 小時前");
+        assert_eq!(ago(-3 * hour), "3 小時後");
+        assert_eq!(ago(21 * hour), "21 小時前");
+        assert_eq!(ago(22 * hour), "1 天前");
+        assert_eq!(ago(10 * day), "10 天前");
+        assert_eq!(ago(25 * day), "25 天前");
+        assert_eq!(ago(26 * day), "1 個月前");
+        assert_eq!(ago(-90 * day), "3 個月後");
+        assert_eq!(ago(320 * day), "1 年前");
+        assert_eq!(ago(3 * 365 * day), "3 年前");
     }
 
     #[test]

@@ -1507,7 +1507,7 @@ impl Tracker {
             .read()
             .unwrap_or_else(|poisoned| poisoned.into_inner());
         let people = std::iter::once(&self.me).chain(&group.recipients);
-        let heading = format!("Members — {}", group.recipients.len() + 1);
+        let heading = format!("成員 — {}", group.recipients.len() + 1);
         let mut members: Vec<_> = people
             .map(|user| {
                 // MemberLists gives this account its own presence.
@@ -1515,7 +1515,7 @@ impl Tracker {
                 ListedMember {
                     user_id: user.clone(),
                     bot: names.is_bot(user),
-                    name: names.user_name(user).unwrap_or("Discord user").to_owned(),
+                    name: names.user_name(user).unwrap_or("Discord 使用者").to_owned(),
                     username: names.username(user).map(str::to_owned),
                     avatar: names.avatar(None, user),
                     decoration: names.decoration(None, user),
@@ -1905,7 +1905,7 @@ impl Tracker {
             .into_iter()
             .map(|(user, (incoming, spam, _))| FriendRequest {
                 user_id: user.clone(),
-                name: names.user_name(user).unwrap_or("Discord user").to_owned(),
+                name: names.user_name(user).unwrap_or("Discord 使用者").to_owned(),
                 avatar: names.avatar(None, user),
                 incoming: *incoming,
                 spam: *spam,
@@ -1924,7 +1924,7 @@ impl Tracker {
                 Friend {
                     user_id: user.clone(),
                     name: nickname.clone().unwrap_or_else(|| {
-                        names.user_name(user).unwrap_or("Discord user").to_owned()
+                        names.user_name(user).unwrap_or("Discord 使用者").to_owned()
                     }),
                     nickname,
                     since: self.friends_since.get(user).copied(),
@@ -1948,7 +1948,7 @@ impl Tracker {
         let mut list: Vec<BlockedUser> = ids
             .iter()
             .map(|user| {
-                let name = names.user_name(user).unwrap_or("Discord user");
+                let name = names.user_name(user).unwrap_or("Discord 使用者");
                 BlockedUser {
                     user_id: user.clone(),
                     name: name.to_owned(),
@@ -2066,7 +2066,7 @@ impl Tracker {
     /// A DM or group DM as the DM list shows it.
     fn conversation(&self, private: &Private, marks: Marks, names: &Names) -> Conversation {
         let (muted, unread, mentions, last_read) = marks;
-        let name = |user: &String| names.user_name(user).unwrap_or("Discord user");
+        let name = |user: &String| names.user_name(user).unwrap_or("Discord 使用者");
         // A friend's DM goes by the nickname this account gave them.
         let nickname = |user: &String| self.nicknames.get(user).map(String::as_str);
         let title = match (&private.name, private.recipients.as_slice()) {
@@ -2076,7 +2076,7 @@ impl Tracker {
                 recipients.iter().map(name).collect::<Vec<_>>().join(", ")
             }
             (None, [user, ..]) => nickname(user).unwrap_or_else(|| name(user)).to_owned(),
-            (None, []) => "Discord user".into(),
+            (None, []) => "Discord 使用者".into(),
         };
         let avatar = if private.group {
             private.icon.clone()
@@ -2278,7 +2278,7 @@ impl Tracker {
                 .or_default()
                 .push(VoiceMember {
                     user_id: user.clone(),
-                    name: names.name(guild, user).unwrap_or("Discord user").to_owned(),
+                    name: names.name(guild, user).unwrap_or("Discord 使用者").to_owned(),
                     avatar: names.avatar(server(guild), user),
                     muted: entry.muted || entry.server_muted,
                     deafened: entry.deafened || entry.server_deafened,
@@ -2311,7 +2311,7 @@ impl Tracker {
                         user_id: user.clone(),
                         name: names
                             .name(&heard.guild, user)
-                            .unwrap_or("Discord user")
+                            .unwrap_or("Discord 使用者")
                             .to_owned(),
                         avatar: names.avatar(server(&heard.guild), user),
                         muted: false,
@@ -2520,7 +2520,7 @@ mod tests {
             in_lounge(&mut tracker),
             [
                 ("2".into(), "Ann".into(), false),
-                ("3".into(), "Discord user".into(), false),
+                ("3".into(), "Discord 使用者".into(), false),
                 ("1".into(), "me".into(), false),
             ]
         );
@@ -3704,9 +3704,9 @@ mod tests {
         assert_eq!(
             members,
             [
-                ("cat".into(), "Members — 2".into(), Presence::Idle),
+                ("cat".into(), "成員 — 2".into(), Presence::Idle),
                 // MemberLists gives this account its own presence.
-                ("me".into(), "Members — 2".into(), Presence::Offline),
+                ("me".into(), "成員 — 2".into(), Presence::Offline),
             ]
         );
         assert!(

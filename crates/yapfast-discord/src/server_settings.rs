@@ -565,7 +565,7 @@ pub fn parse_integrations(value: &Value) -> Vec<Integration> {
                 name: item["application"]["name"]
                     .as_str()
                     .or_else(|| item["name"].as_str())
-                    .unwrap_or("Integration")
+                    .unwrap_or("整合")
                     .to_owned(),
                 kind: item["type"].as_str().unwrap_or("discord").to_owned(),
                 enabled: item["enabled"].as_bool().unwrap_or(true),

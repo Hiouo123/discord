@@ -42,7 +42,7 @@ fn gateway_url(endpoint: &str) -> Result<reqwest::Url> {
         return match url.host() {
             Some(url::Host::Ipv4(ip)) if ip.is_loopback() => Ok(url),
             Some(url::Host::Domain("localhost")) => Ok(url),
-            _ => bail!("Discord gave a voice server Yapfast won't connect to"),
+            _ => bail!("Discord 給了一個 Yapfast 不會連線的語音伺服器"),
         };
     }
     Ok(reqwest::Url::parse(&format!(
@@ -95,10 +95,10 @@ impl std::fmt::Display for Closed {
         match self.code {
             Some(code) => write!(
                 formatter,
-                "Discord closed the voice connection ({code}: {})",
+                "Discord 已關閉語音連線（{code}：{}）",
                 self.reason
             ),
-            None => write!(formatter, "Discord closed the voice connection"),
+            None => write!(formatter, "Discord 已關閉語音連線"),
         }
     }
 }
@@ -191,7 +191,7 @@ fn dave_json(op: u64, data: &Value) -> Option<Event> {
 /// before the opcode; the voice model reads from the opcode on.
 fn binary(bytes: &[u8]) -> Result<(u64, Event)> {
     let Some((number, message)) = bytes.split_first_chunk::<2>() else {
-        bail!("a binary voice message too short for its sequence number");
+        bail!("二進位語音訊息太短，放不下序號");
     };
     let event = serenity_voice_model::deserialize_binary_event(message)
         .map_err(|error| anyhow!("{error}"))?;
@@ -234,7 +234,7 @@ async fn discover_waiting(
         let ask = index + 1;
         udp.send(&request)
             .await
-            .context("couldn't send address discovery to the voice server")?;
+            .context("無法向語音伺服器傳送位址探索")?;
         let next = tokio::time::Instant::now() + wait;
         loop {
             let length = match tokio::time::timeout_at(next, udp.recv(&mut answer)).await {
@@ -278,10 +278,10 @@ async fn discover_waiting(
     let seconds = waits.into_iter().sum::<Duration>().as_secs_f32();
     Err(match unreadable {
         Some(error) => error.context(format!(
-            "the voice server's address discovery answer was malformed, after {DISCOVERY_ASKS} tries over {seconds} s"
+            "語音伺服器的位址探索回應格式錯誤，已在 {seconds} 秒內嘗試 {DISCOVERY_ASKS} 次"
         )),
         None => anyhow!(
-            "the voice server didn't answer address discovery, asked {DISCOVERY_ASKS} times over {seconds} s"
+            "語音伺服器沒有回應位址探索，已在 {seconds} 秒內詢問 {DISCOVERY_ASKS} 次"
         ),
     })
 }
@@ -297,10 +297,10 @@ async fn primed(udp: &UdpSocket) {
 /// The address and port in an address discovery answer.
 fn discovered(answer: &[u8]) -> Result<(IpAddr, u16)> {
     let Some(answer) = answer.first_chunk::<74>() else {
-        bail!("{} bytes, short of an answer's 74", answer.len());
+        bail!("{} 位元組，少於回應應有的 74 位元組", answer.len());
     };
     if u16::from_be_bytes([answer[0], answer[1]]) != 2 {
-        bail!("not an answer");
+        bail!("不是回應");
     }
     let address = &answer[8..72];
     let end = address
@@ -360,8 +360,8 @@ impl Connection {
         tracing::debug!(host = url.host_str(), "Discord assigned a voice server");
         let (mut ws, _) = timeout(HANDSHAKE, websocket::connect(url.as_str()))
             .await
-            .context("the voice server didn't answer")?
-            .context("couldn't reach the voice server")?;
+            .context("語音伺服器沒有回應")?
+            .context("無法連上語音伺服器")?;
         send_json(
             &mut ws,
             0,
@@ -398,14 +398,14 @@ impl Connection {
             tracing::debug!(%ready, "the voice server is ready");
             let ssrc = ready["ssrc"]
                 .as_u64()
-                .context("the voice server sent no SSRC")? as u32;
+                .context("語音伺服器沒有傳送 SSRC")? as u32;
             let ip: IpAddr = ready["ip"]
                 .as_str()
-                .context("the voice server sent no address")?
+                .context("語音伺服器沒有傳送位址")?
                 .parse()?;
             let port = ready["port"]
                 .as_u64()
-                .context("the voice server sent no port")? as u16;
+                .context("語音伺服器沒有傳送連接埠")? as u16;
             let modes = ready["modes"].as_array().into_iter().flatten();
             let mode = TransportMode::PREFERRED
                 .into_iter()
@@ -414,7 +414,7 @@ impl Connection {
                         .clone()
                         .any(|offered| offered.as_str() == Some(mode.as_wire()))
                 })
-                .context("the voice server offers no encryption Yapfast knows")?;
+                .context("語音伺服器沒有提供 Yapfast 認識的加密方式")?;
             // Discord numbers the video SSRCs after the audio one.
             let stream = &ready["streams"][0];
             let video = stream["ssrc"]
@@ -456,7 +456,7 @@ impl Connection {
             tracing::debug!(session = %described, "the voice server described the session");
             let key: Vec<u8> = session["secret_key"]
                 .as_array()
-                .context("the voice server sent no key")?
+                .context("語音伺服器沒有傳送金鑰")?
                 .iter()
                 .filter_map(|byte| byte.as_u64().map(|byte| byte as u8))
                 .collect();
@@ -491,7 +491,7 @@ impl Connection {
         let (interval, ssrc, video, rtx, udp, transport, version, codec, experiments) =
             timeout(HANDSHAKE, handshake)
                 .await
-                .context("the voice server took too long to connect")??;
+                .context("連線到語音伺服器逾時")??;
 
         let mut dave = Dave::new(identity.user, identity.group);
         for &user in known {
@@ -586,7 +586,7 @@ impl Connection {
         };
         let (ws, seq) = timeout(HANDSHAKE, resumed)
             .await
-            .context("the voice server took too long to resume")??;
+            .context("恢復語音伺服器連線逾時")??;
         self.ws = ws;
         self.seq = seq;
         self.unanswered = false;
@@ -601,7 +601,7 @@ impl Connection {
         if self.unanswered {
             return Err(std::io::Error::new(
                 std::io::ErrorKind::TimedOut,
-                "the voice server stopped answering heartbeats",
+                "語音伺服器不再回應心跳",
             )
             .into());
         }
@@ -884,7 +884,7 @@ mod tests {
         let took = started.elapsed();
         assert_eq!(
             error.to_string(),
-            "the voice server didn't answer address discovery, asked 5 times over 0.5 s"
+            "語音伺服器沒有回應位址探索，已在 0.5 秒內詢問 5 次"
         );
         assert!(
             took >= wait * DISCOVERY_ASKS as u32 && took < wait * (DISCOVERY_ASKS as u32 + 3),

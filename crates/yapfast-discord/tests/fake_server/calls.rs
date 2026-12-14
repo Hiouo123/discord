@@ -1920,7 +1920,7 @@ async fn lists_who_the_voice_server_says_is_in_the_call() {
     let listed = |snapshot: &Snapshot| {
         snapshot.voice.get(lounge.as_str()).is_some_and(|members| {
             members.iter().any(|member| {
-                member.user_id == stranger.to_string() && member.name == "Discord user"
+                member.user_id == stranger.to_string() && member.name == "Discord 使用者"
             })
         })
     };

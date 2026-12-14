@@ -65,7 +65,7 @@ impl Preview {
             name: gift["store_listing"]["sku"]["name"]
                 .as_str()
                 .or(plan)
-                .unwrap_or("A gift")
+                .unwrap_or("一份禮物")
                 .to_owned(),
             plan: plan.map(str::to_owned),
             gifter: gifter["global_name"]
@@ -148,7 +148,7 @@ mod tests {
         gift.as_object_mut().unwrap().remove("store_listing");
         assert_eq!(Preview::of(&gift).unwrap().name, "Nitro Monthly");
         gift.as_object_mut().unwrap().remove("subscription_plan");
-        assert_eq!(Preview::of(&gift).unwrap().name, "A gift");
+        assert_eq!(Preview::of(&gift).unwrap().name, "一份禮物");
     }
 
     #[test]

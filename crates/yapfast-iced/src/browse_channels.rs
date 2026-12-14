@@ -26,7 +26,7 @@ use crate::{
 const ROW: f32 = 56.0;
 const HEADING: f32 = 44.0;
 pub const FILTER: &str = "browse-filter";
-const LOCKED: &str = "You must unfollow this category to add or remove specific channels.";
+const LOCKED: &str = "你必須先取消追蹤此類別，才能新增或移除特定頻道。";
 
 #[derive(Clone, Debug)]
 pub enum Event {
@@ -57,7 +57,7 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
         .any(|server| server.id == browse.server && server.onboarding);
     let mut head_row = row![
         ctx.look.glyph(Icon::Hash, 22, theme.muted),
-        text("Browse Channels")
+        text("瀏覽頻道")
             .size(16)
             .font(BOLD)
             .color(theme.text)
@@ -69,7 +69,7 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
         head_row = head_row.push(
             controls::action(
                 theme,
-                "Customize",
+                "自訂",
                 Kind::Ghost,
                 Some(Message::Onboarding(crate::onboarding::Event::Open {
                     server: browse.server.clone(),
@@ -87,7 +87,7 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
     let field = controls::field(
         theme,
         FILTER,
-        "Search channels",
+        "搜尋頻道",
         ctx.browse_filter,
         false,
         true,
@@ -122,9 +122,9 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
         .padding(Padding::new(16.0).bottom(0));
     if shown == 0 {
         let words = if query.is_empty() {
-            "There are no channels to browse."
+            "沒有可瀏覽的頻道。"
         } else {
-            "No channel's name matches that."
+            "沒有頻道名稱符合搜尋。"
         };
         page = page.push(
             container(text(words).size(14).color(theme.secondary))
@@ -154,7 +154,7 @@ fn browse_heading<'a>(
     category: &'a BrowsedChannel,
 ) -> Element<'a, Message> {
     let switch = form::switch(
-        "Follow category",
+        "追蹤類別",
         category.followed,
         Some(Message::BrowseChannels(Event::Follow(
             category.id.clone(),
@@ -201,9 +201,9 @@ fn browse_row<'a>(ctx: crate::ctx::Ctx<'a>, channel: &'a BrowsedChannel) -> Elem
         words = words.push(elide(channel.topic.as_str()).size(12).color(theme.muted));
     }
     let label = match channel.kind {
-        BrowsedKind::Voice => "Join",
-        BrowsedKind::Forum => "Open",
-        _ => "View",
+        BrowsedKind::Voice => "加入",
+        BrowsedKind::Forum => "開啟",
+        _ => "查看",
     };
     let content = row![
         ctx.look.glyph(icon, 20, theme.muted),

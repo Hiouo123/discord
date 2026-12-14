@@ -71,7 +71,7 @@ pub enum Message {
     /// page opened, or a second passed, which closes it after a while.
     #[cfg(feature = "plugins")]
     PluginRate(crate::plugin_slots::RateAct),
-    /// An answer to "Yapfast didn't close properly" (`plugin_safe`).
+    /// An answer to "Yapfast 未正常關閉" (`plugin_safe`).
     #[cfg(feature = "plugins")]
     PluginCrash(yapfast_core::application::plugins::CrashAnswer),
     /// That question closed without an answer (`plugin_safe::later`).

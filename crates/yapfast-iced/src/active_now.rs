@@ -130,16 +130,16 @@ pub fn active_now_pictures(app: &App) -> Vec<String> {
 /// "13m", "1h", "2d", as Discord's Active Now times a game.
 fn since(seconds: u64) -> String {
     match seconds {
-        seconds if seconds < 3600 => format!("{}m", (seconds / 60).max(1)),
-        seconds if seconds < 86400 => format!("{}h", seconds / 3600),
-        seconds => format!("{}d", seconds / 86400),
+        seconds if seconds < 3600 => format!("{} 分鐘", (seconds / 60).max(1)),
+        seconds if seconds < 86400 => format!("{} 小時", seconds / 3600),
+        seconds => format!("{} 天", seconds / 86400),
     }
 }
 
 /// "01:19:45 elapsed".
 fn elapsed(seconds: u64) -> String {
     format!(
-        "{:02}:{:02}:{:02} elapsed",
+        "已進行 {:02}:{:02}:{:02}",
         seconds / 3600,
         seconds / 60 % 60,
         seconds % 60
@@ -151,11 +151,8 @@ fn names(names: &[&str]) -> String {
     match names {
         [] => String::new(),
         [one] => (*one).to_owned(),
-        [one, two] => format!("{one} and {two}"),
-        [one, two, rest @ ..] => {
-            let others = if rest.len() == 1 { "other" } else { "others" };
-            format!("{one}, {two}, and {} {others}", rest.len())
-        }
+        [one, two] => format!("{one} 和 {two}"),
+        [one, two, rest @ ..] => format!("{one}、{two} 和其他 {} 人", rest.len()),
     }
 }
 
@@ -359,7 +356,7 @@ fn voice_card(
     );
     card(
         friends,
-        activity.map_or("In a Voice Channel".to_owned(), self::doing),
+        activity.map_or("在語音頻道中".to_owned(), self::doing),
         activity
             .and_then(|activity| activity.start)
             .map(|ms| ms / 1000),
@@ -391,7 +388,7 @@ fn doing_card(friends: &[&Friend], doing: &[Doing<'_>]) -> Card {
         rows.push(CardRow {
             kind: RowKind::Game,
             title: what.clone(),
-            detail: format!("{} People", first.friends.len()),
+            detail: format!("{} 人", first.friends.len()),
             icon: activity.large_image.as_deref().map(str::to_owned),
             named: what.clone(),
             start: None,
@@ -435,12 +432,12 @@ fn doing(activity: &Activity) -> String {
     match activity.kind {
         ActivityKind::Playing => activity.name.to_string(),
         ActivityKind::Streaming => format!(
-            "Streaming {}",
+            "正在直播 {}",
             activity.details.as_deref().unwrap_or(&activity.name)
         ),
-        ActivityKind::Listening => format!("Listening to {}", activity.name),
-        ActivityKind::Watching => format!("Watching {}", activity.name),
-        ActivityKind::Competing => format!("Competing in {}", activity.name),
+        ActivityKind::Listening => format!("正在聆聽 {}", activity.name),
+        ActivityKind::Watching => format!("正在觀看 {}", activity.name),
+        ActivityKind::Competing => format!("在 {} 中競賽", activity.name),
         ActivityKind::Hang => activity.name.to_string(),
     }
 }
@@ -459,7 +456,7 @@ fn detail_row(activity: &Activity) -> CardRow {
         detail: activity
             .state
             .as_deref()
-            .map_or_else(|| format!("with {}", activity.name), str::to_owned),
+            .map_or_else(|| format!("使用 {}", activity.name), str::to_owned),
         icon: activity
             .small_image
             .as_deref()
@@ -495,7 +492,7 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
     // Discord's cards run from 17 px in to 16 px short of the right, and a
     // dark theme's column is a shade under the chat's.
     let mut page = column![
-        text(theme.heading("Active Now").into_owned())
+        text(theme.heading("目前動態").into_owned())
             .size(theme.header_size(20.0))
             .font(theme.header_font(BOLD))
             .color(theme.text)
@@ -511,14 +508,14 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
     if ctx.active_now.is_empty() {
         page = page.push(
             column![
-                text("It's quiet for now...")
+                text("目前還很安靜...")
                     .size(theme.type_size("headings", 16.0))
                     .font(theme.font("headings", BOLD))
                     .color(theme.text)
                     .width(Length::Fill)
                     .align_x(Alignment::Center),
                 text(
-                    "When a friend starts an activity \u{2014} like playing a game or hanging out on voice \u{2014} we'll show it here!"
+                    "當好友開始活動時 \u{2014} 例如玩遊戲或在語音頻道聊天 \u{2014} 我們會在這裡顯示！"
                 )
                 .size(theme.type_size("body", 13.0))
                 .font(theme.font("body", crate::fonts::REGULAR))

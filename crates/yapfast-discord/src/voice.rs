@@ -205,7 +205,7 @@ impl Call {
         // Errors say the step that failed; the caller says it was joining.
         started
             .await
-            .context("the call stopped while connecting")??;
+            .context("通話在連線時已停止")??;
         Ok(Self {
             orders,
             sending,
@@ -223,12 +223,12 @@ impl Call {
         let identity = identity(server, &self.server_id, channel_id)?;
         let (reply, replied) = oneshot::channel();
         if self.orders.send(Order::Move(identity, reply)).is_err() {
-            bail!("the call has ended");
+            bail!("通話已結束");
         }
         replied
             .await
-            .context("the call ended while moving")?
-            .context("could not connect to Discord voice")
+            .context("通話在移動時已結束")?
+            .context("無法連上 Discord 語音")
     }
 
     /// Sends this input's audio from now on, replacing any before it.
@@ -306,7 +306,7 @@ fn identity(server: &VoiceServer, server_id: &str, channel_id: &str) -> Result<I
 fn id(value: &str) -> Result<u64> {
     match value.parse::<u64>() {
         Ok(id) if id != 0 => Ok(id),
-        _ => bail!("{value} isn't a Discord id"),
+        _ => bail!("{value} 不是 Discord ID"),
     }
 }
 

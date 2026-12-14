@@ -1553,7 +1553,7 @@ impl Discord {
         files: Vec<Vec<u8>>,
     ) -> Result<bool> {
         if files.len() != run.files.len() {
-            bail!("Yapfast lost a file of this command. Choose it again.");
+            bail!("Yapfast 遺失了此指令的檔案。請重新選擇。");
         }
         let files = run.files.iter().cloned().zip(files).collect();
         self.interact_with_files(&interactions::Interaction::Command(run), files)
@@ -1570,10 +1570,10 @@ impl Discord {
         files: Vec<Vec<u8>>,
     ) -> Result<bool> {
         let interactions::Interaction::Modal { files: names, .. } = form else {
-            bail!("Only a form carries files.");
+            bail!("只有表單能攜帶檔案。");
         };
         if files.len() != names.len() {
-            bail!("Yapfast lost a file of this form. Choose it again.");
+            bail!("Yapfast 遺失了此表單的檔案。請重新選擇。");
         }
         let files = names.iter().cloned().zip(files).collect();
         self.interact_with_files(form, files).await
@@ -1637,12 +1637,12 @@ impl Discord {
         let (reply, answer) = oneshot::channel();
         self.requests
             .send(Request::Session(reply))
-            .map_err(|_| anyhow!("Discord isn't connected. Restart Yapfast and try again."))?;
+            .map_err(|_| anyhow!("Discord 尚未連線。請重新啟動 Yapfast 後再試一次。"))?;
         answer
             .await
             .ok()
             .flatten()
-            .context("Discord isn't connected yet. Try again in a moment.")
+            .context("Discord 尚未連線。請稍後再試一次。")
     }
 
     async fn interact_with_files(
@@ -1842,11 +1842,11 @@ impl Discord {
         let channel = match (in_server, channel) {
             (Some(_), _) => "",
             (None, Some(channel)) => channel,
-            (None, None) => bail!("Yapfast can't tell which DM to search."),
+            (None, None) => bail!("Yapfast 無法判斷要搜尋哪個私訊。"),
         };
         let params = self.search_query(guild, text).await.params();
         if params.is_empty() {
-            bail!("Type something to search for.");
+            bail!("請輸入要搜尋的內容。");
         }
         let words = params
             .iter()
@@ -1887,7 +1887,7 @@ impl Discord {
                 })
                 .collect();
             let serde_json::Value::Array(pages) = answer["messages"].take() else {
-                bail!("could not understand Discord's answer");
+                bail!("無法理解 Discord 的回應");
             };
             // Each result came with the messages around it, which Discord
             // no longer sends; the first is the one found.
@@ -2098,7 +2098,7 @@ impl Discord {
         }
         let value = sent?;
         self.write_names().learn_message(server(guild), &value);
-        message::parse(&value).ok_or_else(|| anyhow!("could not understand Discord's answer"))
+        message::parse(&value).ok_or_else(|| anyhow!("無法理解 Discord 的回應"))
     }
 
     /// Uploads and sends a voice message (Ogg Opus) in `channel`.
@@ -2116,7 +2116,7 @@ impl Discord {
             .upload(channel, vec![("voice-message.ogg".to_owned(), ogg)])
             .await?;
         let Some(upload) = uploads.first() else {
-            anyhow::bail!("could not upload the voice message");
+            anyhow::bail!("無法上傳語音訊息");
         };
         let waveform_b64 = base64::engine::general_purpose::STANDARD.encode(waveform);
         let sent = self
@@ -2135,7 +2135,7 @@ impl Discord {
         }
         let value = sent?;
         self.write_names().learn_message(server(guild), &value);
-        message::parse(&value).ok_or_else(|| anyhow!("could not understand Discord's answer"))
+        message::parse(&value).ok_or_else(|| anyhow!("無法理解 Discord 的回應"))
     }
 
     /// Uploads files for a message in `channel`, given as their names and
@@ -2203,7 +2203,7 @@ impl Discord {
                 .iter()
                 .find(|server| server.id == guild)
                 .and_then(|server| server.channel(forum))
-                .ok_or_else(|| anyhow!("Yapfast doesn't know that forum."))?;
+                .ok_or_else(|| anyhow!("Yapfast 不認識該論壇。"))?;
             match forum.archive_after {
                 0 => DEFAULT_ARCHIVE,
                 minutes => minutes,
@@ -2220,7 +2220,7 @@ impl Discord {
         posted?["id"]
             .as_str()
             .map(str::to_owned)
-            .ok_or_else(|| anyhow!("could not understand Discord's answer"))
+            .ok_or_else(|| anyhow!("無法理解 Discord 的回應"))
     }
 
     /// Posts a poll in `channel`, of `guild`. The gateway shows it.
@@ -2274,13 +2274,13 @@ impl Discord {
 
     pub async fn edit(&self, channel: &str, id: &str, content: &str) -> Result<Message> {
         let value = self.api.edit(channel, id, content).await?;
-        message::parse(&value).ok_or_else(|| anyhow!("could not understand Discord's answer"))
+        message::parse(&value).ok_or_else(|| anyhow!("無法理解 Discord 的回應"))
     }
 
     /// Suppresses every embed on a message for everyone in `channel`.
     pub async fn suppress_embeds(&self, channel: &str, id: &str, flags: u64) -> Result<Message> {
         let value = self.api.suppress_embeds(channel, id, flags).await?;
-        message::parse(&value).ok_or_else(|| anyhow!("could not understand Discord's answer"))
+        message::parse(&value).ok_or_else(|| anyhow!("無法理解 Discord 的回應"))
     }
 
     pub async fn delete(&self, channel: &str, id: &str) -> Result<()> {
@@ -2354,7 +2354,7 @@ impl Discord {
             let _ = self.live.send(Live::Names);
         }
         let profile = profile::parse(value, server(guild))
-            .ok_or_else(|| anyhow!("could not understand Discord's answer"))?;
+            .ok_or_else(|| anyhow!("無法理解 Discord 的回應"))?;
         {
             let mut profiles = self.lock_profiles();
             profiles.retain(|old| !same(&old));
@@ -2455,7 +2455,7 @@ impl Discord {
             match answered.await {
                 Ok(mfa::Answer::Token(confirmed)) => token = Some(confirmed),
                 Ok(mfa::Answer::Cancelled) | Err(_) => {
-                    bail!("Two-factor authentication was cancelled.")
+                    bail!("雙重驗證已取消。")
                 }
             }
         }
@@ -2468,7 +2468,7 @@ impl Discord {
         let ticket = self
             .mfa
             .ticket(id)
-            .context("That confirmation is no longer waiting.")?;
+            .context("該確認已不在等待中。")?;
         let token = self.api.finish_mfa(&ticket, method, data).await?;
         self.mfa.answer(id, mfa::Answer::Token(token));
         Ok(())
@@ -2480,7 +2480,7 @@ impl Discord {
         let ticket = self
             .mfa
             .ticket(id)
-            .context("That confirmation is no longer waiting.")?;
+            .context("該確認已不在等待中。")?;
         self.api.send_mfa_sms(&ticket).await
     }
 
@@ -2504,13 +2504,13 @@ impl Discord {
         guild: Option<&str>,
     ) -> Result<(profile::OwnProfile, Option<Profile>)> {
         let me = self.snapshots.borrow().user_id.clone();
-        let me = me.ok_or_else(|| anyhow!("Discord hasn't said who this account is yet"))?;
+        let me = me.ok_or_else(|| anyhow!("Discord 尚未告知此帳號的身分"))?;
         let value = self.api.profile(&me, guild).await?;
         let own = match guild {
             Some(guild) => profile::parse_server(&value, guild),
             None => profile::parse_main(&value),
         }
-        .ok_or_else(|| anyhow!("could not understand Discord's answer"))?;
+        .ok_or_else(|| anyhow!("無法理解 Discord 的回應"))?;
         let card = match guild {
             Some(_) => None,
             None => self.keep_profile(PRIVATE, &me, &value).ok(),
@@ -2569,7 +2569,7 @@ impl Discord {
         let profile = match self.api.server_profile(guild).await {
             Ok(answer) => Some(
                 guild::Profile::of(guild, &answer)
-                    .ok_or_else(|| anyhow!("could not understand Discord's answer"))?,
+                    .ok_or_else(|| anyhow!("無法理解 Discord 的回應"))?,
             ),
             // Missing Access: the server shows its profile only to its
             // members, as Discord's client says on the card.
@@ -2698,7 +2698,7 @@ impl Discord {
         image: &str,
     ) -> Result<server_settings::GuildEmoji> {
         let emoji = self.api.create_emoji(guild, name, image).await?;
-        server_settings::parse_emoji(&emoji).context("could not understand Discord's answer")
+        server_settings::parse_emoji(&emoji).context("無法理解 Discord 的回應")
     }
 
     pub async fn rename_emoji(&self, guild: &str, emoji: &str, name: &str) -> Result<()> {
@@ -2876,7 +2876,7 @@ impl Discord {
     ) -> Result<server_settings::Webhook> {
         let value = self.api.create_webhook(channel, name).await?;
         server_settings::parse_webhook(&value)
-            .ok_or_else(|| anyhow!("Discord returned a webhook without an id"))
+            .ok_or_else(|| anyhow!("Discord 傳回的 webhook 沒有 ID"))
     }
 
     pub async fn delete_webhook(&self, webhook: &str) -> Result<()> {
@@ -2911,7 +2911,7 @@ impl Discord {
         });
         let value = self.api.create_guild_template(guild, &body).await?;
         server_settings::parse_template(&value)
-            .ok_or_else(|| anyhow!("Discord returned a template without a code"))
+            .ok_or_else(|| anyhow!("Discord 傳回的範本沒有代碼"))
     }
 
     pub async fn sync_guild_template(
@@ -2921,7 +2921,7 @@ impl Discord {
     ) -> Result<server_settings::GuildTemplate> {
         let value = self.api.sync_guild_template(guild, code).await?;
         server_settings::parse_template(&value)
-            .ok_or_else(|| anyhow!("Discord returned a template without a code"))
+            .ok_or_else(|| anyhow!("Discord 傳回的範本沒有代碼"))
     }
 
     pub async fn delete_guild_template(&self, guild: &str, code: &str) -> Result<()> {
@@ -2977,7 +2977,7 @@ impl Discord {
         role["id"]
             .as_str()
             .map(str::to_owned)
-            .context("Discord gave no id for the role")
+            .context("Discord 沒有給出該身分組的 ID")
     }
 
     /// Deletes a role; GUILD_ROLE_DELETE follows.
@@ -3019,7 +3019,7 @@ impl Discord {
         self.ask_members(guild, std::iter::once(user)).await;
         let held = self.roles(guild, user);
         if !held.iter().any(|known| known == role) {
-            bail!("Yapfast doesn't know that member's roles yet. Try again.");
+            bail!("Yapfast 尚不知道該成員的身分組。請再試一次。");
         }
         let kept: Vec<String> = held.iter().filter(|held| *held != role).cloned().collect();
         self.api.set_member_roles(guild, user, &kept).await?;
@@ -3266,12 +3266,12 @@ impl Discord {
     /// after success; gateway updates also refresh this field on other clients.
     pub async fn favorite_channel(&self, channel: &str, favorite: bool) -> Result<()> {
         let _turn = self.favorite_writes.lock().await;
-        let id = channel.parse::<u64>().context("Invalid channel")?;
+        let id = channel.parse::<u64>().context("頻道無效")?;
         let kind = {
             let snapshot = self.snapshots.borrow();
             if let Some(dm) = snapshot.conversations.iter().find(|dm| dm.id == channel) {
                 if dm.request || dm.spam {
-                    bail!("Accept the message request first");
+                    bail!("請先接受訊息請求");
                 }
                 if dm.group { 3 } else { 1 }
             } else {
@@ -3282,7 +3282,7 @@ impl Discord {
                     .find(|known| known.id == channel)
                     .and_then(|known| known.channel_type)
                     .filter(|kind| *kind != 4)
-                    .context("That channel is unavailable")? as u32
+                    .context("該頻道無法使用")? as u32
             }
         };
         // Nitro (2) alone lifts the limit of three, in Discord's client.
@@ -3332,7 +3332,7 @@ impl Discord {
             before,
             reply,
         });
-        let Some(change) = changed.await.context("Discord isn't connected right now")? else {
+        let Some(change) = changed.await.context("Discord 目前尚未連線")? else {
             return Ok(());
         };
         let result = self.api.set_user_settings(&change.patch).await;
@@ -3368,14 +3368,14 @@ impl Discord {
                     .pending
                     .as_ref()
                     .is_some_and(|p| Arc::ptr_eq(p, &owner)),
-                "activity was superseded"
+                "此活動已被新的活動取代"
             );
             writes.pending = None;
             let shown = resolved?;
             let next = shown.is_some().then_some(owner);
             requests
                 .send(Request::PluginActivity(shown))
-                .map_err(|_| anyhow::anyhow!("Discord's session has ended"))?;
+                .map_err(|_| anyhow::anyhow!("Discord 工作階段已結束"))?;
             writes.shown = next;
             Ok(())
         }
@@ -3438,7 +3438,7 @@ impl Discord {
                     pending.writing += 1;
                     Ok(())
                 }
-                None => Err(anyhow!("Discord hasn't sent this account's settings yet")),
+                None => Err(anyhow!("Discord 尚未傳送此帳號的設定")),
             }
         };
         let (api, writes, requests) = (
@@ -3743,7 +3743,7 @@ impl Discord {
     /// fetches them for either its own account or someone else.
     pub async fn wishlist(&self, id: &str) -> Result<Vec<crate::wishlist::Item>> {
         crate::wishlist::parse(&self.api.wishlist(id).await?)
-            .ok_or_else(|| anyhow!("could not understand Discord's answer"))
+            .ok_or_else(|| anyhow!("無法理解 Discord 的回應"))
     }
 
     /// This account's note on someone; empty when it has none. Discord is
@@ -3875,7 +3875,7 @@ impl Discord {
     ) -> Result<()> {
         let body = change
             .body(channel)
-            .ok_or_else(|| anyhow!("Only a server has that setting."))?;
+            .ok_or_else(|| anyhow!("只有伺服器有該設定。"))?;
         self.api.guild_settings(guild, &body).await
     }
 
@@ -3968,12 +3968,12 @@ impl Discord {
         let (reply, answer) = oneshot::channel();
         self.requests
             .send(Request::Session(reply))
-            .map_err(|_| anyhow!("Discord isn't connected. Restart Yapfast and try again."))?;
+            .map_err(|_| anyhow!("Discord 尚未連線。請重新啟動 Yapfast 後再試一次。"))?;
         let session = answer
             .await
             .ok()
             .flatten()
-            .context("Discord isn't connected yet. Try again in a moment.")?;
+            .context("Discord 尚未連線。請稍後再試一次。")?;
         let (api, session, context) = (&self.api, &session, &preview.context(from));
         let answer = crate::captcha::solving(
             |solved| async move {
@@ -3992,7 +3992,7 @@ impl Discord {
     /// A server's preview, by its id; see [`Api::guild_preview`].
     pub async fn guild_preview(&self, guild: &str) -> Result<guild::Preview> {
         let preview = self.api.guild_preview(guild).await?;
-        guild::Preview::of(&preview).context("Discord didn't answer with a server.")
+        guild::Preview::of(&preview).context("Discord 的回應中沒有伺服器。")
     }
 
     /// What a server's scheduled event shows from its link, and
@@ -4007,7 +4007,7 @@ impl Discord {
         let own = self.api.own_scheduled_events(guild).await?;
         let interested = scheduled_event::interested_in(&own, event);
         scheduled_event::Preview::of(&found, interested)
-            .context("This event is not in that server.")
+            .context("此活動不在該伺服器中。")
     }
 
     /// Marks this account interested in a server's scheduled event, or
@@ -4027,7 +4027,7 @@ impl Discord {
     /// [`Api::gift_code`]. An answer without a gift code is refused.
     pub async fn gift(&self, code: &str) -> Result<gift::Preview> {
         let gift = self.api.gift_code(code).await?;
-        gift::Preview::of(&gift).context("Discord didn't answer with a gift.")
+        gift::Preview::of(&gift).context("Discord 的回應中沒有禮物。")
     }
 
     /// Redeems the gift with this code for this account; `channel` is
@@ -4076,7 +4076,7 @@ impl Discord {
             .modify_connection(kind, id, &Value::Object(body))
             .await?;
         crate::connected_apps::Connection::parse(&answer)
-            .context("Discord's answer had no connection")
+            .context("Discord 的回應中沒有連接的帳號")
     }
 
     /// Unlinks the account `id` of `kind`.
@@ -4137,7 +4137,7 @@ impl Discord {
     /// [`Api::oauth_preview`].
     pub async fn oauth_preview(&self, request: &oauth::Request) -> Result<oauth::Preview> {
         let answer = self.api.oauth_preview(&request.preview_query()).await?;
-        oauth::Preview::of(&answer, request).context("Discord doesn't know that application.")
+        oauth::Preview::of(&answer, request).context("Discord 不認識這個應用程式。")
     }
 
     /// Authorizes the application `request` names, in the server
@@ -4163,7 +4163,7 @@ impl Discord {
             .as_str()
             .or_else(|| answer["url"].as_str())
             .map(str::to_owned)
-            .context("Discord authorized it without saying where to go next.")
+            .context("Discord 已授權，但沒有說明下一步要前往何處。")
     }
 
     /// A channel's name, topic, slowmode in seconds and whether it's
@@ -4216,7 +4216,7 @@ impl Discord {
         made["id"]
             .as_str()
             .map(str::to_owned)
-            .ok_or_else(|| anyhow!("Discord made no channel."))
+            .ok_or_else(|| anyhow!("Discord 沒有建立頻道。"))
     }
 
     /// The voice regions on offer, by name: a server's for its channels'
@@ -4362,7 +4362,7 @@ impl Discord {
         if let Some(value) = &value
             && (!ready::is_thread(value) || value["guild_id"] != guild)
         {
-            bail!("That isn't a thread of this server.");
+            bail!("那不是此伺服器的討論串。");
         }
         let _ = self.requests.send(Request::OpenThread {
             guild: guild.into(),
@@ -4399,7 +4399,7 @@ impl Discord {
                 return Ok(self.thread_page(guild, &answer, found).await);
             }
             if answer["code"].as_u64() != Some(INDEX_NOT_READY) {
-                bail!("could not understand Discord's answer");
+                bail!("無法理解 Discord 的回應");
             }
             let Some(wait) = index_wait(&answer, &mut waited) else {
                 break;
@@ -4407,7 +4407,7 @@ impl Discord {
             tokio::time::sleep(wait).await;
         }
         Err(anyhow!(
-            "Discord is still getting these threads ready to search. Try again in a moment."
+            "Discord 還在準備這些討論串的搜尋。請稍後再試一次。"
         ))
     }
 
@@ -4461,7 +4461,7 @@ impl Discord {
         let posts = &posts[..posts.len().min(api::POSTS_PER_ASK)];
         let answer = self.api.post_data(forum, posts).await?;
         let Some(found) = answer["threads"].as_object() else {
-            bail!("could not understand Discord's answer");
+            bail!("無法理解 Discord 的回應");
         };
         {
             let mut names = self.write_names();
@@ -4668,12 +4668,12 @@ impl Discord {
                 .iter()
                 .find(|server| server.id == guild)
                 .and_then(|server| server.channel(channel))
-                .ok_or_else(|| anyhow!("Yapfast doesn't know that channel."))?;
+                .ok_or_else(|| anyhow!("Yapfast 不認識該頻道。"))?;
             (parent.announcement, parent.archive_after)
         };
         let kind = match (private, announcement) {
             (true, false) => ready::PRIVATE_THREAD,
-            (true, true) => bail!("An announcement channel has no private threads."),
+            (true, true) => bail!("公告頻道沒有私人討論串。"),
             (false, true) => ready::ANNOUNCEMENT_THREAD,
             (false, false) => ready::PUBLIC_THREAD,
         };
@@ -4690,7 +4690,7 @@ impl Discord {
         thread["id"]
             .as_str()
             .map(str::to_owned)
-            .ok_or_else(|| anyhow!("could not understand Discord's answer"))
+            .ok_or_else(|| anyhow!("無法理解 Discord 的回應"))
     }
 
     /// A thread an open list of threads found, by id, as Discord gave it,
@@ -4786,7 +4786,7 @@ impl Discord {
                 icon = self
                     .application_icon(application)
                     .await?
-                    .context("the application has no icon")?;
+                    .context("此應用程式沒有圖示")?;
                 icon.as_str()
             }
             None => url,
@@ -4803,7 +4803,7 @@ impl Discord {
         };
         cache::keep_picture(url, data)
             .await
-            .context("the picture was lost while it was kept")
+            .context("圖片在保留期間遺失了")
     }
 
     /// The address of an application's icon, asked of Discord once.
@@ -4938,11 +4938,11 @@ impl Discord {
                 query: query.into(),
                 reply,
             })
-            .map_err(|_| anyhow!("Discord is offline."))?;
+            .map_err(|_| anyhow!("Discord 已離線。"))?;
         tokio::time::timeout(SEARCH_TIMEOUT, found)
             .await
-            .map_err(|_| anyhow!("Discord didn't answer the search."))?
-            .map_err(|_| anyhow!("Discord disconnected during the search."))
+            .map_err(|_| anyhow!("Discord 沒有回應搜尋。"))?
+            .map_err(|_| anyhow!("Discord 在搜尋期間中斷了連線。"))
     }
 
     /// Opens the DM with `user`, or finds the one already open; returns its channel
@@ -4970,7 +4970,7 @@ impl Discord {
         let person = !self.read_names().is_bot(user);
         if person && let Some(wait) = self.lock_new_dms().full(Instant::now()) {
             bail!(
-                "You started {NEW_DMS} new DMs in the last few minutes, and Discord treats more as spam. Try again in {} min.",
+                "你在過去幾分鐘內開始了 {NEW_DMS} 個新的私訊，Discord 會把更多私訊視為垃圾訊息。請在 {} 分鐘後再試一次。",
                 wait.as_secs().div_ceil(60)
             );
         }
@@ -4995,7 +4995,7 @@ impl Discord {
         let names = self.read_names();
         let person = |id: &String, friend: bool| Person {
             id: id.clone(),
-            name: names.user_name(id).unwrap_or("Discord user").to_owned(),
+            name: names.user_name(id).unwrap_or("Discord 使用者").to_owned(),
             avatar: names.avatar(None, id),
             friend,
         };
@@ -5099,10 +5099,10 @@ impl Discord {
                 channel: channel.into(),
                 reply,
             })
-            .map_err(|_| anyhow!("Discord isn't connected. Restart Yapfast and try again."))?;
+            .map_err(|_| anyhow!("Discord 尚未連線。請重新啟動 Yapfast 後再試一次。"))?;
         answer
             .await
-            .map_err(|_| anyhow!("Discord disconnected while joining voice."))?
+            .map_err(|_| anyhow!("Discord 在加入語音時中斷了連線。"))?
     }
 
     /// Who the voice server of this account's call in `channel` of `guild`
@@ -5164,10 +5164,10 @@ impl Discord {
                 channel: channel.into(),
                 reply,
             })
-            .map_err(|_| anyhow!("Discord isn't connected. Restart Yapfast and try again."))?;
+            .map_err(|_| anyhow!("Discord 尚未連線。請重新啟動 Yapfast 後再試一次。"))?;
         answer
             .await
-            .map_err(|_| anyhow!("Discord disconnected while starting the stream."))?
+            .map_err(|_| anyhow!("Discord 在開始直播時中斷了連線。"))?
     }
 
     /// Starts watching a stream in the voice channel this account is in.
@@ -5178,10 +5178,10 @@ impl Discord {
                 stream_key: stream_key.into(),
                 reply,
             })
-            .map_err(|_| anyhow!("Discord isn't connected. Restart Yapfast and try again."))?;
+            .map_err(|_| anyhow!("Discord 尚未連線。請重新啟動 Yapfast 後再試一次。"))?;
         answer
             .await
-            .map_err(|_| anyhow!("Discord disconnected while opening the stream."))?
+            .map_err(|_| anyhow!("Discord 在開啟直播時中斷了連線。"))?
     }
 
     /// Ends this account's stream, or stops watching someone else's.

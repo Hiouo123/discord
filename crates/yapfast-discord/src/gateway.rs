@@ -83,7 +83,7 @@ impl std::fmt::Display for Closed {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(
             f,
-            "Discord closed the gateway: {} {}",
+            "Discord 已關閉閘道：{} {}",
             self.code, self.reason
         )
     }
@@ -105,7 +105,7 @@ pub struct Invalidated;
 
 impl std::fmt::Display for Invalidated {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("Discord ended the gateway session")
+        f.write_str("Discord 已結束閘道工作階段")
     }
 }
 
@@ -165,7 +165,7 @@ pub struct TooManyIdentifies;
 
 impl std::fmt::Display for TooManyIdentifies {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("Yapfast started too many Discord gateway sessions within the hour")
+        f.write_str("Yapfast 在一小時內啟動了過多 Discord 閘道工作階段")
     }
 }
 
@@ -276,8 +276,8 @@ async fn open(url: &str) -> Result<Socket> {
     );
     let (socket, _) = timeout(IO_TIMEOUT, websocket::connect(request))
         .await
-        .context("Discord's gateway didn't answer")?
-        .context("could not reach Discord's gateway")?;
+        .context("Discord 閘道沒有回應")?
+        .context("無法連上 Discord 閘道")?;
     Ok(socket)
 }
 
@@ -420,7 +420,7 @@ impl Gateway {
                 return error;
             }
         }
-        anyhow!("the Discord gateway connection stopped")
+        anyhow!("Discord 閘道連線已停止")
     }
 
     /// Tells Discord this session's status and activities.
@@ -622,7 +622,7 @@ impl Gateway {
     pub async fn next(&mut self) -> Result<Dispatch> {
         let dispatch = match self.events.recv().await {
             Some(event) => event?,
-            None => return Err(anyhow!("the Discord gateway connection stopped")),
+            None => return Err(anyhow!("Discord 閘道連線已停止")),
         };
         if dispatch.event == Event::RateLimited {
             self.rate_limited(&dispatch.data);
@@ -754,7 +754,7 @@ impl Connection {
             tokio::select! {
                 () = tokio::time::sleep_until(self.next_heartbeat) => {
                     if !self.acked {
-                        bail!("Discord's gateway stopped answering heartbeats");
+                        bail!("Discord 閘道不再回應心跳");
                     }
                     self.write(HEARTBEAT, &json!(self.sequence)).await?;
                     self.acked = false;
@@ -824,10 +824,10 @@ impl Connection {
             }
             Some(HEARTBEAT) => self.write(HEARTBEAT, &json!(self.sequence)).await?,
             Some(HEARTBEAT_ACK) => self.acked = true,
-            Some(RECONNECT) => bail!("Discord asked the gateway to reconnect"),
+            Some(RECONNECT) => bail!("Discord 要求閘道重新連線"),
             // `d` says whether the session may resume.
             Some(INVALID_SESSION) if message["d"] == true => {
-                bail!("Discord asked the gateway to resume")
+                bail!("Discord 要求閘道恢復連線")
             }
             Some(INVALID_SESSION) => {
                 self.session_id = None;
@@ -847,21 +847,21 @@ impl Connection {
         let payload = json!({"op": op, "d": data}).to_string();
         timeout(IO_TIMEOUT, self.socket.send(Message::text(payload)))
             .await
-            .context("Discord's gateway stopped taking commands")?
-            .context("could not send to Discord's gateway")
+            .context("Discord 閘道不再接受指令")?
+            .context("無法傳送到 Discord 閘道")
     }
 
     /// Reads HELLO and sets the heartbeat from it.
     async fn greeted(&mut self) -> Result<()> {
         let hello = timeout(IO_TIMEOUT, self.receive())
             .await
-            .context("Discord's gateway didn't greet")??;
+            .context("Discord 閘道沒有傳送 HELLO")??;
         if hello["op"] != HELLO {
-            bail!("Discord's gateway didn't greet as expected");
+            bail!("Discord 閘道的 HELLO 不如預期");
         }
         let interval = hello["d"]["heartbeat_interval"]
             .as_u64()
-            .context("Discord's gateway sent no heartbeat interval")?;
+            .context("Discord 閘道沒有傳送心跳間隔")?;
         self.interval = crate::limits::sent_seconds(
             interval as f64 / 1000.0,
             Duration::from_millis(100),
@@ -890,7 +890,7 @@ impl Connection {
         let url = format!("{}{QUERY}", resume_url.trim_end_matches('/'));
         loop {
             if self.resumes >= RESUME_TRIES {
-                return Err(lost.context("could not resume the gateway session"));
+                return Err(lost.context("無法恢復閘道工作階段"));
             }
             // A resume that didn't hold waits longer before the next.
             if self.resumes > 0 {
@@ -927,12 +927,12 @@ impl Connection {
                 .socket
                 .next()
                 .await
-                .ok_or_else(|| anyhow!("Discord closed the gateway"))?
-                .context("lost the connection to Discord's gateway")?;
+                .ok_or_else(|| anyhow!("Discord 已關閉閘道"))?
+                .context("與 Discord 閘道的連線已中斷")?;
             match message {
                 Message::Text(text) => {
                     return serde_json::from_str(&text)
-                        .context("could not understand Discord's gateway");
+                        .context("無法理解 Discord 閘道傳來的內容");
                 }
                 Message::Binary(data) => {
                     if let Some(payload) = self.inflater.push(&data)? {
@@ -991,7 +991,7 @@ impl Inflater {
             data
         } else {
             if self.partial.len() + data.len() > MAX_PAYLOAD {
-                bail!("Discord's gateway sent too much at once");
+                bail!("Discord 閘道一次傳送了過多資料");
             }
             self.partial.extend_from_slice(data);
             if !self.partial.ends_with(&FLUSHED) {
@@ -1001,7 +1001,7 @@ impl Inflater {
         };
         let inflated = inflate(&mut self.zlib, compressed, &mut self.inflated);
         let payload = inflated.and_then(|()| {
-            serde_json::from_slice(&self.inflated).context("could not understand Discord's gateway")
+            serde_json::from_slice(&self.inflated).context("無法理解 Discord 閘道傳來的內容")
         });
         self.partial.clear();
         self.inflated.clear();
@@ -1019,13 +1019,13 @@ fn inflate(zlib: &mut flate2::Decompress, mut compressed: &[u8], out: &mut Vec<u
     loop {
         if out.len() == out.capacity() {
             if out.len() >= MAX_PAYLOAD {
-                bail!("Discord's gateway sent too much at once");
+                bail!("Discord 閘道一次傳送了過多資料");
             }
             out.reserve((compressed.len() * 4).clamp(16 << 10, MAX_PAYLOAD - out.len()));
         }
         let (read, written) = (zlib.total_in(), out.len());
         zlib.decompress_vec(compressed, out, flate2::FlushDecompress::Sync)
-            .context("could not inflate what Discord's gateway sent")?;
+            .context("無法解壓縮 Discord 閘道傳來的資料")?;
         let used = (zlib.total_in() - read) as usize;
         compressed = &compressed[used..];
         let room = out.len() < out.capacity();
@@ -1034,7 +1034,7 @@ fn inflate(zlib: &mut flate2::Decompress, mut compressed: &[u8], out: &mut Vec<u
             return Ok(());
         }
         if used == 0 && out.len() == written && room {
-            bail!("Discord's gateway sent a compressed stream that stopped");
+            bail!("Discord 閘道傳來的壓縮串流已中斷");
         }
     }
 }
@@ -1374,7 +1374,7 @@ mod tests {
             .err()
             .unwrap();
         assert!(
-            format!("{error:#}").contains("could not resume"),
+            format!("{error:#}").contains("無法恢復閘道工作階段"),
             "{error:#}"
         );
     }

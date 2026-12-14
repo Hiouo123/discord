@@ -113,7 +113,7 @@ impl PluginActivity {
         let application = self
             .application_id
             .as_deref()
-            .context("an activity's pictures need an application")?;
+            .context("活動的圖片需要應用程式")?;
         let addresses: Vec<&str> = images
             .iter()
             .flatten()
@@ -123,7 +123,7 @@ impl PluginActivity {
         let mut proxied = std::collections::HashMap::new();
         if !addresses.is_empty() {
             let answer = api.rpc_external_assets(application, &addresses).await?;
-            for asset in answer.as_array().context("invalid external assets")? {
+            for asset in answer.as_array().context("外部素材無效")? {
                 if let (Some(url), Some(path)) =
                     (asset["url"].as_str(), asset["external_asset_path"].as_str())
                 {
@@ -138,7 +138,7 @@ impl PluginActivity {
         let mut keys = std::collections::HashMap::new();
         if named {
             let answer = api.rpc_assets(application).await?;
-            for asset in answer.as_array().context("invalid application assets")? {
+            for asset in answer.as_array().context("應用程式素材無效")? {
                 if let (Some(name), Some(id)) = (asset["name"].as_str(), asset["id"].as_str()) {
                     keys.insert(name.to_owned(), id.to_owned());
                 }
@@ -153,7 +153,7 @@ impl PluginActivity {
                     .get(image)
                     .cloned()
                     .map(Some)
-                    .context("Discord didn't take the picture's address");
+                    .context("Discord 沒有接受圖片位址");
             }
             if snowflake(image) {
                 return Ok(Some(image.to_owned()));
@@ -161,13 +161,13 @@ impl PluginActivity {
             keys.get(image)
                 .cloned()
                 .map(Some)
-                .with_context(|| format!("the application has no asset named {image}"))
+                .with_context(|| format!("應用程式沒有名為 {image} 的素材"))
         };
         let (large, small) = (key(images[0])?, key(images[1])?);
         let out = self.to_gateway(large.as_deref(), small.as_deref());
         ensure!(
             serde_json::to_vec(&out)?.len() <= 3072,
-            "the activity is too large for a presence"
+            "活動內容過大，無法用作狀態"
         );
         Ok(out)
     }

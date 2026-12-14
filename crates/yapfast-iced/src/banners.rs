@@ -79,7 +79,7 @@ pub fn preview_banner<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Messag
     let note = container(
         row![
             ctx.look.glyph(Icon::TriangleAlert, 16, theme.accent),
-            text("Local preview: sample data. Nothing leaves this computer.")
+            text("本機預覽：範例資料。沒有任何資料會離開這台電腦。")
                 .size(14)
                 .font(MEDIUM)
                 .color(theme.secondary)
@@ -116,7 +116,7 @@ pub fn banner<'a>(
             .color(theme.text)
             .width(Length::Fill)
             .into(),
-        [action(theme, "Dismiss", Kind::Ghost, Some(dismissed))
+        [action(theme, "關閉", Kind::Ghost, Some(dismissed))
             .small()
             .into()],
     )

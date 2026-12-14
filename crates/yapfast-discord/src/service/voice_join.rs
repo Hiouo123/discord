@@ -95,7 +95,7 @@ impl VoiceJoin {
         if let Some(previous) = self.pending.replace(pending) {
             let _ = previous
                 .reply
-                .send(Err(anyhow!("Another voice join replaced this one.")));
+                .send(Err(anyhow!("另一次加入語音取代了這次嘗試。")));
         }
     }
 
@@ -186,7 +186,7 @@ impl VoiceJoin {
                 "Discord didn't answer a voice join in time"
             );
         }
-        self.fail("Discord didn't assign a voice server. Try again.");
+        self.fail("Discord 沒有指派語音伺服器。請再試一次。");
     }
 
     pub(super) fn fail(&mut self, message: &str) {

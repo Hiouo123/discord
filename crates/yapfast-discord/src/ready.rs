@@ -38,7 +38,7 @@ const OBFUSCATED: u64 = 1 << 17;
 /// What Discord sends for a hidden channel's name and topic.
 const HIDDEN_NAME: &str = "___hidden___";
 /// The name a hidden channel shows, as Discord's client shows it.
-pub const NO_ACCESS: &str = "No Access";
+pub const NO_ACCESS: &str = "無法存取";
 
 /// Discord's permission bits, as roles and channel overwrites carry them;
 /// see <https://docs.discord.food/topics/permissions>.
@@ -2770,10 +2770,10 @@ mod tests {
         let hidden = server.channel("11").unwrap();
         assert_eq!(
             (hidden.name.as_str(), hidden.topic.as_deref()),
-            ("No Access", None)
+            ("無法存取", None)
         );
         assert!(hidden.obfuscated);
-        assert_eq!(server.categories["12"].name, "No Access");
+        assert_eq!(server.categories["12"].name, "無法存取");
         assert_eq!(
             server.access(hidden, "1", &[]),
             Access::Hidden,

@@ -167,16 +167,16 @@ impl Packets {
     async fn read(&mut self, stream: &mut (impl AsyncRead + Unpin)) -> Result<(u32, Vec<u8>)> {
         while self.header_read < self.header.len() {
             let read = stream.read(&mut self.header[self.header_read..]).await?;
-            ensure!(read > 0, "RPC client disconnected");
+            ensure!(read > 0, "RPC 用戶端已中斷連線");
             self.header_read += read;
         }
         let opcode = u32::from_le_bytes(self.header[..4].try_into()?);
         let size = u32::from_le_bytes(self.header[4..].try_into()?) as usize;
-        ensure!(size <= MAX_PACKET, "RPC packet too large");
+        ensure!(size <= MAX_PACKET, "RPC 封包過大");
         self.payload.resize(size, 0);
         while self.payload_read < size {
             let read = stream.read(&mut self.payload[self.payload_read..]).await?;
-            ensure!(read > 0, "RPC client disconnected");
+            ensure!(read > 0, "RPC 用戶端已中斷連線");
             self.payload_read += read;
         }
         self.header_read = 0;
@@ -238,19 +238,19 @@ async fn connection(
     // A game that retries while Discord is offline must not cost an API call each time.
     ensure!(
         snapshots.borrow().status == Status::Online,
-        "Discord is not connected"
+        "Discord 尚未連線"
     );
     let application = tokio::time::timeout(WAIT, api.rpc_application(&client)).await??;
     let name = application["name"]
         .as_str()
-        .context("RPC application has no name")?
+        .context("RPC 應用程式沒有名稱")?
         .to_owned();
     drop(application);
     let user = {
         let snapshot = snapshots.borrow();
         ensure!(
             snapshot.status == Status::Online,
-            "Discord is not connected"
+            "Discord 尚未連線"
         );
         json!({"id": snapshot.user_id, "username": snapshot.account.as_ref().map(|a| a.name.as_str()),
             "discriminator": "0", "avatar": null, "bot": false})
@@ -291,7 +291,7 @@ async fn connection(
             }
             4 => continue,
             1 => {}
-            _ => bail!("invalid RPC opcode"),
+            _ => bail!("RPC 操作碼無效"),
         }
         let mut packet: Value = serde_json::from_slice(&payload)?;
         drop(payload);
@@ -301,7 +301,7 @@ async fn connection(
             send(
                 &mut output,
                 json!({"cmd":cmd,"nonce":nonce,"evt":"ERROR",
-                "data":{"code":4002,"message":"Only SET_ACTIVITY is supported"}}),
+                "data":{"code":4002,"message":"僅支援 SET_ACTIVITY"}}),
             )
             .await?;
             continue;
@@ -310,11 +310,11 @@ async fn connection(
             let args = &packet["args"];
             ensure!(
                 args["pid"].as_u64().is_some_and(|pid| pid > 0),
-                "pid must be a positive integer"
+                "pid 必須是正整數"
             );
             let activity = args
                 .get("activity")
-                .context("activity is required (null clears it)")?;
+                .context("必須提供 activity（null 表示清除）")?;
             if activity.is_null() {
                 return Ok(None);
             }
@@ -455,7 +455,7 @@ fn web_address(text: &str, longest: usize) -> bool {
 fn external_lookup(response: &Value) -> Result<Assets> {
     Ok(response
         .as_array()
-        .context("invalid external assets")?
+        .context("外部素材無效")?
         .iter()
         .filter_map(|asset| {
             Some((
@@ -469,7 +469,7 @@ fn external_lookup(response: &Value) -> Result<Assets> {
 fn asset_lookup(response: &Value) -> Result<Assets> {
     Ok(response
         .as_array()
-        .context("invalid application assets")?
+        .context("應用程式素材無效")?
         .iter()
         .filter_map(|asset| {
             Some((
@@ -485,11 +485,11 @@ fn normalize_images(
     assets: Option<&Assets>,
     addresses: &Assets,
 ) -> Result<Option<Value>> {
-    ensure!(images.is_object(), "invalid assets");
+    ensure!(images.is_object(), "素材無效");
     let mut converted = serde_json::Map::new();
     for (image_key, text_key) in [("large_image", "large_text"), ("small_image", "small_text")] {
         if let Some(value) = images.get(image_key).filter(|v| !v.is_null()) {
-            let text = value.as_str().context("asset must be text")?;
+            let text = value.as_str().context("素材必須是文字")?;
             let resolved = if web_address(text, usize::MAX) {
                 addresses.get(text).map(String::as_str)
             } else if !text.is_empty() {
@@ -506,7 +506,7 @@ fn normalize_images(
         }
         // As Discord's client does, an unresolved image keeps its hover text.
         if let Some(hover) = images.get(text_key).filter(|v| !v.is_null()) {
-            let hover = hover.as_str().context("asset must be text")?;
+            let hover = hover.as_str().context("素材必須是文字")?;
             converted.insert(text_key.into(), json!(hover));
         }
     }
@@ -523,12 +523,12 @@ fn normalize(
     assets: Option<&Assets>,
     addresses: &Assets,
 ) -> Result<Value> {
-    ensure!(input.is_object(), "activity must be an object");
+    ensure!(input.is_object(), "activity 必須是物件");
     let kind = match input.get("type") {
         None => 0,
-        Some(value) => value.as_u64().context("invalid activity type")?,
+        Some(value) => value.as_u64().context("activity 類型無效")?,
     };
-    ensure!(matches!(kind, 0 | 2 | 3 | 5), "unsupported activity type");
+    ensure!(matches!(kind, 0 | 2 | 3 | 5), "不支援的 activity 類型");
     // As Discord's client does: the game's own name, else the registered
     // one; a name that isn't 1 to 128 characters is refused.
     let name = match input.get("name").filter(|v| !v.is_null()) {
@@ -536,7 +536,7 @@ fn normalize(
         Some(value) => value
             .as_str()
             .filter(|name| !name.is_empty() && name.chars().count() <= 128)
-            .context("invalid name")?,
+            .context("名稱無效")?,
     };
     let mut output = json!({"name":name,"type":kind,"application_id":client});
     for key in [
@@ -557,7 +557,7 @@ fn normalize(
         if let Some(value) = output.get(key) {
             ensure!(
                 value.as_str().is_some_and(|s| s.chars().count() <= 128),
-                "invalid {key}"
+                "{key} 無效"
             );
         }
     }
@@ -568,25 +568,25 @@ fn normalize(
                     .as_str()
                     .is_some_and(|s| s.len() <= 256
                         && (s.starts_with("https://") || s.starts_with("http://"))),
-                "invalid {key}"
+                "{key} 無效"
             );
         }
     }
     if let Some(value) = output.get("instance") {
-        ensure!(value.is_boolean(), "instance must be a boolean");
+        ensure!(value.is_boolean(), "instance 必須是布林值");
     }
     if let Some(value) = output.get("status_display_type") {
         ensure!(
             value.as_u64().is_some_and(|n| n <= 2),
-            "invalid status_display_type"
+            "status_display_type 無效"
         );
     }
     if let Some(party) = output.get("party") {
-        ensure!(party.is_object(), "party must be an object");
+        ensure!(party.is_object(), "party 必須是物件");
         if let Some(id) = party.get("id") {
             ensure!(
                 id.as_str().is_some_and(|s| s.chars().count() <= 128),
-                "invalid party id"
+                "party id 無效"
             );
         }
         if let Some(size) = party.get("size") {
@@ -596,32 +596,32 @@ fn normalize(
                         .as_u64()
                         .zip(s[1].as_u64())
                         .is_some_and(|(current, max)| max > 0 && current <= max)),
-                "invalid party size"
+                "party size 無效"
             );
         }
     }
     if let Some(secrets) = output.get("secrets") {
-        ensure!(secrets.is_object(), "secrets must be an object");
+        ensure!(secrets.is_object(), "secrets 必須是物件");
         for key in ["join", "spectate", "match"] {
             if let Some(value) = secrets.get(key) {
                 ensure!(
                     value.as_str().is_some_and(|s| s.chars().count() <= 128),
-                    "invalid {key} secret"
+                    "{key} secret 無效"
                 );
             }
         }
     }
     if let Some(timestamps) = input.get("timestamps").filter(|v| !v.is_null()) {
-        ensure!(timestamps.is_object(), "invalid timestamps");
+        ensure!(timestamps.is_object(), "timestamps 無效");
         let mut converted = json!({});
         for key in ["start", "end"] {
             if let Some(value) = timestamps.get(key) {
                 let seconds = value
                     .as_u64()
-                    .context("timestamp must be a positive integer")?;
+                    .context("timestamp 必須是正整數")?;
                 // Some modern SDKs already send milliseconds.
                 converted[key] = json!(if seconds < 1_000_000_000_000 {
-                    seconds.checked_mul(1000).context("timestamp overflow")?
+                    seconds.checked_mul(1000).context("timestamp 溢位")?
                 } else {
                     seconds
                 });
@@ -635,20 +635,20 @@ fn normalize(
         output["assets"] = resolved;
     }
     if let Some(buttons) = input.get("buttons").filter(|v| !v.is_null()) {
-        let buttons = buttons.as_array().context("buttons must be an array")?;
-        ensure!(buttons.len() <= 2, "at most two buttons");
+        let buttons = buttons.as_array().context("buttons 必須是陣列")?;
+        ensure!(buttons.len() <= 2, "最多只能有兩個按鈕");
         let mut labels = Vec::new();
         let mut urls = Vec::new();
         for button in buttons {
-            let label = button["label"].as_str().context("button needs a label")?;
-            let url = button["url"].as_str().context("button needs a URL")?;
+            let label = button["label"].as_str().context("按鈕需要標籤")?;
+            let url = button["url"].as_str().context("按鈕需要 URL")?;
             ensure!(
                 !label.is_empty() && label.chars().count() <= 32,
-                "invalid button label"
+                "按鈕標籤無效"
             );
             ensure!(
                 url.len() <= 512 && (url.starts_with("https://") || url.starts_with("http://")),
-                "invalid button URL"
+                "按鈕 URL 無效"
             );
             labels.push(label);
             urls.push(url);
@@ -659,7 +659,7 @@ fn normalize(
     // Leave room for a custom status and the rest of the Gateway envelope.
     ensure!(
         serde_json::to_vec(&output)?.len() <= 3072,
-        "activity is too large"
+        "activity 過大"
     );
     Ok(output)
 }

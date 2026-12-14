@@ -58,7 +58,7 @@ impl StreamOpenings {
             .voice_channel(&guild)
             .is_none_or(|current| current != channel)
         {
-            let _ = reply.send(Err(anyhow!("Join the call before going live.")));
+            let _ = reply.send(Err(anyhow!("請先加入通話，再開始直播。")));
             return Ok(());
         }
         let key = stream::key(&guild, &channel, &tracker.me);
@@ -66,7 +66,7 @@ impl StreamOpenings {
             key.clone(),
             guild.clone(),
             reply,
-            "Going live again replaced this attempt.",
+            "再次開始直播取代了這次嘗試。",
         );
         // Unpaused straight away, as Discord-video-stream
         // does: viewers of a paused stream get no video.
@@ -91,17 +91,17 @@ impl StreamOpenings {
                     stream_key.clone(),
                     guild,
                     reply,
-                    "Watching again replaced this attempt.",
+                    "再次觀看取代了這次嘗試。",
                 );
                 gateway.watch_stream(&stream_key).await
             }
             Some(_) => {
-                let _ = reply.send(Err(anyhow!("Join the call to watch its streams.")));
+                let _ = reply.send(Err(anyhow!("請加入通話以觀看其中的直播。")));
                 Ok(())
             }
             None => {
                 let _ = reply.send(Err(anyhow!(
-                    "That isn't a stream Yapfast knows how to watch."
+                    "那不是 Yapfast 知道如何觀看的直播。"
                 )));
                 Ok(())
             }
@@ -131,7 +131,7 @@ impl StreamOpenings {
         if let Some(waiting) = self.waiting.remove(stream_key) {
             let _ = waiting
                 .reply
-                .send(Err(anyhow!("The stream was stopped before it started.")));
+                .send(Err(anyhow!("直播在開始前就已停止。")));
         }
         gateway.delete_stream(stream_key).await
     }
@@ -156,9 +156,9 @@ impl StreamOpenings {
         };
         if event.event == Event::StreamDelete {
             let reason = match data["reason"].as_str() {
-                Some("stream_full") => "The stream is full.",
-                Some("unauthorized") => "You aren't allowed to stream or watch here.",
-                _ => "The stream ended before it started.",
+                Some("stream_full") => "直播已滿。",
+                Some("unauthorized") => "你不被允許在此直播或觀看。",
+                _ => "直播在開始前就已結束。",
             };
             let _ = waiting.reply.send(Err(anyhow!(reason)));
             return;
@@ -195,7 +195,7 @@ impl StreamOpenings {
     /// Gives up on every stream once Discord took too long to assign one.
     pub(super) async fn timed_out(&mut self) {
         self.deadline.as_mut().await;
-        self.fail("Discord didn't assign a stream server. Try again.");
+        self.fail("Discord 沒有指派直播伺服器。請再試一次。");
     }
 
     pub(super) fn fail(&mut self, message: &str) {

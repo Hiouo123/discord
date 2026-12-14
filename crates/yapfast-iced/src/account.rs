@@ -120,7 +120,7 @@ fn custom_words(status: &CustomStatus) -> (String, Option<String>) {
 pub fn account(state: &AppState) -> Account {
     // The profile's name, else the account's id with a Matrix id's server
     // left off.
-    let id = state.account.as_deref().unwrap_or("Preview");
+    let id = state.account.as_deref().unwrap_or("預覽");
     let name = state.account_name.as_deref().unwrap_or_else(|| {
         id.strip_prefix('@')
             .and_then(|rest| rest.split_once(':'))
@@ -145,7 +145,7 @@ pub fn account(state: &AppState) -> Account {
         )
     });
     let words = if state.preview {
-        "Local only".to_owned()
+        "僅限本機".to_owned()
     } else if let Some(shared) = shared.as_ref().filter(|shared| !shared.bullet) {
         shared.words.clone()
     } else if let Some((words, _)) = &custom {
@@ -155,9 +155,9 @@ pub fn account(state: &AppState) -> Account {
     } else if let Some(status) = &state.account_status {
         status.clone()
     } else if state.online {
-        "Online".to_owned()
+        "線上".to_owned()
     } else {
-        "Offline, sync paused".to_owned()
+        "離線，同步已暫停".to_owned()
     };
     let presence = if cfg!(feature = "matrix") || state.preview {
         None
@@ -401,23 +401,23 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
         ctx.layout.deafen_on_join,
     );
     let (mic, mic_label) = if account.speaking_blocked {
-        (Icon::MicOff, "Speaking is restricted in this channel")
+        (Icon::MicOff, "在此頻道發言受到限制")
     } else if account.shown_muted(join) {
         (
             Icon::MicOff,
             if account.in_call {
-                "Unmute"
+                "取消靜音"
             } else {
-                "Join calls unmuted"
+                "以未靜音狀態加入通話"
             },
         )
     } else {
         (
             Icon::Mic,
             if account.in_call {
-                "Mute"
+                "靜音"
             } else {
-                "Join calls muted"
+                "以靜音狀態加入通話"
             },
         )
     };
@@ -425,18 +425,18 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
         (
             Icon::HeadphoneOff,
             if account.in_call {
-                "Undeafen"
+                "取消拒聽"
             } else {
-                "Join calls undeafened"
+                "以未拒聽狀態加入通話"
             },
         )
     } else {
         (
             Icon::Headphones,
             if account.in_call {
-                "Deafen"
+                "拒聽"
             } else {
-                "Join calls deafened"
+                "以拒聽狀態加入通話"
             },
         )
     };
@@ -516,7 +516,7 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
                     device(mic, mic_label, account.shown_muted(join), 20, Event::Mute),
                     crate::call::Popup::Input
                 ),
-                caret("Input options", crate::call::Popup::Input),
+                caret("輸入選項", crate::call::Popup::Input),
             ]
             .align_y(Alignment::Center),
         ),
@@ -533,7 +533,7 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
                     ),
                     crate::call::Popup::Output
                 ),
-                caret("Output options", crate::call::Popup::Output),
+                caret("輸出選項", crate::call::Popup::Output),
             ]
             .align_y(Alignment::Center),
         ),
@@ -546,7 +546,7 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
         controls.push(tinted_button(
             ctx,
             Icon::Refresh,
-            "Reconnect",
+            "重新連線",
             theme.secondary,
             20,
             (!state.busy).then_some(Message::Account(Event::Reconnect)),
@@ -557,7 +557,7 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
     let controls = controls.push(tinted_button(
         ctx,
         Icon::Settings,
-        "Settings",
+        "設定",
         theme.text,
         24,
         Some(crate::app::settings(crate::settings::Event::Reopen)),

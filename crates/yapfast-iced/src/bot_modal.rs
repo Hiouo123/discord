@@ -89,7 +89,7 @@ impl Shown {
                 return Task::perform(
                     async {
                         rfd::AsyncFileDialog::new()
-                            .set_title("Choose files")
+                            .set_title("選擇檔案")
                             .pick_files()
                             .await
                             .map(|files| {
@@ -181,7 +181,7 @@ impl<'a> View<'a> {
             .width(Length::Fill),
             match close.clone() {
                 Some(close) =>
-                    Element::from(self.cx.look.icon_button(Icon::X, "Close", close).below()),
+                    Element::from(self.cx.look.icon_button(Icon::X, "關閉", close).below()),
                 None => Space::new().width(28).into(),
             },
         ]
@@ -193,7 +193,7 @@ impl<'a> View<'a> {
         if !modal.supported {
             fields = fields.push(crate::form::error(
                 theme,
-                "This form has a part Yapfast can't fill yet. Use it in Discord.",
+                "此表單有 Yapfast 尚無法填寫的部分。請在 Discord 中使用。",
             ));
         }
         let mut body = column![
@@ -207,11 +207,11 @@ impl<'a> View<'a> {
         if let Some(error) = &modal.error {
             body = body.push(crate::form::error(theme, error.as_str()));
         }
-        let label = if saving { "Submitting…" } else { "Submit" };
+        let label = if saving { "正在提交…" } else { "提交" };
         body = body.push(
             row![
                 Space::new().width(Length::Fill),
-                controls::action(theme, "Cancel", Kind::Ghost, close.clone()),
+                controls::action(theme, "取消", Kind::Ghost, close.clone()),
                 controls::action(
                     theme,
                     label,
@@ -273,7 +273,7 @@ impl<'a> View<'a> {
                 ),
                 None => Space::new().into(),
             },
-            UNSUPPORTED => text("Yapfast can't fill this part yet.")
+            UNSUPPORTED => text("Yapfast 尚無法填寫這一部分。")
                 .size(14)
                 .color(theme.secondary)
                 .into(),
@@ -296,7 +296,7 @@ impl<'a> View<'a> {
                 } else if !field.placeholder.is_empty() {
                     field.placeholder.clone()
                 } else {
-                    "Make a selection".to_owned()
+                    "請選擇".to_owned()
                 };
                 let boxed = crate::components::select_box(
                     self.cx,
@@ -424,7 +424,7 @@ impl<'a> View<'a> {
                     .look
                     .icon_button(
                         Icon::X,
-                        "Remove",
+                        "移除",
                         Message::Modal(Event::RemoveFile(index, place)),
                     )
                     .size(28.0, 16)
@@ -451,8 +451,8 @@ impl<'a> View<'a> {
             let (ground, edge, accent) = (theme.sunken, theme.edge, theme.accent);
             let face = row![
                 self.cx.look.glyph(Icon::CirclePlus, 20, theme.secondary),
-                text("Choose files").size(14).font(MEDIUM).color(theme.text),
-                text(format!("Up to {}", field.max_values))
+                text("選擇檔案").size(14).font(MEDIUM).color(theme.text),
+                text(format!("最多 {} 個", field.max_values))
                     .size(13)
                     .color(theme.secondary),
             ]

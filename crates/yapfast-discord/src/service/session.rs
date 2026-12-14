@@ -143,12 +143,12 @@ pub(super) async fn run(
         tracing::warn!(%error, "Discord connection ended");
         let stopped = if error.downcast_ref::<Closed>().is_some_and(Closed::is_final) {
             Some((
-                "Discord refused the saved login. Link your Discord account again.",
+                "Discord 拒絕了已儲存的登入。請重新連結你的 Discord 帳號。",
                 true,
             ))
         } else if error.downcast_ref::<TooManyIdentifies>().is_some() {
             Some((
-                "Discord keeps ending the connection, so Yapfast stopped reconnecting. Restart Yapfast to try again.",
+                "Discord 一直結束連線，因此 Yapfast 已停止重新連線。請重新啟動 Yapfast 後再試一次。",
                 false,
             ))
         } else {
@@ -171,7 +171,7 @@ pub(super) async fn run(
         }
         snapshots.send_modify(|snapshot| {
             let snapshot = Arc::make_mut(snapshot);
-            snapshot.status = Status::Offline("Can't reach Discord. Reconnecting...".into());
+            snapshot.status = Status::Offline("無法連線到 Discord。正在重新連線……".into());
             snapshot.voice.clear();
         });
         let wait = tokio::time::sleep(reconnects.wait(&error, up));
@@ -230,7 +230,7 @@ fn refuse(request: Request, shared: &mut Shared) {
     match request {
         Request::Join { reply, .. } => {
             let _ = reply.send(Err(anyhow!(
-                "Discord isn't connected right now. Try again in a moment."
+                "Discord 目前尚未連線。請稍後再試一次。"
             )));
         }
         Request::View { guild, channel } => {
@@ -289,7 +289,7 @@ async fn connected_session(
     shared: &mut Shared,
 ) -> Ended {
     let Some(me) = ready::user_id(&ready).map(str::to_owned) else {
-        return Ended::Failed(anyhow!("Discord's READY had no user"));
+        return Ended::Failed(anyhow!("Discord 的 READY 中沒有使用者"));
     };
     let earlier = shared.snapshots.borrow().servers.clone();
     // The tracker's unreads take over; the saved ones come back when the
@@ -488,8 +488,8 @@ impl Session<'_> {
                 event = self.gateway.next() => match event {
                     Ok(event) => self.event(event).await,
                     Err(error) => {
-                        self.join.fail("Discord disconnected while joining voice.");
-                        self.streams.fail("Discord disconnected while opening the stream.");
+                        self.join.fail("Discord 在加入語音時中斷了連線。");
+                        self.streams.fail("Discord 在開啟直播時中斷了連線。");
                         Err(error)
                     }
                 },

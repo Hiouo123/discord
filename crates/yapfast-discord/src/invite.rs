@@ -48,7 +48,7 @@ pub fn link_code(link: &str) -> Option<&str> {
 
 /// What looking up an invite to something other than a server, such as a
 /// friend or a group DM, answers: Yapfast joins only servers.
-pub const NOT_A_SERVER: &str = "This invite isn't to a server.";
+pub const NOT_A_SERVER: &str = "此邀請不是伺服器邀請。";
 
 /// The code in what someone typed or pasted into Join a Server: a link, as
 /// [`link_code`] reads it, or a bare code such as a server's vanity one.

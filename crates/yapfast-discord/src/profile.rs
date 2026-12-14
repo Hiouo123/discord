@@ -458,7 +458,7 @@ pub fn parse(value: &Value, guild: Option<&str>) -> Option<Profile> {
     };
     let name = text(&member["nick"])
         .or_else(|| ready::display_name(user))
-        .unwrap_or("Discord user")
+        .unwrap_or("Discord 使用者")
         .to_owned();
     let avatar = match (guild, text(&member["avatar"])) {
         (Some(guild), Some(hash)) => ready::member_avatar(guild, &id, hash),

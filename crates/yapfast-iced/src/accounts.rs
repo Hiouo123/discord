@@ -161,16 +161,16 @@ pub fn view<'a>(accounts: &'a Accounts, cx: Ctx<'a>) -> Option<Element<'a, Messa
     let mut parts: Vec<Element<'a, Message>> = vec![
         cx.look.dialog_head(
             if linking {
-                "Add Account"
+                "新增帳號"
             } else {
-                "Manage Accounts"
+                "管理帳號"
             },
             Message::Accounts(Event::Close),
         ),
         text(if linking {
-            "Logging in to another account will let you easily switch between accounts on this device."
+            "登入另一個帳號後，你就能在這台裝置上輕鬆切換帳號。"
         } else {
-            "Switch accounts, sign in, sign out, go wild."
+            "切換帳號、登入、登出，想怎麼玩就怎麼玩。"
         })
         .size(14)
         .color(theme.secondary)
@@ -182,7 +182,7 @@ pub fn view<'a>(accounts: &'a Accounts, cx: Ctx<'a>) -> Option<Element<'a, Messa
         parts.push(
             row![action(
                 theme,
-                "Back",
+                "返回",
                 Kind::Plain,
                 Some(Message::Accounts(Event::Back))
             )]
@@ -198,7 +198,7 @@ pub fn view<'a>(accounts: &'a Accounts, cx: Ctx<'a>) -> Option<Element<'a, Messa
         parts.push(
             action(
                 theme,
-                "Add an account",
+                "新增帳號",
                 Kind::Plain,
                 Some(Message::Accounts(Event::Add)),
             )
@@ -228,7 +228,7 @@ fn card<'a>(cx: Ctx<'a>, account: &'a DiscordAccount, menu: bool) -> Element<'a,
     .width(Length::Fill);
     if active {
         names = names.push(
-            text("Active account")
+            text("使用中的帳號")
                 .size(13)
                 .font(SEMIBOLD)
                 .color(theme.live),
@@ -238,7 +238,7 @@ fn card<'a>(cx: Ctx<'a>, account: &'a DiscordAccount, menu: bool) -> Element<'a,
         .look
         .icon_button(
             Icon::Ellipsis,
-            format!("More options for {}", account.label()),
+            format!("{} 的更多選項", account.label()),
             Message::Accounts(Event::Menu(account.id.clone())),
         )
         .size(32.0, 20);
@@ -252,7 +252,7 @@ fn card<'a>(cx: Ctx<'a>, account: &'a DiscordAccount, menu: bool) -> Element<'a,
         parts = parts.push(
             action(
                 theme,
-                "Switch",
+                "切換",
                 Kind::Plain,
                 Some(Message::Accounts(Event::Switch(account.id.clone()))),
             )
@@ -274,7 +274,7 @@ fn card<'a>(cx: Ctx<'a>, account: &'a DiscordAccount, menu: bool) -> Element<'a,
         return line.into();
     }
     let rows = column![cx.look.menu_item(
-        item("Log out", Icon::LogOut, true),
+        item("登出", Icon::LogOut, true),
         Light::Pointer,
         Message::Accounts(Event::LogOut(account.id.clone())),
     )]

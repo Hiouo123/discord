@@ -192,48 +192,48 @@ impl Request {
 /// as `webhook.incoming`, which needs a channel picked.
 pub fn scope_wants(scope: &str) -> Option<&'static str> {
     Some(match scope {
-        "bot" => "Add a bot to a server",
-        "applications.commands" => "Create commands",
-        "applications.commands.update" => "Update commands",
-        "identify" => "Access your username, avatar, and banner",
-        "identify.premium" => "Access your Nitro status",
-        "openid" => "Access your profile information",
-        "email" => "Access your email address",
-        "connections" => "Access your third-party connections",
-        "role_connections.write" => "Update your connection and metadata for this application",
-        "guilds" => "Know what servers you're in",
-        "guilds.join" => "Join servers for you",
+        "bot" => "將機器人加入伺服器",
+        "applications.commands" => "建立指令",
+        "applications.commands.update" => "更新指令",
+        "identify" => "存取你的使用者名稱、頭像與橫幅",
+        "identify.premium" => "存取你的 Nitro 狀態",
+        "openid" => "存取你的個人檔案資訊",
+        "email" => "存取你的電子郵件地址",
+        "connections" => "存取你的第三方連結",
+        "role_connections.write" => "更新你在此應用程式的連結與中繼資料",
+        "guilds" => "知道你加入了哪些伺服器",
+        "guilds.join" => "代你加入伺服器",
         "guilds.members.read" => {
-            "Read your member info (nickname, avatar, roles, etc...) for servers you belong to"
+            "讀取你在所屬伺服器中的成員資訊（暱稱、頭像、身分組等）"
         }
         "guilds.channels.read" => {
-            "Read the channel list for servers you belong to and some channel info (name, type, sort order, etc...)"
+            "讀取你所屬伺服器的頻道清單與部分頻道資訊（名稱、類型、排序等）"
         }
-        "gdm.join" => "Join group DMs for you",
-        "messages.read" => "Read all messages",
-        "dm_channels.read" => "See information about the DMs and GDMs you are in",
-        "dm_channels.messages.read" => "Read your direct messages",
-        "dm_channels.messages.write" => "Send messages in your DMs",
-        "relationships.read" => "See your friends, pending friend requests, and blocked users",
-        "relationships.write" => "Manage your friends and blocked users",
-        "presences.read" => "See who is online",
-        "presences.write" => "Set your online status and current activity",
-        "activities.read" => "Access your Active Now activities",
-        "activities.write" => "Update your current activity",
-        "activities.invites.write" => "Send activity invites",
+        "gdm.join" => "代你加入群組私訊",
+        "messages.read" => "讀取所有訊息",
+        "dm_channels.read" => "查看你所在私訊與群組私訊的資訊",
+        "dm_channels.messages.read" => "讀取你的私訊",
+        "dm_channels.messages.write" => "在你的私訊中傳送訊息",
+        "relationships.read" => "查看你的好友、待處理的好友邀請與已封鎖使用者",
+        "relationships.write" => "管理你的好友與已封鎖使用者",
+        "presences.read" => "查看誰在線上",
+        "presences.write" => "設定你的線上狀態與目前活動",
+        "activities.read" => "存取你的「目前活動」",
+        "activities.write" => "更新你目前的活動",
+        "activities.invites.write" => "傳送活動邀請",
         "voice" => {
-            "Connect to voice on your behalf and see others who are in any voice channel or call"
+            "代你連接語音，並查看任何語音頻道或通話中的其他人"
         }
-        "gateway.connect" => "Start a gateway session on your behalf",
-        "rpc" => "Interface with your Discord client",
-        "rpc.notifications.read" => "Listen to notifications over your Discord client",
-        "rpc.voice.read" => "Read your voice settings and listen for voice events",
-        "rpc.voice.write" => "Alter your voice settings and use soundboard",
-        "rpc.video.read" => "Read your video state",
-        "rpc.video.write" => "Alter your video settings and start video",
-        "rpc.screenshare.read" => "Read your screenshare state",
-        "rpc.screenshare.write" => "Alter your screenshare settings and start screenshare",
-        "rpc.activities.write" => "Set your current activity",
+        "gateway.connect" => "代你啟動閘道工作階段",
+        "rpc" => "與你的 Discord 用戶端互動",
+        "rpc.notifications.read" => "透過你的 Discord 用戶端接收通知",
+        "rpc.voice.read" => "讀取你的語音設定並接收語音事件",
+        "rpc.voice.write" => "變更你的語音設定並使用音效板",
+        "rpc.video.read" => "讀取你的視訊狀態",
+        "rpc.video.write" => "變更你的視訊設定並開啟視訊",
+        "rpc.screenshare.read" => "讀取你的畫面分享狀態",
+        "rpc.screenshare.write" => "變更你的畫面分享設定並開始分享畫面",
+        "rpc.activities.write" => "設定你目前的活動",
         _ => return None,
     })
 }

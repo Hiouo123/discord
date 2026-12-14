@@ -461,7 +461,7 @@ impl MemberList {
                         bot: names.is_bot(user),
                         name: names
                             .name(&self.guild, user)
-                            .unwrap_or("Discord user")
+                            .unwrap_or("Discord 使用者")
                             .to_owned(),
                         username: names.username(user).map(str::to_owned),
                         avatar: names.avatar(Some(&self.guild), user),
@@ -509,11 +509,11 @@ impl MemberList {
 
     fn heading(&self, id: &str, server: Option<&Server>) -> String {
         let name = match id {
-            "online" => "Online",
-            "offline" => "Offline",
+            "online" => "線上",
+            "offline" => "離線",
             role => server
                 .and_then(|server| server.role_names.get(role))
-                .map_or("Members", String::as_str),
+                .map_or("成員", String::as_str),
         };
         match self.counts.get(id) {
             Some(count) => format!("{name} — {count}"),
@@ -620,7 +620,7 @@ mod tests {
         );
         assert_eq!(
             activity(&json!([{"type": 2, "name": "Spotify"}])),
-            Some("Listening to Spotify".into())
+            Some("正在聽 Spotify".into())
         );
         assert_eq!(activity(&json!([])), None);
     }
@@ -721,8 +721,8 @@ mod tests {
             shown,
             [
                 ("ann", "Mods — 1", Presence::DoNotDisturb),
-                ("bob", "Online — 1", Presence::Offline),
-                ("cat", "Offline — 1", Presence::Offline)
+                ("bob", "線上 — 1", Presence::Offline),
+                ("cat", "離線 — 1", Presence::Offline)
             ]
         );
         assert_eq!(members[0].color, Some(0x3498db));
@@ -731,7 +731,7 @@ mod tests {
             (Some(1_709_467_200_000), None),
             "Ann boosts the server"
         );
-        assert_eq!(members[0].activity.as_deref(), Some("Playing Chess"));
+        assert_eq!(members[0].activity.as_deref(), Some("正在玩 Chess"));
         assert_eq!(members[1].color, None);
         assert!(list.presence(
             &json!({"guild_id": "10", "user": {"id": "2"}, "status": "idle", "activities": []})
@@ -766,8 +766,8 @@ mod tests {
             names_shown,
             [
                 ("ann".to_owned(), "Mods — 1".to_owned()),
-                ("cat".to_owned(), "Online — 2".to_owned()),
-                ("bob".to_owned(), "Online — 2".to_owned())
+                ("cat".to_owned(), "線上 — 2".to_owned()),
+                ("bob".to_owned(), "線上 — 2".to_owned())
             ]
         );
         // Yapfast subscribes to another channel's list: Discord stops sending
@@ -779,7 +779,7 @@ mod tests {
         ));
         let kept = list.members(Some(&server), &names);
         assert_eq!(kept.len(), 3);
-        assert_eq!(kept[1].group, "Online — 2", "the groups' sizes stay");
+        assert_eq!(kept[1].group, "線上 — 2", "the groups' sizes stay");
     }
 
     #[test]
@@ -815,7 +815,7 @@ mod tests {
         let rows = rows.expect("Discord said the groups");
         assert_eq!(members.len(), 99);
         assert_eq!(rows.total, 301, "a heading and 300 members");
-        assert_eq!(rows.headings, [(0, "Online — 300".into(), None)]);
+        assert_eq!(rows.headings, [(0, "線上 — 300".into(), None)]);
         assert_eq!(rows.members, (1..100).collect::<Vec<_>>());
 
         // Scrolled down: rows 200 to 299 come, 100 to 199 stay unsent.
@@ -833,7 +833,7 @@ mod tests {
         assert_eq!(members.len(), 199);
         assert_eq!(rows.members[99], 200);
         assert_eq!(members[99].name, "m199");
-        assert_eq!(members[99].group, "Online — 300");
+        assert_eq!(members[99].group, "線上 — 300");
         assert!(list.lists("1199"));
 
         // Back up: Discord stops sending them, and the list lets them go.

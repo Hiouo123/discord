@@ -79,7 +79,7 @@ fn set(encoder: &Encoder, request: c_int, value: c_int, setting: &str) -> Result
     // `encoder` owns the pointer it was created with.
     let outcome = unsafe { opus_encoder_ctl(encoder.raw.as_ptr(), request, value) };
     if outcome < 0 {
-        bail!("Opus couldn't set {setting} ({outcome})");
+        bail!("Opus 無法設定{setting}（{outcome}）");
     }
     Ok(())
 }
@@ -95,7 +95,7 @@ impl Encoder {
         let raw =
             unsafe { opus_encoder_create(RATE, c_int::from(channels), application, &mut error) };
         let Some(raw) = NonNull::new(raw).filter(|_| error == 0) else {
-            bail!("could not start the Opus encoder ({error})");
+            bail!("無法啟動 Opus 編碼器（{error}）");
         };
         let encoder = Self {
             raw,
@@ -104,25 +104,25 @@ impl Encoder {
         // A control libopus refuses leaves the encoder at defaults that don't
         // match what the caller asked for, so report it; returning early drops
         // `encoder`, which frees the encoder just created.
-        set(&encoder, SET_BITRATE, bitrate, "the bitrate")?;
+        set(&encoder, SET_BITRATE, bitrate, "位元率")?;
         if application == APPLICATION_VOIP {
             // Forward error correction lets a receiver rebuild a lost packet
             // from the next one; it costs bits only when loss is expected.
-            set(&encoder, SET_INBAND_FEC, 1, "inband FEC")?;
-            set(&encoder, SET_PACKET_LOSS_PERC, 5, "the packet loss")?;
+            set(&encoder, SET_INBAND_FEC, 1, "帶內 FEC")?;
+            set(&encoder, SET_PACKET_LOSS_PERC, 5, "封包遺失率")?;
         }
         Ok(encoder)
     }
 
     /// Changes the bit rate, in bit/s, from the next frame on.
     pub fn set_bitrate(&mut self, bitrate: i32) -> Result<()> {
-        set(self, SET_BITRATE, bitrate, "the bitrate")
+        set(self, SET_BITRATE, bitrate, "位元率")
     }
 
     /// Spends the bit rate on every frame (`true`), or on average, as
     /// libopus does unless told.
     pub fn set_constant_bitrate(&mut self, constant: bool) -> Result<()> {
-        set(self, SET_VBR, c_int::from(!constant), "constant bitrate")
+        set(self, SET_VBR, c_int::from(!constant), "固定位元率")
     }
 
     /// Encodes one frame of interleaved samples into `out`, returning the
@@ -140,7 +140,7 @@ impl Encoder {
             )
         };
         if length < 0 {
-            bail!("Opus couldn't encode a frame ({length})");
+            bail!("Opus 無法編碼影格（{length}）");
         }
         Ok(length as usize)
     }
@@ -168,7 +168,7 @@ impl Decoder {
         // SAFETY: valid arguments; `error` is written before returning.
         let raw = unsafe { opus_decoder_create(RATE, c_int::from(channels), &mut error) };
         let Some(raw) = NonNull::new(raw).filter(|_| error == 0) else {
-            bail!("could not start the Opus decoder ({error})");
+            bail!("無法啟動 Opus 解碼器（{error}）");
         };
         Ok(Self {
             raw,
@@ -206,7 +206,7 @@ impl Decoder {
             )
         };
         if samples < 0 {
-            bail!("Opus couldn't decode a packet ({samples})");
+            bail!("Opus 無法解碼封包（{samples}）");
         }
         Ok(samples as usize)
     }

@@ -69,8 +69,8 @@ pub enum Stopped {
 impl fmt::Display for Stopped {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match self {
-            Stopped::Expired => "The code expired.",
-            Stopped::Cancelled => "Linking was cancelled on the phone.",
+            Stopped::Expired => "代碼已過期。",
+            Stopped::Cancelled => "連結已在手機上取消。",
         })
     }
 }
@@ -84,11 +84,11 @@ pub async fn link(mut step: impl FnMut(Step)) -> Result<String> {
     Api::anonymous()?.learn_build_number().await;
     let key = tokio::task::spawn_blocking(|| RsaPrivateKey::new(&mut SysRng, KEY_BITS))
         .await?
-        .context("could not make a key to link with")?;
+        .context("無法建立連結用的金鑰")?;
     let public = key
         .to_public_key()
         .to_public_key_der()
-        .context("could not encode the key to link with")?;
+        .context("無法編碼連結用的金鑰")?;
     let url = match client::test_server() {
         Some(server) => {
             let server = server
@@ -110,7 +110,7 @@ pub async fn link(mut step: impl FnMut(Step)) -> Result<String> {
     );
     let (mut socket, _) = websocket::connect(request)
         .await
-        .context("Can't reach Discord's login service.")?;
+        .context("無法連線到 Discord 的登入服務。")?;
     let mut heartbeat = tokio::time::interval(Duration::from_secs(40));
     heartbeat.tick().await;
     loop {
@@ -131,7 +131,7 @@ pub async fn link(mut step: impl FnMut(Step)) -> Result<String> {
             }
         };
         let message: Value = serde_json::from_str(&message)
-            .context("could not understand Discord's login service")?;
+            .context("無法理解 Discord 登入服務的回應")?;
         match message["op"].as_str().unwrap_or_default() {
             "hello" => {
                 if let Some(interval) = message["heartbeat_interval"].as_u64() {
@@ -153,7 +153,7 @@ pub async fn link(mut step: impl FnMut(Step)) -> Result<String> {
             "pending_remote_init" => {
                 let fingerprint = message["fingerprint"]
                     .as_str()
-                    .context("Discord's login service sent no code")?;
+                    .context("Discord 的登入服務沒有傳送代碼")?;
                 step(Step::Code(format!("https://discord.com/ra/{fingerprint}")));
             }
             "pending_ticket" => {
@@ -163,7 +163,7 @@ pub async fn link(mut step: impl FnMut(Step)) -> Result<String> {
             "pending_login" => {
                 let ticket = message["ticket"]
                     .as_str()
-                    .context("Discord's login service sent no ticket")?;
+                    .context("Discord 的登入服務沒有傳送票證")?;
                 let encrypted = trade(ticket, &mut socket, &mut heartbeat, &mut step).await?;
                 let _ = socket.close(None).await;
                 return login(&key, &Value::String(encrypted));
@@ -202,7 +202,7 @@ async fn trade(
             return Err(error);
         };
         if shown == captcha::TRIES {
-            bail!("Discord didn't take the captcha. Try again.");
+            bail!("Discord 沒有接受驗證碼。請再試一次。");
         }
         let page = captcha::Page::serve(&captcha).await?;
         step(Step::Captcha(page.url.clone()));
@@ -233,18 +233,18 @@ fn decrypt(key: &RsaPrivateKey, encrypted: &Value) -> Result<Vec<u8>> {
         .decode(
             encrypted
                 .as_str()
-                .context("Discord's login service sent nothing to read")?,
+                .context("Discord 的登入服務沒有傳送可讀取的內容")?,
         )
-        .context("could not read Discord's login service")?;
+        .context("無法讀取 Discord 登入服務的內容")?;
     key.oaep_decrypt::<Sha256>(&encrypted)
-        .map_err(|_| anyhow!("could not read what Discord's login service sent"))
+        .map_err(|_| anyhow!("無法讀取 Discord 登入服務傳送的內容"))
 }
 
 fn login(key: &RsaPrivateKey, encrypted: &Value) -> Result<String> {
     let token = String::from_utf8(decrypt(key, encrypted)?)
-        .context("Discord's login service sent a login Yapfast can't read")?;
+        .context("Discord 的登入服務傳送了 Yapfast 無法讀取的登入資訊")?;
     if token.is_empty() || token.contains(char::is_whitespace) {
-        bail!("Discord's login service sent a login Yapfast can't read");
+        bail!("Discord 的登入服務傳送了 Yapfast 無法讀取的登入資訊");
     }
     Ok(token)
 }

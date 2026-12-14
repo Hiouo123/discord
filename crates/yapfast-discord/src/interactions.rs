@@ -341,9 +341,9 @@ impl Autocompletes {
 pub fn failure_reason(code: u64) -> &'static str {
     match code {
         // TIMEOUT: the app didn't answer within 3 seconds.
-        2 => "The application did not respond",
+        2 => "應用程式沒有回應",
         // UNKNOWN, and 3-20, which are about launching an activity.
-        _ => "This interaction failed",
+        _ => "此互動失敗",
     }
 }
 
@@ -384,9 +384,9 @@ mod tests {
 
     #[test]
     fn failures_say_what_discords_client_says() {
-        assert_eq!(failure_reason(2), "The application did not respond");
-        assert_eq!(failure_reason(1), "This interaction failed");
-        assert_eq!(failure_reason(17), "This interaction failed");
+        assert_eq!(failure_reason(2), "應用程式沒有回應");
+        assert_eq!(failure_reason(1), "此互動失敗");
+        assert_eq!(failure_reason(17), "此互動失敗");
     }
 
     #[test]

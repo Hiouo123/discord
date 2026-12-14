@@ -143,13 +143,12 @@ impl std::fmt::Display for KeyringTrouble {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
             Self::Missing => {
-                "Yapfast keeps your login in the system keyring, and none is running. \
-                 Link your account again to keep it in a file, or install a keyring \
-                 and restart Yapfast."
+                "Yapfast 將你的登入資訊保存在系統鑰匙圈中，但目前沒有鑰匙圈在執行。\
+                 重新連結你的帳號以改存到檔案，或安裝鑰匙圈後重新啟動 Yapfast。"
             }
             Self::Locked => {
-                "The system keyring is locked, so Yapfast can't reach your login. \
-                 Unlock it and try again."
+                "系統鑰匙圈已鎖定，Yapfast 無法取得你的登入資訊。\
+                 請解鎖後再試一次。"
             }
         })
     }
@@ -181,7 +180,7 @@ fn refused(error: &keyring::Error, what: &'static str) -> anyhow::Error {
 
 fn named(account: &str) -> Result<Entry> {
     Entry::new(SERVICE, account)
-        .map_err(|error| refused(&error, "could not access the OS credential store"))
+        .map_err(|error| refused(&error, "無法存取作業系統憑證儲存區"))
 }
 
 /// Whether a login could be saved, asked before linking shows a code: one
@@ -217,12 +216,12 @@ pub fn keep_in_file() -> Result<()> {
         return Ok(());
     }
     if !cfg!(target_os = "linux") {
-        bail!("logins are kept in a file only on Linux");
+        bail!("只有 Linux 能將登入資訊保存在檔案中");
     }
     let _guard = GUARD
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
-    let file = InFile(crate::cache::logins_file().context("Yapfast has no data folder")?);
+    let file = InFile(crate::cache::logins_file().context("找不到 Yapfast 的資料資料夾")?);
     if file.0.exists() {
         return Ok(());
     }
@@ -258,39 +257,39 @@ impl InFile {
         let metadata = self
             .0
             .symlink_metadata()
-            .context("could not read the file your login is kept in")?;
+            .context("無法讀取保存登入資訊的檔案")?;
         if !metadata.is_file() {
-            bail!("the file your login is kept in isn't a file");
+            bail!("保存登入資訊的路徑不是檔案");
         }
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
             if metadata.permissions().mode() & 0o077 != 0 {
                 bail!(
-                    "the file your login is kept in can be read by other users; \
-                     make it readable only by you, with chmod 600"
+                    "保存登入資訊的檔案可被其他使用者讀取；\
+                     請用 chmod 600 讓它只有你能讀取"
                 );
             }
         }
         let bytes =
-            std::fs::read(&self.0).context("could not read the file your login is kept in")?;
+            std::fs::read(&self.0).context("無法讀取保存登入資訊的檔案")?;
         if bytes.is_empty() {
             return Ok(HashMap::new());
         }
-        serde_json::from_slice(&bytes).context("the file your login is kept in is damaged")
+        serde_json::from_slice(&bytes).context("保存登入資訊的檔案已損壞")
     }
 
     /// Writes `items` in its place whole: a new file, readable by its owner
     /// only as a temporary file is made, moved over the old one.
     fn replace(&self, items: &HashMap<String, String>) -> Result<()> {
-        let folder = self.0.parent().context("Yapfast has no data folder")?;
+        let folder = self.0.parent().context("找不到 Yapfast 的資料資料夾")?;
         let mut file = tempfile::NamedTempFile::new_in(folder)
-            .context("could not make the file your login is kept in")?;
+            .context("無法建立保存登入資訊的檔案")?;
         file.write_all(&serde_json::to_vec(items)?)
             .and_then(|()| file.as_file().sync_all())
-            .context("could not write the file your login is kept in")?;
+            .context("無法寫入保存登入資訊的檔案")?;
         file.persist(&self.0)
-            .map_err(|_| anyhow!("could not save the file your login is kept in"))?;
+            .map_err(|_| anyhow!("無法儲存登入資訊檔案"))?;
         Ok(())
     }
 }
@@ -333,7 +332,7 @@ impl Vault for Os {
             Err(keyring::Error::NoEntry) => Ok(None),
             Err(error) => Err(refused(
                 &error,
-                "could not read the login from the OS credential store",
+                "無法從作業系統憑證儲存區讀取登入資訊",
             )),
         }
     }
@@ -342,7 +341,7 @@ impl Vault for Os {
         named(name)?.set_password(value).map_err(|error| {
             refused(
                 &error,
-                "could not save the login in the OS credential store",
+                "無法將登入資訊儲存到作業系統憑證儲存區",
             )
         })
     }
@@ -352,7 +351,7 @@ impl Vault for Os {
             Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
             Err(error) => Err(refused(
                 &error,
-                "could not remove the login from the OS credential store",
+                "無法從作業系統憑證儲存區移除登入資訊",
             )),
         }
     }
@@ -454,7 +453,7 @@ pub struct NotLinked;
 
 impl std::fmt::Display for NotLinked {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("no Discord account is linked")
+        f.write_str("尚未連結 Discord 帳號")
     }
 }
 
@@ -799,7 +798,7 @@ pub fn switch(id: &str) -> Result<()> {
     with_vault(|vault| {
         let mut index = read_index(vault)?;
         if !index.ids.iter().any(|other| other == id) {
-            bail!("That account isn't linked on this device.");
+            bail!("此裝置尚未連結該帳號。");
         }
         index.active = Some(id.to_owned());
         write_index(vault, &index)
@@ -850,7 +849,7 @@ pub(crate) fn cache_key() -> Result<crate::cache::Key> {
         Err(error) => {
             return Err(refused(
                 &error,
-                "could not read the cache key from the OS credential store",
+                "無法從作業系統憑證儲存區讀取快取金鑰",
             ));
         }
     }
@@ -861,7 +860,7 @@ pub(crate) fn cache_key() -> Result<crate::cache::Key> {
         .map_err(|error| {
             refused(
                 &error,
-                "could not save the cache key in the OS credential store",
+                "無法將快取金鑰儲存到作業系統憑證儲存區",
             )
         })?;
     Ok(key)
@@ -886,7 +885,7 @@ pub fn forget() -> Result<()> {
 pub fn clean(token: &str) -> Result<String> {
     let token = token.trim().trim_matches(['"', '\'']).trim();
     if token.is_empty() || token.contains(char::is_whitespace) {
-        bail!("That doesn't look like a Discord token.");
+        bail!("這看起來不像 Discord Token。");
     }
     Ok(token.to_owned())
 }

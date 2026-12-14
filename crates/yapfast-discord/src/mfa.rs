@@ -88,7 +88,7 @@ impl Required {
 
 impl std::fmt::Display for Required {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("Discord asks to confirm with two-factor authentication.")
+        f.write_str("Discord 要求以雙重驗證確認。")
     }
 }
 

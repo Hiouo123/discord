@@ -132,7 +132,7 @@ fn read_games(reader: impl Read, visit: impl FnMut(Game) -> Result<()>) -> Resul
     impl<'de, F: FnMut(Game) -> Result<()>> serde::de::Visitor<'de> for Games<F> {
         type Value = usize;
         fn expecting(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-            f.write_str("a game catalogue array")
+            f.write_str("遊戲目錄陣列")
         }
         fn visit_seq<A: serde::de::SeqAccess<'de>>(
             mut self,
@@ -174,7 +174,7 @@ fn open(path: &Path) -> Result<File> {
     let file = File::open(path)?;
     ensure!(
         file.metadata()?.len() <= MAX_FILE,
-        "game catalogue exceeds 32 MiB"
+        "遊戲目錄超過 32 MiB"
     );
     Ok(file)
 }
@@ -542,8 +542,8 @@ fn compact(source: &Path, cache: Option<&Path>) -> Result<Catalog> {
         catalog.learn(&game);
         Ok(())
     })
-    .context("invalid game catalogue")?;
-    ensure!(count > 0, "game catalogue contains no supported games");
+    .context("遊戲目錄無效")?;
+    ensure!(count > 0, "遊戲目錄中沒有支援的遊戲");
     writer.write_all(b"]")?;
     writer.flush()?;
     drop(writer);

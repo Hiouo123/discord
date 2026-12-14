@@ -138,7 +138,7 @@ pub fn dropdown<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
     if matches!(select.kind, 5..=8) {
         panel = panel.push(
             container(
-                field(theme, SEARCH, "Search", &select.query, false, true)
+                field(theme, SEARCH, "搜尋", &select.query, false, true)
                     .on_input(|query| Message::BotSelect(Event::Search(query))),
             )
             .padding(4),
@@ -146,7 +146,7 @@ pub fn dropdown<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
     }
     if shown == 0 {
         panel = panel.push(
-            container(text("No matching options.").size(14).color(theme.secondary))
+            container(text("沒有符合的選項。").size(14).color(theme.secondary))
                 .center_x(Length::Fill)
                 .height(ROW)
                 .align_y(Alignment::Center),

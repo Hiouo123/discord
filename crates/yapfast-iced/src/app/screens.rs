@@ -203,13 +203,13 @@ impl App {
             Event::ActivityMenu(privacy) => {
                 let mut rows = vec![crate::menus::MenuRow::new(
                     crate::menus::MenuAct::AllActivity,
-                    "View All Activity",
+                    "查看所有活動",
                     crate::pictures::Icon::Gamepad,
                 )];
                 if privacy {
                     rows.push(crate::menus::MenuRow::new(
                         crate::menus::MenuAct::ActivityPrivacy,
-                        "Manage Privacy",
+                        "管理隱私",
                         crate::pictures::Icon::Lock,
                     ));
                 }

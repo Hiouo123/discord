@@ -7,7 +7,7 @@ use serde_json::Value;
 use crate::ready;
 
 /// What Discord's client calls a game it has no name for.
-const UNKNOWN_GAME: &str = "Unknown game";
+const UNKNOWN_GAME: &str = "未知遊戲";
 /// How many games Discord's client asks after at once.
 pub const GAMES_AT_ONCE: usize = 20;
 
@@ -66,11 +66,11 @@ fn widget(value: &Value) -> Option<Widget> {
     let (title, lists_games) = match data["type"].as_str()? {
         "favorite_games" => ("Favorite Game", true),
         "current_games" => ("Games in Rotation", true),
-        "want_to_play_games" => ("Want to Play", true),
-        "played_games" => ("Games I Like", true),
-        "application" => ("Application", false),
-        "personal" => ("Personal", false),
-        "clips_gallery" => ("Clips Gallery", false),
+        "want_to_play_games" => ("想玩的遊戲", true),
+        "played_games" => ("我喜歡的遊戲", true),
+        "application" => ("應用程式", false),
+        "personal" => ("個人", false),
+        "clips_gallery" => ("精彩片段庫", false),
         _ => return None,
     };
     let mut seen = std::collections::HashSet::new();
@@ -193,8 +193,8 @@ mod tests {
             [
                 "Favorite Game",
                 "Games in Rotation",
-                "Want to Play",
-                "Games I Like"
+                "想玩的遊戲",
+                "我喜歡的遊戲"
             ]
         );
         assert!(widgets.iter().all(|widget| widget.lists_games));
@@ -204,7 +204,7 @@ mod tests {
         let rotation: Vec<_> = widgets[1].games.iter().map(|game| &game.id).collect();
         assert_eq!(rotation, ["11", "12"], "a game listed twice shows once");
         assert_eq!(widgets[1].games[0].comment, None);
-        assert_eq!(widgets[0].games[0].name, "Unknown game");
+        assert_eq!(widgets[0].games[0].name, "未知遊戲");
     }
 
     #[test]
@@ -218,7 +218,7 @@ mod tests {
         ]});
         let mut widgets = parse(&profile);
         let titles: Vec<_> = widgets.iter().map(|widget| widget.title.as_str()).collect();
-        assert_eq!(titles, ["Application", "Personal", "Clips Gallery"]);
+        assert_eq!(titles, ["應用程式", "個人", "精彩片段庫"]);
         assert!(widgets.iter().all(|widget| !widget.lists_games));
         name_applications(
             &mut widgets,
@@ -273,6 +273,6 @@ mod tests {
         ]}));
         name_games(&mut widgets, &games);
         assert_eq!(widgets[0].games[0].name, "Bare Game");
-        assert_eq!(widgets[0].games[1].name, "Unknown game");
+        assert_eq!(widgets[0].games[1].name, "未知遊戲");
     }
 }

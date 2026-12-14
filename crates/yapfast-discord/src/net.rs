@@ -62,17 +62,17 @@ impl Proxy {
     /// `user:password@` and port (8080 for HTTP and 1080 for SOCKS if none).
     pub fn parse(text: &str) -> Result<Self> {
         let text = text.trim();
-        let url = url::Url::parse(text).with_context(|| format!("{text:?} isn't a proxy URL"))?;
+        let url = url::Url::parse(text).with_context(|| format!("{text:?} 不是 Proxy URL"))?;
         let kind = match url.scheme() {
             "http" => Kind::Http,
             "socks5" => Kind::Socks5,
             "socks5h" => Kind::Socks5h,
             other => {
-                bail!("Yapfast can't use a {other}:// proxy; use http://, socks5:// or socks5h://")
+                bail!("Yapfast 無法使用 {other}:// Proxy；請使用 http://、socks5:// 或 socks5h://")
             }
         };
         let Some(host) = url.host_str().filter(|host| !host.is_empty()) else {
-            bail!("the proxy URL has no host");
+            bail!("Proxy URL 沒有主機");
         };
         let host = host
             .trim_start_matches('[')
@@ -83,7 +83,7 @@ impl Proxy {
             Kind::Socks5 | Kind::Socks5h => 1080,
         });
         let decode = |part: &str| {
-            percent_decode(part).with_context(|| "the proxy login isn't valid UTF-8".to_owned())
+            percent_decode(part).with_context(|| "Proxy 登入資訊不是有效的 UTF-8".to_owned())
         };
         let login = (!url.username().is_empty())
             .then(|| -> Result<_> {
@@ -111,7 +111,7 @@ impl Proxy {
     pub(crate) async fn tunnel(&self, host: &str, port: u16) -> Result<TcpStream> {
         let mut stream = TcpStream::connect((self.host.as_str(), self.port))
             .await
-            .with_context(|| format!("couldn't reach the proxy at {}:{}", self.host, self.port))?;
+            .with_context(|| format!("無法連上位於 {}:{} 的 Proxy", self.host, self.port))?;
         match self.kind {
             Kind::Http => self.http_connect(&mut stream, host, port).await?,
             Kind::Socks5 | Kind::Socks5h => self.socks5_connect(&mut stream, host, port).await?,
@@ -140,19 +140,19 @@ impl Proxy {
         let mut head = Vec::with_capacity(128);
         while !head.ends_with(b"\r\n\r\n") {
             if head.len() > 8 * 1024 {
-                bail!("the proxy's answer to CONNECT is too long");
+                bail!("Proxy 對 CONNECT 的回應過長");
             }
             let byte = stream
                 .read_u8()
                 .await
-                .context("the proxy closed the connection")?;
+                .context("Proxy 已關閉連線")?;
             head.push(byte);
         }
         let status = String::from_utf8_lossy(&head);
         let line = status.lines().next().unwrap_or_default();
         let code = line.split_whitespace().nth(1).unwrap_or_default();
         if code != "200" {
-            bail!("the proxy refused the tunnel: {line}");
+            bail!("Proxy 拒絕建立通道：{line}");
         }
         Ok(())
     }
@@ -174,7 +174,7 @@ impl Proxy {
                 let (Ok(user_length), Ok(password_length)) =
                     (u8::try_from(user.len()), u8::try_from(password.len()))
                 else {
-                    bail!("a SOCKS5 login is at most 255 bytes each");
+                    bail!("SOCKS5 登入資訊每項最多 255 位元組");
                 };
                 let mut login = vec![1, user_length];
                 login.extend_from_slice(user);
@@ -184,11 +184,11 @@ impl Proxy {
                 let mut answer = [0u8; 2];
                 stream.read_exact(&mut answer).await?;
                 if answer[1] != 0 {
-                    bail!("the SOCKS5 proxy refused the login");
+                    bail!("SOCKS5 Proxy 拒絕登入");
                 }
             }
-            ([5, 0xff], _) => bail!("the SOCKS5 proxy accepts none of Yapfast's ways to log in"),
-            (other, _) => bail!("the proxy didn't answer as a SOCKS5 proxy ({other:?})"),
+            ([5, 0xff], _) => bail!("SOCKS5 Proxy 不接受 Yapfast 的任何登入方式"),
+            (other, _) => bail!("Proxy 沒有以 SOCKS5 Proxy 的方式回應（{other:?}）"),
         }
         let mut request = vec![5, 1, 0];
         let ip = match self.kind {
@@ -198,9 +198,9 @@ impl Proxy {
                 Err(_) => Some(
                     tokio::net::lookup_host((host, port))
                         .await
-                        .with_context(|| format!("couldn't look up {host}"))?
+                        .with_context(|| format!("無法查詢 {host}"))?
                         .next()
-                        .with_context(|| format!("{host} has no address"))?
+                        .with_context(|| format!("{host} 沒有位址"))?
                         .ip(),
                 ),
             },
@@ -216,7 +216,7 @@ impl Proxy {
             }
             None => {
                 let Ok(length) = u8::try_from(host.len()) else {
-                    bail!("{host} is too long a name for SOCKS5");
+                    bail!("{host} 對 SOCKS5 來說名稱過長");
                 };
                 request.push(3);
                 request.push(length);
@@ -229,7 +229,7 @@ impl Proxy {
         stream.read_exact(&mut answer).await?;
         if answer[1] != 0 {
             bail!(
-                "the SOCKS5 proxy couldn't connect ({})",
+                "SOCKS5 Proxy 無法連線（{}）",
                 socks5_reply(answer[1])
             );
         }
@@ -238,7 +238,7 @@ impl Proxy {
             1 => 4,
             4 => 16,
             3 => usize::from(stream.read_u8().await?),
-            other => bail!("the SOCKS5 proxy answered with an address of kind {other}"),
+            other => bail!("SOCKS5 Proxy 回應了類型 {other} 的位址"),
         };
         let mut bound = vec![0u8; rest + 2];
         stream.read_exact(&mut bound).await?;
@@ -248,15 +248,15 @@ impl Proxy {
 
 fn socks5_reply(code: u8) -> &'static str {
     match code {
-        1 => "general failure",
-        2 => "not allowed by its rules",
-        3 => "network unreachable",
-        4 => "host unreachable",
-        5 => "connection refused",
-        6 => "timed out",
-        7 => "command not supported",
-        8 => "address kind not supported",
-        _ => "unknown reply",
+        1 => "一般失敗",
+        2 => "其規則不允許",
+        3 => "網路無法連通",
+        4 => "主機無法連通",
+        5 => "連線被拒",
+        6 => "已逾時",
+        7 => "不支援此指令",
+        8 => "不支援此位址類型",
+        _ => "未知回應",
     }
 }
 
@@ -307,16 +307,16 @@ impl Prime {
                 let digits: String = packet.chars().filter(|c| !c.is_whitespace()).collect();
                 let digits = digits.strip_prefix("0x").unwrap_or(&digits);
                 if !digits.len().is_multiple_of(2) {
-                    bail!("{packet:?} has an odd number of hex digits");
+                    bail!("{packet:?} 的十六進位數字個數為奇數");
                 }
                 if digits.len() > 2 * 1200 {
-                    bail!("a packet is at most 1200 bytes, to fit in one datagram");
+                    bail!("封包最多 1200 位元組，才能放進一個資料包");
                 }
                 (0..digits.len())
                     .step_by(2)
                     .map(|at| {
                         u8::from_str_radix(&digits[at..at + 2], 16)
-                            .with_context(|| format!("{packet:?} isn't hex"))
+                            .with_context(|| format!("{packet:?} 不是十六進位"))
                     })
                     .collect()
             })

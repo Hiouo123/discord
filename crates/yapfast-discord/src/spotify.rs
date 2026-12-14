@@ -751,20 +751,20 @@ impl std::fmt::Display for Refusal {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Refusal::NotLinked => f.write_str(
-                "this account has no Spotify linked in Discord, or Discord lent no token for it",
+                "此帳號未在 Discord 連結 Spotify，或 Discord 未提供其權杖",
             ),
             Refusal::Premium => f.write_str(
-                "Spotify only lets Premium accounts control playback (PREMIUM_REQUIRED)",
+                "Spotify 只允許 Premium 帳號控制播放 (PREMIUM_REQUIRED)",
             ),
-            Refusal::NoDevice => f.write_str("Spotify isn't playing on any device right now"),
+            Refusal::NoDevice => f.write_str("Spotify 目前未在任何裝置上播放"),
             Refusal::RateLimited(Some(seconds)) => {
                 write!(
                     f,
-                    "Spotify asked to wait {seconds} s before the next request"
+                    "Spotify 要求等待 {seconds} 秒後再送出下一個要求"
                 )
             }
-            Refusal::RateLimited(None) => f.write_str("Spotify asked to slow down"),
-            Refusal::Spotify(why) => write!(f, "Spotify refused: {why}"),
+            Refusal::RateLimited(None) => f.write_str("Spotify 要求放慢速度"),
+            Refusal::Spotify(why) => write!(f, "Spotify 已拒絕：{why}"),
         }
     }
 }
@@ -1194,7 +1194,7 @@ mod tests {
         // As other people's cards read it.
         let read = crate::activity::activities(&json!([shared]));
         assert!(read[0].spotify());
-        assert_eq!(read[0].heading().as_deref(), Some("Listening to Spotify"));
+        assert_eq!(read[0].heading().as_deref(), Some("正在聽 Spotify"));
         assert_eq!(
             read[0].large_image.as_deref(),
             Some("https://i.scdn.co/image/cover")
