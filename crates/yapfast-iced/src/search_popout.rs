@@ -166,7 +166,7 @@ pub fn shown(searching: &Searching, state: &AppState, history: &[String]) -> Opt
             let mut groups = vec![filters(server.is_some())];
             if !history.is_empty() {
                 groups.push(Group {
-                    heading: Some("History"),
+                    heading: Some("歷史紀錄"),
                     clears: true,
                     rows: history.iter().cloned().map(Row::History).collect(),
                 });
@@ -186,9 +186,9 @@ pub fn shown(searching: &Searching, state: &AppState, history: &[String]) -> Opt
                         id: room.id.clone(),
                         name: room.name.clone(),
                         detail: if room.direct {
-                            "Direct message".to_owned()
+                            "私訊".to_owned()
                         } else {
-                            "Channel".to_owned()
+                            "頻道".to_owned()
                         },
                         avatar: if room.direct {
                             room.avatar.clone()
@@ -204,7 +204,7 @@ pub fn shown(searching: &Searching, state: &AppState, history: &[String]) -> Opt
                     yapfast_core::application::Place::Server(server) => Row::Jump {
                         id: server.id.clone(),
                         name: server.name.clone(),
-                        detail: "Server".to_owned(),
+                        detail: "伺服器".to_owned(),
                         avatar: server.icon.clone(),
                         icon: None,
                     },
@@ -212,7 +212,7 @@ pub fn shown(searching: &Searching, state: &AppState, history: &[String]) -> Opt
                 .collect();
             if !jumps.is_empty() {
                 groups.push(Group {
-                    heading: Some("Jump to"),
+                    heading: Some("跳至"),
                     clears: false,
                     rows: jumps,
                 });
@@ -233,16 +233,16 @@ pub fn shown(searching: &Searching, state: &AppState, history: &[String]) -> Opt
                     face: face.clone(),
                 };
                 let groups = [
-                    ("From User", Filter::From, people.clone()),
+                    ("來自使用者", Filter::From, people.clone()),
                     (
-                        "In Channel",
+                        "位於頻道",
                         Filter::In,
                         server
                             .as_deref()
                             .map(|server| channels(state, server, word, SUGGESTED))
                             .unwrap_or_default(),
                     ),
-                    ("Mentions User", Filter::Mentions, people),
+                    ("提及使用者", Filter::Mentions, people),
                 ];
                 for (heading, filter, found) in groups {
                     if !found.is_empty() {
@@ -295,29 +295,29 @@ pub fn shown(searching: &Searching, state: &AppState, history: &[String]) -> Opt
 fn filters(server: bool) -> Group {
     let mut rows = vec![Row::Key {
         key: "from:",
-        label: "From a specific user",
+        label: "來自特定使用者",
         hint: "user",
     }];
     if server {
         rows.push(Row::Key {
             key: "in:",
-            label: "Sent in a specific channel",
+            label: "在特定頻道中傳送",
             hint: "channel",
         });
     }
     rows.push(Row::Key {
         key: "has:",
-        label: "Includes a specific type of data",
+        label: "包含特定資料類型",
         hint: "link, embed or file",
     });
     rows.push(Row::Key {
         key: "mentions:",
-        label: "Mentions a specific user",
+        label: "提及特定使用者",
         hint: "user",
     });
     rows.push(Row::MoreFilters);
     Group {
-        heading: Some("Filters"),
+        heading: Some("篩選條件"),
         clears: false,
         rows,
     }
@@ -353,20 +353,20 @@ fn answers(
             found.extend(people(state, word, ANSWERS));
             found.truncate(ANSWERS);
             let heading = if filter == Filter::From {
-                "From User"
+                "來自使用者"
             } else {
-                "Mentions User"
+                "提及使用者"
             };
             (Some(heading), found)
         }
         Filter::In => (
-            Some("In Channel"),
+            Some("位於頻道"),
             server
                 .map(|server| channels(state, server, typed, ANSWERS))
                 .unwrap_or_default(),
         ),
         Filter::Has => (
-            Some("Message Contains"),
+            Some("訊息包含"),
             listed(&search::HAS.map(|(name, _)| name)),
         ),
         Filter::AuthorType => (None, listed(&search::AUTHOR_TYPES.map(|(name, _)| name))),
@@ -760,7 +760,7 @@ fn rows_view<'a>(ctx: Ctx<'a>, groups: &[Group], lit: Option<usize>) -> Element<
                     ctx.look
                         .icon_button(
                             Icon::Trash,
-                            "Clear Search History",
+                            "清除搜尋歷史紀錄",
                             Message::Search(Event::Popout(PopoutEvent::ClearHistory)),
                         )
                         .size(20.0, 14)
@@ -788,7 +788,7 @@ fn row_view<'a>(ctx: Ctx<'a>, row: &Row, index: usize, lit: bool) -> Element<'a,
     };
     let face: Element<'a, Message> = match row {
         Row::SearchFor(query) => rich_text::<Message, _, _, _>(vec![
-            iced::widget::span("Search for ").color(theme.text),
+            iced::widget::span("搜尋 ").color(theme.text),
             iced::widget::span(query.clone())
                 .font(SEMIBOLD)
                 .color(theme.text),
@@ -822,10 +822,10 @@ fn row_view<'a>(ctx: Ctx<'a>, row: &Row, index: usize, lit: bool) -> Element<'a,
             face => face_view(ctx, face, None),
         },
         Row::MoreFilters => row![
-            container(label("More filters".to_owned()))
+            container(label("更多篩選條件".to_owned()))
                 .width(Length::Fill)
                 .clip(true),
-            text("dates, author type, and more")
+            text("日期、作者類型等")
                 .size(13)
                 .color(theme.muted)
                 .wrapping(text::Wrapping::None),
@@ -835,7 +835,7 @@ fn row_view<'a>(ctx: Ctx<'a>, row: &Row, index: usize, lit: bool) -> Element<'a,
         .into(),
         Row::AddFilters => row![
             ctx.look.glyph(Icon::Plus, 14, theme.secondary),
-            label("Add search filters".to_owned()),
+            label("新增搜尋篩選條件".to_owned()),
         ]
         .spacing(8)
         .align_y(Alignment::Center)
@@ -954,9 +954,9 @@ pub(crate) fn calendar<'a>(
                 .icon_button(
                     icon,
                     if by < 0 {
-                        "Previous month"
+                        "上個月"
                     } else {
-                        "Next month"
+                        "下個月"
                     },
                     on_month(by),
                 )
@@ -973,7 +973,7 @@ pub(crate) fn calendar<'a>(
             -1,
             (year, month) > (first_day.year(), first_day.month())
         ),
-        text(first.format("%B %Y").to_string())
+        text(format!("{year} 年 {month} 月"))
             .size(14)
             .font(SEMIBOLD)
             .color(theme.text)
@@ -987,7 +987,7 @@ pub(crate) fn calendar<'a>(
     ]
     .align_y(Alignment::Center);
     let cell = 40.0;
-    let names = row(["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map(|name| {
+    let names = row(["日", "一", "二", "三", "四", "五", "六"].map(|name| {
         text(name)
             .size(12)
             .font(SEMIBOLD)

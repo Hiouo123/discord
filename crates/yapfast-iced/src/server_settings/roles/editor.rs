@@ -64,7 +64,7 @@ impl<'a> View<'a> {
             container(
                 row![
                     self.cx.look.glyph(Icon::ChevronLeft, 16, theme.secondary),
-                    text("Back").size(14).font(SEMIBOLD)
+                    text("返回").size(14).font(SEMIBOLD)
                 ]
                 .spacing(4)
                 .align_y(Alignment::Center),
@@ -77,16 +77,16 @@ impl<'a> View<'a> {
         .on_press(input(RoleInput::Open(None)))
         .style(controls::ink_style(secondary, ink));
         let title = if everyone {
-            "Default Permissions".to_owned()
+            "預設權限".to_owned()
         } else {
-            format!("Edit Role — {}", role.name)
+            format!("編輯身分組 — {}", role.name)
         };
         let notice = match (lock, role.managed) {
             (Some(_), _) => lock_text(lock),
             (None, Some(RoleManager::Booster)) => {
-                "This role is automatically managed by Discord for Server Boosting. It cannot be manually assigned to members or deleted."
+                "此身分組由 Discord 為伺服器加成自動管理，無法手動指派給成員或刪除。"
             }
-            (None, Some(_)) => "This role is automatically managed by an integration.",
+            (None, Some(_)) => "此身分組由整合自動管理。",
             (None, None) => "",
         };
         let mut parts: Vec<Element<'a, Message>> = vec![back.into(), form::title(theme, title)];
@@ -109,10 +109,10 @@ impl<'a> View<'a> {
         };
         parts.push(
             row![
-                tab("Display".into(), RoleTab::Display, !everyone),
-                tab("Permissions".into(), RoleTab::Permissions, true),
+                tab("顯示".into(), RoleTab::Display, !everyone),
+                tab("權限".into(), RoleTab::Permissions, true),
                 tab(
-                    format!("Manage Members ({})", role.members),
+                    format!("管理成員（{}）", role.members),
                     RoleTab::Members,
                     !everyone
                 ),
@@ -202,29 +202,29 @@ impl<'a> View<'a> {
         let name = form::entry(theme, NAME, "", &draft.name)
             .on_input_maybe(editable.then_some(|text| input(RoleInput::Name(text))));
         column![
-            form::group([form::heading(theme, "ROLE NAME"), name.into()]),
+            form::group([form::heading(theme, "身分組名稱"), name.into()]),
             form::group([
-                form::heading(theme, "ROLE COLOR"),
+                form::heading(theme, "身分組顏色"),
                 form::note(
                     theme,
-                    "Members use the color of the highest role they have on the roles list."
+                    "成員會使用身分組清單中其最高身分組的顏色。"
                 ),
                 self.role_colours(draft.color, &draft.id, editable, screen),
             ]),
             self.role_icon(core, page, role, rules, editable, screen),
             form::switch(
-                "Display role members separately from online members",
+                "將此身分組成員與線上成員分開顯示",
                 draft.hoist,
                 editable.then(|| input(RoleInput::Hoist)),
             )
             .view(self.cx.look),
             form::switch(
-                "Allow anyone to @mention this role",
+                "允許任何人 @提及此身分組",
                 draft.mentionable,
                 editable.then(|| input(RoleInput::Mentionable)),
             )
             .description(
-                "Note: Members with the \"Mention @everyone, @here, and All Roles\" permission will always be able to ping this role.",
+                "注意：擁有「提及 @everyone、@here 與所有身分組」權限的成員，隨時都能提及此身分組。",
             )
             .view(self.cx.look),
         ]
@@ -365,15 +365,15 @@ impl<'a> View<'a> {
         let sunken = theme.sunken;
         let mut side = column![].spacing(form::TIGHT);
         if !unlocked {
-            side = side.push(form::note(theme, "Unlocks at Level 2"));
+            side = side.push(form::note(theme, "等級 2 解鎖"));
         }
         if reading {
-            side = side.push(form::note(theme, "Reading the picture..."));
+            side = side.push(form::note(theme, "讀取圖片中…"));
         }
         let mut buttons = vec![
             action(
                 theme,
-                "Choose Image",
+                "選擇圖片",
                 Kind::Plain,
                 (usable && !reading).then(|| message(SettingsEvent::Pick(ServerPicture::RoleIcon))),
             )
@@ -383,7 +383,7 @@ impl<'a> View<'a> {
             buttons.push(
                 action(
                     theme,
-                    "Remove Icon",
+                    "移除圖示",
                     Kind::Ghost,
                     usable.then(|| message(SettingsEvent::Remove(ServerPicture::RoleIcon))),
                 )
@@ -392,7 +392,7 @@ impl<'a> View<'a> {
         }
         side = side.push(form::buttons(buttons));
         let typed = screen.roles.emoji.as_str();
-        let field = controls::field(theme, EMOJI, "Emoji", typed, false, usable)
+        let field = controls::field(theme, EMOJI, "表情符號", typed, false, usable)
             .size(14)
             .padding([9.0, 10.0])
             .width(SMALL_FIELD);
@@ -408,17 +408,17 @@ impl<'a> View<'a> {
             field,
             action(
                 theme,
-                "Use Emoji",
+                "使用表情符號",
                 Kind::Ghost,
                 (usable && !typed.is_empty()).then(|| local(Event::UseEmoji)),
             )
             .into(),
         ]));
         form::group([
-            form::heading(theme, "ROLE ICON"),
+            form::heading(theme, "身分組圖示"),
             form::note(
                 theme,
-                "Upload an image under 256 KB or use an emoji. We recommend at least 64x64 pixels. Members will see the icon for their highest role if they have multiple roles.",
+                "上傳小於 256 KB 的圖片，或使用表情符號。建議至少 64x64 像素。若成員有多個身分組，將顯示其最高身分組的圖示。",
             ),
             row![
                 container(shown)
@@ -454,7 +454,7 @@ impl<'a> View<'a> {
         let may_clear = draft.permissions != 0 && clearable;
         let clear: Element<'a, Message> = action(
             theme,
-            "Clear permissions",
+            "清除權限",
             Kind::Ghost,
             (editable && may_clear).then(|| input(RoleInput::ClearPermissions)),
         )
@@ -466,7 +466,7 @@ impl<'a> View<'a> {
                 clear,
                 controls::tip(
                     theme,
-                    "You cannot clear permissions because it would remove one or more permissions from you.",
+                    "你無法清除權限，因為這會移除你的一項或多項權限。",
                 ),
                 tooltip::Position::Top,
             )
@@ -505,10 +505,10 @@ impl<'a> View<'a> {
                 let on = draft.permissions & bit != 0;
                 let why = match rules.permission_lock(&role.id, bit, on) {
                     Some(PermissionLock::NotHeld) => {
-                        "You cannot modify this permission because none of your roles have it."
+                        "你無法修改此權限，因為你的身分組都沒有這項權限。"
                     }
                     Some(PermissionLock::WouldLose) => {
-                        "You cannot modify this permission because removing it would remove it from you."
+                        "你無法修改此權限，因為移除它也會讓你失去這項權限。"
                     }
                     None => "",
                 };
@@ -537,14 +537,14 @@ impl<'a> View<'a> {
                 .height(Length::Fill)
                 .into()
         } else {
-            form::note(theme, "No permissions found")
+            form::note(theme, "找不到權限")
         };
         column![
             row![
                 search(
                     theme,
                     PERMISSION_SEARCH,
-                    "Search permissions",
+                    "搜尋權限",
                     &page.permission_search,
                     RoleInput::PermissionSearch
                 ),

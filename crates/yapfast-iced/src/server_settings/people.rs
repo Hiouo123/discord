@@ -62,26 +62,26 @@ const SECURITY: f32 = 480.0;
 /// Members' columns' shares, as Discord's grow: name, member since, joined
 /// Discord, join method, roles, signals.
 const MEMBER_COLUMNS: [(&str, u16); 6] = [
-    ("NAME", 8),
-    ("MEMBER SINCE", 4),
-    ("JOINED DISCORD", 4),
-    ("JOIN METHOD", 4),
-    ("ROLES", 4),
-    ("SIGNALS", 3),
+    ("名稱", 8),
+    ("成為成員時間", 4),
+    ("加入 Discord 時間", 4),
+    ("加入方式", 4),
+    ("身分組", 4),
+    ("訊號", 3),
 ];
 const JOIN_COLUMN: usize = 3;
 /// Invites' columns' shares, as Discord's grow 4, 3, 1, 2 and 2.
 const INVITE_COLUMNS: [(&str, u16); 5] = [
-    ("INVITER", 4),
-    ("INVITE CODE", 3),
-    ("USES", 1),
-    ("EXPIRES", 2),
-    ("ROLES", 2),
+    ("邀請者", 4),
+    ("邀請碼", 3),
+    ("使用次數", 1),
+    ("到期時間", 2),
+    ("身分組", 2),
 ];
 /// The page sizes' and pauses' names.
 const PAGE_SIZES: [&str; 4] = ["12", "25", "50", "100"];
 const PAUSES: [&str; 6] = [
-    "1 hour", "2 hours", "4 hours", "6 hours", "12 hours", "24 hours",
+    "1 小時", "2 小時", "4 小時", "6 小時", "12 小時", "24 小時",
 ];
 /// Discord's ids count milliseconds from 2015.
 const DISCORD_EPOCH: u64 = 1_420_070_400_000;
@@ -238,28 +238,28 @@ fn role_chip<'a>(
 /// Discord, which counts in days at least.
 fn ago(seconds: u64, account: bool) -> String {
     let plural = |count: u64, one: &str, other: &str| {
-        format!("{count} {} ago", if count == 1 { one } else { other })
+        format!("{count} {}前", if count == 1 { one } else { other })
     };
     const DAY: u64 = 86_400;
     match seconds {
-        0..DAY if account => "<1 day ago".to_owned(),
-        0..60 => "just now".to_owned(),
-        60..3_600 => plural(seconds / 60, "min", "mins"),
-        3_600..DAY => plural(seconds / 3_600, "hr", "hrs"),
+        0..DAY if account => "<1 天前".to_owned(),
+        0..60 => "剛剛".to_owned(),
+        60..3_600 => plural(seconds / 60, "分鐘", "分鐘"),
+        3_600..DAY => plural(seconds / 3_600, "小時", "小時"),
         // Discord's months are 30 days, and its years 360.
-        DAY..2_592_000 => plural(seconds / DAY, "day", "days"),
-        2_592_000..31_104_000 => plural(seconds / 2_592_000, "month", "months"),
-        _ => plural(seconds / 31_104_000, "year", "years"),
+        DAY..2_592_000 => plural(seconds / DAY, "天", "天"),
+        2_592_000..31_104_000 => plural(seconds / 2_592_000, "個月", "個月"),
+        _ => plural(seconds / 31_104_000, "年", "年"),
     }
 }
 
 /// The time left, as Discord's timeout tooltip counts it: "2h 3m 10s".
 fn time_left(seconds: u64) -> String {
     let parts = [
-        (seconds / 86_400, "d"),
-        (seconds / 3_600 % 24, "h"),
-        (seconds / 60 % 60, "m"),
-        (seconds % 60, "s"),
+        (seconds / 86_400, "天"),
+        (seconds / 3_600 % 24, "小時"),
+        (seconds / 60 % 60, "分鐘"),
+        (seconds % 60, "秒"),
     ];
     let first = parts.iter().position(|(count, _)| *count > 0).unwrap_or(3);
     parts[first..]
@@ -289,19 +289,19 @@ fn countdown(expires: Option<u64>, now: u64) -> String {
 /// Discord doesn't say.
 fn join_method(joined: &JoinMethod) -> (String, bool) {
     let label = match joined {
-        JoinMethod::Unknown => return ("Unknown".to_owned(), true),
-        JoinMethod::Bot => "Bot Invite".to_owned(),
+        JoinMethod::Unknown => return ("未知".to_owned(), true),
+        JoinMethod::Bot => "機器人邀請".to_owned(),
         JoinMethod::Integration(kind) => match kind.as_deref() {
-            Some("twitch") => "Twitch (Integration)".to_owned(),
-            Some("youtube") => "YouTube (Integration)".to_owned(),
-            _ => "Integration".to_owned(),
+            Some("twitch") => "Twitch（整合）".to_owned(),
+            Some("youtube") => "YouTube（整合）".to_owned(),
+            _ => "整合".to_owned(),
         },
-        JoinMethod::Discovery => "Server Discovery".to_owned(),
-        JoinMethod::Hub => "Student Hub".to_owned(),
+        JoinMethod::Discovery => "伺服器探索".to_owned(),
+        JoinMethod::Hub => "學生中心".to_owned(),
         JoinMethod::Invite(code) | JoinMethod::Vanity(code) => code.clone(),
-        JoinMethod::Manual(Some(code)) => format!("Manual Verification ({code})"),
-        JoinMethod::Manual(None) => "Manual Verification".to_owned(),
-        JoinMethod::LinkedChannel => "Linked Channel".to_owned(),
+        JoinMethod::Manual(Some(code)) => format!("手動驗證（{code}）"),
+        JoinMethod::Manual(None) => "手動驗證".to_owned(),
+        JoinMethod::LinkedChannel => "連結頻道".to_owned(),
     };
     (label, false)
 }
@@ -359,7 +359,7 @@ impl<'a> View<'a> {
         let search = controls::field(
             theme,
             "members-search",
-            "Search by username or id",
+            "依使用者名稱或 ID 搜尋",
             &screen.people.typed,
             false,
             true,
@@ -382,9 +382,9 @@ impl<'a> View<'a> {
         let head = row![
             container(
                 text(if page.searched() {
-                    "Search Results"
+                    "搜尋結果"
                 } else {
-                    "Recent Members"
+                    "最近加入的成員"
                 })
                 .size(16)
                 .font(BOLD)
@@ -405,13 +405,13 @@ impl<'a> View<'a> {
                 .collect(),
             Space::new().width(BUTTON).into(),
         );
-        let mut parts = column![form::title(theme, "Server Members"), head, headings]
+        let mut parts = column![form::title(theme, "伺服器成員"), head, headings]
             .spacing(form::GAP)
             .height(Length::Fill);
         if page.indexing {
             parts = parts.push(form::note(
                 theme,
-                "Before searching, we need to index this server. Give us a bit.",
+                "搜尋前，我們需要先為此伺服器建立索引，請稍等一下。",
             ));
         }
         let shown = page.on_page();
@@ -419,13 +419,13 @@ impl<'a> View<'a> {
             let loading: Element<'a, Message> = if page.indexing {
                 Space::new().into()
             } else {
-                form::note(theme, "Loading...")
+                form::note(theme, "載入中…")
             };
             parts = parts.push(container(loading).height(Length::Fill));
         } else if shown.is_empty() {
             parts = parts.push(
                 container(
-                    text("No members match these search results.")
+                    text("沒有符合搜尋結果的成員。")
                         .size(15)
                         .color(theme.secondary),
                 )
@@ -539,7 +539,7 @@ impl<'a> View<'a> {
             signals = signals.push(signal(
                 Icon::MessageCircle,
                 theme.muted,
-                "Sent excessive DMs to non-friend server members in last 24 hrs".to_owned(),
+                "過去 24 小時內向非好友的伺服器成員傳送過多私訊".to_owned(),
             ));
         }
         if listed.timed_out_until > now {
@@ -547,21 +547,21 @@ impl<'a> View<'a> {
             signals = signals.push(signal(
                 Icon::Clock,
                 theme.danger,
-                format!("Timed out for {}", time_left(left)),
+                format!("已禁言 {}", time_left(left)),
             ));
         }
         if listed.spammer {
             signals = signals.push(signal(
                 Icon::TriangleAlert,
                 theme.danger,
-                "Engaged in suspected spam activity".to_owned(),
+                "涉及疑似垃圾訊息活動".to_owned(),
             ));
         }
         if listed.quarantined {
             signals = signals.push(signal(
                 Icon::Shield,
                 theme.muted,
-                "User can't talk in server until they change their member name".to_owned(),
+                "使用者必須變更成員名稱後，才能在伺服器中發言".to_owned(),
             ));
         }
         cells.push(
@@ -574,7 +574,7 @@ impl<'a> View<'a> {
             .look
             .icon_button(
                 Icon::Ellipsis,
-                "More Options",
+                "更多選項",
                 local(Event::Menu(person.id.clone())),
             )
             .size(BUTTON, BUTTON_GLYPH)
@@ -614,13 +614,13 @@ impl<'a> View<'a> {
             .width(PAGE_SIZE)
             .view(self.cx.look);
             footer = footer
-                .push(text("Showing").size(14).color(theme.secondary))
+                .push(text("顯示").size(14).color(theme.secondary))
                 .push(size);
-            format!("members of {count}")
+            format!("位成員，共 {count} 位")
         } else {
             format!(
-                "Showing {count} {}",
-                if total == 1 { "member" } else { "members" }
+                "顯示 {count} 位{}",
+                if total == 1 { "成員" } else { "成員" }
             )
         };
         footer =
@@ -655,18 +655,18 @@ impl<'a> View<'a> {
             container(form::heading(
                 theme,
                 if page.invites.is_empty() {
-                    "NO ACTIVE INVITE LINKS"
+                    "沒有使用中的邀請連結"
                 } else {
-                    "ACTIVE INVITE LINKS"
+                    "使用中的邀請連結"
                 }
             ))
             .width(Length::Fill),
             action(
                 theme,
                 if paused {
-                    "Enable Invites"
+                    "啟用邀請"
                 } else {
-                    "Pause Invites"
+                    "暫停邀請"
                 },
                 if paused { Kind::Primary } else { Kind::Danger },
                 Some(invite(InviteInput::Security)),
@@ -677,16 +677,16 @@ impl<'a> View<'a> {
         if app.may(&core.server, Permission::CreateInvite) {
             buttons = buttons.push(action(
                 theme,
-                "Create Invite Link",
+                "建立邀請連結",
                 Kind::Primary,
                 Some(invite(InviteInput::Create)),
             ));
         }
         let parts = column![
-            form::title(theme, "Invites"),
+            form::title(theme, "邀請"),
             form::note(
                 theme,
-                "Create an invite link anyone can use to join, or invite friends directly.",
+                "建立任何人都能用來加入的邀請連結，或直接邀請好友。",
             ),
             buttons,
         ]
@@ -801,7 +801,7 @@ impl<'a> View<'a> {
         let remove = self.cx.look.face_button(
             self.cx.look.glyph(Icon::X, BUTTON_GLYPH, theme.danger),
             BUTTON,
-            "Remove",
+            "移除",
             invite(InviteInput::Revoke(listed.code.clone())),
         );
         let wash = theme.wash(0.06);
@@ -838,27 +838,27 @@ impl<'a> View<'a> {
         .enabled(ready)
         .view(self.cx.look);
         let mut body = column![
-            text("Security Actions")
+            text("安全操作")
                 .size(20)
                 .font(BOLD)
                 .color(theme.text),
             hours,
             form::switch(
-                "Pause Invites",
+                "暫停邀請",
                 draft.invites,
                 ready.then(|| invite(InviteInput::PauseInvites)),
             )
             .description(
-                "Temporarily stop new members from joining this server via invite or vanity links."
+                "暫時阻止新成員透過邀請或自訂連結加入此伺服器。"
             )
             .view(self.cx.look),
             form::switch(
-                "Pause DMs",
+                "暫停私訊",
                 draft.dms,
                 ready.then(|| invite(InviteInput::PauseDms)),
             )
             .description(
-                "Temporarily stop new direct messages from being sent between members in your server. Friends can still DM each other, moderators can still DM members, and your Apps can still DM members."
+                "暫時阻止伺服器成員之間傳送新的私訊。好友仍可互相私訊，管理員仍可私訊成員，你的應用程式也仍可私訊成員。"
             )
             .view(self.cx.look),
         ]
@@ -872,13 +872,13 @@ impl<'a> View<'a> {
                 Space::new().width(Length::Fill),
                 action(
                     theme,
-                    "Cancel",
+                    "取消",
                     Kind::Ghost,
                     ready.then(|| invite(InviteInput::CloseSecurity)),
                 ),
                 action(
                     theme,
-                    if draft.saving { "Saving..." } else { "Save" },
+                    if draft.saving { "儲存中…" } else { "儲存" },
                     Kind::Primary,
                     (ready && draft.changed()).then(|| invite(InviteInput::SaveSecurity)),
                 ),

@@ -44,12 +44,12 @@ impl Offer {
             Offer::None => return None,
             Offer::Friends => (
                 Icon::Check,
-                "Friends",
+                "好友",
                 Some(Message::Profile(Event::More(id.to_owned()))),
             ),
-            Offer::Sent => (Icon::UserPlus, "Friend Request Sent", None),
-            Offer::Accept => (Icon::UserPlus, "Accept Friend Request", befriend()),
-            Offer::Add => (Icon::UserPlus, "Add Friend", befriend()),
+            Offer::Sent => (Icon::UserPlus, "已傳送好友邀請", None),
+            Offer::Accept => (Icon::UserPlus, "接受好友邀請", befriend()),
+            Offer::Add => (Icon::UserPlus, "新增好友", befriend()),
         })
     }
 }
@@ -229,14 +229,14 @@ impl Look {
             note_editable: discord && !own,
             accent: profile.accent,
             message_hint: if can_message {
-                format!("Message @{}", profile.name)
+                format!("傳送訊息給 @{}", profile.name)
             } else {
                 String::new()
             },
-            mutual_friends: mutual_count(profile.friends.len(), "Friend"),
-            mutual_servers: mutual_count(profile.servers.len(), "Server"),
-            friends_label: mutual_label(mutuals_known, profile.friends.len(), "Friend"),
-            servers_label: mutual_label(mutuals_known, profile.servers.len(), "Server"),
+            mutual_friends: mutual_count(profile.friends.len(), "共同好友", "位"),
+            mutual_servers: mutual_count(profile.servers.len(), "共同伺服器", "個"),
+            friends_label: mutual_label(mutuals_known, profile.friends.len(), "共同好友", "位"),
+            servers_label: mutual_label(mutuals_known, profile.servers.len(), "共同伺服器", "個"),
             mutuals_known,
             tabs,
             recent_known: !discord || state.preview || profile.recent_came,
@@ -252,7 +252,7 @@ impl Look {
                     .unwrap_or_default()
             },
             note: if view.loading && !view.kept {
-                "Loading the profile...".to_owned()
+                "正在載入個人檔案...".to_owned()
             } else {
                 view.note.clone().unwrap_or_default()
             },
@@ -448,7 +448,7 @@ pub fn activity_look(activity: &Activity, user: Option<&str>) -> Option<Activity
 fn party_line(state: Option<&str>, party: Option<(u64, u64)>) -> Option<String> {
     let (size, most) = party?;
     let count = match (size, most) {
-        (size, most) if size > 0 && most > 0 => Some(format!("{size} of {most}")),
+        (size, most) if size > 0 && most > 0 => Some(format!("{size} / {most}")),
         (size, _) if size > 0 => Some(size.to_string()),
         _ => None,
     };
@@ -492,19 +492,17 @@ pub fn timer(seconds: u64) -> String {
 }
 
 /// "1 Mutual Friend" or "5 Mutual Servers", as the card's line says it.
-fn mutual_count(count: usize, what: &str) -> String {
-    let plural = if count == 1 { "" } else { "s" };
-    format!("{count} Mutual {what}{plural}")
+fn mutual_count(count: usize, what: &str, unit: &str) -> String {
+    format!("{count} {unit}{what}")
 }
 
 /// A mutual tab's name, as the client's: none till Discord has said, then
 /// how many.
-fn mutual_label(known: bool, count: usize, what: &str) -> String {
+fn mutual_label(known: bool, count: usize, what: &str, unit: &str) -> String {
     match (known, count) {
-        (false, _) => format!("Mutual {what}s"),
-        (true, 0) => format!("No Mutual {what}s"),
-        (true, 1) => format!("1 Mutual {what}"),
-        (true, count) => format!("{count} Mutual {what}s"),
+        (false, _) => what.to_owned(),
+        (true, 0) => format!("沒有{what}"),
+        (true, count) => format!("{count} {unit}{what}"),
     }
 }
 
@@ -515,11 +513,11 @@ fn wishlist_note(profile: &Profile) -> &'static str {
         .as_ref()
         .is_some_and(|place| place.private);
     match &profile.wishlist {
-        Wishlist::Unasked | Wishlist::Loading => "Loading the wishlist...",
-        Wishlist::Hidden => "This wishlist is private.",
-        Wishlist::Failed => "Couldn't load the wishlist.",
+        Wishlist::Unasked | Wishlist::Loading => "正在載入願望清單...",
+        Wishlist::Hidden => "這個願望清單不公開。",
+        Wishlist::Failed => "無法載入願望清單。",
         Wishlist::Loaded(items) if private && !items.is_empty() => {
-            "Your wishlist is private: only you can see it."
+            "你的願望清單不公開：只有你看得到。"
         }
         Wishlist::Loaded(_) => "",
     }
@@ -529,10 +527,10 @@ fn wishlist_note(profile: &Profile) -> &'static str {
 pub fn time_ago(at: u64) -> String {
     let minutes = yapfast_core::clock::now_ms().saturating_sub(at) / 60_000;
     match minutes {
-        0 => "Just now".to_owned(),
-        1..60 => format!("{minutes}m ago"),
-        60..1440 => format!("{}h ago", minutes / 60),
-        _ => format!("{}d ago", minutes / 1440),
+        0 => "剛剛".to_owned(),
+        1..60 => format!("{minutes} 分鐘前"),
+        60..1440 => format!("{} 小時前", minutes / 60),
+        _ => format!("{} 天前", minutes / 1440),
     }
 }
 

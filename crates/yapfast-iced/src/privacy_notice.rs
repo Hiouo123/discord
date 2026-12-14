@@ -75,13 +75,13 @@ impl Toast {
 /// What turned it on, in a line for the card.
 fn reason(why: &Why) -> String {
     if why.sharing {
-        "You're sharing your screen.".to_owned()
+        "你正在分享畫面。".to_owned()
     } else if let Some(program) = &why.capturing {
-        format!("{program} is running.")
+        format!("{program} 正在執行。")
     } else if let Some((plugin, reason)) = why.plugins_on.first() {
         match reason {
             Some(reason) if !reason.is_empty() => format!("{plugin}: {reason}"),
-            _ => format!("{plugin} turned it on."),
+            _ => format!("{plugin} 開啟了它。"),
         }
     } else {
         String::new()
@@ -184,7 +184,7 @@ pub fn pill<'a>(ctx: Ctx<'a>) -> Option<Element<'a, Message>> {
             ctx.look
                 .icon_button(
                     Icon::EyeOff,
-                    "Streamer mode is on",
+                    "實況主模式已開啟",
                     Some(Message::Privacy(Event::Menu)),
                 )
                 .size(PILL.0, PILL.1)
@@ -199,8 +199,8 @@ pub fn pill<'a>(ctx: Ctx<'a>) -> Option<Element<'a, Message>> {
 /// settings.
 pub fn open_menu(app: &mut App) -> Task<Message> {
     let rows = vec![
-        MenuRow::new(MenuAct::Streamer, "Turn off streamer mode", Icon::Eye).key(TURN_OFF),
-        MenuRow::new(MenuAct::Streamer, "Streamer mode settings", Icon::Settings).key(SETTINGS),
+        MenuRow::new(MenuAct::Streamer, "關閉實況主模式", Icon::Eye).key(TURN_OFF),
+        MenuRow::new(MenuAct::Streamer, "實況主模式設定", Icon::Settings).key(SETTINGS),
     ];
     let bottom = app.window.height - crate::account::HEIGHT - crate::account::INSET - 4.0;
     app.win.menu = Some(
@@ -289,7 +289,7 @@ pub fn card<'a>(ctx: Ctx<'a>, width: f32) -> Option<Element<'a, Message>> {
         .center_x(ICON.1)
         .center_y(ICON.1);
     let mut lines = column![
-        crate::elide::elide("Streamer mode on")
+        crate::elide::elide("實況主模式已開啟")
             .size(theme.type_size("names", 15.0))
             .font(theme.font("names", fonts::SEMIBOLD))
             .color(faded(ink))
@@ -309,7 +309,7 @@ pub fn card<'a>(ctx: Ctx<'a>, width: f32) -> Option<Element<'a, Message>> {
     } else {
         action(
             theme,
-            "Turn off",
+            "關閉",
             Kind::Plain,
             Some(Message::Privacy(Event::Toggle)),
         )
@@ -321,7 +321,7 @@ pub fn card<'a>(ctx: Ctx<'a>, width: f32) -> Option<Element<'a, Message>> {
         .look
         .icon_button(
             Icon::X,
-            "Close",
+            "關閉",
             (!toast.going()).then_some(Message::Privacy(Event::Dismiss)),
         )
         .size(CLOSE.0, CLOSE.1)

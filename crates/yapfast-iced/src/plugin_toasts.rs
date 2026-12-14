@@ -99,12 +99,12 @@ impl Corner {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::BottomRight => "Bottom right",
-            Self::BottomLeft => "Bottom left",
-            Self::BottomCentre => "Bottom centre",
-            Self::TopRight => "Top right",
-            Self::TopLeft => "Top left",
-            Self::TopCentre => "Top centre",
+            Self::BottomRight => "右下",
+            Self::BottomLeft => "左下",
+            Self::BottomCentre => "下方中央",
+            Self::TopRight => "右上",
+            Self::TopLeft => "左上",
+            Self::TopCentre => "上方中央",
         }
     }
 

@@ -218,7 +218,7 @@ pub fn edit_rows(
             if row.subtitle.is_none()
                 && let Some(name) = overrides.plugins.get(*plugin)
             {
-                row.subtitle = Some(format!("Renamed by the {} plugin", name.name).into());
+                row.subtitle = Some(format!("由 {} 外掛重新命名", name.name).into());
             }
         }
         if let Some(place) = &change.place {

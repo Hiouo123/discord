@@ -65,14 +65,14 @@ pub(super) fn editor_middle<'a>(
     if profile.created.is_some() || profile.joined.is_some() {
         body = body.push(
             column![
-                heading(main, "Member Since", inks),
+                heading(main, "加入時間", inks),
                 crate::profile::body::member_since(ctx, &editor.shown, inks, false)
             ]
             .spacing(6),
         );
     }
     if main {
-        let mut connections = column![heading(main, "Connections", inks)].spacing(6);
+        let mut connections = column![heading(main, "連結帳號", inks)].spacing(6);
         if !profile.connections.is_empty() {
             connections = connections.push(crate::profile::body::connection_rows(
                 ctx,
@@ -81,15 +81,15 @@ pub(super) fn editor_middle<'a>(
             ));
         }
         body = body.push(connections.push(link_text(
-            "+  Add Connection",
+            "+  新增連結",
             inks.ink2,
             Message::Link(CONNECTIONS.into(), Point::ORIGIN),
         )));
         body = body.push(
             column![
-                heading(main, "Note (only visible to you)", inks),
+                heading(main, "備註（僅你可見）", inks),
                 hover_edit(
-                    text("Click to add a note")
+                    text("點擊以新增備註")
                         .size(15)
                         .color(inks.ink3)
                         .font(iced::Font {
@@ -220,7 +220,7 @@ pub(super) fn editor_top<'a>(
     }
     if reading == Some(ProfilePicture::Banner) {
         banner = banner.push(
-            container(text("Reading...").size(14).font(BOLD).color(Color::WHITE))
+            container(text("讀取中...").size(14).font(BOLD).color(Color::WHITE))
                 .center(Length::Fill)
                 .height(banner_height),
         );
@@ -281,7 +281,7 @@ pub(super) fn editor_top<'a>(
             banner_height - AVATAR / 2.0 - 6.0,
         ));
     } else {
-        let detail = format!("Your profile in {}", core.server_name);
+        let detail = format!("你在 {} 的個人檔案", core.server_name);
         top = top.push(placed(
             container(text(detail).size(13).font(SEMIBOLD).color(Color::WHITE))
                 .padding([0, 10])
@@ -365,7 +365,7 @@ pub(super) fn editor_avatar<'a>(
             face,
             container(stack![
                 disc(0.6),
-                container(text("Reading...").size(13).font(BOLD).color(Color::WHITE))
+                container(text("讀取中...").size(13).font(BOLD).color(Color::WHITE))
                     .center(AVATAR)
             ])
             .padding(6)
@@ -414,7 +414,7 @@ pub(super) fn status_thought<'a>(
     let words = if let Some(thought) = thought.filter(|_| set) {
         crate::profile::body::thought_words(ctx, thought, 14.0, inks.ink)
     } else {
-        row![text("Set a custom status").size(14).color(inks.ink2)]
+        row![text("設定自訂狀態").size(14).color(inks.ink2)]
     };
     let face = button(words)
         .padding([9, 13])
@@ -457,7 +457,7 @@ pub(super) fn editor_names<'a>(
         );
     } else {
         let name: Element<'a, Message> = if core.loading() {
-            text("Loading...")
+            text("載入中...")
                 .size(if main { 22 } else { 26 })
                 .font(BOLD)
                 .color(inks.ink)
@@ -489,7 +489,7 @@ pub(super) fn editor_names<'a>(
         .map_or("", |profile| profile.fallback.pronouns.as_str());
     if editor.editing == Some(Text::Pronouns) {
         let placeholder = if fallback.is_empty() {
-            "Add your pronouns"
+            "新增你的代名詞"
         } else {
             fallback
         };
@@ -507,7 +507,7 @@ pub(super) fn editor_names<'a>(
         } else if !fallback.is_empty() {
             (fallback, inks.ink2)
         } else {
-            ("Add pronouns", inks.ink3)
+            ("新增代名詞", inks.ink3)
         };
         line = line.push(hover_edit(
             text(words)
@@ -537,13 +537,13 @@ pub(super) fn editor_names<'a>(
     // The core counts the limits; the bio's says so under the bio.
     let too_long = match core.too_long() {
         Some(ProfileText::Name) if main => Some(format!(
-            "A display name can be up to {NAME_LIMIT} characters."
+            "顯示名稱最多 {NAME_LIMIT} 個字元。"
         )),
         Some(ProfileText::Name) => {
-            Some(format!("A nickname can be up to {NAME_LIMIT} characters."))
+            Some(format!("暱稱最多 {NAME_LIMIT} 個字元。"))
         }
         Some(ProfileText::Pronouns) => Some(format!(
-            "Pronouns can be up to {PRONOUNS_LIMIT} characters."
+            "代名詞最多 {PRONOUNS_LIMIT} 個字元。"
         )),
         _ => None,
     };
@@ -573,7 +573,7 @@ pub(super) fn own_actions<'a>(
         crate::profile::editor::menus::menu_list(
             ctx,
             vec![(
-                item("Copy User ID".into(), Some(Icon::Copy), false),
+                item("複製使用者 ID".into(), Some(Icon::Copy), false),
                 message(Event::CopyId),
             )],
         )
@@ -587,7 +587,7 @@ pub(super) fn own_actions<'a>(
     .gap(4.0)
     .outside(message(Event::Pop(None)));
     row![
-        action(theme, "Message", Kind::Plain, None),
+        action(theme, "傳送訊息", Kind::Plain, None),
         square(Icon::Shop, Message::Link(SHOP.into(), Point::ORIGIN)),
         more,
     ]
@@ -606,13 +606,13 @@ pub(super) fn nitro_offer<'a>(
         row![
             ctx.look.glyph(Icon::Lock, 20, theme.accent),
             column![
-                text("Make unique profiles for each server")
+                text("為每個伺服器打造專屬個人檔案")
                     .size(14)
                     .font(BOLD)
                     .color(theme.text),
                 form::note(
                     theme,
-                    "Customize your profile for every server, from avatar decorations to bios. Only with Nitro."
+                    "自訂你在每個伺服器的個人檔案，從頭像裝飾到簡介。只有 Nitro 才能使用。"
                 ),
             ]
             .spacing(2)
@@ -620,9 +620,9 @@ pub(super) fn nitro_offer<'a>(
             action(
                 theme,
                 if core.upgrade() {
-                    "Upgrade Nitro"
+                    "升級 Nitro"
                 } else {
-                    "Unlock with Nitro"
+                    "使用 Nitro 解鎖"
                 },
                 Kind::Primary,
                 Some(message(Event::Nitro)),
@@ -650,11 +650,11 @@ pub(super) fn editor_bio<'a>(
     let main = core.main();
     let enabled = core.may_write(ProfileText::Bio);
     let placeholder = if main {
-        "Tell everyone a bit about yourself"
+        "向大家簡單介紹一下自己"
     } else {
-        "Tell this server a bit about yourself"
+        "向這個伺服器簡單介紹一下自己"
     };
-    let mut head = row![heading(main, if main { "Bio" } else { "ABOUT ME" }, inks)]
+    let mut head = row![heading(main, if main { "簡介" } else { "關於我" }, inks)]
         .spacing(6)
         .align_y(Alignment::Center);
     if !enabled && !core.loading() {
@@ -662,11 +662,11 @@ pub(super) fn editor_bio<'a>(
     }
     let left = BIO_LIMIT as i64 - core.bio.chars().count() as i64;
     let count = if left < 0 {
-        text(format!("Too long by {}", -left))
+        text(format!("超出 {} 個字元", -left))
             .size(12)
             .color(theme.danger)
     } else {
-        text(format!("{left} left")).size(12).color(inks.ink3)
+        text(format!("剩餘 {left}")).size(12).color(inks.ink3)
     };
     let mut bio = column![head].spacing(6);
     if editor.editing == Some(Text::Bio) {
@@ -698,7 +698,7 @@ pub(super) fn editor_bio<'a>(
         );
         bio = bio.push(
             row![
-                text("You can use markdown and links if you'd like.")
+                text("你可以使用 Markdown 和連結。")
                     .size(12)
                     .color(inks.ink3)
                     .width(Length::Fill),

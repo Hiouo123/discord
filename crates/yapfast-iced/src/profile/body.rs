@@ -298,7 +298,7 @@ pub(super) fn profile_body<'a>(
         let panel = mode == Mode::Docked;
         body = body.push(section_box(
             theme,
-            "Member Since",
+            "加入時間",
             ctx.cover(
                 crate::privacy::Detail::Profiles,
                 member_since(ctx, shown, &inks, panel),
@@ -310,7 +310,7 @@ pub(super) fn profile_body<'a>(
     if mode.large() && !look.friends_since.is_empty() {
         body = body.push(
             column![
-                title("Friends Since", inks.ink),
+                title("成為好友時間", inks.ink),
                 ctx.cover(
                     crate::privacy::Detail::Profiles,
                     text(look.friends_since.as_str()).size(14).color(inks.ink2),
@@ -322,7 +322,7 @@ pub(super) fn profile_body<'a>(
     if !profile.roles.is_empty() {
         body = body.push(section_box(
             theme,
-            "Roles",
+            "身分組",
             ctx.cover(
                 crate::privacy::Detail::Profiles,
                 role_chips(ctx, shown, &inks),
@@ -337,7 +337,7 @@ pub(super) fn profile_body<'a>(
     {
         body = body.push(
             column![
-                title("Connections", inks.ink),
+                title("連結帳號", inks.ink),
                 connection_rows(ctx, &profile.connections, &inks),
             ]
             .spacing(8),
@@ -368,7 +368,7 @@ pub(super) fn profile_body<'a>(
         body = body.push(
             action(
                 theme,
-                "Edit Profile",
+                "編輯個人檔案",
                 Kind::Primary,
                 Some(Message::Profile(Event::EditProfile)),
             )
@@ -436,7 +436,7 @@ fn private_bar<'a>(ctx: crate::ctx::Ctx<'a>, inks: &Inks) -> Element<'a, Message
     container(
         row![
             ctx.look.glyph(Icon::Lock, 14, Color::WHITE),
-            text("Private Profile")
+            text("私人個人檔案")
                 .size(14)
                 .font(BOLD)
                 .color(Color::WHITE)
@@ -461,7 +461,7 @@ fn private_note<'a>(profile: &chat::Profile, inks: &Inks) -> Element<'a, Message
         profile.handle.as_str()
     };
     let words = format!(
-        "{who}'s profile is private, so some information is hidden. Add them as a friend to see more."
+        "{who} 的個人檔案不公開，因此部分資訊已隱藏。將對方加為好友即可查看更多內容。"
     );
     container(text(words).size(14).color(inks.ink))
         .padding(12)
@@ -854,7 +854,7 @@ fn banner_buttons<'a>(ctx: crate::ctx::Ctx<'a>, shown: &'a Shown) -> Element<'a,
     if !id.is_empty() {
         buttons = buttons.push(round(
             Icon::Ellipsis,
-            "More actions",
+            "更多操作",
             Some(Message::Profile(Event::More(id))),
         ));
     }
@@ -1082,7 +1082,7 @@ fn profile_actions<'a>(
         return Some(
             action(
                 theme,
-                "Edit Profile",
+                "編輯個人檔案",
                 Kind::Primary,
                 Some(Message::Profile(Event::EditProfile)),
             )
@@ -1415,7 +1415,7 @@ pub(super) fn bio_view<'a>(
     let three = line_height * 3.0;
     Fold::new(
         shown,
-        button(text("View full bio").size(12).font(BOLD).color(inks.ink))
+        button(text("查看完整簡介").size(12).font(BOLD).color(inks.ink))
             .padding(0)
             .on_press(Message::Profile(Event::Enlarge(None, false)))
             .style(|_, _| iced::widget::button::Style::default()),
@@ -1563,7 +1563,7 @@ pub(super) fn connection_rows<'a>(
         let mut words = column![name];
         if let Some(since) = &connection.since {
             words = words.push(
-                text(format!("Member since {since}"))
+                text(format!("加入於 {since}"))
                     .size(12)
                     .color(inks.ink3),
             );
@@ -1592,7 +1592,7 @@ pub(super) fn connection_rows<'a>(
 /// profile closes.
 fn note_editor<'a>(ctx: crate::ctx::Ctx<'a>, inks: &Inks) -> Element<'a, Message> {
     let (ground, ink, hint, accent) = (inks.field, inks.ink, inks.ink3, ctx.look.theme.accent);
-    let field = text_input("Click to add a note", &ctx.profiles.note)
+    let field = text_input("點擊以新增備註", &ctx.profiles.note)
         .id(iced::widget::Id::new(NOTE_FIELD))
         .size(14)
         .padding(8)
@@ -1614,7 +1614,7 @@ fn note_editor<'a>(ctx: crate::ctx::Ctx<'a>, inks: &Inks) -> Element<'a, Message
             value: ink,
             selection: Color { a: 0.35, ..accent },
         });
-    column![title("Note (only visible to you)", inks.ink), field]
+    column![title("備註（僅你可見）", inks.ink), field]
         .spacing(6)
         .into()
 }

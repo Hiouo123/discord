@@ -48,9 +48,9 @@ impl<'a> View<'a> {
             .count();
         let header = row![
             Space::new().width(HANDLE),
-            container(form::heading(theme, format!("ROLES – {}", listed.len())))
+            container(form::heading(theme, format!("身分組 – {}", listed.len())))
                 .width(Length::Fill),
-            container(form::heading(theme, "MEMBERS")).width(MEMBERS + 2.0 * BUTTON + HANDLE),
+            container(form::heading(theme, "成員")).width(MEMBERS + 2.0 * BUTTON + HANDLE),
         ]
         .spacing(10)
         .padding(Padding {
@@ -61,7 +61,7 @@ impl<'a> View<'a> {
         });
         let mut list = column![header, form::rule(theme)];
         if listed.is_empty() {
-            list = list.push(form::note(theme, "No roles"));
+            list = list.push(form::note(theme, "沒有身分組"));
         }
         let count = listed.len();
         let mut rows = Vec::with_capacity(count);
@@ -85,23 +85,23 @@ impl<'a> View<'a> {
             .lifted(theme.raised, 6.0),
         );
         form::page([
-            form::title(theme, "Roles"),
+            form::title(theme, "身分組"),
             form::note(
                 theme,
-                "Use roles to group your server members and assign permissions.",
+                "使用身分組將伺服器成員分組並指派權限。",
             ),
             self.everyone_card(page.everyone()),
             row![
                 search(
                     theme,
                     SEARCH,
-                    "Search Roles",
+                    "搜尋身分組",
                     &page.search,
                     RoleInput::Search
                 ),
                 action(
                     theme,
-                    "Create Role",
+                    "建立身分組",
                     Kind::Primary,
                     ready.then(|| input(RoleInput::Create)),
                 )
@@ -111,7 +111,7 @@ impl<'a> View<'a> {
             .into(),
             form::note(
                 theme,
-                "Members use the color of the highest role they have on this list. Drag roles to reorder them.",
+                "成員會使用此清單中其最高身分組的顏色。拖曳身分組即可重新排序。",
             ),
             list.into(),
         ])
@@ -131,11 +131,11 @@ impl<'a> View<'a> {
                 .center(CARD_ICON)
                 .style(move |_| rounded(field, CARD_ICON / 2.0)),
             column![
-                text("Default Permissions")
+                text("預設權限")
                     .size(15)
                     .font(SEMIBOLD)
                     .color(theme.text),
-                text(format!("{name} • applies to all server members"))
+                text(format!("{name} • 適用於所有伺服器成員"))
                     .size(13)
                     .color(theme.secondary)
             ]
@@ -190,9 +190,9 @@ impl<'a> View<'a> {
         .spacing(8)
         .align_y(Alignment::Center);
         let badge = match role.managed {
-            Some(RoleManager::Bot) => Some("BOT"),
-            Some(RoleManager::Booster) => Some("BOOSTER"),
-            Some(RoleManager::Integration) => Some("INTEGRATION"),
+            Some(RoleManager::Bot) => Some("機器人"),
+            Some(RoleManager::Booster) => Some("加成者"),
+            Some(RoleManager::Integration) => Some("整合"),
             None => None,
         };
         if let Some(badge) = badge {
@@ -216,7 +216,7 @@ impl<'a> View<'a> {
                 } else {
                     Icon::Pencil
                 },
-                if lock.is_some() { "View" } else { "Edit" },
+                if lock.is_some() { "查看" } else { "編輯" },
                 Some(open.clone()),
             )
             .size(BUTTON, GLYPH)
@@ -227,7 +227,7 @@ impl<'a> View<'a> {
             .look
             .icon_button(
                 Icon::Ellipsis, // Its tip would cover the menu it opens.
-                if more_open { "" } else { "More" },
+                if more_open { "" } else { "更多" },
                 may_copy.then(|| local(Event::More(Some(role.id.clone())))),
             )
             .size(BUTTON, GLYPH)
@@ -348,22 +348,22 @@ impl<'a> View<'a> {
         let id = || role.id.clone();
         let rows = column![
             self.cx.look.menu_item(
-                item("Move Up", false, movable && index > first_movable),
+                item("上移", false, movable && index > first_movable),
                 Light::Pointer,
                 local(Event::Moved(index, index.saturating_sub(1))),
             ),
             self.cx.look.menu_item(
-                item("Move Down", false, movable && index + 1 < count),
+                item("下移", false, movable && index + 1 < count),
                 Light::Pointer,
                 local(Event::Moved(index, index + 1)),
             ),
             self.cx.look.menu_item(
-                item("Duplicate Role", false, true),
+                item("複製身分組", false, true),
                 Light::Pointer,
                 input(RoleInput::Duplicate(id())),
             ),
             self.cx.look.menu_item(
-                item("Delete", true, true),
+                item("刪除", true, true),
                 Light::Pointer,
                 input(RoleInput::Delete(id())),
             ),

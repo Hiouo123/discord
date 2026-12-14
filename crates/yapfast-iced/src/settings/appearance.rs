@@ -184,7 +184,7 @@ impl Editor {
     /// The name in the field, or "My theme" if it holds none.
     fn kept_name(&self) -> String {
         match self.name.trim() {
-            "" => "My theme".to_owned(),
+            "" => "我的主題".to_owned(),
             name => name.to_owned(),
         }
     }
@@ -618,9 +618,9 @@ impl Settings {
         iced::Task::perform(
             async move {
                 let file = rfd::AsyncFileDialog::new()
-                    .set_title("Export theme")
+                    .set_title("匯出主題")
                     .set_file_name(file_name)
-                    .add_filter("Yapfast theme", &["json"])
+                    .add_filter("Yapfast 主題", &["json"])
                     .save_file()
                     .await?;
                 let result = std::fs::write(file.path(), text).map_err(|error| error.to_string());
@@ -636,10 +636,10 @@ impl Settings {
     /// Says how writing the theme file went.
     fn exported(&mut self, name: &str, result: Result<(), String>) {
         self.theme_note = Some(match result {
-            Ok(()) => (format!("Exported to {name}."), false),
+            Ok(()) => (format!("已匯出至 {name}。"), false),
             Err(error) => {
                 tracing::warn!(%error, "could not write a theme file");
-                (format!("Couldn't save the theme file: {error}"), true)
+                (format!("無法儲存主題檔案：{error}"), true)
             }
         });
     }
@@ -650,7 +650,7 @@ impl Settings {
         let Some((_, text)) = self.theme_file() else {
             return iced::Task::none();
         };
-        self.theme_note = Some(("Copied the theme to the clipboard.".to_owned(), false));
+        self.theme_note = Some(("已將主題複製到剪貼簿。".to_owned(), false));
         iced::clipboard::write(text)
     }
 
@@ -662,7 +662,7 @@ impl Settings {
         }
         match text {
             Some(text) if !text.trim().is_empty() => self.keep_theme_file(text.as_bytes(), cx),
-            _ => self.theme_note = Some(("The clipboard holds no text.".to_owned(), true)),
+            _ => self.theme_note = Some(("剪貼簿中沒有文字。".to_owned(), true)),
         }
     }
 
@@ -672,7 +672,7 @@ impl Settings {
         let editing = self.editor.is_some() || self.creator.is_some();
         if editing {
             self.theme_note = Some((
-                "Save or cancel the theme being edited first.".to_owned(),
+                "請先儲存或取消正在編輯的主題。".to_owned(),
                 true,
             ));
         }
@@ -692,7 +692,7 @@ impl Settings {
             .and_then(|file| file.take(palette::FILE_LIMIT + 1).read_to_end(&mut bytes));
         if let Err(error) = read {
             tracing::warn!(%error, "could not read a theme file");
-            self.theme_note = Some((format!("Couldn't read the file: {error}"), true));
+            self.theme_note = Some((format!("無法讀取檔案：{error}"), true));
             return;
         }
         self.keep_theme_file(&bytes, cx);
@@ -723,12 +723,12 @@ impl Settings {
         choose(cx, &id);
         let skipped = match imported.skipped {
             0 => String::new(),
-            1 => " 1 colour in the file isn't a colour, so it uses the base theme's.".to_owned(),
+            1 => " 檔案中有 1 個顏色不是有效的顏色，因此改用基礎主題的顏色。".to_owned(),
             skipped => format!(
-                " {skipped} colours in the file aren't colours, so it uses the base theme's."
+                " 檔案中有 {skipped} 個顏色不是有效的顏色，因此改用基礎主題的顏色。"
             ),
         };
-        let note = format!("Imported {}.{skipped}", imported.name);
+        let note = format!("已匯入 {}。{skipped}", imported.name);
         self.theme_note = Some((note, false));
     }
 
@@ -770,8 +770,8 @@ fn import_dialog() -> iced::Task<Message> {
     iced::Task::perform(
         async {
             rfd::AsyncFileDialog::new()
-                .set_title("Import theme")
-                .add_filter("Yapfast theme", &["json"])
+                .set_title("匯入主題")
+                .add_filter("Yapfast 主題", &["json"])
                 .pick_file()
                 .await
                 .map(|file| file.path().to_owned())
@@ -888,8 +888,8 @@ impl<'a> Page<'a> {
         let toggle_import = crate::app::settings(SettingsEvent::Drop(Drop::ThemeImport));
         let import_menu = (self.s.open == Some(Drop::ThemeImport)).then(|| {
             let items = [
-                ("From file", Icon::Folder, Event::Import),
-                ("From clipboard", Icon::Paste, Event::Paste),
+                ("從檔案", Icon::Folder, Event::Import),
+                ("從剪貼簿", Icon::Paste, Event::Paste),
             ];
             let mut choices = column![].padding(4);
             for (label, icon, event) in items {
@@ -910,7 +910,7 @@ impl<'a> Page<'a> {
             container(choices).style(controls::menu_panel(theme)).into()
         });
         let import: Element<'a, Message> = Popover::new(
-            action(theme, "Import", Kind::Plain, Some(toggle_import.clone()))
+            action(theme, "匯入", Kind::Plain, Some(toggle_import.clone()))
                 .small()
                 .icon(
                     self.cx
@@ -928,7 +928,7 @@ impl<'a> Page<'a> {
         let actions = row![
             action(
                 theme,
-                "Browse themes",
+                "瀏覽主題",
                 Kind::Plain,
                 Some(crate::app::settings(SettingsEvent::Open(Section::Themes))),
             )
@@ -941,7 +941,7 @@ impl<'a> Page<'a> {
             import,
             action(
                 theme,
-                "New theme",
+                "新增主題",
                 Kind::Plain,
                 Some(theme_message(Event::New))
             )
@@ -956,9 +956,9 @@ impl<'a> Page<'a> {
         let filters = yapfast_iced_kit::theme_page::tabs(
             theme,
             [
-                ("All", ThemeFilter::All),
-                ("Dark", ThemeFilter::Dark),
-                ("Light", ThemeFilter::Light),
+                ("全部", ThemeFilter::All),
+                ("深色", ThemeFilter::Dark),
+                ("淺色", ThemeFilter::Light),
             ]
             .map(|(label, filter)| {
                 (
@@ -977,7 +977,7 @@ impl<'a> Page<'a> {
             let bar = form::beside(
                 filters,
                 container(
-                    text(format!("Current: {name}"))
+                    text(format!("目前：{name}"))
                         .size(13)
                         .color(theme.muted)
                         .align_x(Alignment::End),
@@ -1000,7 +1000,7 @@ impl<'a> Page<'a> {
                 form::note(
                     theme,
                     format!(
-                        "Showing {name}, an installed theme. Choose one above, or manage it in Themes."
+                        "正在顯示 {name}，這是已安裝的主題。請在上方選擇其他主題，或在「主題」中管理它。"
                     ),
                 )
             },
@@ -1016,7 +1016,7 @@ impl<'a> Page<'a> {
                 .view(look),
         );
         parts.extend(
-            form::section("Theme options")
+            form::section("主題選項")
                 .extend(theme_options)
                 .view(look),
         );
@@ -1190,7 +1190,7 @@ impl<'a> Page<'a> {
                 }
             }
             if let Some(grid) = custom {
-                groups = groups.push(form::group([form::heading(theme, "Custom themes"), grid]));
+                groups = groups.push(form::group([form::heading(theme, "自訂主題"), grid]));
             }
             groups.into()
         })
@@ -1282,7 +1282,7 @@ impl<'a> Page<'a> {
             .look
             .icon_button(
                 Icon::Pencil,
-                "Edit",
+                "編輯",
                 theme_message(Event::Edit(id.to_owned())),
             )
             .size(24.0, 14);
@@ -1310,7 +1310,7 @@ impl<'a> Page<'a> {
                     .map(|start| start.name.to_owned())
                     .collect();
                 parts.push(form::group([
-                    form::heading(theme, "START FROM"),
+                    form::heading(theme, "起始主題"),
                     form::dropdown(
                         names,
                         Some(editor.start),
@@ -1323,18 +1323,18 @@ impl<'a> Page<'a> {
             }
             parts.push(
                 switch(
-                    "Dark",
+                    "深色",
                     editor.theme.dark,
                     Some(theme_message(Event::Dark(!editor.theme.dark))),
                 )
-                .description("Drop-down lists and scroll bars draw dark to match.")
+                .description("下拉清單與捲軸會以深色繪製以配合主題。")
                 .view(self.cx.look),
             );
             parts.push(form::group([
-                form::heading(theme, "EVERY COLOUR"),
+                form::heading(theme, "所有顏色"),
                 form::note(
                     theme,
-                    "Each as #rgb, #rrggbb or #rrggbbaa, or picked from its swatch. The window shows a change as you make it.",
+                    "每個顏色可使用 #rgb、#rrggbb 或 #rrggbbaa 格式，或從色票中挑選。變更會即時顯示在視窗中。",
                 ),
                 picker_colour_rows(theme, editor),
             ]));
@@ -1357,8 +1357,8 @@ impl<'a> Page<'a> {
                 .small()
                 .icon(self.cx.look.icon(icon, 16, ink))
             };
-            let copy = share("Copy", || Event::Copy, Icon::Copy);
-            let export = share("Export", || Event::Export, Icon::Download);
+            let copy = share("複製", || Event::Copy, Icon::Copy);
+            let export = share("匯出", || Event::Export, Icon::Download);
             if editor.editing.is_none() {
                 return row![copy, export].spacing(8).into();
             }
@@ -1368,9 +1368,9 @@ impl<'a> Page<'a> {
                 action(
                     theme,
                     if editor.confirming {
-                        "Delete it for good"
+                        "確定永久刪除"
                     } else {
-                        "Delete theme"
+                        "刪除主題"
                     },
                     Kind::Danger,
                     Some(theme_message(Event::Delete)),
@@ -1391,7 +1391,7 @@ impl<'a> Page<'a> {
 
 /// What a theme copied from another is called until it's named.
 fn copy_name(name: &str) -> String {
-    format!("{name} copy")
+    format!("{name} 副本")
 }
 
 /// A theme's small window, 78 px tall: the rail with three servers, the
@@ -1496,7 +1496,7 @@ impl<'a> Page<'a> {
             self.row(Key::Submenus)
                 .end(self.end_dropdown(
                     Drop::Submenus,
-                    &["Open beside", "Fold down"],
+                    &["在旁邊開啟", "向下展開"],
                     usize::from(folds),
                     move |index| set(super::pages::Pref::SubmenusBeside(index == 0)),
                 ))
@@ -1532,13 +1532,13 @@ impl<'a> Page<'a> {
         let discord_bar = self.cx.layout.discord_bar.unwrap_or(true);
         let (label, off) = if system {
             (
-                "Show Discord's bar under it",
-                "Off, the desktop's title bar alone, and the Inbox and Help in the channel's header.",
+                "在其下方顯示 Discord 列",
+                "關閉時只顯示桌面的標題列，收件匣與說明會移到頻道標頭中。",
             )
         } else {
             (
-                "Show Discord's bar in it",
-                "Off, a slim bar keeps only the window's buttons, and the Inbox and Help go to the channel's header.",
+                "在其中顯示 Discord 列",
+                "關閉時，精簡列只保留視窗按鈕，收件匣與說明會移到頻道標頭中。",
             )
         };
         let entry = Key::DiscordBar.entry();
@@ -1587,10 +1587,10 @@ impl<'a> Page<'a> {
             |change: See| crate::app::settings(SettingsEvent::Pref(Pref::SeeThrough(change)));
         let card = self.card(Card::SeeThrough);
         let rests = if !crate::see_through::AVAILABLE {
-            Some("The window can't be see-through on Windows yet.")
+            Some("Windows 上還不支援讓視窗透明。")
         } else if !crate::renderer::gpu() {
             Some(
-                "The window can be see-through only while the GPU draws it. Turn on GPU rendering in Advanced.",
+                "只有在 GPU 繪製視窗時才能讓視窗透明。請在「進階」中開啟 GPU 渲染。",
             )
         } else {
             None
@@ -1604,7 +1604,7 @@ impl<'a> Page<'a> {
         // The theme's look, or the person's own on every theme.
         rows.push(controls::choices(
             theme,
-            &["Follow the theme", "My own"],
+            &["跟隨主題", "自訂"],
             usize::from(!see.follow_theme),
             move |index| message(See::Follow(index == 0)),
         ));
@@ -1615,17 +1615,17 @@ impl<'a> Page<'a> {
             .filter(|_| see.follow_theme);
         if let Some(window) = themed {
             let look = match window.look {
-                Look::Clear => "clear",
-                Look::Blurred => "blurred",
-                Look::Frosted => "frosted glass",
+                Look::Clear => "透明",
+                Look::Blurred => "模糊",
+                Look::Frosted => "毛玻璃",
             };
             rows.push(form::note(
                 theme,
                 if window.amount == 0 {
-                    "This theme keeps the window solid. Choose My own to set your own.".to_owned()
+                    "此主題讓視窗保持不透明。選擇「自訂」來設定你自己的。".to_owned()
                 } else {
                     format!(
-                        "This theme makes the window {}% see-through, {look}. Choose My own to set your own.",
+                        "此主題讓視窗有 {}% 透明度，效果為{look}。選擇「自訂」來設定你自己的。",
                         window.amount
                     )
                 },
@@ -1635,11 +1635,11 @@ impl<'a> Page<'a> {
         if see.follow_theme {
             rows.push(form::note(
                 theme,
-                "This theme doesn't set a window look, so yours shows.",
+                "此主題未設定視窗外觀，因此顯示你的設定。",
             ));
         }
         rows.push(
-            controls::slider("See-through", u32::from(see.amount), 100, move |at| {
+            controls::slider("透明度", u32::from(see.amount), 100, move |at| {
                 message(See::Amount(at as u8))
             })
             .shown(format!("{}%", see.amount))
@@ -1648,7 +1648,7 @@ impl<'a> Page<'a> {
         );
         rows.push(form::note(
             theme,
-            "How much of your desktop shows through the window's background. Text, menus and popouts stay solid. 0% is the solid window.",
+            "桌面有多少會透過視窗背景顯示出來。文字、選單與彈出視窗維持不透明。0% 表示視窗完全不透明。",
         ));
         if see.amount == 0 {
             return self.see_through_rows(card, rows);
@@ -1656,7 +1656,7 @@ impl<'a> Page<'a> {
         let look = Look::ALL.iter().position(|&at| at == see.look).unwrap_or(0);
         rows.push(controls::choices(
             theme,
-            &["Clear", "Blurred", "Frosted glass"],
+            &["透明", "模糊", "毛玻璃"],
             look,
             move |index| message(See::Look(index)),
         ));
@@ -1664,11 +1664,11 @@ impl<'a> Page<'a> {
             match crate::see_through::blur_supported() {
                 Some(false) => rows.push(form::note(
                     theme,
-                    "Your system doesn't support blur behind windows, so this is tint only.",
+                    "你的系統不支援視窗後方模糊，因此這裡只有色調效果。",
                 )),
                 Some(true) | None => rows.push(form::note(
                     theme,
-                    "Your system blurs what's behind the window, as strongly as it blurs its own.",
+                    "你的系統會模糊視窗後方的內容，強度與系統本身的模糊相同。",
                 )),
             }
         }
@@ -1677,45 +1677,45 @@ impl<'a> Page<'a> {
                 .iter()
                 .position(|&at| at == see.backdrop)
                 .unwrap_or(0);
-            rows.push(form::heading(theme, "BLUR"));
+            rows.push(form::heading(theme, "模糊"));
             rows.push(controls::choices(
                 theme,
-                &["Acrylic (strong)", "Mica (light)", "Mica Alt"],
+                &["Acrylic（強）", "Mica（輕）", "Mica Alt"],
                 backdrop,
                 move |index| message(See::Backdrop(index)),
             ));
         }
         if see.look == Look::Frosted {
             rows.push(
-                controls::slider("Frost", u32::from(see.tint), 100, move |at| {
+                controls::slider("霧面濃度", u32::from(see.tint), 100, move |at| {
                     message(See::Tint(at as u8))
                 })
                 .shown(format!("{}%", see.tint))
                 .on_release(message(See::Let))
                 .view(theme),
             );
-            rows.push(form::note(theme, "The frost's light wash over the blur."));
+            rows.push(form::note(theme, "覆蓋在模糊效果上的淡色霧面。"));
             rows.push(
                 switch(
-                    "Glass edges",
+                    "玻璃邊緣",
                     see.edges,
                     Some(message(See::Edges(!see.edges))),
                 )
-                .description("A light line along the top and left, and a soft shadow inside the edges, as themes' glass has.")
+                .description("沿著上方與左側的亮線，以及邊緣內側的柔和陰影，如同主題的玻璃效果。")
                 .view(self.cx.look),
             );
             rows.push(
-                switch("Grain", see.grain, Some(message(See::Grain(!see.grain))))
-                    .description("Fine noise in the frost, as on frosted glass.")
+                switch("顆粒感", see.grain, Some(message(See::Grain(!see.grain))))
+                    .description("霧面中的細微雜訊，如同毛玻璃一般。")
                     .view(self.cx.look),
             );
             rows.push(
                 switch(
-                    "Frost each pane",
+                    "每個窗格各自霧面",
                     see.each_pane,
                     Some(message(See::EachPane(!see.each_pane))),
                 )
-                .description("The server list and channels, and the conversation, are each their own sheet of glass. Off, the whole window is one.")
+                .description("伺服器清單與頻道，以及對話區，各自是一片玻璃。關閉時，整個視窗是一片。")
                 .view(self.cx.look),
             );
         }

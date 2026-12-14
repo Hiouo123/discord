@@ -127,7 +127,7 @@ fn card_view<'a>(
         head = head.push(ctx.look.face_button(
             face,
             20.0,
-            "More",
+            "更多",
             Message::Profile(super::Event::ActivityMenu(own && activity.game)),
         ));
     }
@@ -259,7 +259,7 @@ fn card_view<'a>(
         card = card.push(
             action(
                 ctx.look.theme,
-                "Watch",
+                "觀看",
                 Kind::Plain,
                 Some(Message::Link(url.clone(), Point::ORIGIN)),
             )
@@ -379,12 +379,12 @@ pub fn voice_card<'a>(
     let here = state.voice.room.as_deref() == Some(room);
     let (label, press) = if here {
         (
-            if popout { "Open Voice" } else { "Open" },
+            if popout { "開啟語音頻道" } else { "開啟" },
             Message::Side(crate::sidebar::Event::Open(room.to_owned())),
         )
     } else {
         (
-            if popout { "Join Voice" } else { "Join" },
+            if popout { "加入語音" } else { "加入" },
             Message::Call(crate::call::Event::Join(room.to_owned())),
         )
     };
@@ -399,12 +399,12 @@ pub fn voice_card<'a>(
         ]
         .spacing(4)
         .align_y(Alignment::Center),
-        elide(format!("in {server}")).size(12).color(inks.ink2),
+        elide(format!("位於 {server}")).size(12).color(inks.ink2),
     ]
     .spacing(4)
     .width(Length::Fill);
     let mut card = column![
-        elide("In voice").size(12).font(MEDIUM).color(inks.ink),
+        elide("在語音頻道中").size(12).font(MEDIUM).color(inks.ink),
         row![faces, words].spacing(12).align_y(Alignment::Center),
     ]
     .spacing(8);

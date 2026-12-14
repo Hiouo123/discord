@@ -39,36 +39,36 @@ const ORANGE: u32 = 0xf57731;
 const RED: u32 = 0xf23f43;
 
 /// Discord's words for a choice a Community server can't make.
-const NOT_FOR_COMMUNITY: &str = "This option is not available for Community Servers.";
+const NOT_FOR_COMMUNITY: &str = "社群伺服器無法使用此選項。";
 
 /// A choice of Safety Setup's: its value, title, meaning and colour.
 type Level = (u8, &'static str, &'static str, Option<u32>);
 
 /// The verification levels.
 const LEVELS: [Level; 5] = [
-    (0, "None", "Unrestricted", None),
+    (0, "無", "無限制", None),
     (
         1,
-        "Low",
-        "Must have a verified email on their Discord account.",
+        "低",
+        "Discord 帳號必須有已驗證的電子郵件。",
         Some(GREEN),
     ),
     (
         2,
-        "Medium",
-        "Must also be registered on Discord for longer than 5 minutes.",
+        "中",
+        "還必須已在 Discord 註冊超過 5 分鐘。",
         Some(YELLOW),
     ),
     (
         3,
-        "High",
-        "Must also be a member of this server for longer than 10 minutes.",
+        "高",
+        "還必須已成為此伺服器成員超過 10 分鐘。",
         Some(ORANGE),
     ),
     (
         4,
-        "Highest",
-        "Must have a verified phone on their Discord account.",
+        "最高",
+        "Discord 帳號必須有已驗證的電話號碼。",
         Some(RED),
     ),
 ];
@@ -77,25 +77,25 @@ const LEVELS: [Level; 5] = [
 const FILTERS: [Level; 3] = [
     (
         2,
-        "Filter messages from all members",
-        "All messages will be filtered for sensitive image-based media.",
+        "篩選所有成員的訊息",
+        "所有訊息都會針對敏感圖片媒體進行篩選。",
         Some(RED),
     ),
     (
         1,
-        "Filter messages from server members without roles",
-        "Messages from server members without a role will be filtered for sensitive image-based media.",
+        "篩選沒有身分組的伺服器成員訊息",
+        "沒有身分組的伺服器成員所傳送的訊息，會針對敏感圖片媒體進行篩選。",
         Some(YELLOW),
     ),
     (
         0,
-        "Do not filter",
-        "Messages will not be filtered for sensitive image-based media.",
+        "不要篩選",
+        "訊息不會針對敏感圖片媒體進行篩選。",
         None,
     ),
 ];
 
-const MODERATORS: &str = "Moderators must have two-factor authentication enabled to ban, kick, or timeout members and delete messages.";
+const MODERATORS: &str = "管理員必須啟用雙重驗證，才能封鎖、踢出或禁言成員及刪除訊息。";
 
 /// A ban's and an audit row's avatar, a ban's row, a filter's width.
 const AVATAR: f32 = 40.0;
@@ -200,16 +200,16 @@ impl<'a> View<'a> {
             |index| safety(SafetyChoice::ContentFilter(FILTERS[index].0)),
         );
         let only_owner = format!(
-            "{MODERATORS} Only the server owner can change this setting if they have 2FA enabled."
+            "{MODERATORS} 只有啟用雙重驗證的伺服器擁有者才能變更此設定。"
         );
         let (mfa_text, mfa_note) = match (community, rule) {
             (false, MfaRule::OwnerWithoutMfa) => (
                 only_owner,
-                "In order to change this setting, you must have 2FA enabled on your account.",
+                "若要變更此設定，你的帳號必須啟用雙重驗證。",
             ),
             (true, MfaRule::May) => (MODERATORS.to_owned(), ""),
             (true, MfaRule::OwnerWithoutMfa) => (
-                format!("{MODERATORS} To change this setting, first enable 2FA on your account."),
+                format!("{MODERATORS} 若要變更此設定，請先在你的帳號啟用雙重驗證。"),
                 "",
             ),
             (_, _) => (only_owner, ""),
@@ -217,7 +217,7 @@ impl<'a> View<'a> {
         let lock = page.mfa_lock(rule);
         let on = page.requires_mfa();
         let mut switch = form::switch(
-            "Require 2FA for moderator actions",
+            "管理員操作需雙重驗證",
             on,
             (ready && lock.is_none()).then(|| safety(SafetyChoice::RequireMfa(!on))),
         )
@@ -237,25 +237,25 @@ impl<'a> View<'a> {
             );
         }
         form::page([
-            form::title(theme, "Safety Setup"),
+            form::title(theme, "安全設定"),
             form::group([
-                form::heading(theme, "VERIFICATION LEVEL"),
+                form::heading(theme, "驗證等級"),
                 form::note(
                     theme,
                     if community {
-                        "Members of the server must meet the following criteria before they can send messages. If a member has an assigned role and server onboarding is not enabled, this does not apply."
+                        "伺服器成員必須符合以下條件才能傳送訊息。若成員已獲指派身分組，且未啟用伺服器新手引導，則此規定不適用。"
                     } else {
-                        "Members of the server must meet the following criteria before they can send messages in text channels or initiate a direct message conversation. If a member has an assigned role and server onboarding is not enabled, this does not apply. We recommend setting a verification level for a Community Server."
+                        "伺服器成員必須符合以下條件，才能在文字頻道傳送訊息或開始私訊對話。若成員已獲指派身分組，且未啟用伺服器新手引導，則此規定不適用。我們建議為社群伺服器設定驗證等級。"
                     },
                 ),
                 levels,
             ]),
             form::group(mfa),
             form::group([
-                form::heading(theme, "SENSITIVE CONTENT FILTERS"),
+                form::heading(theme, "敏感內容篩選器"),
                 form::note(
                     theme,
-                    "Choose if server members can share image-based media detected by Discord's sensitive content filters. This setting will apply to channels that are not age-restricted.",
+                    "選擇伺服器成員是否能分享被 Discord 敏感內容篩選器偵測到的圖片媒體。此設定將套用於未設年齡限制的頻道。",
                 ),
                 filters,
             ]),
@@ -273,7 +273,7 @@ impl<'a> View<'a> {
         let field = crate::controls::field(
             theme,
             "bans-search",
-            "Search Bans by User Id or Username",
+            "依使用者 ID 或使用者名稱搜尋封鎖",
             &page.query,
             false,
             true,
@@ -286,7 +286,7 @@ impl<'a> View<'a> {
             field,
             action(
                 theme,
-                "Search",
+                "搜尋",
                 Kind::Primary,
                 (!page.fetching).then(|| ban(BanInput::Search)),
             )
@@ -295,14 +295,14 @@ impl<'a> View<'a> {
         .align_y(Alignment::Center);
         let shown = page.on_page();
         let list: Element<'a, Message> = if shown.is_empty() && page.fetching {
-            container(form::note(theme, "Loading..."))
+            container(form::note(theme, "載入中…"))
                 .height(Length::Fill)
                 .into()
         } else if shown.is_empty() {
             empty(
                 theme,
-                "No Bans",
-                "You haven't banned anybody...\nbut if and when you must, do not hesitate!",
+                "沒有封鎖",
+                "你還沒有封鎖任何人…\n但如果必須這麼做，就不要猶豫！",
             )
         } else {
             let mut rows = column![].width(Length::Fill);
@@ -315,10 +315,10 @@ impl<'a> View<'a> {
                 .into()
         };
         let mut parts = column![
-            form::title(theme, "Server Ban List"),
+            form::title(theme, "伺服器封鎖名單"),
             form::note(
                 theme,
-                "Bans by default are by account and IP.\nA user can circumvent an IP ban by using a proxy.\nBan circumvention can be made very hard by enabling phone verification in Safety Setup.",
+                "封鎖預設會同時封鎖帳號與 IP。\n使用者可透過 Proxy 繞過 IP 封鎖。\n在「安全設定」中啟用電話驗證，可大幅提高繞過封鎖的難度。",
             ),
             search,
             list,
@@ -396,8 +396,8 @@ impl<'a> View<'a> {
                 .color(theme.text)
                 .wrapping(text::Wrapping::None),
             column![
-                text("Ban Reason").size(15).font(MEDIUM).color(theme.text),
-                text(ban_.reason.as_deref().unwrap_or("No reason provided"))
+                text("封鎖原因").size(15).font(MEDIUM).color(theme.text),
+                text(ban_.reason.as_deref().unwrap_or("未提供原因"))
                     .size(13)
                     .color(theme.muted),
             ]
@@ -415,14 +415,14 @@ impl<'a> View<'a> {
                     action(
                         theme,
                         if page.unbanning {
-                            "Revoking..."
+                            "撤銷中…"
                         } else {
-                            "Revoke Ban"
+                            "撤銷封鎖"
                         },
                         Kind::Danger,
                         (!page.unbanning).then(|| ban(BanInput::Unban)),
                     ),
-                    action(theme, "Done", Kind::Primary, Some(ban(BanInput::Close))),
+                    action(theme, "完成", Kind::Primary, Some(ban(BanInput::Close))),
                 ]
                 .spacing(form::TIGHT),
             );
@@ -447,7 +447,7 @@ impl<'a> View<'a> {
         let theme = self.cx.look.theme;
         // Discord's client ignores a filter while it's fetching.
         let fetching = page.fetching();
-        let users: Vec<String> = std::iter::once("All Users".to_owned())
+        let users: Vec<String> = std::iter::once("所有使用者".to_owned())
             .chain(page.actors.iter().map(|(_, user)| user.name.clone()))
             .collect();
         let user = page
@@ -469,7 +469,7 @@ impl<'a> View<'a> {
         )
         .enabled(!fetching)
         .view(self.cx.look);
-        let actions: Vec<String> = std::iter::once("All Actions".to_owned())
+        let actions: Vec<String> = std::iter::once("所有操作".to_owned())
             .chain(AUDIT_ACTIONS.iter().map(|(_, name)| (*name).to_owned()))
             .collect();
         let chosen = page
@@ -506,27 +506,27 @@ impl<'a> View<'a> {
             .into()
         };
         let head = row![
-            container(form::title(theme, "Audit Log")).width(Length::Fill),
-            filter("Filter by User", by_user),
-            filter("Filter by Action", by_action),
+            container(form::title(theme, "稽核記錄")).width(Length::Fill),
+            filter("依使用者篩選", by_user),
+            filter("依操作篩選", by_action),
         ]
         .spacing(form::GAP)
         .align_y(Alignment::Center);
         let body: Element<'a, Message> = if page.rows.is_empty() && fetching {
-            container(form::note(theme, "Loading..."))
+            container(form::note(theme, "載入中…"))
                 .height(Length::Fill)
                 .into()
         } else if page.rows.is_empty() && page.failed {
             empty(
                 theme,
-                "This is Awkward",
-                "We broke something. Come back later.",
+                "糟糕",
+                "我們出了點問題，請稍後再回來。",
             )
         } else if page.rows.is_empty() {
             empty(
                 theme,
-                "No Logs Yet",
-                "Once moderators begin moderating, you can moderate the moderation here.",
+                "尚無記錄",
+                "管理員開始管理後，你可以在這裡管理他們的管理操作。",
             )
         } else {
             let mut rows = column![].spacing(8).width(Length::Fill);
@@ -537,7 +537,7 @@ impl<'a> View<'a> {
                 rows = rows.push(
                     container(action(
                         theme,
-                        if fetching { "Loading..." } else { "Load More" },
+                        if fetching { "載入中…" } else { "載入更多" },
                         Kind::Plain,
                         (!fetching).then(|| audit(AuditInput::More)),
                     ))
@@ -733,21 +733,21 @@ pub(super) fn pager<'a>(
     go: impl Fn(usize) -> Message,
 ) -> Element<'a, Message> {
     let at = if bare {
-        format!("{} of {pages}", page + 1)
+        format!("{} / {pages}", page + 1)
     } else {
-        format!("Page {} of {pages}", page + 1)
+        format!("第 {} 頁，共 {pages} 頁", page + 1)
     };
     row![
         action(
             theme,
-            "Previous",
+            "上一頁",
             Kind::Ghost,
             (page > 0).then(|| go(page - 1)),
         ),
         text(at).size(14).color(theme.secondary),
         action(
             theme,
-            "Next",
+            "下一頁",
             Kind::Ghost,
             (more && page + 1 < pages).then(|| go(page + 1)),
         ),

@@ -57,9 +57,9 @@ impl<'a> Page<'a> {
                 action(
                     theme,
                     if settings.copied {
-                        "Copied"
+                        "已複製"
                     } else {
-                        "Copy version"
+                        "複製版本"
                     },
                     Kind::Plain,
                     Some(crate::app::settings(Event::CopyVersion)),
@@ -88,12 +88,12 @@ impl<'a> Page<'a> {
                         .check_for_updates
                         .then(|| pref(Pref::Nightlies(!prefs.update_nightlies))),
                 )
-                .off((!prefs.check_for_updates).then_some("Update checks are turned off."))
+                .off((!prefs.check_for_updates).then_some("更新檢查已關閉。"))
                 .view(look),
             )
             .push(
-                form::setting("Install updates automatically")
-                    .off(Some("Not available yet."))
+                form::setting("自動安裝更新")
+                    .off(Some("尚未推出。"))
                     .switch(theme, false, None)
                     .view(look),
             );
@@ -108,13 +108,13 @@ impl<'a> Page<'a> {
             .icon(look.icon(icon, 18, ink))
             .into()
         };
-        let links = form::section("Links").push(form::padded(form::buttons([
-            link("Website", Icon::Logo, WEBSITE),
+        let links = form::section("連結").push(form::padded(form::buttons([
+            link("官方網站", Icon::Logo, WEBSITE),
             link("GitHub", Icon::GitHub, GITHUB),
             link("Discord", Icon::Discord, DISCORD),
         ])));
         let credits = text(
-            "Icons from Solar by 480 Design (CC BY 4.0), many of them adapted, and from Lucide (ISC).",
+            "圖示來自 Solar（480 Design，CC BY 4.0），其中許多經過調整，以及 Lucide（ISC）。",
         )
         .size(12)
         .color(theme.faint);

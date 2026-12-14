@@ -242,7 +242,7 @@ pub(super) fn customize<'a>(
         Some(still) => Pic::new(still, Size::new(100.0, 100.0)).radius(6.0).into(),
         // One that's set but switched off isn't "no banner".
         None if accent.is_none() && profile.banner.is_none() => {
-            text("No banner").size(13).color(theme.muted).into()
+            text("沒有橫幅").size(13).color(theme.muted).into()
         }
         None => Space::new().into(),
     };
@@ -257,7 +257,7 @@ pub(super) fn customize<'a>(
         ctx,
         match crate::profile::cosmetic::effect_tile(ctx, shown, Size::new(TILE, 100.0)) {
             Some(tile) => tile,
-            None if profile.effect.is_some() => text("Effect on").size(13).color(theme.text).into(),
+            None if profile.effect.is_some() => text("特效已開啟").size(13).color(theme.text).into(),
             None => plus(),
         },
         100.0,
@@ -267,7 +267,7 @@ pub(super) fn customize<'a>(
     let frame = cell(ctx, plus(), 100.0, None, shop());
     let line = theme.line;
     let head = row![
-        text("Main Profile")
+        text("主要個人檔案")
             .size(16)
             .font(SEMIBOLD)
             .color(theme.text)
@@ -275,7 +275,7 @@ pub(super) fn customize<'a>(
         ctx.look
             .icon_button(
                 Icon::ChevronsRight,
-                "Hide Styles",
+                "隱藏樣式",
                 message(Event::Side(false))
             )
             .size(30.0, 16)
@@ -289,15 +289,15 @@ pub(super) fn customize<'a>(
     .height(50)
     .align_y(Alignment::Center);
     let list = column![
-        group("Nameplate", nameplate),
+        group("名牌", nameplate),
         group(
-            "Avatar & Decoration",
+            "頭像與裝飾",
             row![avatar, decoration].spacing(8).into()
         ),
-        group("Display Name Style", style),
-        group("Theme & Banner", row![theme_cell, banner].spacing(8).into()),
+        group("顯示名稱樣式", style),
+        group("主題與橫幅", row![theme_cell, banner].spacing(8).into()),
         group(
-            "Profile Effect & Frame",
+            "個人檔案特效與外框",
             row![effect, frame].spacing(8).into()
         ),
     ]
@@ -381,7 +381,7 @@ pub(super) fn show_styles<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> 
     });
     iced::widget::tooltip(
         face,
-        controls::tip(theme, "Show Styles"),
+        controls::tip(theme, "顯示樣式"),
         iced::widget::tooltip::Position::Top,
     )
     .gap(6)

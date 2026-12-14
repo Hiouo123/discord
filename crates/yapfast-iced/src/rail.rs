@@ -625,7 +625,7 @@ pub fn rail(app: &App, open_folders: &BTreeSet<String>) -> Vec<RailItem> {
             0,
             RailItem {
                 id: "@favorites".into(),
-                name: "Favorites".into(),
+                name: "我的最愛".into(),
                 icon: None,
                 group_icon: None,
                 kind: Kind::Server,
@@ -642,7 +642,7 @@ pub fn rail(app: &App, open_folders: &BTreeSet<String>) -> Vec<RailItem> {
     if state.discord_online || state.preview {
         items.push(RailItem {
             id: ADD.into(),
-            name: "Add a server".into(),
+            name: "新增伺服器".into(),
             icon: None,
             group_icon: None,
             kind: Kind::Add,
@@ -656,7 +656,7 @@ pub fn rail(app: &App, open_folders: &BTreeSet<String>) -> Vec<RailItem> {
         });
         items.push(RailItem {
             id: DISCOVER.into(),
-            name: "Discover".into(),
+            name: "探索".into(),
             icon: None,
             group_icon: None,
             kind: Kind::Discover,
@@ -689,7 +689,7 @@ fn hidden_people(state: &AppState) -> HashSet<&str> {
 
 /// What a server's tooltip says under its name while its invites are
 /// paused, as Discord's client words it.
-pub const INVITES_PAUSED: &str = "Invites paused for this server";
+pub const INVITES_PAUSED: &str = "此伺服器的邀請已暫停";
 
 /// Whether the server a rail tile is for has its invites paused now, as
 /// its tooltip tells one who may Manage Server: the core says when they
@@ -1445,7 +1445,7 @@ impl<'a> View<'a> {
         let home = self.cx.themes.label(
             &theme.id,
             yapfast_core::themes::chrome::Label::RailHome,
-            "Direct messages",
+            "私訊",
             &[],
         );
         let tree_rail =
@@ -1560,7 +1560,7 @@ impl<'a> View<'a> {
             content = content.push(self.tree_button(
                 "+".into(),
                 String::new(),
-                "+ join".into(),
+                "+ 加入".into(),
                 false,
                 false,
                 "",
@@ -1572,7 +1572,7 @@ impl<'a> View<'a> {
             content = content.push(self.tree_button(
                 DISCOVER.into(),
                 String::new(),
-                "discover".into(),
+                "探索".into(),
                 discover_selected,
                 false,
                 "",
@@ -1655,7 +1655,7 @@ impl<'a> View<'a> {
                 container(self.action_tile(
                     "+",
                     Icon::Plus,
-                    "Join a server",
+                    "加入伺服器",
                     Message::Rail(Event::Join),
                 ))
                 .width(cell_width)
@@ -1665,7 +1665,7 @@ impl<'a> View<'a> {
                 container(self.action_tile(
                     DISCOVER,
                     Icon::Community,
-                    "Discover",
+                    "探索",
                     Message::Rail(Event::Discover),
                 ))
                 .width(cell_width)
@@ -1816,9 +1816,9 @@ impl<'a> View<'a> {
         let face = self.glyph_tile(icon, home.selected || pointed);
         let face = crate::theme_effects::rail_icon(face, self.cx, true, 0);
         let tip = if home.tip.is_empty() {
-            Cow::Borrowed("Direct messages")
+            Cow::Borrowed("私訊")
         } else {
-            Cow::Owned(format!("Direct messages\n{}", home.tip))
+            Cow::Owned(format!("私訊\n{}", home.tip))
         };
         let marks = Marks {
             selected: home.selected,
@@ -1831,7 +1831,7 @@ impl<'a> View<'a> {
         container(self.tile_cell(
             String::new(),
             (
-                "Direct messages".into(),
+                "私訊".into(),
                 controls::tip(self.cx.look.theme, tip),
             ),
             face,
@@ -2578,7 +2578,7 @@ impl<'a> View<'a> {
         // A server out of reach in a Discord outage says so, besides
         // fading.
         let name = if item.unavailable {
-            Cow::Owned(format!("{} (unavailable in a Discord outage)", item.name))
+            Cow::Owned(format!("{}（Discord 發生中斷，無法使用）", item.name))
         } else {
             Cow::Borrowed(item.name.as_str())
         };
@@ -2824,7 +2824,7 @@ impl<'a> View<'a> {
             layers = layers.push(controls::placed(pill_el, pill_x, pill_y));
         }
         // As Slint: the home tile's label is "DMs", not its tooltip.
-        let name = if id.is_empty() { "DMs" } else { name.as_ref() };
+        let name = if id.is_empty() { "私訊" } else { name.as_ref() };
         let label =
             crate::themes::list_case(tiles.map(|tiles| tiles.label_case), name).into_owned();
         let label_ink = tiles
@@ -3223,9 +3223,9 @@ impl<'a> View<'a> {
         let more = busy.len().saturating_sub(CARD_ROOMS);
         if more > 0 {
             let label = if more == 1 {
-                "1 more channel".to_owned()
+                "還有 1 個頻道".to_owned()
             } else {
-                format!("{more} more channels")
+                format!("還有 {more} 個頻道")
             };
             card = card.push(text(label).size(12).color(theme.muted));
         }

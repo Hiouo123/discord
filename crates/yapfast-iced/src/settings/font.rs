@@ -85,7 +85,7 @@ impl Settings {
         self.font_note = match failed.as_slice() {
             [one] => Some(named(one)),
             [first, rest @ ..] => Some(format!(
-                "{} And {} more weren't loaded.",
+                "{}，另外還有 {} 個未載入。",
                 named(first),
                 rest.len()
             )),
@@ -100,8 +100,8 @@ fn choose_files() -> Task<Message> {
     Task::perform(
         async {
             rfd::AsyncFileDialog::new()
-                .set_title("Choose font files")
-                .add_filter("Fonts", &["ttf", "otf", "ttc", "woff"])
+                .set_title("選擇字型檔案")
+                .add_filter("字型", &["ttf", "otf", "ttc", "woff"])
                 .pick_files()
                 .await
                 .map(|files| {
@@ -145,7 +145,7 @@ impl<'a> Page<'a> {
         let note = self.s.font_note.clone().unwrap_or_else(custom_font::note);
         let choose = action(
             theme,
-            "Choose font files",
+            "選擇字型檔案",
             Kind::Plain,
             Some(font_message(FontEvent::Choose)),
         )
@@ -163,7 +163,7 @@ impl<'a> Page<'a> {
                             .wrapping(text::Wrapping::None),
                         action(
                             theme,
-                            "Remove",
+                            "移除",
                             Kind::Plain,
                             Some(font_message(FontEvent::Remove(index)))
                         )
@@ -188,7 +188,7 @@ impl<'a> Page<'a> {
             files.push(
                 action(
                     theme,
-                    "Reset to default",
+                    "重設為預設值",
                     Kind::Plain,
                     Some(font_message(FontEvent::Reset)),
                 )
@@ -197,9 +197,9 @@ impl<'a> Page<'a> {
         }
         let mut font = self
             .row(Key::Font)
-            .hint("Draw all of Yapfast in your own font. Code and emoji keep their fonts.")
+            .hint("使用你自己的字型繪製整個 Yapfast。程式碼與表情符號維持原字型。")
             .more(
-                "Choose its TTF, OTF, TTC or WOFF files, every weight and italic you have. WOFF2 isn't supported.",
+                "選擇它的 TTF、OTF、TTC 或 WOFF 檔案，包括你擁有的所有字重與斜體。不支援 WOFF2。",
                 self.s.more == Some(Key::Font),
                 crate::app::settings(Event::More(Key::Font)),
             )
@@ -217,7 +217,7 @@ impl<'a> Page<'a> {
         ];
         let mut smooth = self.row(Key::FontSmoothing).end(self.end_dropdown(
             Drop::FontSmoothing,
-            &["None", "Grayscale", "Subpixel"],
+            &["無", "灰階", "子像素"],
             smoothing as usize,
             |index| font_message(FontEvent::Smoothing(SMOOTHINGS[index])),
         ));
@@ -228,12 +228,12 @@ impl<'a> Page<'a> {
         {
             let ink = crate::theme::rgb(theme.text);
             smooth = smooth.below(form::beside(
-                text("Font smoothing changes when Yapfast restarts. Restarting leaves any call.")
+                text("字型平滑化會在 Yapfast 重新啟動時變更。重新啟動會離開任何通話。")
                     .size(14)
                     .color(theme.text),
                 action(
                     theme,
-                    "Restart Yapfast",
+                    "重新啟動 Yapfast",
                     Kind::Plain,
                     Some(crate::app::settings(Event::Restart)),
                 )

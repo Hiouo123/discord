@@ -1,4 +1,4 @@
-//! "Yapfast didn't close properly": safe mode's question about the last run
+//! "Yapfast 未正常關閉": safe mode's question about the last run
 //! (`yapfast_core::plugins::safe_mode`), asked in a dialog over the dimmed
 //! window, like Yapfast's other questions, until the person answers.
 
@@ -32,7 +32,7 @@ pub fn view<'a>(later: bool, ctx: Ctx<'a>) -> Option<Element<'a, Message>> {
     let theme = ctx.look.theme;
     let mut body: Vec<Element<'a, Message>> = vec![
         ctx.look
-            .dialog_head("Yapfast didn't close properly", Message::PluginCrashLater),
+            .dialog_head("Yapfast 未正常關閉", Message::PluginCrashLater),
         text(crash.sentence())
             .size(theme.type_size("body", 15.0))
             .font(theme.font("body", crate::fonts::REGULAR))
@@ -43,7 +43,7 @@ pub fn view<'a>(later: bool, ctx: Ctx<'a>) -> Option<Element<'a, Message>> {
     if !crash.paused.is_empty() {
         body.push(crate::form::note(
             theme,
-            "Plugins stay off until you choose.",
+            "在你做出選擇前，外掛會保持關閉。",
         ));
     }
     let answer = |label: String, kind: ActionKind, answer: CrashAnswer| -> Element<'a, Message> {
@@ -59,14 +59,14 @@ pub fn view<'a>(later: bool, ctx: Ctx<'a>) -> Option<Element<'a, Message>> {
             crash.name.clone()
         };
         answers = answers.push(answer(
-            format!("Turn {name} off"),
+            format!("關閉 {name}"),
             ActionKind::Primary,
             CrashAnswer::TurnOff,
         ));
     }
     answers = answers
         .push(answer(
-            "Turn all plugins off".to_owned(),
+            "關閉所有外掛".to_owned(),
             if crash.plugin.is_some() {
                 ActionKind::Plain
             } else {
@@ -75,7 +75,7 @@ pub fn view<'a>(later: bool, ctx: Ctx<'a>) -> Option<Element<'a, Message>> {
             CrashAnswer::AllOff,
         ))
         .push(answer(
-            "Keep them".to_owned(),
+            "保留外掛".to_owned(),
             ActionKind::Ghost,
             CrashAnswer::Keep,
         ));

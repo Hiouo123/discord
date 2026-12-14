@@ -216,25 +216,25 @@ impl Section {
     /// The page's title in the header.
     fn title(self) -> &'static str {
         match self {
-            Section::Account => "My Account",
-            Section::Profiles => "Profiles",
-            Section::Voice => "Voice & Video",
-            Section::Messages => "Messages",
-            Section::LanguageTime => "Language & Time",
-            Section::Accessibility => "Accessibility",
-            Section::Notifications => "Notifications",
+            Section::Account => "我的帳號",
+            Section::Profiles => "個人檔案",
+            Section::Voice => "語音與視訊",
+            Section::Messages => "訊息",
+            Section::LanguageTime => "語言與時間",
+            Section::Accessibility => "無障礙功能",
+            Section::Notifications => "通知",
             Section::Discord => "Discord",
-            Section::Sounds => "Sounds",
-            Section::Advanced => "Advanced",
-            Section::Appearance => "Appearance",
-            Section::Themes => "Themes",
-            Section::Window => "Window",
-            Section::Games => "Game Activity",
-            Section::ConnectedApps => "Connected Apps",
-            Section::Keybinds => "Keybinds",
-            Section::Plugins => "Plugins",
-            Section::StreamerMode => "Streamer Mode",
-            Section::About => "About",
+            Section::Sounds => "音效",
+            Section::Advanced => "進階",
+            Section::Appearance => "外觀",
+            Section::Themes => "主題",
+            Section::Window => "視窗",
+            Section::Games => "遊戲活動",
+            Section::ConnectedApps => "已連結的應用程式",
+            Section::Keybinds => "按鍵綁定",
+            Section::Plugins => "外掛",
+            Section::StreamerMode => "實況主模式",
+            Section::About => "關於",
         }
     }
 
@@ -268,7 +268,7 @@ impl Section {
 /// side of it.
 const GROUPS: [(&str, &[Section]); 4] = [
     (
-        "Account",
+        "帳號",
         &[
             Section::Account,
             Section::Profiles,
@@ -278,7 +278,7 @@ const GROUPS: [(&str, &[Section]); 4] = [
         ],
     ),
     (
-        "Experience",
+        "體驗",
         &[
             Section::Voice,
             Section::Messages,
@@ -290,7 +290,7 @@ const GROUPS: [(&str, &[Section]); 4] = [
         ],
     ),
     (
-        "Look and feel",
+        "外觀與感受",
         &[
             Section::Appearance,
             Section::Themes,
@@ -299,7 +299,7 @@ const GROUPS: [(&str, &[Section]); 4] = [
             Section::Plugins,
         ],
     ),
-    ("System", &[Section::Advanced, Section::About]),
+    ("系統", &[Section::Advanced, Section::About]),
 ];
 
 /// Which dropdown is open, at most one.
@@ -409,7 +409,7 @@ fn read_logs(root: &std::path::Path) -> Result<String, String> {
     match yapfast_core::logging::recent(root) {
         Ok(logs) => Ok(logs),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(String::new()),
-        Err(error) => Err(format!("Could not read the log: {error}")),
+        Err(error) => Err(format!("無法讀取紀錄：{error}")),
     }
 }
 
@@ -689,7 +689,7 @@ impl Settings {
                 self.logs = Some(
                     yapfast_core::logging::clear(cx.client.root())
                         .map(|()| String::new())
-                        .map_err(|error| format!("Could not clear the log: {error}")),
+                        .map_err(|error| format!("無法清除紀錄：{error}")),
                 );
                 cx.touch();
             }
@@ -1130,7 +1130,7 @@ impl<'a> Page<'a> {
             Element::from(
                 crate::controls::action(
                     theme,
-                    "Reset",
+                    "重設",
                     crate::controls::Kind::Ghost,
                     Some(crate::app::settings(Event::Reset(card))),
                 )
@@ -1283,7 +1283,7 @@ impl<'a> Page<'a> {
         if parts.is_empty() {
             parts.push(form::note(
                 theme,
-                format!("No settings match \"{}\".", self.s.query.trim()),
+                format!("沒有符合 \"{}\" 的設定。", self.s.query.trim()),
             ));
         }
         form::sections(parts)
@@ -1323,7 +1323,7 @@ impl<'a> Page<'a> {
         let header = column![
             row![
                 text(if searching {
-                    "Search results"
+                    "搜尋結果"
                 } else {
                     section.title()
                 })
@@ -1335,7 +1335,7 @@ impl<'a> Page<'a> {
                     .look
                     .icon_button(
                         Icon::X,
-                        "Close Settings",
+                        "關閉設定",
                         crate::app::settings(Event::Close)
                     )
                     .size(32.0, 18)
@@ -1535,7 +1535,7 @@ impl<'a> Page<'a> {
                 button(
                     container(
                         row![
-                            text("Edit Profile").size(13),
+                            text("編輯個人檔案").size(13),
                             self.cx.look.glyph(Icon::Pencil, 12, theme.muted)
                         ]
                         .spacing(4)
@@ -1567,7 +1567,7 @@ impl<'a> Page<'a> {
             controls::field(
                 theme,
                 SEARCH,
-                "Search settings",
+                "搜尋設定",
                 &settings.query,
                 false,
                 true,
@@ -1779,7 +1779,7 @@ impl<'a> Page<'a> {
                 let heading = if each.on {
                     each.name.clone()
                 } else {
-                    format!("{} \u{b7} off", each.name)
+                    format!("{} \u{b7} 已關閉", each.name)
                 };
                 rows.push(
                     container(
@@ -1814,7 +1814,7 @@ impl<'a> Page<'a> {
                 container(form::note(
                     theme,
                     format!(
-                        "{} more from plugins: type more to narrow it.",
+                        "外掛中還有 {} 項：請輸入更多字來縮小範圍。",
                         found.len() - PLUGIN_RESULTS
                     ),
                 ))
@@ -1861,7 +1861,7 @@ impl<'a> Page<'a> {
         let tint = build_tint(theme, build.tone);
         let mut second = row![
             text(if copied {
-                "Copied"
+                "已複製"
             } else {
                 build.channel.as_str()
             })
@@ -1893,7 +1893,7 @@ impl<'a> Page<'a> {
         .style(|_, _| button::Style::default());
         let face = iced::widget::tooltip(
             face,
-            controls::tip(theme, "Click to copy"),
+            controls::tip(theme, "點擊複製"),
             iced::widget::tooltip::Position::Top,
         );
         column![bar(theme.line, Length::Fill, 1), face]

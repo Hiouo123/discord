@@ -85,12 +85,12 @@ impl<'a> View<'a> {
     ) -> Element<'a, Message> {
         let (title, mut body, sending) = match ownership {
             Ownership::Delete(ask) => (
-                text(format!("Delete '{}'", ask.name)),
+                text(format!("刪除「{}」", ask.name)),
                 self.delete_body(ask),
                 ask.sending,
             ),
             Ownership::Transfer(ask) => (
-                text("Transfer Ownership"),
+                text("轉移所有權"),
                 self.transfer_body(server, ask),
                 ask.sending,
             ),
@@ -117,9 +117,9 @@ impl<'a> View<'a> {
         let theme = self.cx.look.theme;
         let mut body = vec![sentence(
             [
-                "Are you sure you want to delete ",
+                "確定要刪除「",
                 "",
-                "? This action cannot be undone.",
+                "」嗎？此操作無法復原。",
             ],
             [&ask.name, ""],
             15,
@@ -132,10 +132,10 @@ impl<'a> View<'a> {
                     .on_input(|typed| answer(OwnershipInput::Type(typed)))
                     .on_submit(answer(OwnershipInput::Confirm));
             }
-            let mut name = column![form::heading(theme, "ENTER SERVER NAME"), field].spacing(6);
+            let mut name = column![form::heading(theme, "輸入伺服器名稱"), field].spacing(6);
             if ask.wrong {
                 name = name.push(
-                    text("You didn't enter the server name correctly")
+                    text("你輸入的伺服器名稱不正確")
                         .size(12)
                         .color(theme.danger),
                 );
@@ -149,9 +149,9 @@ impl<'a> View<'a> {
             theme,
             (!ask.sending).then(|| answer(OwnershipInput::Cancel)),
             if ask.sending {
-                "Deleting..."
+                "刪除中…"
             } else {
-                "Delete Server"
+                "刪除伺服器"
             },
             Kind::Danger,
             (!ask.sending).then(|| answer(OwnershipInput::Confirm)),
@@ -170,7 +170,7 @@ impl<'a> View<'a> {
         let mut body = Vec::new();
         if let Some(code) = &ask.code {
             body.push(
-                text("Check your email: we sent you a verification code. Enter it here to verify you’re really you.")
+                text("請查看你的電子郵件：我們已寄送驗證碼給你。請在此輸入，以確認是你本人。")
                     .size(15)
                     .color(theme.secondary)
                     .into(),
@@ -181,17 +181,17 @@ impl<'a> View<'a> {
                     .on_input(|typed| answer(OwnershipInput::Type(typed)))
                     .on_submit(answer(OwnershipInput::Confirm));
             }
-            let mut part = column![form::heading(theme, "VERIFICATION CODE"), field].spacing(6);
+            let mut part = column![form::heading(theme, "驗證碼"), field].spacing(6);
             if let Some(error) = &ask.error {
                 part = part.push(text(error.as_str()).size(12).color(theme.danger));
             }
             let resend: Element<'a, Message> = if ask.resent {
-                text("Verification code sent.")
+                text("驗證碼已寄送。")
                     .size(13)
                     .color(theme.live)
                     .into()
             } else {
-                button(text("Didn’t receive a code or it expired? Resend it.").size(13))
+                button(text("沒收到驗證碼，或驗證碼已過期？重新寄送。").size(13))
                     .padding(0)
                     .on_press_maybe(
                         (!ask.sending && !ask.resending).then(|| answer(OwnershipInput::Resend)),
@@ -209,9 +209,9 @@ impl<'a> View<'a> {
                 .unwrap_or_default();
             body.push(sentence(
                 [
-                    "This will transfer ownership of ",
-                    " to ",
-                    ". This cannot be undone!",
+                    "這會將「",
+                    "」的所有權轉移給 ",
+                    "。此操作無法復原！",
                 ],
                 [name, tag],
                 15,
@@ -236,7 +236,7 @@ impl<'a> View<'a> {
                 let ground = faded(theme.danger, 0.12);
                 body.push(
                     container(
-                        text("Partnered or Verified servers must reach out to the Community team for ownership transfer requests. However, our Partner and Verified Server Programs are currently paused and not able to handle any requests.")
+                        text("合作夥伴或已驗證伺服器必須聯絡社群團隊，才能提出所有權轉移申請。不過，我們的合作夥伴與已驗證伺服器計畫目前已暫停，無法處理任何申請。")
                             .size(13)
                             .color(theme.text),
                     )
@@ -260,9 +260,9 @@ impl<'a> View<'a> {
                 }),
                 container(sentence(
                     [
-                        "I acknowledge that by transferring ownership of this server to ",
+                        "我了解將此伺服器的所有權轉移給 ",
                         "",
-                        ", it officially belongs to them.",
+                        " 後，伺服器將正式屬於對方。",
                     ],
                     [tag, ""],
                     14,
@@ -288,9 +288,9 @@ impl<'a> View<'a> {
             theme,
             (!ask.sending).then(|| answer(OwnershipInput::Cancel)),
             if ask.sending {
-                "Transferring..."
+                "轉移中…"
             } else {
-                "Transfer Ownership"
+                "轉移所有權"
             },
             Kind::Danger,
             ask.ready().then(|| answer(OwnershipInput::Confirm)),

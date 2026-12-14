@@ -48,10 +48,10 @@ pub(super) fn picture_menu<'a>(
         ProfilePicture::Avatar => Pop::Avatar,
         ProfilePicture::Banner => Pop::Banner,
     };
-    let word = if core.main() { "Remove" } else { "Reset" };
+    let word = if core.main() { "移除" } else { "重設" };
     let (change, reset) = match kind {
-        ProfilePicture::Avatar => ("Change Avatar", format!("{word} Avatar")),
-        ProfilePicture::Banner => ("Change Banner", format!("{word} Banner")),
+        ProfilePicture::Avatar => ("更換頭像", format!("{word}頭像")),
+        ProfilePicture::Banner => ("更換橫幅", format!("{word}橫幅")),
     };
     let list = (editor.pop == Some(pop)).then(|| {
         menu_list(
@@ -145,7 +145,7 @@ pub(super) fn tag_picker<'a>(
             },
             1.0,
         )),
-        None => face.push(text("Server Tag").size(12).color(ink2).font(iced::Font {
+        None => face.push(text("伺服器標籤").size(12).color(ink2).font(iced::Font {
             style: iced::font::Style::Italic,
             ..iced::Font::default()
         })),
@@ -190,7 +190,7 @@ pub(super) fn tag_list<'a>(ctx: crate::ctx::Ctx<'a>, editor: &'a Editor) -> Elem
         .flatten();
     let query = editor.tag_query.trim().to_lowercase();
     let mut rows = column![ctx.look.menu_item(
-        item("No Server Tag".into(), None, false),
+        item("不使用伺服器標籤".into(), None, false),
         Light::Pointer,
         message(Event::Tag(String::new())),
     )]
@@ -218,7 +218,7 @@ pub(super) fn tag_list<'a>(ctx: crate::ctx::Ctx<'a>, editor: &'a Editor) -> Elem
     }
     let panel = container(
         column![
-            form::field(theme, TAG_SEARCH, "Search", &editor.tag_query)
+            form::field(theme, TAG_SEARCH, "搜尋", &editor.tag_query)
                 .size(13)
                 .padding(7)
                 .on_input(|query| message(Event::TagQuery(query))),

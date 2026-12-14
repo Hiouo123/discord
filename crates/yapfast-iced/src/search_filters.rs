@@ -37,18 +37,18 @@ const DATES: usize = 4;
 const OPTIONS: usize = 8;
 /// Each date row's trash button, as Discord labels it.
 const REMOVE_DATE: [&str; DATES] = [
-    "Remove date filter 1",
-    "Remove date filter 2",
-    "Remove date filter 3",
-    "Remove date filter 4",
+    "移除日期篩選條件 1",
+    "移除日期篩選條件 2",
+    "移除日期篩選條件 3",
+    "移除日期篩選條件 4",
 ];
 /// The open field's search.
 const QUERY: &str = "search-filters-query";
 /// The kinds of date row, as Discord's dropdown names them.
 const DATE_KINDS: [(Filter, &str); 3] = [
-    (Filter::Before, "Before"),
-    (Filter::After, "After"),
-    (Filter::During, "During"),
+    (Filter::Before, "之前"),
+    (Filter::After, "之後"),
+    (Filter::During, "當天"),
 ];
 
 /// A value chosen in one of the fields: as the box writes it after the key,
@@ -328,10 +328,32 @@ fn face_label(face: &Face, value: &str) -> String {
 }
 
 fn capitalized(word: &str) -> String {
-    let mut letters = word.chars();
-    letters.next().map_or_else(String::new, |first| {
-        first.to_uppercase().chain(letters).collect()
-    })
+    let (not, word) = match word.strip_prefix('-') {
+        Some(rest) => ("-", rest),
+        None => ("", word),
+    };
+    let label = match word.to_ascii_lowercase().as_str() {
+        "image" => "圖片",
+        "video" => "影片",
+        "link" => "連結",
+        "file" => "檔案",
+        "embed" => "嵌入",
+        "sound" => "音訊",
+        "poll" => "投票",
+        "sticker" => "貼圖",
+        "forward" => "轉發",
+        "user" => "使用者",
+        "bot" => "機器人",
+        "webhook" => "Webhook",
+        _ => {
+            let mut letters = word.chars();
+            let capitalized = letters.next().map_or_else(String::new, |first| {
+                first.to_uppercase().chain(letters).collect::<String>()
+            });
+            return format!("{not}{capitalized}");
+        }
+    };
+    format!("{not}{label}")
 }
 
 /// A date answer as a day: as typed when it's one, else the day its
@@ -561,49 +583,49 @@ pub fn view<'a>(ctx: Ctx<'a>) -> Option<Element<'a, Message>> {
     };
     fields = fields.push(multi(
         Field::From,
-        "From",
-        "Sent by any of the selected users",
-        format!("ex. {own}"),
+        "來自",
+        "由任一所選使用者傳送",
+        format!("例如：{own}"),
         filters.from.clone(),
     ));
     if in_server {
         fields = fields.push(multi(
             Field::In,
-            "In",
-            "Sent in any of the selected channels",
-            format!("ex. {here}"),
+            "位於",
+            "在任一所選頻道中傳送",
+            format!("例如：{here}"),
             filters.channels.clone(),
         ));
     }
     fields = fields.push(multi(
         Field::Has,
-        "Has",
-        "Includes any of the selected types of data",
-        "Any content".to_owned(),
+        "包含",
+        "包含任一所選資料類型",
+        "任何內容".to_owned(),
         words(&filters.has),
     ));
     fields = fields.push(multi(
         Field::Mentions,
-        "Mentions",
-        "Mentions any of the selected users",
-        format!("ex. {own}"),
+        "提及",
+        "提及任一所選使用者",
+        format!("例如：{own}"),
         filters.mentions.clone(),
     ));
     fields = fields.push(labelled(
         ctx,
-        "Date",
-        "When the message was sent",
+        "日期",
+        "訊息傳送的時間",
         dates(ctx, filters),
     ));
     fields = fields.push(multi(
         Field::AuthorType,
-        "Author Type",
-        "Sent by any of the selected types of author",
-        "ex. Bot".to_owned(),
+        "作者類型",
+        "由任一所選作者類型傳送",
+        "例如：機器人".to_owned(),
         words(&filters.authors),
     ));
     let pinned = crate::form::dropdown(
-        vec!["True".to_owned(), "False".to_owned()],
+        vec!["是".to_owned(), "否".to_owned()],
         filters.pinned.map(|pinned| usize::from(!pinned)),
         filters.open == Some(Field::Pinned),
         message(FiltersEvent::Toggle(Field::Pinned)),
@@ -614,7 +636,7 @@ pub fn view<'a>(ctx: Ctx<'a>) -> Option<Element<'a, Message>> {
         // Unset: Discord's placeholder in the box.
         stack![
             pinned,
-            container(text("ex. True").size(15).color(theme.muted))
+            container(text("例如：是").size(15).color(theme.muted))
                 .padding(Padding::ZERO.left(12))
                 .height(crate::form::DROPDOWN)
                 .align_y(Alignment::Center)
@@ -625,15 +647,15 @@ pub fn view<'a>(ctx: Ctx<'a>) -> Option<Element<'a, Message>> {
     };
     fields = fields.push(labelled(
         ctx,
-        "Pinned",
-        "If the message is pinned or not",
+        "釘選",
+        "訊息是否已釘選",
         pinned,
     ));
     let count = filters.count(in_server);
     let clear_label = if count == 0 {
-        "Clear Filters".to_owned()
+        "清除篩選條件".to_owned()
     } else {
-        format!("Clear Filters ({count})")
+        format!("清除篩選條件 ({count})")
     };
     let changed = filters.filters_text(in_server) != filters.initial;
     let foot = row![
@@ -646,13 +668,13 @@ pub fn view<'a>(ctx: Ctx<'a>) -> Option<Element<'a, Message>> {
         Space::new().width(Length::Fill),
         action(
             theme,
-            "Cancel",
+            "取消",
             Kind::Plain,
             Some(message(FiltersEvent::Close))
         ),
         action(
             theme,
-            "Apply Filters",
+            "套用篩選條件",
             Kind::Primary,
             changed.then(|| message(FiltersEvent::Apply))
         ),
@@ -660,13 +682,13 @@ pub fn view<'a>(ctx: Ctx<'a>) -> Option<Element<'a, Message>> {
     .spacing(8)
     .align_y(Alignment::Center);
     let head = row![
-        text("Filters")
+        text("篩選條件")
             .size(20)
             .font(SEMIBOLD)
             .color(theme.text)
             .width(Length::Fill),
         ctx.look
-            .icon_button(Icon::X, "Close", message(FiltersEvent::Close))
+            .icon_button(Icon::X, "關閉", message(FiltersEvent::Close))
             .size(32.0, 18),
     ]
     .align_y(Alignment::Center);
@@ -691,16 +713,16 @@ pub fn view<'a>(ctx: Ctx<'a>) -> Option<Element<'a, Message>> {
         return Some(card);
     }
     let note = column![
-        text("Unable to add filter")
+        text("無法新增篩選條件")
             .size(20)
             .font(SEMIBOLD)
             .color(theme.text),
-        text("You have reached the maximum length for a search query.")
+        text("你已達到搜尋查詢的長度上限。")
             .size(15)
             .color(theme.secondary),
         crate::dialog::buttons([action(
             theme,
-            "Back to editing",
+            "返回編輯",
             Kind::Primary,
             Some(message(FiltersEvent::Back))
         )
@@ -806,7 +828,7 @@ fn chooser<'a>(
     let options = filters.options(ctx.state, server);
     if options.is_empty() {
         list = list.push(
-            container(text("No results").size(14).color(theme.muted))
+            container(text("無結果").size(14).color(theme.muted))
                 .padding(Padding::from([8, 12])),
         );
     }
@@ -970,7 +992,7 @@ fn dates<'a>(ctx: Ctx<'a>, filters: &'a Filters) -> Element<'a, Message> {
     if filters.dates.len() < DATES {
         rows = rows.push(action(
             theme,
-            "Add date",
+            "新增日期",
             Kind::Plain,
             Some(message(FiltersEvent::AddDate)),
         ));

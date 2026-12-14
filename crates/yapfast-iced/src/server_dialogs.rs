@@ -50,9 +50,9 @@ const DISCARD_WIDTH: f32 = 400.0;
 /// The choices for a new invite link, as Discord's dialog words them, in
 /// the order of `INVITE_AGES` and `INVITE_USES`.
 const AGES: [&str; 7] = [
-    "30 min", "1 hr", "6 hr", "12 hr", "1 day", "7 days", "Never",
+    "30 分鐘", "1 小時", "6 小時", "12 小時", "1 天", "7 天", "永不",
 ];
-const USES: [&str; 7] = ["No limit", "1", "5", "10", "25", "50", "100"];
+const USES: [&str; 7] = ["無限制", "1", "5", "10", "25", "50", "100"];
 
 /// What's being chosen or typed in the open dialogs.
 #[derive(Default)]
@@ -302,8 +302,8 @@ impl Dialogs {
                 return Task::perform(
                     async {
                         rfd::AsyncFileDialog::new()
-                            .set_title("Upload Server Icon")
-                            .add_filter("Pictures", &["png", "jpg", "jpeg", "gif", "webp"][..])
+                            .set_title("上傳伺服器圖示")
+                            .add_filter("圖片", &["png", "jpg", "jpeg", "gif", "webp"][..])
                             .pick_file()
                             .await
                             .map(|file| file.path().to_owned())
@@ -366,8 +366,8 @@ impl Dialogs {
                 return Task::perform(
                     async {
                         rfd::AsyncFileDialog::new()
-                            .set_title("Edit Group Icon")
-                            .add_filter("Pictures", &["png", "jpg", "jpeg", "gif", "webp"][..])
+                            .set_title("編輯群組圖示")
+                            .add_filter("圖片", &["png", "jpg", "jpeg", "gif", "webp"][..])
                             .pick_file()
                             .await
                             .map(|file| file.path().to_owned())
@@ -482,7 +482,7 @@ impl<'a> View<'a> {
         let copied = !link.is_empty() && choice.copied.as_deref() == Some(link);
         // Streamer mode covers the link itself; Copy still copies it.
         let shown: Element<'a, Message> = if invite.making {
-            text("Making a link...")
+            text("正在建立連結...")
                 .color(theme.muted)
                 .size(15)
                 .wrapping(text::Wrapping::None)
@@ -499,7 +499,7 @@ impl<'a> View<'a> {
         let sunken = theme.sunken;
         let copy = action(
             theme,
-            if copied { "Copied" } else { "Copy" },
+            if copied { "已複製" } else { "複製" },
             if copied { Kind::Plain } else { Kind::Primary },
             (!link.is_empty()).then(|| message(Event::Copy(link.to_owned()))),
         );
@@ -518,18 +518,18 @@ impl<'a> View<'a> {
         .style(move |_| rounded(sunken, 8));
         let mut body = vec![
             self.cx.look.dialog_head(
-                format!("Invite friends to {}", invite.server),
+                format!("邀請好友加入 {}", invite.server),
                 message(Event::CloseInvite),
             ),
-            form::note(theme, format!("They'll land in {place}.")),
-            form::heading(theme, "INVITE LINK"),
+            form::note(theme, format!("他們將會進入 {place}。")),
+            form::heading(theme, "邀請連結"),
             link_box.into(),
         ];
         if invite.link.is_some() {
             body.push(form::note(
                 theme,
                 format!(
-                    "This link {}{}.",
+                    "此連結{}{}。",
                     lasts(invite.max_age),
                     works(invite.max_uses)
                 ),
@@ -539,25 +539,25 @@ impl<'a> View<'a> {
             body.push(form::note_in(error.as_str(), theme.danger));
         }
         body.extend([
-            form::heading(theme, "EXPIRE AFTER"),
+            form::heading(theme, "過期時間"),
             controls::choices(theme, &AGES, choice.age, |index| {
                 message(Event::InviteAge(index))
             }),
-            form::heading(theme, "MAX NUMBER OF USES"),
+            form::heading(theme, "最大使用次數"),
             controls::choices(theme, &USES, choice.uses, |index| {
                 message(Event::InviteUses(index))
             }),
             buttons([
                 action(
                     theme,
-                    "Done",
+                    "完成",
                     Kind::Ghost,
                     Some(message(Event::CloseInvite)),
                 )
                 .into(),
                 action(
                     theme,
-                    "Generate a new link",
+                    "產生新連結",
                     Kind::Plain,
                     (!invite.making).then(|| message(Event::Remake)),
                 )
@@ -582,9 +582,9 @@ impl<'a> View<'a> {
         let preview = join.preview.as_ref();
         let busy = join.resolving || join.joining;
         let title = if join.from_link {
-            "You've been invited to join a server"
+            "你已受邀加入伺服器"
         } else {
-            "Join a Server"
+            "加入伺服器"
         };
         let mut body = vec![
             self.cx
@@ -595,9 +595,9 @@ impl<'a> View<'a> {
             body.extend([
                 form::note(
                     theme,
-                    "Paste an invite link or code to join a server you were invited to.",
+                    "貼上邀請連結或邀請碼，加入你受邀的伺服器。",
                 ),
-                form::heading(theme, "INVITE LINK"),
+                form::heading(theme, "邀請連結"),
                 form::field(theme, JOIN_FIELD, "https://discord.gg/yapfast", typed)
                     .padding([8.0, 10.0])
                     .on_input_maybe(
@@ -610,7 +610,7 @@ impl<'a> View<'a> {
         if let Some(preview) = preview {
             let detail = match (preview.members, preview.online) {
                 (Some(members), Some(online)) if members >= 5 || online > 0 => {
-                    format!("{online} online, {members} members")
+                    format!("{online} 人在線，{members} 位成員")
                 }
                 _ if preview.voice => preview.channel.clone(),
                 _ => format!("#{}", preview.channel),
@@ -627,13 +627,13 @@ impl<'a> View<'a> {
             );
         }
         let status = if join.captcha.is_some() {
-            "Discord asks for a captcha first. Solve it in your browser."
+            "Discord 要求先完成驗證碼。請在瀏覽器中完成驗證。"
         } else if join.joining {
-            "Joining..."
+            "正在加入..."
         } else if join.resolving {
-            "Looking up the invite..."
+            "正在查詢邀請..."
         } else if join.member {
-            "You're already in this server."
+            "你已經是這個伺服器的成員。"
         } else {
             ""
         };
@@ -644,21 +644,21 @@ impl<'a> View<'a> {
             body.push(form::note_in(error.as_str(), theme.danger));
         }
         let confirm = if join.member {
-            "Open Server"
+            "開啟伺服器"
         } else if preview.is_some() {
-            "Join in Browser"
+            "在瀏覽器中加入"
         } else if join.from_link {
             ""
         } else {
-            "Find Invite"
+            "尋找邀請"
         };
         let mut row_ = vec![
             action(
                 theme,
                 if confirm.is_empty() {
-                    "Close"
+                    "關閉"
                 } else {
-                    "Cancel"
+                    "取消"
                 },
                 Kind::Ghost,
                 Some(message(Event::CloseJoin)),
@@ -669,7 +669,7 @@ impl<'a> View<'a> {
             row_.push(
                 action(
                     theme,
-                    "Open the captcha again",
+                    "再次開啟驗證碼",
                     Kind::Plain,
                     Some(message(Event::OpenCaptcha)),
                 )
@@ -680,7 +680,7 @@ impl<'a> View<'a> {
             row_.push(
                 action(
                     theme,
-                    "Create a Server",
+                    "建立伺服器",
                     Kind::Plain,
                     (!busy).then(|| message(Event::SwitchToCreate)),
                 )
@@ -737,7 +737,7 @@ impl<'a> View<'a> {
         };
         let mut icon_actions = row![action(
             theme,
-            "Upload Icon",
+            "上傳圖示",
             Kind::Plain,
             (!busy).then(|| message(Event::PickServerIcon)),
         )]
@@ -746,7 +746,7 @@ impl<'a> View<'a> {
         if dialog.icon.is_some() {
             icon_actions = icon_actions.push(action(
                 theme,
-                "Remove",
+                "移除",
                 Kind::Danger,
                 (!busy).then(|| message(Event::CreateServerIcon(None))),
             ));
@@ -755,7 +755,7 @@ impl<'a> View<'a> {
             .spacing(14)
             .align_y(Alignment::Center);
         let can_create = !busy && dialog.name.trim().chars().count() >= 2;
-        let name_field = form::field(theme, CREATE_SERVER_FIELD, "Server name", &dialog.name)
+        let name_field = form::field(theme, CREATE_SERVER_FIELD, "伺服器名稱", &dialog.name)
             .padding([8.0, 10.0])
             .on_input(|name| message(Event::CreateServerName(name)));
         let name_field = if can_create {
@@ -765,21 +765,21 @@ impl<'a> View<'a> {
         };
         let mut body = vec![
             self.cx.look.dialog_head(
-                "Customize Your Server".to_owned(),
+                "自訂你的伺服器".to_owned(),
                 message(Event::CloseCreate),
             ),
             form::note(
                 theme,
-                "Give your new server a personality with a name and an icon. You can always change it later.",
+                "用名稱和圖示為你的新伺服器增添特色。之後隨時都可以更改。",
             ),
             icon_row.into(),
-            form::heading(theme, "SERVER NAME"),
+            form::heading(theme, "伺服器名稱"),
             name_field.into(),
         ];
         if dialog.reading_icon {
-            body.push(form::note(theme, "Reading picture..."));
+            body.push(form::note(theme, "正在讀取圖片..."));
         } else if dialog.creating {
-            body.push(form::note(theme, "Creating server..."));
+            body.push(form::note(theme, "正在建立伺服器..."));
         }
         if let Some(error) = &dialog.error {
             body.push(form::note_in(error.as_str(), theme.danger));
@@ -787,14 +787,14 @@ impl<'a> View<'a> {
         body.push(buttons([
             action(
                 theme,
-                "Join a Server",
+                "加入伺服器",
                 Kind::Ghost,
                 (!busy).then(|| message(Event::SwitchToJoin)),
             )
             .into(),
             action(
                 theme,
-                "Cancel",
+                "取消",
                 Kind::Ghost,
                 (!dialog.creating).then(|| message(Event::CloseCreate)),
             )
@@ -802,9 +802,9 @@ impl<'a> View<'a> {
             action(
                 theme,
                 if dialog.creating {
-                    "Creating..."
+                    "正在建立..."
                 } else {
-                    "Create"
+                    "建立"
                 },
                 Kind::Primary,
                 can_create.then(|| message(Event::CreateServer)),
@@ -866,7 +866,7 @@ impl<'a> View<'a> {
                 .padding(0)
                 .on_press_maybe((!busy).then(|| message(Event::PickGroupIcon)))
                 .style(|_, _| button::Style::default()),
-            controls::tip(theme, "Edit Group Icon"),
+            controls::tip(theme, "編輯群組圖示"),
             tooltip::Position::Bottom,
         );
         let shows_icon = match &edit.icon {
@@ -877,7 +877,7 @@ impl<'a> View<'a> {
         if shows_icon {
             icon_section = icon_section.push(action(
                 theme,
-                "Remove Icon",
+                "移除圖示",
                 Kind::Danger,
                 (!busy).then(|| message(Event::GroupIcon(None))),
             ));
@@ -894,14 +894,14 @@ impl<'a> View<'a> {
         let mut body = vec![
             self.cx
                 .look
-                .dialog_head("Edit Group", message(Event::CloseGroup)),
+                .dialog_head("編輯群組", message(Event::CloseGroup)),
             container(icon_section).center_x(Length::Fill).into(),
             field.into(),
         ];
         if edit.reading_icon {
-            body.push(form::note(theme, "Reading picture..."));
+            body.push(form::note(theme, "正在讀取圖片..."));
         } else if edit.saving {
-            body.push(form::note(theme, "Saving..."));
+            body.push(form::note(theme, "正在儲存..."));
         }
         if let Some(error) = &edit.error {
             body.push(form::note_in(error.as_str(), theme.danger));
@@ -909,14 +909,14 @@ impl<'a> View<'a> {
         body.push(buttons([
             action(
                 theme,
-                "Cancel",
+                "取消",
                 Kind::Ghost,
                 (!edit.saving).then(|| message(Event::CloseGroup)),
             )
             .into(),
             action(
                 theme,
-                "Save",
+                "儲存",
                 Kind::Primary,
                 (changed && !busy).then(|| message(Event::SaveGroup)),
             )
@@ -932,22 +932,22 @@ impl<'a> View<'a> {
             [
                 self.cx
                     .look
-                    .dialog_head("Discard unsaved changes?", message(Event::KeepEditingGroup)),
+                    .dialog_head("捨棄未儲存的變更？", message(Event::KeepEditingGroup)),
                 form::note(
                     theme,
-                    "You have unsaved changes. Are you sure you want to discard them?",
+                    "你有未儲存的變更。確定要捨棄嗎？",
                 ),
                 buttons([
                     action(
                         theme,
-                        "Keep Editing",
+                        "繼續編輯",
                         Kind::Ghost,
                         Some(message(Event::KeepEditingGroup)),
                     )
                     .into(),
                     action(
                         theme,
-                        "Discard",
+                        "捨棄",
                         Kind::Danger,
                         Some(message(Event::DiscardGroup)),
                     )
@@ -967,7 +967,7 @@ impl<'a> View<'a> {
         let draft = self.s.channel.as_ref()?;
         let theme = self.cx.look.theme;
         let category = asked.kind == ChannelKind::Category;
-        let thing = if category { "category" } else { "channel" };
+        let thing = if category { "類別" } else { "頻道" };
         let named = |name: &str| {
             if asked.kind == ChannelKind::Text {
                 format!("#{name}")
@@ -977,29 +977,29 @@ impl<'a> View<'a> {
         };
         let (title, detail, confirm) = match &asked.ask {
             ChannelAsk::Create { .. } => (
-                format!("Create {thing}"),
+                format!("建立{thing}"),
                 if asked.name.is_empty() {
-                    format!("In {}", asked.server_name)
+                    format!("位於 {}", asked.server_name)
                 } else {
-                    format!("In {}", asked.name)
+                    format!("位於 {}", asked.name)
                 },
-                format!("Create {thing}"),
+                format!("建立{thing}"),
             ),
             ChannelAsk::Duplicate(_) => (
-                "Duplicate channel".to_owned(),
+                "複製頻道".to_owned(),
                 format!(
-                    "A copy of {}, with its settings and permissions, in the same category.",
+                    "在同一類別中建立 {} 的副本，包含其設定與權限。",
                     named(&asked.name)
                 ),
-                "Create channel".to_owned(),
+                "建立頻道".to_owned(),
             ),
             ChannelAsk::Delete(_) => (
-                format!("Delete {thing}"),
+                format!("刪除{thing}"),
                 format!(
-                    "Are you sure you want to delete {}? This cannot be undone.",
+                    "確定要刪除 {} 嗎？此操作無法復原。",
                     named(&asked.name)
                 ),
-                format!("Delete {thing}"),
+                format!("刪除{thing}"),
             ),
         };
         let deleting = matches!(asked.ask, ChannelAsk::Delete(_));
@@ -1012,10 +1012,10 @@ impl<'a> View<'a> {
         ];
         if matches!(asked.ask, ChannelAsk::Create { .. }) && !category {
             body.extend([
-                form::heading(theme, "CHANNEL TYPE"),
+                form::heading(theme, "頻道類型"),
                 controls::choices(
                     theme,
-                    &["Text", "Voice"],
+                    &["文字", "語音"],
                     usize::from(draft.voice),
                     |index| message(Event::ChannelVoice(index == 1)),
                 ),
@@ -1023,9 +1023,9 @@ impl<'a> View<'a> {
         }
         if !deleting {
             let (field, placeholder) = if category {
-                ("CATEGORY NAME", "New Category")
+                ("類別名稱", "新類別")
             } else {
-                ("CHANNEL NAME", "new-channel")
+                ("頻道名稱", "新頻道")
             };
             body.extend([
                 form::heading(theme, field),
@@ -1042,7 +1042,7 @@ impl<'a> View<'a> {
         body.push(buttons([
             action(
                 theme,
-                "Cancel",
+                "取消",
                 Kind::Ghost,
                 Some(message(Event::CloseChannel)),
             )
@@ -1072,17 +1072,17 @@ impl<'a> View<'a> {
     fn leave_view(self) -> Option<Element<'a, Message>> {
         let leave = self.cx.state.leave.as_ref()?;
         let theme = self.cx.look.theme;
-        let what = if leave.group { "group" } else { "server" };
+        let what = if leave.group { "群組" } else { "伺服器" };
         let ready = !leave.leaving;
         let mut body = vec![
             self.cx.look.dialog_head(
-                format!("Leave '{}'", leave.name),
+                format!("離開「{}」", leave.name),
                 message(Event::CloseLeave),
             ),
             form::note(
                 theme,
                 format!(
-                    "Are you sure you want to leave {}? You won't be able to rejoin this {what} unless you are re-invited.",
+                    "確定要離開 {} 嗎？除非再次受邀，否則你將無法重新加入此{what}。",
                     leave.name
                 ),
             ),
@@ -1097,7 +1097,7 @@ impl<'a> View<'a> {
                                 ..iced::Padding::ZERO
                             }
                         ),
-                        text("Leave without notifying other members")
+                        text("離開時不通知其他成員")
                             .size(14)
                             .color(theme.secondary)
                             .width(Length::Fill)
@@ -1117,14 +1117,14 @@ impl<'a> View<'a> {
         body.push(buttons([
             action(
                 theme,
-                "Cancel",
+                "取消",
                 Kind::Ghost,
                 Some(message(Event::CloseLeave)),
             )
             .into(),
             action(
                 theme,
-                format!("Leave {what}"),
+                format!("離開{what}"),
                 Kind::Danger,
                 ready.then(|| message(Event::Leave)),
             )
@@ -1162,11 +1162,11 @@ impl<'a> View<'a> {
         let mut body = vec![
             self.cx
                 .look
-                .dialog_head("Privacy settings".to_owned(), message(Event::ClosePrivacy)),
+                .dialog_head("隱私設定".to_owned(), message(Event::ClosePrivacy)),
             form::note(theme, dialog.name.as_str()),
             toggle(
-                "Direct Messages",
-                "Allow DMs from other members in this server",
+                "私訊",
+                "允許此伺服器的其他成員傳送私訊給你",
                 privacy.direct_messages,
                 true,
                 ServerPrivacy {
@@ -1175,8 +1175,8 @@ impl<'a> View<'a> {
                 },
             ),
             toggle(
-                "Message requests",
-                "Filter messages from server members you may not know.",
+                "訊息請求",
+                "篩選來自你可能不認識的伺服器成員的訊息。",
                 privacy.direct_messages && privacy.message_requests,
                 privacy.direct_messages,
                 ServerPrivacy {
@@ -1185,9 +1185,8 @@ impl<'a> View<'a> {
                 },
             ),
             toggle(
-                "Share my activity",
-                "Share activity information from games and connected apps I use, \
-                 including when and how I engage.",
+                "分享我的活動",
+                "分享我使用的遊戲與已連結應用程式的活動資訊，包括參與的時間與方式。",
                 privacy.activity_status,
                 true,
                 ServerPrivacy {
@@ -1196,8 +1195,8 @@ impl<'a> View<'a> {
                 },
             ),
             toggle(
-                "Activity joining",
-                "Allow users to join your activity in this server.",
+                "加入活動",
+                "允許使用者在此伺服器中加入你的活動。",
                 privacy.activity_joining,
                 true,
                 ServerPrivacy {
@@ -1211,7 +1210,7 @@ impl<'a> View<'a> {
         }
         body.push(buttons([action(
             theme,
-            "Done",
+            "完成",
             Kind::Primary,
             Some(message(Event::ClosePrivacy)),
         )
@@ -1235,27 +1234,27 @@ impl<'a> View<'a> {
         let theme = self.cx.look.theme;
         let body = vec![
             self.cx.look.dialog_head(
-                "Sync permissions?".to_owned(),
+                "要同步權限嗎？".to_owned(),
                 message(Event::MoveSync(None)),
             ),
             form::note(
                 theme,
                 format!(
-                    "Would you like to sync {} permissions with {}?",
+                    "要將 {} 的權限與 {} 的權限同步嗎？",
                     asked.channel, asked.category
                 ),
             ),
             buttons([
                 action(
                     theme,
-                    "Keep Current Permissions",
+                    "保留目前的權限",
                     Kind::Ghost,
                     Some(message(Event::MoveSync(Some(false)))),
                 )
                 .into(),
                 action(
                     theme,
-                    "Sync Permissions",
+                    "同步權限",
                     Kind::Primary,
                     Some(message(Event::MoveSync(Some(true)))),
                 )
@@ -1274,12 +1273,12 @@ impl<'a> View<'a> {
 /// How long an invite link lasts, as the dialog says it.
 fn lasts(age: u32) -> String {
     match age {
-        0 => "never expires".to_owned(),
-        1800 => "expires in 30 minutes".to_owned(),
-        3600 => "expires in an hour".to_owned(),
-        86_400 => "expires in a day".to_owned(),
-        age if age % 86_400 == 0 => format!("expires in {} days", age / 86_400),
-        age => format!("expires in {} hours", age / 3600),
+        0 => "永不過期".to_owned(),
+        1800 => "將在 30 分鐘後過期".to_owned(),
+        3600 => "將在 1 小時後過期".to_owned(),
+        86_400 => "將在 1 天後過期".to_owned(),
+        age if age % 86_400 == 0 => format!("將在 {} 天後過期", age / 86_400),
+        age => format!("將在 {} 小時後過期", age / 3600),
     }
 }
 
@@ -1287,7 +1286,7 @@ fn lasts(age: u32) -> String {
 fn works(uses: u32) -> String {
     match uses {
         0 => String::new(),
-        1 => " and works once".to_owned(),
-        uses => format!(" and works {uses} times"),
+        1 => "，且可使用 1 次".to_owned(),
+        uses => format!("，且可使用 {uses} 次"),
     }
 }

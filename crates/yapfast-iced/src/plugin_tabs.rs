@@ -200,7 +200,7 @@ pub fn view<'a>(ctx: Ctx<'a>, tabs: &'a Tabs, place: StripPlace) -> Option<Eleme
             .icon_button(
                 Icon::Plus,
                 format!(
-                    "New tab \u{b7} {}",
+                    "新分頁 \u{b7} {}",
                     crate::plugin_slots::credit_line(&plugin.name)
                 ),
                 Message::PluginTabs(Event::Add),

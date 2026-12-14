@@ -50,13 +50,13 @@ impl<'a> View<'a> {
                 search(
                     theme,
                     MEMBER_SEARCH,
-                    "Search Members",
+                    "搜尋成員",
                     &draft.member_search,
                     RoleInput::MemberSearch
                 ),
                 action(
                     theme,
-                    "Add Members",
+                    "新增成員",
                     Kind::Primary,
                     (ready && may_add).then(|| input(RoleInput::AddMembers)),
                 )
@@ -70,17 +70,17 @@ impl<'a> View<'a> {
         if not_all {
             parts = parts.push(form::note(
                 theme,
-                "Not all members are shown, use Search to find specific members",
+                "並非所有成員都會顯示，請使用搜尋尋找特定成員",
             ));
         }
         let shown = page.shown_members();
         match &draft.members {
-            None => parts = parts.push(form::note(theme, "Loading...")),
+            None => parts = parts.push(form::note(theme, "載入中…")),
             Some(Err(error)) => {
                 parts = parts.push(form::error(theme, error.as_str()));
             }
             Some(Ok(_)) if shown.is_empty() => {
-                parts = parts.push(form::note(theme, "No members were found."));
+                parts = parts.push(form::note(theme, "找不到成員。"));
             }
             Some(Ok(_)) => {}
         }
@@ -112,9 +112,9 @@ impl<'a> View<'a> {
                 .icon_button(
                     Icon::X,
                     if removable {
-                        "Remove member"
+                        "移除成員"
                     } else {
-                        "Members cannot be manually added or removed from this role"
+                        "無法手動將成員加入或移出此身分組"
                     },
                     removable.then(|| input(RoleInput::RemoveMember(member.id.clone())))
                 )
@@ -177,14 +177,14 @@ impl<'a> View<'a> {
         let picked = adding.chosen.len();
         let height = ADD_HEIGHT.min(self.cx.look.window.height - ADD_ROOM);
         let body = column![
-            text("Add members").size(20).font(BOLD).color(theme.text),
-            text(format!("Select up to 30 members to add to role {role}"))
+            text("新增成員").size(20).font(BOLD).color(theme.text),
+            text(format!("選擇最多 30 位成員加入身分組 {role}"))
                 .size(14)
                 .color(theme.secondary),
             search(
                 theme,
                 CANDIDATES,
-                "Search members",
+                "搜尋成員",
                 &adding.query,
                 RoleInput::FindCandidates
             ),
@@ -195,13 +195,13 @@ impl<'a> View<'a> {
                 Space::new().width(Length::Fill),
                 action(
                     theme,
-                    "Cancel",
+                    "取消",
                     Kind::Ghost,
                     Some(input(RoleInput::CloseAdding))
                 ),
                 action(
                     theme,
-                    "Add",
+                    "新增",
                     Kind::Primary,
                     (picked > 0 && picked <= ADD_MEMBERS_LIMIT)
                         .then(|| input(RoleInput::AddPicked)),

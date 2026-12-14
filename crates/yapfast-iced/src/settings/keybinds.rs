@@ -251,25 +251,25 @@ impl<'a> Page<'a> {
         // first, each group a card.
         let note = self.cx.keybinds.page_note().unwrap_or_else(|| {
             if plugins {
-                "Keybinds mute, deafen, talk or run a plugin's action from any app. Add one, choose what it does, and record its keys.".to_owned()
+                "快捷鍵可在任何應用程式中靜音、拒聽、說話或執行外掛的動作。新增一個，選擇它的功能，然後錄製按鍵。".to_owned()
             } else {
-                "Keybinds mute, deafen or talk from any app. Add one, choose what it does, and record its keys.".to_owned()
+                "快捷鍵可在任何應用程式中靜音、拒聽或說話。新增一個，選擇它的功能，然後錄製按鍵。".to_owned()
             }
         });
         let add = action(
             theme,
-            "Add a Keybind",
+            "新增快捷鍵",
             Kind::Plain,
             Some(keybind_message(Event::Add)),
         )
         .small();
-        let mut custom = form::section("Custom keybinds")
+        let mut custom = form::section("自訂快捷鍵")
             .action(Some(add))
             .push(form::padded(form::note(theme, note)));
         if self.cx.layout.keybinds.is_empty() {
             custom = custom.push(form::padded(form::note(
                 theme,
-                "You haven't added any custom keybinds yet.",
+                "你尚未新增任何自訂快捷鍵。",
             )));
         }
         for (row, binding) in self.cx.layout.keybinds.iter().enumerate() {
@@ -286,7 +286,7 @@ impl<'a> Page<'a> {
         let help = &defaults.help;
         let mut parts: Vec<Element<'a, Message>> = custom.view(look).into_iter().collect();
         parts.extend(
-            form::section("Default keybinds")
+            form::section("預設快捷鍵")
                 .push(shortcut(None, 0, help.0.as_str(), help.1.as_str()))
                 .view(look),
         );
@@ -339,9 +339,9 @@ impl<'a> Page<'a> {
             .map(Shortcut::name)
             .unwrap_or_default();
         let shown = match recorded {
-            Some(keys) if keys.is_empty() => "Press a key...".to_owned(),
+            Some(keys) if keys.is_empty() => "請按下按鍵…".to_owned(),
             Some(keys) => keys,
-            None if keys.is_empty() => "No Keybind Set".to_owned(),
+            None if keys.is_empty() => "未設定快捷鍵".to_owned(),
             None => keys,
         };
         let (ground, edge, ink) = (
@@ -364,7 +364,7 @@ impl<'a> Page<'a> {
         };
         let record = button(
             container(
-                text(if recording { "Stop" } else { "Record" })
+                text(if recording { "停止" } else { "錄製" })
                     .size(13)
                     .font(crate::fonts::MEDIUM),
             )
@@ -430,7 +430,7 @@ impl<'a> Page<'a> {
             .look
             .icon_button(
                 Icon::Trash,
-                "Remove Keybind",
+                "移除快捷鍵",
                 keybind_message(Event::Remove(row)),
             )
             .size(32.0, 16);
@@ -451,13 +451,13 @@ impl<'a> Page<'a> {
         if binding.action == Action::Plugin && chosen.is_none() {
             body = body.push(form::note(
                 theme,
-                "The plugin this keybind ran is off or gone, so it does nothing.",
+                "此快捷鍵所執行的外掛已停用或不存在，因此不會有任何作用。",
             ));
         }
         if settings.keybind_taken == Some(row) {
             body = body.push(form::note(
                 theme,
-                "Yapfast already uses those keys, so a plugin can't have them. Record others.",
+                "Yapfast 已使用這些按鍵，因此外掛無法使用。請錄製其他按鍵。",
             ));
         }
         if let Some(given) = self.cx.keybinds.given_note(&binding.shortcut_id()) {
@@ -555,11 +555,11 @@ pub(super) fn record_button<'a>(
     action(
         theme,
         if recording {
-            "Stop recording"
+            "停止錄製"
         } else if empty {
-            "Record keybind"
+            "錄製快捷鍵"
         } else {
-            "Edit keybind"
+            "編輯快捷鍵"
         },
         if recording { Kind::Danger } else { Kind::Plain },
         Some(crate::app::settings(SettingsEvent::Record(
@@ -677,7 +677,7 @@ fn key_name(key: &Pressed, physical: key::Physical, location: Location) -> Strin
         }
         Pressed::Unidentified => match physical {
             key::Physical::Code(code) => format!("{code:?}"),
-            key::Physical::Unidentified(_) => "Unknown key".to_owned(),
+            key::Physical::Unidentified(_) => "未知按鍵".to_owned(),
         },
     }
 }

@@ -113,7 +113,7 @@ impl Line<'_> {
 /// table without emoji isn't shown.
 fn lines(page: &EmojiPage) -> Vec<Line<'_>> {
     let mut lines = Vec::new();
-    for (animated, title) in [(false, "Emoji"), (true, "Animated Emoji")] {
+    for (animated, title) in [(false, "表情符號"), (true, "動畫表情符號")] {
         let start = lines.len();
         lines.push(Line::Heading {
             title,
@@ -189,9 +189,9 @@ pub(super) fn dialog_field(page: &EmojiPage) -> Option<&'static str> {
 /// How many slots are left, in Discord's words.
 fn slots(free: usize) -> String {
     match free {
-        0 => "no slots available".to_owned(),
-        1 => "1 slot available".to_owned(),
-        free => format!("{free} slots available"),
+        0 => "沒有可用欄位".to_owned(),
+        1 => "還有 1 個欄位可用".to_owned(),
+        free => format!("還有 {free} 個欄位可用"),
     }
 }
 
@@ -210,7 +210,7 @@ pub(super) fn answers<'a>(
 ) -> Element<'a, Message> {
     row![
         Space::new().width(Length::Fill),
-        action(theme, "Cancel", Kind::Ghost, cancel),
+        action(theme, "取消", Kind::Ghost, cancel),
         action(theme, label, kind, confirm),
     ]
     .spacing(form::TIGHT)
@@ -277,11 +277,11 @@ impl<'a> View<'a> {
         let theme = self.cx.look.theme;
         let rules = self.cx.app.expression_rules(&core.server);
         let mut parts = column![
-            form::title(theme, "Emoji"),
+            form::title(theme, "表情符號"),
             form::note(
                 theme,
                 format!(
-                    "Add up to {} custom emojis that anyone can use in this server. Animated GIF emojis may be used by members with Discord Nitro. Emoji names must be at least 2 characters long and can only contain alphanumeric characters and underscores. Emoji must be under 256 KB in size.",
+                    "最多可新增 {} 個自訂表情符號，伺服器中的所有人都能使用。擁有 Discord Nitro 的成員可以使用動畫 GIF 表情符號。表情符號名稱至少需有 2 個字元，且只能包含英數字元和底線。表情符號大小必須小於 256 KB。",
                     page.slots()
                 ),
             ),
@@ -291,7 +291,7 @@ impl<'a> View<'a> {
         if (rules.manage || rules.create) && (page.free(false) > 0 || page.free(true) > 0) {
             parts = parts.push(action(
                 theme,
-                "Upload Emoji",
+                "上傳表情符號",
                 Kind::Primary,
                 (core.reading.is_none() && page.upload.is_none())
                     .then(|| message(Settings::Pick(ServerPicture::Emoji))),
@@ -303,8 +303,8 @@ impl<'a> View<'a> {
                 .push(
                     container(
                         column![
-                            text("No Emoji").size(17).font(BOLD).color(theme.text),
-                            text("Get the party started by uploading an emoji")
+                            text("沒有表情符號").size(17).font(BOLD).color(theme.text),
+                            text("上傳一個表情符號，讓氣氛熱鬧起來吧")
                                 .size(15)
                                 .color(theme.secondary),
                         ]
@@ -358,14 +358,14 @@ impl<'a> View<'a> {
             // The spare height goes between the title and the columns' names.
             Space::new().height(Length::Fill),
             row![
-                container(name("IMAGE")).width(IMAGE_COLUMN),
-                container(name("NAME"))
+                container(name("圖片")).width(IMAGE_COLUMN),
+                container(name("名稱"))
                     .padding(Padding {
                         left: 8.0,
                         ..Padding::ZERO
                     })
                     .width(Length::Fill),
-                container(name("UPLOADED BY")).width(Length::Fill),
+                container(name("上傳者")).width(Length::Fill),
                 Space::new().width(BUTTON),
             ]
             .spacing(16),
@@ -471,7 +471,7 @@ impl<'a> View<'a> {
                 .look
                 .icon_button(
                     Icon::X,
-                    "Delete",
+                    "刪除",
                     Some(emoji(EmojiInput::Delete(listed.id.clone()))),
                 )
                 .size(BUTTON, BUTTON_GLYPH)
@@ -523,9 +523,9 @@ impl<'a> View<'a> {
                 .on_submit(emoji(EmojiInput::Finish));
         }
         let mut body = column![
-            text("Upload Emoji").size(20).font(BOLD).color(theme.text),
+            text("上傳表情符號").size(20).font(BOLD).color(theme.text),
             stage,
-            column![form::heading(theme, "NAME"), field].spacing(6),
+            column![form::heading(theme, "名稱"), field].spacing(6),
         ]
         .spacing(14)
         .padding(16);
@@ -535,7 +535,7 @@ impl<'a> View<'a> {
         body = body.push(answers(
             theme,
             (!saving).then(|| emoji(EmojiInput::Cancel)),
-            if saving { "Uploading..." } else { "Upload" },
+            if saving { "上傳中…" } else { "上傳" },
             Kind::Primary,
             may_finish.then(|| emoji(EmojiInput::Finish)),
         ));
@@ -563,10 +563,10 @@ impl<'a> View<'a> {
         let rules = self.cx.app.expression_rules(&core.server);
         let may_upload = (rules.manage || rules.create) && !page.full();
         let mut parts = vec![
-            form::title(theme, "Stickers"),
+            form::title(theme, "貼圖"),
             form::note(
                 theme,
-                "Stickers can be static (JPG, PNG) or animated (APNG, GIF). Stickers must be exactly 320 x 320 pixels and no larger than 512 KB. We will automatically resize static JPG, PNG and animated GIF stickers for you.",
+                "貼圖可以是靜態（JPG、PNG）或動畫（APNG、GIF）。貼圖尺寸必須剛好為 320 x 320 像素，且大小不得超過 512 KB。我們會自動為你調整靜態 JPG、PNG 與動畫 GIF 貼圖的尺寸。",
             ),
         ];
         for card in page.cards() {
@@ -590,15 +590,15 @@ impl<'a> View<'a> {
             head = head.push(self.cx.look.glyph(Icon::Lock, 16, theme.secondary));
         }
         let title = match card.level {
-            0 => "Free Slots".to_owned(),
-            level => format!("Level {level}"),
+            0 => "免費欄位".to_owned(),
+            level => format!("等級 {level}"),
         };
         let status = if card.unlocked {
             let free = card.slots.saturating_sub(card.stickers.len());
-            let word = if card.slots == 1 { "slot" } else { "slots" };
-            format!("{free} of {} {word} available", card.slots)
+            let word = if card.slots == 1 { "個欄位" } else { "個欄位" };
+            format!("{free} / {} {word}可用", card.slots)
         } else {
-            format!("{} Boosts", LEVEL_BOOSTS[card.level])
+            format!("{} 個加成", LEVEL_BOOSTS[card.level])
         };
         head = head
             .push(
@@ -704,7 +704,7 @@ impl<'a> View<'a> {
                         .look
                         .icon_button(
                             Icon::Pencil,
-                            "Edit",
+                            "編輯",
                             Some(sticker(StickerInput::Edit(listed.id.clone()))),
                         )
                         .size(TILE_BUTTON, TILE_GLYPH)
@@ -715,7 +715,7 @@ impl<'a> View<'a> {
                         .look
                         .icon_button(
                             Icon::X,
-                            "Delete",
+                            "刪除",
                             Some(sticker(StickerInput::Delete(listed.id.clone()))),
                         )
                         .size(TILE_BUTTON, TILE_GLYPH)
@@ -742,7 +742,7 @@ impl<'a> View<'a> {
                     self.cx
                         .look
                         .glyph(Icon::CirclePlus, ADD_GLYPH, theme.secondary),
-                    text("Upload Sticker")
+                    text("上傳貼圖")
                         .size(14)
                         .font(SEMIBOLD)
                         .color(theme.secondary),
@@ -794,14 +794,14 @@ impl<'a> View<'a> {
                         .bare(),
                 ),
                 None if editing => Space::new().into(),
-                None => text("Preview").size(14).color(theme.muted).into(),
+                None => text("預覽").size(14).color(theme.muted).into(),
             };
         let sunken = theme.sunken;
         let mut body = column![
             text(if editing {
-                "Edit Sticker"
+                "編輯貼圖"
             } else {
-                "Upload Sticker"
+                "上傳貼圖"
             })
             .size(20)
             .font(BOLD)
@@ -817,13 +817,13 @@ impl<'a> View<'a> {
             let has_file = draft.file.is_some();
             body = body.push(
                 column![
-                    form::heading(theme, "FILE"),
+                    form::heading(theme, "檔案"),
                     row![
                         container(
                             text(if has_file {
                                 draft.file_name.as_str()
                             } else {
-                                "File should be APNG, JPG, PNG or GIF (512 KB max)"
+                                "檔案應為 APNG、JPG、PNG 或 GIF（上限 512 KB）"
                             })
                             .size(13)
                             .color(if has_file {
@@ -837,7 +837,7 @@ impl<'a> View<'a> {
                         .clip(true),
                         action(
                             theme,
-                            "Browse",
+                            "瀏覽",
                             Kind::Plain,
                             (!saving && core.reading.is_none())
                                 .then(|| message(Settings::Pick(ServerPicture::Sticker))),
@@ -864,29 +864,29 @@ impl<'a> View<'a> {
         };
         body = body
             .push(field(
-                "RELATED EMOJI",
+                "相關表情符號",
                 "sticker-tags",
-                "Type or paste an emoji",
+                "輸入或貼上表情符號",
                 &draft.form.tags,
                 StickerInput::Tags,
             ))
             .push(field(
-                "STICKER NAME",
+                "貼圖名稱",
                 "sticker-name",
-                "e.g.: cat hug",
+                "例如：貓咪抱抱",
                 &draft.form.name,
                 StickerInput::Name,
             ))
             .push(
                 field(
-                    "DESCRIPTION",
+                    "說明",
                     "sticker-description",
                     "",
                     &draft.form.description,
                     StickerInput::Description,
                 )
                 .push(
-                    text("Descriptions are optional but must be more than 1 character.")
+                    text("說明為選填，但必須超過 1 個字元。")
                         .size(12)
                         .color(theme.secondary),
                 ),
@@ -898,11 +898,11 @@ impl<'a> View<'a> {
             theme,
             (!saving).then(|| sticker(StickerInput::Cancel)),
             if saving {
-                "Saving..."
+                "儲存中…"
             } else if editing {
-                "Update"
+                "更新"
             } else {
-                "Upload"
+                "上傳"
             },
             Kind::Primary,
             draft.ready().then(|| sticker(StickerInput::Save)),

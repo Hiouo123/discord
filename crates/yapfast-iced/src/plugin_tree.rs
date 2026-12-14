@@ -74,7 +74,7 @@ pub struct Local {
 
 impl std::fmt::Debug for Local {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("Local")
+        f.debug_struct("本機")
             .field("drafts", &self.drafts)
             .field("open", &self.open)
             .finish_non_exhaustive()
@@ -2002,7 +2002,7 @@ fn picture_at<'a, M: Clone + 'a>(
     let label = if !worded || width < 64.0 {
         String::new()
     } else if loading && cell.text.is_empty() {
-        "Loading picture…".to_owned()
+        "正在載入圖片…".to_owned()
     } else {
         cell.text.clone()
     };
@@ -2389,7 +2389,7 @@ fn colour<'a, M: Clone + 'a>(
     ]
     .spacing(2);
     if wrong {
-        body = body.push(text("Not a colour").size(12).color(theme.danger));
+        body = body.push(text("不是有效的顏色").size(12).color(theme.danger));
     }
     labelled_above(theme, &cell.text, body.into())
 }

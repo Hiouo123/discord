@@ -151,10 +151,10 @@ pub(crate) fn role_colour(colour: u32) -> Color {
 pub(crate) fn lock_text(lock: Option<RoleLock>) -> &'static str {
     match lock {
         Some(RoleLock::Highest) => {
-            "Role is locked because it is your highest ranked role. Please ask a higher rank or Server Owner for help."
+            "此身分組已鎖定，因為它是你排名最高的身分組。請向排名更高者或伺服器擁有者求助。"
         }
         Some(RoleLock::Higher) => {
-            "Role is locked because it is a higher rank than your highest role."
+            "此身分組已鎖定，因為它的排名高於你最高的身分組。"
         }
         None => "",
     }
@@ -278,19 +278,19 @@ impl<'a> View<'a> {
             RoleConfirm::Delete(id) => {
                 let name = page.role(id).map_or("", |role| role.name.as_str());
                 (
-                    "Delete Role",
+                    "刪除身分組",
                     format!(
-                        "Are you sure you want to delete the {name} role? This action cannot be undone."
+                        "確定要刪除 {name} 身分組嗎？此操作無法復原。"
                     ),
-                    "Delete",
+                    "刪除",
                 )
             }
             RoleConfirm::RemoveMember(member) => {
                 let role = page.open_role().map_or("", |role| role.name.as_str());
                 (
-                    "Remove member",
-                    format!("Remove {} from role {role}?", member.name),
-                    "Remove",
+                    "移除成員",
+                    format!("要將 {} 從身分組 {role} 中移除嗎？", member.name),
+                    "移除",
                 )
             }
         };
@@ -299,7 +299,7 @@ impl<'a> View<'a> {
             text(question).size(15).color(theme.secondary),
             row![
                 Space::new().width(Length::Fill),
-                action(theme, "Cancel", Kind::Ghost, Some(input(RoleInput::Cancel))),
+                action(theme, "取消", Kind::Ghost, Some(input(RoleInput::Cancel))),
                 action(theme, answer, Kind::Danger, Some(input(RoleInput::Confirm))),
             ]
             .spacing(8)

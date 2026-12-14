@@ -71,41 +71,41 @@ impl Card {
     /// The card's title on its page.
     pub fn title(self) -> &'static str {
         match self {
-            Card::Devices => "Devices",
-            Card::Input => "Input",
-            Card::Processing => "Voice processing",
-            Card::Video => "Video and streams",
-            Card::VoiceAdvanced => "Advanced",
-            Card::Network => "Network",
-            Card::Sounds => "Sounds",
-            Card::Soundboard => "Soundboard",
-            Card::MessageDisplay => "Display",
-            Card::MessageSending => "Sending",
-            Card::MessageShortcuts => "Shortcuts",
-            Card::Notifications => "Desktop notifications",
-            Card::Language => "App language",
-            Card::DateTime => "Date and time",
-            Card::Reading => "Reading",
-            Card::Density => "Visual density",
-            Card::Motion => "Motion",
-            Card::Animations => "Moving pictures",
-            Card::Theme => "Theme",
-            Card::Font => "Font",
-            Card::Text => "Text",
-            Card::Menus => "Menus",
-            Card::Sidebar => "Sidebar and member list",
-            Card::People => "Other people's profiles",
-            Card::ThemeApplied => "Applied theme",
-            Card::ThemeMotion => "Performance and motion",
-            Card::AppIcon => "Icons",
-            Card::TitleBar => "Title bar",
-            Card::SeeThrough => "Transparency",
-            Card::Startup => "Starting and closing",
-            Card::Performance => "Performance",
-            Card::Developer => "Developer",
-            Card::DiscordSync => "Privacy and sync",
-            Card::Games => "Sharing",
-            Card::Updates => "Updates",
+            Card::Devices => "裝置",
+            Card::Input => "輸入",
+            Card::Processing => "語音處理",
+            Card::Video => "視訊與串流",
+            Card::VoiceAdvanced => "進階",
+            Card::Network => "網路",
+            Card::Sounds => "音效",
+            Card::Soundboard => "音效板",
+            Card::MessageDisplay => "顯示",
+            Card::MessageSending => "傳送",
+            Card::MessageShortcuts => "捷徑",
+            Card::Notifications => "桌面通知",
+            Card::Language => "應用程式語言",
+            Card::DateTime => "日期與時間",
+            Card::Reading => "閱讀",
+            Card::Density => "視覺密度",
+            Card::Motion => "動態效果",
+            Card::Animations => "動態圖片",
+            Card::Theme => "主題",
+            Card::Font => "字型",
+            Card::Text => "文字",
+            Card::Menus => "選單",
+            Card::Sidebar => "側邊欄與成員清單",
+            Card::People => "其他人的個人檔案",
+            Card::ThemeApplied => "已套用的主題",
+            Card::ThemeMotion => "效能與動態效果",
+            Card::AppIcon => "圖示",
+            Card::TitleBar => "標題列",
+            Card::SeeThrough => "透明度",
+            Card::Startup => "啟動與關閉",
+            Card::Performance => "效能",
+            Card::Developer => "開發者",
+            Card::DiscordSync => "隱私與同步",
+            Card::Games => "分享",
+            Card::Updates => "更新",
         }
     }
 
@@ -180,293 +180,293 @@ macro_rules! catalog {
 
 catalog! {
     // Voice & Video.
-    Microphone in Devices: "Microphone", "", "", "input device mic";
-    MicrophoneVolume in Devices: "Microphone volume", "How loud calls send your microphone.", "", "input gain";
-    Speakers in Devices: "Speakers", "", "", "output device headphones";
-    SpeakerVolume in Devices: "Speaker volume", "How loud calls play.", "", "output";
-    MicTest in Devices: "Mic test",
-        "Plays your voice back to you, with your noise suppression and volumes.",
-        "Wear headphones, or it echoes.",
+    Microphone in Devices: "麥克風", "", "", "input device mic";
+    MicrophoneVolume in Devices: "麥克風音量", "通話傳送麥克風聲音的音量。", "", "input gain";
+    Speakers in Devices: "喇叭", "", "", "output device headphones";
+    SpeakerVolume in Devices: "喇叭音量", "通話播放的音量。", "", "output";
+    MicTest in Devices: "麥克風測試",
+        "播放你的聲音給你聽，包含降噪與音量設定。",
+        "請戴耳機，否則會有回音。",
         "microphone check playback";
-    InputMode in Input: "Input mode",
-        "Voice activity sends when you speak. Push to talk sends while you hold a key.",
+    InputMode in Input: "輸入模式",
+        "語音活動在你說話時傳送；按鍵說話在按住按鍵時傳送。",
         "", "ptt";
-    InputSensitivity in Input: "Input sensitivity",
-        "Yapfast sends your voice when it's louder than the handle.",
-        "Other sounds are sent when they're 18 dB louder still. The bar is your microphone after noise suppression and at its volume, as Yapfast hears it to decide.",
+    InputSensitivity in Input: "輸入靈敏度",
+        "聲音大於滑桿位置時，Yapfast 就會傳送你的聲音。",
+        "其他聲音要再大 18 dB 才會傳送。音量條顯示降噪後、依目前音量的麥克風聲音，也就是 Yapfast 用來判斷的聲音。",
         "voice activity gate threshold level";
-    PushToTalkKeybind in Input: "Push to talk keybind", "The keys you hold while you talk.", "", "ptt shortcut";
-    PushToTalkDelay in Input: "Push to talk release delay",
-        "How long your microphone keeps sending after you let go of the key.",
-        "A short delay keeps the end of a word from being cut off.",
+    PushToTalkKeybind in Input: "按鍵說話快捷鍵", "說話時要按住的按鍵。", "", "ptt shortcut";
+    PushToTalkDelay in Input: "按鍵說話放開延遲",
+        "放開按鍵後，麥克風繼續傳送多久。",
+        "短暫延遲可避免字尾被切掉。",
         "ptt";
-    UnmuteOnJoin in Input: "Turn on your microphone when you join a call",
-        "Off, you join muted and unmute when you're ready.", "", "mute";
-    NoiseSuppression in Processing: "Noise suppression",
-        "Takes background noise out of your microphone.",
-        "DeepFilterNet also takes out typing and other sudden noise. RNNoise uses less processing. Off sends your microphone as it is, for a quiet room. A call going on switches straight away.",
+    UnmuteOnJoin in Input: "加入通話時開啟麥克風",
+        "關閉時，你會以靜音加入，準備好再取消靜音。", "", "mute";
+    NoiseSuppression in Processing: "降噪",
+        "去除麥克風的背景噪音。",
+        "DeepFilterNet 也會去除打字等突發噪音；RNNoise 耗用的處理較少。關閉時直接傳送麥克風原音，適合安靜的房間。通話中切換會立即生效。",
         "deepfilternet rnnoise krisp background";
-    NoiseStrength in Processing: "Noise suppression strength",
-        "How much of the noise it takes out.",
-        "Full takes out the most noise, but can cut off giggles and breathy laughs. Medium and Light leave a little of the room's sound in, which can sound more natural, and let a little more noise through.",
+    NoiseStrength in Processing: "降噪強度",
+        "去除多少噪音。",
+        "「完整」去除最多噪音，但可能切掉輕笑與氣音笑聲。「中等」與「輕微」會保留一點房間的聲音，聽起來較自然，也會讓多一點噪音通過。",
         "full medium light";
-    LevelVoice in Processing: "Even out your voice",
-        "Keeps your voice steady as you lean towards the microphone or away from it.",
-        "Whispers and shouts still come through as they are.",
+    LevelVoice in Processing: "平穩你的聲音",
+        "靠近或遠離麥克風時，讓聲音保持穩定。",
+        "耳語與喊叫仍會照原樣傳送。",
         "automatic gain control agc leveling";
-    RoomEcho in Processing: "Take out your room's echo",
-        "For a bare or echoey room that makes your voice sound far away.",
-        "Uses a little more processing, and your voice goes out 10 ms later.",
+    RoomEcho in Processing: "去除房間回音",
+        "適合空曠或回音大的房間，那會讓聲音聽起來很遠。",
+        "會多用一點處理資源，聲音也會晚 10 ms 傳出。",
         "dereverb reverb";
-    Camera in Video: "Camera", "", "", "webcam video device";
-    CameraTest in Video: "Camera preview", "See what your camera shows before a call does.", "", "webcam test video";
-    GpuEncoding in Video: "Encode streams with the GPU",
-        "Screen sharing uses the graphics card's video encoder.",
-        "It takes almost no processor time and looks better at low bitrates. Off, or without one, Yapfast encodes on the processor.",
+    Camera in Video: "攝影機", "", "", "webcam video device";
+    CameraTest in Video: "攝影機預覽", "在通話顯示前，先看攝影機拍到的畫面。", "", "webcam test video";
+    GpuEncoding in Video: "用 GPU 編碼串流",
+        "分享畫面時使用顯示卡的視訊編碼器。",
+        "幾乎不耗處理器時間，低位元率時畫質也較好。關閉或沒有編碼器時，Yapfast 改用處理器編碼。",
         "hardware acceleration nvenc vaapi amf go live screen share";
-    LivePreview in Video: "Enhanced live preview quality",
-        "Shows your own stream's preview at its resolution and frame rate.",
-        "Uses more resources and applies to the next stream.",
+    LivePreview in Video: "加強直播預覽畫質",
+        "以串流本身的解析度與影格率顯示自己的預覽。",
+        "會用更多資源，並套用到下一場串流。",
         "go live screen share";
-    HideShareCursor in Video: "Hide cursor when sharing",
-        "Keeps your mouse pointer out of shared screens and windows. Applies to your next stream.",
+    HideShareCursor in Video: "分享時隱藏游標",
+        "不讓滑鼠指標出現在分享的畫面與視窗中。套用到下一場串流。",
         "", "go live screen share screenshare";
-    RawMicrophone in VoiceAdvanced: "Raw microphone",
-        "Sends your microphone as it comes, for a mic you already process yourself.",
+    RawMicrophone in VoiceAdvanced: "原始麥克風",
+        "直接傳送麥克風原音，適合已自行處理聲音的麥克風。",
         if cfg!(windows) {
-            "For a mic you process with Equalizer APO and the like. Turns off echo cancellation, noise suppression, automatic gain, evening out your voice and the voice gate, so voice activity sends all the time. Push to talk still works. Turning it on also lets Windows' effects run, which Equalizer APO needs."
+            "適合用 Equalizer APO 等工具處理的麥克風。會關閉回音消除、降噪、自動增益、聲音平穩與語音閘門，因此語音活動會一直傳送。按鍵說話仍可使用。開啟後也會讓 Windows 的音效運作，這是 Equalizer APO 需要的。"
         } else {
-            "For a mic you process with EasyEffects and the like. Turns off echo cancellation, noise suppression, automatic gain, evening out your voice and the voice gate, so voice activity sends all the time. Push to talk still works."
+            "適合用 EasyEffects 等工具處理的麥克風。會關閉回音消除、降噪、自動增益、聲音平穩與語音閘門，因此語音活動會一直傳送。按鍵說話仍可使用。"
         },
         "unprocessed easyeffects equalizer apo";
-    StereoMicrophone in VoiceAdvanced: "Stereo microphone",
-        "Records both channels of your microphone or audio interface and sends them apart.",
-        "Yapfast's voice processing hears one channel, so stereo goes out raw. Others hear stereo in Discord's desktop app and Yapfast. The browser and phones may play it as mono.",
+    StereoMicrophone in VoiceAdvanced: "立體聲麥克風",
+        "錄下麥克風或錄音介面的兩個聲道，並分開傳送。",
+        "Yapfast 的語音處理只聽一個聲道，所以立體聲會以原音傳出。其他人在 Discord 桌面版與 Yapfast 會聽到立體聲；瀏覽器與手機可能以單聲道播放。",
         "channels audio interface";
-    Bitrate in VoiceAdvanced: "Bitrate",
-        "How much data your voice takes. Yapfast sends 128 kbps unless changed.",
-        "Discord's own app sends the channel's bitrate, 64 kbps unless the server changes it, and at most 384 kbps on a server with three boosts, which is as far as this goes.",
+    Bitrate in VoiceAdvanced: "位元率",
+        "你的聲音佔用多少資料。未變更時 Yapfast 以 128 kbps 傳送。",
+        "Discord 官方應用程式使用頻道的位元率，未經伺服器變更時為 64 kbps；有三個加成的伺服器最高 384 kbps，這裡也到此為止。",
         "kbps quality opus";
-    ConstantBitrate in VoiceAdvanced: "Constant bitrate",
-        "Spends the whole bitrate on every moment, quiet ones too, rather than on average.",
+    ConstantBitrate in VoiceAdvanced: "固定位元率",
+        "每個時刻都用滿位元率，安靜時也一樣，而不是取平均。",
         "", "cbr";
-    MicrophoneBoost in VoiceAdvanced: "Microphone boost",
-        "Raises a quiet microphone before anything else hears it.",
-        "Your microphone's volume still applies after. A boost goes past what the microphone can reach, so loud sounds clip.",
+    MicrophoneBoost in VoiceAdvanced: "麥克風增益",
+        "在其他處理聽到之前，先放大太小聲的麥克風。",
+        "之後仍會套用麥克風音量。增益會超出麥克風能達到的範圍，所以大聲時會破音。",
         "gain db quiet";
-    PacketPriority in VoiceAdvanced: "Quality of Service high packet priority",
-        "Hints to your router that voice packets are high priority.",
-        "Some routers or internet service providers may misbehave when this is set. Takes effect when you rejoin the call.",
+    PacketPriority in VoiceAdvanced: "服務品質高封包優先權",
+        "提示路由器語音封包為高優先權。",
+        "設定後，某些路由器或網路服務供應商可能運作異常。重新加入通話後生效。",
         "qos dscp router";
-    WindowsEffects in VoiceAdvanced: "Let Windows process your microphone",
-        "Runs the effects Windows and your sound driver add to the microphone.",
-        "Such as their own noise suppression. Off, Yapfast skips them, as they can muffle your voice on top of Yapfast's. Turn it on if your microphone sounds worse without them, as some laptop microphones can.",
+    WindowsEffects in VoiceAdvanced: "讓 Windows 處理你的麥克風",
+        "執行 Windows 與音效驅動程式加到麥克風上的效果。",
+        "例如它們自己的降噪。關閉時 Yapfast 會跳過，因為它們可能在 Yapfast 的處理之上讓聲音變悶。如果沒有它們麥克風聽起來更差（某些筆電麥克風會這樣），請開啟。",
         "audio enhancements driver";
 
     // Sounds.
-    SoundSet in Sounds: "Sound set", "The instrument Yapfast's sounds play on.", "", "kalimba piano marimba rhodes";
-    SoundVolume in Sounds: "Event volume", "How loud sounds for messages, voice and streams play.", "", "notification sound";
-    AdjustEachSound in Sounds: "Adjust each sound",
-        "Set how loud each one is, as a share of the event volume. 0% turns a sound off.", "", "mute";
-    CustomSounds in Sounds: "Custom sound set",
-        "Play sound files of your own. Choose Custom in a sound's menu to pick its file.",
-        "WAV, Ogg, Opus and MP3 files can be up to 1 MiB, with a 4-second limit for events and a 6-second limit for call tones.",
+    SoundSet in Sounds: "音效組", "Yapfast 音效使用的樂器。", "", "kalimba piano marimba rhodes";
+    SoundVolume in Sounds: "事件音量", "訊息、語音與串流音效播放的音量。", "", "notification sound";
+    AdjustEachSound in Sounds: "調整每個音效",
+        "設定每個音效的音量，佔事件音量的比例。0% 會關閉該音效。", "", "mute";
+    CustomSounds in Sounds: "自訂音效組",
+        "播放你自己的音效檔案。在音效選單選「自訂」來挑檔案。",
+        "WAV、Ogg、Opus 與 MP3 檔案最大 1 MiB；事件音效上限 4 秒，通話鈴聲上限 6 秒。",
         "upload ringtone";
-    SoundboardVolume in Soundboard: "Soundboard volume",
-        "How loud soundboard sounds play in calls, yours and everyone else's.",
-        "Discord keeps it for all your devices.", "";
-    EntranceSound in Soundboard: "Entrance sound",
-        "Plays to everyone in a voice channel or DM call as you join it.",
-        "Not in stage channels. A server's own sound comes before the one for all servers. Choosing one needs Nitro.",
+    SoundboardVolume in Soundboard: "音效板音量",
+        "通話中音效板聲音的音量，包括你與其他人的。",
+        "Discord 會在你所有裝置上保留此設定。", "";
+    EntranceSound in Soundboard: "進場音效",
+        "你加入語音頻道或私訊通話時，播放給裡面所有人聽。",
+        "舞台頻道不適用。伺服器自己的音效優先於所有伺服器共用的。選擇音效需要 Nitro。",
         "join sound";
 
     // Messages.
-    LinkPreviews in MessageDisplay: "Show link previews",
-        "Cards for links, videos and bots under messages. Linked pictures still show.", "", "embeds";
-    CompactAvatars in MessageDisplay: "Show user avatars",
-        "Small avatars before names in the Compact message display.", "", "pictures";
-    CollapseLong in MessageDisplay: "Collapse long messages",
-        "Long messages and code show their first lines, with Show more to see the rest.", "", "fold";
-    BoostGems in MessageDisplay: "Show boost gems",
-        "A gem by the name of each member boosting their Discord server, in the member list.", "", "";
-    ShareTyping in MessageSending: "Let others see when you're typing",
-        "Others still show here when they type.", "", "typing indicator";
-    ReplyPing in MessageSending: "Mention people you reply to",
-        "They get notified of your reply. Switch it for one reply with @ On on the reply bar.", "", "ping";
-    StripTracking in MessageSending: "Remove tracking from links you send",
-        "The links still go to the same page.",
-        "Takes out tags like utm_source and fbclid, and share ids from YouTube, Spotify and X.",
+    LinkPreviews in MessageDisplay: "顯示連結預覽",
+        "訊息下方連結、影片與機器人的卡片。連結的圖片仍會顯示。", "", "embeds";
+    CompactAvatars in MessageDisplay: "顯示使用者頭像",
+        "精簡訊息顯示中，名字前的小頭像。", "", "pictures";
+    CollapseLong in MessageDisplay: "摺疊長訊息",
+        "長訊息與程式碼只顯示前幾行，點「顯示更多」看其餘內容。", "", "fold";
+    BoostGems in MessageDisplay: "顯示加成寶石",
+        "成員清單中，為 Discord 伺服器加成的成員名字旁的寶石。", "", "";
+    ShareTyping in MessageSending: "讓其他人看到你正在輸入",
+        "其他人輸入時，這裡仍會顯示。", "", "typing indicator";
+    ReplyPing in MessageSending: "提及你回覆的人",
+        "他們會收到你的回覆通知。可用回覆列上的 @ 開關切換單則回覆。", "", "ping";
+    StripTracking in MessageSending: "移除你傳送連結中的追蹤參數",
+        "連結仍會前往同一個頁面。",
+        "移除 utm_source、fbclid 等標籤，以及 YouTube、Spotify 與 X 的分享 id。",
         "utm privacy";
-    PeekChannels in MessageShortcuts: "Peek at channels",
-        "Hold Alt over a channel or DM to see its newest messages without opening it.",
-        "Peeking doesn't mark it read.", "preview";
-    ReactionDigits in MessageShortcuts: "Number keys for quick reactions",
-        "With a message's menu open, 1 to 4 add the four reactions at its top.",
-        "Each is numbered in its corner.", "emoji";
-    DmSearchSwitcher in MessageShortcuts: "Search DMs with the quick switcher",
-        "The box over the DM list opens the quick switcher instead of filtering the list.",
-        "As Discord's \"Find or start a conversation\" does.", "find conversation";
+    PeekChannels in MessageShortcuts: "預覽頻道",
+        "在頻道或私訊上按住 Alt，不開啟也能看最新訊息。",
+        "預覽不會標記為已讀。", "preview";
+    ReactionDigits in MessageShortcuts: "用數字鍵快速加反應",
+        "開啟訊息選單時，1 到 4 可加上頂端的四個反應。",
+        "每個反應的角落都有編號。", "emoji";
+    DmSearchSwitcher in MessageShortcuts: "用快速切換器搜尋私訊",
+        "私訊清單上方的欄位會開啟快速切換器，而不是篩選清單。",
+        "就像 Discord 的「尋找或開始對話」。", "find conversation";
 
     // Notifications.
-    Notifications in Notifications: "Show desktop notifications",
-        "For new messages while Yapfast isn't in front. Clicking one opens the conversation.", "", "";
-    NotificationText in Notifications: "Show what messages say",
-        "Off shows only who wrote and where, for a screen others can see.", "", "privacy content";
-    FlashTaskbar in Notifications: "Flash the taskbar",
-        "With a notification, until you come back to Yapfast.",
-        "The window's title counts mentions and DMs waiting either way.", "";
+    Notifications in Notifications: "顯示桌面通知",
+        "Yapfast 不在前景時的新訊息通知。點一下可開啟對話。", "", "";
+    NotificationText in Notifications: "顯示訊息內容",
+        "關閉時只顯示誰寫的、寫在哪裡，適合別人看得到的螢幕。", "", "privacy content";
+    FlashTaskbar in Notifications: "閃爍工作列",
+        "有通知時閃爍，直到你回到 Yapfast。",
+        "無論如何，視窗標題都會計算等待中的提及與私訊。", "";
 
     // Language & Time.
-    Language in Language: "Language", "", "", "locale";
-    TimeFormat in DateTime: "Time format", "Auto follows your system's time format.", "", "12-hour 24-hour clock";
-    ClockSeconds in DateTime: "Show seconds", "Include seconds in message timestamps.", "", "clock";
-    DateFormat in DateTime: "Date format", "The order of the day, month and year.", "", "";
+    Language in Language: "語言", "", "", "locale";
+    TimeFormat in DateTime: "時間格式", "「自動」會跟隨系統的時間格式。", "", "12-hour 24-hour clock";
+    ClockSeconds in DateTime: "顯示秒數", "在訊息時間戳記中包含秒數。", "", "clock";
+    DateFormat in DateTime: "日期格式", "日、月、年的順序。", "", "";
 
     // Accessibility.
-    TextSize in Reading: "Text size in chat", "Adjust the size of the chat font.", "", "font zoom";
-    ScrollSpeed in Reading: "Scroll speed",
-        "How far the mouse wheel or touchpad moves lists and message fields.", "", "wheel";
-    ChatDisplay in Density: "Chat message display", "Change the appearance of chat messages.",
-        "Compact puts each message on one line: the time, the name, then the text. A theme that lays messages out its own way keeps its layout.",
+    TextSize in Reading: "聊天文字大小", "調整聊天字型的大小。", "", "font zoom";
+    ScrollSpeed in Reading: "捲動速度",
+        "滑鼠滾輪或觸控板捲動清單與訊息欄的距離。", "", "wheel";
+    ChatDisplay in Density: "聊天訊息顯示", "變更聊天訊息的外觀。",
+        "「精簡」把每則訊息放在一行：時間、名字、文字。用自己方式排版訊息的主題會保留其版面。",
         "compact cozy irc";
-    GroupSpacing in Density: "Space between message groups",
-        "Adjust the spacing between message groups.", "", "gap padding";
-    ReducedMotion in Motion: "Enable Reduced Motion",
-        "Reduces animations, hover effects and other moving effects.",
-        "Themes' animations stay still, and animated images stop playing.", "";
-    SyncReducedMotion in Motion: "Sync with computer setting",
-        "Reduced motion follows whether your desktop turns its animations off.", "", "";
-    Animations in Animations: "Play animations", "When GIFs, stickers, emoji and other moving pictures play.", "", "gif autoplay";
-    AnimateGifs in Animations: "Animate GIFs", "", "", "";
-    AnimateStickers in Animations: "Animate stickers", "", "", "";
-    AnimateEmoji in Animations: "Animate emoji", "", "", "";
-    AnimateOther in Animations: "Animate other images", "Such as avatars and profile banners.", "", "avatar banner";
+    GroupSpacing in Density: "訊息群組間距",
+        "調整訊息群組之間的間距。", "", "gap padding";
+    ReducedMotion in Motion: "啟用減少動態效果",
+        "減少動畫、懸停效果與其他動態效果。",
+        "主題動畫會保持靜止，動態圖片也會停止播放。", "";
+    SyncReducedMotion in Motion: "與電腦設定同步",
+        "減少動態效果會跟隨桌面是否關閉動畫。", "", "";
+    Animations in Animations: "播放動畫", "GIF、貼圖、表情符號與其他動態圖片何時播放。", "", "gif autoplay";
+    AnimateGifs in Animations: "GIF 動畫", "", "", "";
+    AnimateStickers in Animations: "貼圖動畫", "", "", "";
+    AnimateEmoji in Animations: "表情符號動畫", "", "", "";
+    AnimateOther in Animations: "其他圖片動畫", "例如頭像與個人檔案橫幅。", "", "avatar banner";
 
     // Appearance.
-    Theme in Theme: "Theme", "", "", "colours dark light";
-    Font in Font: "Your own font", "", "", "typeface custom";
-    FontSmoothing in Font: "Font smoothing",
-        "How letter edges are smoothed. Changes take effect after restarting Yapfast.",
-        "Grayscale smooths letter edges with shades of gray. Subpixel uses the display's color channels for sharper edges. None turns smoothing off.",
+    Theme in Theme: "主題", "", "", "colours dark light";
+    Font in Font: "你自己的字型", "", "", "typeface custom";
+    FontSmoothing in Font: "字型平滑",
+        "字母邊緣如何平滑。變更後重新啟動 Yapfast 才生效。",
+        "「灰階」用灰色階平滑字母邊緣。「子像素」用顯示器的色彩通道讓邊緣更銳利。「無」會關閉平滑。",
         "antialiasing subpixel grayscale";
-    ReadableText in Text: "Readable text",
-        "Messages, names, channels and what you type use Yapfast's own font in every theme.",
-        "The theme's art, colours and layout stay.", "";
-    TextGlow in Text: "Draw text glow",
-        "The soft edge a theme puts round text.",
-        "Off, text keeps its shadow and outline and takes less drawing.", "";
-    Submenus in Menus: "Submenus", "Whether a row's submenu opens beside the menu or folds down inside it.", "", "";
-    SubmenusSlide in Menus: "Slide submenus open", "Off, a menu's lists open and fold at once.", "", "animation";
-    DockPeople in Sidebar: "Show who's in the call under Voice Connected",
-        "Lists the first eight people in your call at the sidebar's foot.",
-        "So you can see them from anywhere in the app.", "voice users";
-    BoostGoal in Sidebar: "Show boost goal",
-        "The server's boost progress bar over its channels.", "", "boosts progress";
-    PlainFolderIcons in Sidebar: "Use plain folder icons",
-        "Replace server previews in closed folders with a single coloured icon.", "", "server list rail";
-    ActivityCards in Sidebar: "Show activity cards",
-        "What people in the server are playing, above its member list.",
-        "Off, only the Activity heading stays, and its eye shows them again.", "";
-    ProfileEffects in People: "Play profile effects", "The animations some people put over their profile cards.", "", "";
-    Decorations in People: "Show avatar decorations", "The pictures around people's avatars.", "", "";
-    Nameplates in People: "Show nameplates",
-        "The pictures behind people's rows in the member list and on your account card.", "", "";
-    MovingCosmetics in People: "Animate decorations and nameplates",
-        "They play when pointed at, as in Discord. Off, they hold still.", "", "";
-    NameStyles in People: "Show name styles", "The fonts and colours people give their display names.", "", "";
-    NameColours in People: "Draw role colour gradients",
-        "The colours that run across a name with a gradient or holographic role colour.",
-        "Off, the name keeps the role's first colour.", "";
-    ServerTags in People: "Show server tags", "The tag and its badge beside people's names.", "", "clan";
-    ProfileFrames in People: "Show profile frames", "The frames some people put around their profile cards.", "", "";
-    Badges in People: "Show badges",
-        "The badges Discord lists on a profile, and the levels its tooltips show.",
-        "Off, neither their pictures nor their levels are asked for.", "";
-    ProfileBackgrounds in People: "Show profile backgrounds",
-        "The banner picture at the top of a profile card, and its colour.",
-        "Off, the top keeps the card's own colour and no banner is asked for.", "banner";
-    CardConnections in People: "Show connections on profile cards",
-        "The accounts people link, such as Steam or GitHub, on the card as on the full profile.", "", "";
+    ReadableText in Text: "易讀文字",
+        "訊息、名字、頻道與你輸入的文字，在每個主題都使用 Yapfast 自己的字型。",
+        "主題的美術、顏色與版面保持不變。", "";
+    TextGlow in Text: "繪製文字光暈",
+        "主題在文字周圍加的柔和邊緣。",
+        "關閉時，文字保留陰影與外框，繪製也較省。", "";
+    Submenus in Menus: "子選單", "列的子選單在選單旁開啟，還是在裡面往下展開。", "", "";
+    SubmenusSlide in Menus: "滑動開啟子選單", "關閉時，選單清單會立刻開啟與摺疊。", "", "animation";
+    DockPeople in Sidebar: "在「語音已連線」下顯示通話中的人",
+        "在側邊欄底部列出通話中的前八個人。",
+        "這樣在應用程式任何地方都看得到他們。", "voice users";
+    BoostGoal in Sidebar: "顯示加成目標",
+        "伺服器頻道上方的加成進度條。", "", "boosts progress";
+    PlainFolderIcons in Sidebar: "使用簡單的資料夾圖示",
+        "把關閉資料夾中的伺服器預覽換成單一彩色圖示。", "", "server list rail";
+    ActivityCards in Sidebar: "顯示活動卡片",
+        "伺服器成員正在玩什麼，顯示在成員清單上方。",
+        "關閉時只保留「活動」標題，點眼睛圖示可再次顯示。", "";
+    ProfileEffects in People: "播放個人檔案特效", "有些人放在個人檔案卡片上的動畫。", "", "";
+    Decorations in People: "顯示頭像裝飾", "人們頭像周圍的圖片。", "", "";
+    Nameplates in People: "顯示名牌",
+        "成員清單中人們列後方、以及你的帳號卡片上的圖片。", "", "";
+    MovingCosmetics in People: "裝飾與名牌動畫",
+        "指向時會播放，就像 Discord 一樣。關閉時保持靜止。", "", "";
+    NameStyles in People: "顯示名稱樣式", "人們給顯示名稱的字型與顏色。", "", "";
+    NameColours in People: "繪製身分組顏色漸層",
+        "有漸層或全息身分組顏色的名字上流動的顏色。",
+        "關閉時，名字保留身分組的第一個顏色。", "";
+    ServerTags in People: "顯示伺服器標籤", "人們名字旁的標籤與徽章。", "", "clan";
+    ProfileFrames in People: "顯示個人檔案外框", "有些人放在個人檔案卡片周圍的外框。", "", "";
+    Badges in People: "顯示徽章",
+        "Discord 列在個人檔案上的徽章，以及提示顯示的等級。",
+        "關閉時，不會要求它們的圖片或等級。", "";
+    ProfileBackgrounds in People: "顯示個人檔案背景",
+        "個人檔案卡片頂端的橫幅圖片與其顏色。",
+        "關閉時，頂端保留卡片自己的顏色，也不會要求橫幅。", "banner";
+    CardConnections in People: "在個人檔案卡片上顯示連結帳號",
+        "人們連結的帳號，例如 Steam 或 GitHub，在卡片上如同完整個人檔案一樣顯示。", "", "";
 
     // Themes: the applied theme's own settings, then every theme's.
-    ThemeContent in ThemeApplied: "Let the theme style people's profiles and media",
-        "Off, everyone's pictures, colours and profiles show as they made them.", "", "avatars banners";
-    ThemeNotificationSounds in ThemeApplied: "Notification sounds",
-        "The theme's sounds for messages, mentions and calls, in place of Yapfast's.",
-        "Your sound volumes and Do Not Disturb still apply.", "theme sound pack";
-    ThemeInterfaceSounds in ThemeApplied: "Interface sounds",
-        "Clicks, hovers, menus and send. Only while Yapfast is in front, never in Do Not Disturb.", "",
+    ThemeContent in ThemeApplied: "讓主題套用樣式到人們的個人檔案與媒體",
+        "關閉時，所有人的圖片、顏色與個人檔案都照他們製作的樣子顯示。", "", "avatars banners";
+    ThemeNotificationSounds in ThemeApplied: "通知音效",
+        "主題的訊息、提及與通話音效，取代 Yapfast 的。",
+        "你的音效音量與勿擾模式仍適用。", "theme sound pack";
+    ThemeInterfaceSounds in ThemeApplied: "介面音效",
+        "點擊、懸停、選單與傳送。只在 Yapfast 在前景時，勿擾模式下絕不播放。", "",
         "theme ui click hover";
-    ThemeInterfaceVolume in ThemeApplied: "Interface sound volume", "How loud the theme's interface sounds play.", "", "";
-    ThemePerformance in ThemeMotion: "Performance",
-        "How much of an installed theme runs: every animation, the light ones, or none.", "",
+    ThemeInterfaceVolume in ThemeApplied: "介面音效音量", "主題介面音效播放的音量。", "", "";
+    ThemePerformance in ThemeMotion: "效能",
+        "已安裝主題執行多少：所有動畫、輕量的，或都不執行。", "",
         "full balanced light fps battery cpu animations";
-    ThemeReduceMotion in ThemeMotion: "Reduce motion",
-        "Stills themes' animations and effects, and GIFs, emoji and stickers. Accessibility has it too.",
-        "It holds whatever Performance is set to.", "reduced accessibility";
-    ThemeTransitions in ThemeMotion: "Transitions between channels",
-        "A theme's fade or dissolve when you change channel or server, at Full.",
-        "Off, a channel shows at once.", "animation fade dissolve";
+    ThemeReduceMotion in ThemeMotion: "減少動態效果",
+        "讓主題動畫與特效、以及 GIF、表情符號與貼圖靜止。無障礙功能裡也有此設定。",
+        "無論效能設為何都適用。", "reduced accessibility";
+    ThemeTransitions in ThemeMotion: "頻道間轉場",
+        "效能為「完整」時，切換頻道或伺服器時主題的淡入淡出或溶解效果。",
+        "關閉時，頻道會立刻顯示。", "animation fade dissolve";
 
     // Window.
-    AppIcon in AppIcon: "Application icon", "", "", "logo";
-    TrayIcon in AppIcon: "Use the application icon in the tray", "Off, the tray icon has its own choice.", "", "";
-    SystemTitleBar in TitleBar: "Use the system title bar",
-        "Your desktop draws the window's title bar and buttons. Off, Yapfast draws its own.", "", "decorations";
-    DiscordBar in TitleBar: "Show Discord's bar",
-        "Back and Forward, where you are, the Inbox and Help, as Discord's app shows them.",
-        "Off, the Inbox and Help go to the channel's header.", "";
-    SeeThrough in SeeThrough: "See-through window",
-        "How much of your desktop shows through the window's background.",
-        "Text, menus and popouts stay solid.", "transparent blur frosted glass acrylic mica";
-    CloseToTray in Startup: "Close to tray",
-        "Closing the window keeps Yapfast running in the system tray, with any call.",
-        "Quit from the tray icon's menu.", "minimize";
-    OpenOnStartup in Startup: "Automatically open Yapfast when your computer starts up", "", "", "autostart login";
-    StartMinimized in Startup: "Start Yapfast minimized", "Start Yapfast in the background, out of your way.", "", "tray";
-    MultipleWindows in Startup: "Allow multiple windows",
-        "Starting Yapfast while it runs opens another Yapfast, with its own window and tray icon.",
-        "Off, it brings the open window forward.", "instances";
+    AppIcon in AppIcon: "應用程式圖示", "", "", "logo";
+    TrayIcon in AppIcon: "在系統匣使用應用程式圖示", "關閉時，系統匣圖示有自己的選擇。", "", "";
+    SystemTitleBar in TitleBar: "使用系統標題列",
+        "由桌面繪製視窗標題列與按鈕。關閉時由 Yapfast 自己繪製。", "", "decorations";
+    DiscordBar in TitleBar: "顯示 Discord 的列",
+        "返回與前進、你所在位置、收件匣與說明，如 Discord 應用程式顯示的樣子。",
+        "關閉時，收件匣與說明會移到頻道標頭。", "";
+    SeeThrough in SeeThrough: "透明視窗",
+        "桌面有多少會透過視窗背景顯示。",
+        "文字、選單與彈出視窗保持不透明。", "transparent blur frosted glass acrylic mica";
+    CloseToTray in Startup: "關閉到系統匣",
+        "關閉視窗後 Yapfast 仍在系統匣執行，通話也繼續。",
+        "從系統匣圖示選單結束。", "minimize";
+    OpenOnStartup in Startup: "電腦啟動時自動開啟 Yapfast", "", "", "autostart login";
+    StartMinimized in Startup: "最小化啟動 Yapfast", "在背景啟動 Yapfast，不打擾你。", "", "tray";
+    MultipleWindows in Startup: "允許多個視窗",
+        "Yapfast 執行中再次啟動會開啟另一個 Yapfast，有自己的視窗與系統匣圖示。",
+        "關閉時，會把已開啟的視窗帶到前景。", "instances";
 
     // Advanced.
-    GpuRendering in Performance: "Render with the GPU",
-        "Hardware acceleration. Off, Yapfast draws on the processor, which uses about half the memory.",
+    GpuRendering in Performance: "用 GPU 繪製",
+        "硬體加速。關閉時 Yapfast 用處理器繪製，記憶體用量約一半。",
         "", "graphics card";
-    VoicePrime in Network: "Send packets before joining a call",
-        "Some networks that block calls let them through after a few small packets.",
-        "Before a call connects, sends a few small packets to the voice server, then waits, as Discord Drover does. Joining a call takes the wait longer.",
+    VoicePrime in Network: "加入通話前先傳送封包",
+        "某些封鎖通話的網路，在幾個小封包後就會放行。",
+        "通話連線前，先傳幾個小封包到語音伺服器再等待，如 Discord Drover 的做法。加入通話會多等這段時間。",
         "drover blocked censorship";
-    Proxy in Network: "Proxy", "For Discord's messages, pictures, captchas and the connections calls start with.",
-        "A call's sound and video don't go through it. Use only a proxy you trust. socks5h:// lets the proxy look up Discord's addresses, where your network's lookups are blocked.",
+    Proxy in Network: "代理伺服器", "用於 Discord 的訊息、圖片、驗證碼，以及通話開始時的連線。",
+        "通話的聲音與視訊不會經過它。只使用你信任的代理伺服器。socks5h:// 讓代理伺服器查詢 Discord 的位址，適用於你的網路查詢被封鎖時。",
         "socks5 http blocked";
-    DeveloperMode in Developer: "Developer Mode",
-        "Menus offer Copy ID for servers, channels and people.",
-        "Which helps when you write apps that use the Discord API.", "copy id";
-    DiscordLinks in Developer: "Open Discord links in Yapfast",
-        "discord:// links from other apps and shortcuts open here instead of Discord.",
-        "Turning it off gives them back to the app that had them.", "protocol handler";
-    LogLevel in Developer: "Log level", "How much Yapfast writes to its log.", "", "diagnostics debug";
+    DeveloperMode in Developer: "開發者模式",
+        "選單會提供伺服器、頻道與人們的「複製 ID」。",
+        "寫使用 Discord API 的應用程式時很有幫助。", "copy id";
+    DiscordLinks in Developer: "在 Yapfast 開啟 Discord 連結",
+        "其他應用程式與捷徑的 discord:// 連結會在這裡開啟，而不是 Discord。",
+        "關閉後會還給原本處理它們的應用程式。", "protocol handler";
+    LogLevel in Developer: "記錄等級", "Yapfast 寫入記錄的詳細程度。", "", "diagnostics debug";
 
     // Discord.
-    HiddenChannels in DiscordSync: "Show channels you can't access",
-        "They appear locked. Server admins hid them on purpose.", "", "";
-    SyncReads in DiscordSync: "Mark messages read on Discord",
-        "Channels you read in Yapfast show as read in the Discord apps too.", "", "ack";
-    ShowIdle in DiscordSync: "Show me as idle when I'm away",
-        "After 10 minutes without using Yapfast, as in Discord.",
-        "Either way, your phone gets notifications while you're away.", "afk status";
-    HideBlocked in DiscordSync: "Hide messages from people you blocked",
-        "Leaves them out entirely, rather than showing a line you can open.", "", "";
+    HiddenChannels in DiscordSync: "顯示你無法存取的頻道",
+        "它們會顯示為鎖定。伺服器管理員是刻意隱藏的。", "", "";
+    SyncReads in DiscordSync: "在 Discord 標記訊息為已讀",
+        "你在 Yapfast 讀過的頻道，在 Discord 應用程式也會顯示為已讀。", "", "ack";
+    ShowIdle in DiscordSync: "我離開時顯示為閒置",
+        "10 分鐘未使用 Yapfast 後，如 Discord 一樣。",
+        "無論如何，你離開時手機都會收到通知。", "afk status";
+    HideBlocked in DiscordSync: "隱藏你封鎖的人的訊息",
+        "完全不顯示，而不是顯示一行可展開的提示。", "", "";
 
     // Game Activity.
-    ShareGame in Games: "Share the game you play",
-        "Your Discord account keeps this setting, so it's the same in Discord's apps.",
-        "Yapfast looks for games among the programs running, and on Linux takes the Rich Presence games send.",
+    ShareGame in Games: "分享你玩的遊戲",
+        "你的 Discord 帳號會保留此設定，所以在 Discord 應用程式也相同。",
+        "Yapfast 會在執行中的程式裡找遊戲，在 Linux 上也會接收遊戲傳送的 Rich Presence。",
         "rich presence status playing";
 
     // About.
-    CheckUpdates in Updates: "Check for updates", "Checks for new versions every 6 hours.", "", "upgrade";
-    Nightlies in Updates: "Include nightly builds", "Get the newest features before release. Expect some bugs.", "", "beta prerelease";
+    CheckUpdates in Updates: "檢查更新", "每 6 小時檢查新版本。", "", "upgrade";
+    Nightlies in Updates: "包含每夜建置版", "在發布前取得最新功能。預期會有一些錯誤。", "", "beta prerelease";
 }
 
 impl Key {
@@ -596,57 +596,57 @@ const fn on_tab(place: Place, tab: Tab) -> Place {
 pub const PLACES: &[Place] = &[
     linked(place(
         Section::Account,
-        "Username",
-        "Change your Discord username.",
+        "使用者名稱",
+        "變更你的 Discord 使用者名稱。",
         "name handle rename",
     )),
     linked(place(
         Section::Account,
-        "Custom status",
-        "The line and emoji under your name.",
+        "自訂狀態",
+        "你名字下方的文字與表情符號。",
         "emoji away message",
     )),
     place(
         Section::Account,
-        "Sign out",
-        "Leave this account on this device.",
+        "登出",
+        "在此裝置登出此帳號。",
         "log out logout switch account",
     ),
     place(
         Section::Profiles,
-        "Main profile",
-        "Your display name, pronouns, avatar, banner and bio.",
+        "主要個人檔案",
+        "你的顯示名稱、代名詞、頭像、橫幅與簡介。",
         "about me nickname picture colour edit",
     ),
     place(
         Section::Profiles,
-        "Per-server profiles",
-        "A name, avatar, banner and bio for one server.",
+        "各伺服器個人檔案",
+        "為單一伺服器設定名稱、頭像、橫幅與簡介。",
         "nickname guild edit",
     ),
     place(
         Section::ConnectedApps,
-        "Connections",
-        "Accounts linked to your Discord account, such as Steam, Spotify or GitHub.",
+        "連結帳號",
+        "連結到你 Discord 帳號的帳號，例如 Steam、Spotify 或 GitHub。",
         "link twitch youtube xbox playstation reddit",
     ),
     place(
         Section::ConnectedApps,
-        "Authorized apps",
-        "Apps and bots allowed to use your Discord account.",
+        "已授權的應用程式",
+        "允許使用你 Discord 帳號的應用程式與機器人。",
         "oauth bot deauthorize permissions",
     ),
     place(
         Section::Keybinds,
-        "Custom keybinds",
-        "Mute, deafen or talk from any app.",
+        "自訂快捷鍵",
+        "在任何應用程式靜音、拒聽或說話。",
         "global hotkey shortcut push to talk push to mute toggle mute toggle deafen vad",
     ),
     on_tab(
         place(
             Section::Themes,
-            "Installed themes",
-            "Apply, update or remove the themes you have.",
+            "已安裝主題",
+            "套用、更新或移除你擁有的主題。",
             "uninstall delete",
         ),
         Tab::Installed,
@@ -654,8 +654,8 @@ pub const PLACES: &[Place] = &[
     on_tab(
         place(
             Section::Themes,
-            "Theme marketplace",
-            "Browse themes people made and install one.",
+            "主題市集",
+            "瀏覽人們製作的主題並安裝。",
             "download get more store",
         ),
         Tab::Marketplace,
@@ -663,8 +663,8 @@ pub const PLACES: &[Place] = &[
     on_tab(
         place(
             Section::Themes,
-            "Add a theme from a URL",
-            "Install a theme from its GitHub repository.",
+            "從 URL 新增主題",
+            "從 GitHub 儲存庫安裝主題。",
             "link import",
         ),
         Tab::AddFromUrl,
@@ -672,8 +672,8 @@ pub const PLACES: &[Place] = &[
     on_tab(
         place(
             Section::Themes,
-            "Create a theme",
-            "Make a theme of your own from a colour or a picture.",
+            "建立主題",
+            "用顏色或圖片製作你自己的主題。",
             "custom new editor make",
         ),
         Tab::Create,

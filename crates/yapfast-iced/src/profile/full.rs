@@ -119,9 +119,9 @@ pub(super) fn full_view<'a>(
     let mut tabs = row![].spacing(16);
     for entry in &look.tabs {
         let label = match entry {
-            Tab::Board => "Board",
-            Tab::Activity => "Activity",
-            Tab::Wishlist => "Wishlist",
+            Tab::Board => "展示板",
+            Tab::Activity => "活動",
+            Tab::Wishlist => "願望清單",
             Tab::Friends => look.friends_label.as_str(),
             Tab::Servers => look.servers_label.as_str(),
         };
@@ -262,7 +262,7 @@ pub(super) fn tab_page<'a>(
                 list = list.push(
                     container(
                         iced::widget::text_input(
-                            "Search mutual friends",
+                            "搜尋共同好友",
                             &ctx.profiles.friend_search,
                         )
                         .on_input(|words| Message::Profile(Event::FriendSearch(words)))
@@ -373,21 +373,21 @@ fn empty_tab<'a>(
     let profile = look.profile();
     let (heading, body) = match tab {
         Tab::Activity if look.own => (
-            "You don't have any activity here".to_owned(),
-            "Connect your accounts to share your in-game status and activity. You're in control of what you share.",
+            "你在這裡還沒有任何活動".to_owned(),
+            "連結你的帳號，分享遊戲內狀態與活動。你可以掌控要分享的內容。",
         ),
         Tab::Activity => (
-            format!("{} doesn't have any activity to share here", profile.name),
-            "Looks like this profile is still a work in progress - send them a message to say hi!",
+            format!("{} 在這裡沒有可分享的活動", profile.name),
+            "這個個人檔案似乎還在建置中 — 傳訊息向對方打個招呼吧！",
         ),
         Tab::Friends => (
-            "You don't have any friends in common".to_owned(),
-            "No mutual friends yet - perfect time to make a new connection",
+            "你們沒有共同好友".to_owned(),
+            "還沒有共同好友 — 正是建立新連結的好時機",
         ),
-        _ if look.bot => (String::new(), "No servers in common"),
+        _ if look.bot => (String::new(), "沒有共同伺服器"),
         _ => (
-            "You don't have any servers in common".to_owned(),
-            "Time to impress them with your taste...drop an invite link to your favorite server",
+            "你們沒有共同伺服器".to_owned(),
+            "是時候用你的品味讓對方留下深刻印象了...丟一個你最喜歡的伺服器邀請連結給對方吧",
         ),
     };
     let mut words = column![].spacing(8).align_x(Alignment::Center);
@@ -414,7 +414,7 @@ fn empty_tab<'a>(
             container(
                 action(
                     ctx.look.theme,
-                    "Message",
+                    "傳送訊息",
                     Kind::Plain,
                     Some(Message::Profile(Event::Message(profile.id.clone()))),
                 )
@@ -456,7 +456,7 @@ fn activity_tab<'a>(
     }
     if !profile.recent.is_empty() {
         list = list.push(
-            text("Recent activity")
+            text("近期活動")
                 .size(12)
                 .font(MEDIUM)
                 .color(inks.ink2),
@@ -496,7 +496,7 @@ fn activity_tab<'a>(
             );
             if let Some(days) = entry.streak {
                 when = when.push(
-                    text(format!("\u{26a1} {days}x Streak"))
+                    text(format!("\u{26a1} 連續 {days} 天"))
                         .size(12)
                         .color(inks.ink3),
                 );
@@ -534,10 +534,10 @@ fn activity_tab<'a>(
 fn board_tab<'a>(ctx: crate::ctx::Ctx<'a>, shown: &'a Shown, inks: &Inks) -> Element<'a, Message> {
     let profile = shown.look.profile();
     if profile.board_asked && !profile.board_named {
-        return note(inks.ink2, "Loading the board...");
+        return note(inks.ink2, "正在載入展示板...");
     }
     if profile.widgets.is_empty() {
-        return note(inks.ink3, "Nothing on the board yet.");
+        return note(inks.ink3, "展示板上還沒有任何內容。");
     }
     board_cards(
         ctx,
@@ -630,9 +630,9 @@ fn board_cards<'a>(
         // The client's subtitle while editing a widget that has games.
         if in_editor && widget.lists_games && !widget.games.is_empty() {
             let hint = if layout.most == 1 {
-                "Choose 1 game".to_owned()
+                "選擇 1 款遊戲".to_owned()
             } else {
-                format!("Add up to {} games", layout.most)
+                format!("最多新增 {} 款遊戲", layout.most)
             };
             heading = heading.push(text(hint).size(12).color(inks.ink2));
         }
@@ -684,9 +684,9 @@ fn board_cards<'a>(
             };
             card = card.push(super::editor::link_text(
                 if is_expanded {
-                    "Show less"
+                    "顯示較少"
                 } else {
-                    "Show more"
+                    "顯示更多"
                 },
                 inks.ink2,
                 Message::Profile(event),
@@ -694,7 +694,7 @@ fn board_cards<'a>(
         }
         if !widget.lists_games {
             card = card.push(
-                text("This one only shows in Discord for now.")
+                text("這個目前只會在 Discord 上顯示。")
                     .size(12)
                     .color(inks.ink3),
             );
@@ -785,9 +785,9 @@ fn wishlist_tab<'a>(
     };
     if look.wishlist_note.is_empty() && items.is_empty() {
         let words = if look.own {
-            "Nothing on your wishlist yet."
+            "你的願望清單還沒有任何內容。"
         } else {
-            "Nothing on their wishlist."
+            "對方的願望清單沒有任何內容。"
         };
         return list.push(note(inks.ink3, words)).into();
     }
@@ -856,16 +856,16 @@ pub(super) fn editor_tab_page<'a>(
     let profile = look.profile();
     let heading = |words: String| text(words).size(13).font(SEMIBOLD).color(inks.ink2);
     let soon = || {
-        text("Adding more from Yapfast is coming soon.")
+        text("從 Yapfast 新增更多內容的功能即將推出。")
             .size(12)
             .color(inks.ink3)
     };
     let page = match tab {
         Tab::Activity => {
-            let mut list = column![heading("Current activity".to_owned())].spacing(10);
+            let mut list = column![heading("目前的活動".to_owned())].spacing(10);
             let voice = crate::profile::activity::voice_card(ctx, &profile.id, inks, false);
             if look.activities.is_empty() && voice.is_none() {
-                list = list.push(note(inks.ink3, "Nothing going on right now."));
+                list = list.push(note(inks.ink3, "目前沒有任何活動。"));
             }
             if let Some(card) = voice {
                 list = list.push(activity_tile(card, inks));
@@ -886,9 +886,9 @@ pub(super) fn editor_tab_page<'a>(
                 Some(words) => list = list.push(note(inks.ink2, words)),
                 None => {
                     if profile.widgets.is_empty() {
-                        list = list.push(note(inks.ink2, "Nothing on your board yet."));
+                        list = list.push(note(inks.ink2, "你的展示板還沒有任何內容。"));
                     } else {
-                        list = list.push(heading("Your Widgets".to_owned()));
+                        list = list.push(heading("你的小工具".to_owned()));
                     }
                     list = list.push(soon());
                 }
@@ -903,13 +903,13 @@ pub(super) fn editor_tab_page<'a>(
             let mut list = column![].spacing(12);
             match items.len() {
                 0 => {}
-                1 => list = list.push(heading("1 Item".to_owned())),
-                count => list = list.push(heading(format!("{count} Items"))),
+                1 => list = list.push(heading("1 個項目".to_owned())),
+                count => list = list.push(heading(format!("{count} 個項目"))),
             }
             if !look.wishlist_note.is_empty() {
                 list = list.push(note(inks.ink2, look.wishlist_note));
             } else if items.is_empty() {
-                list = list.push(note(inks.ink2, "Nothing on your wishlist yet."));
+                list = list.push(note(inks.ink2, "你的願望清單還沒有任何內容。"));
             }
             if look.wishlist_note.is_empty() || !items.is_empty() {
                 list = list.push(soon());

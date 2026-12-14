@@ -65,19 +65,19 @@ pub fn pick_key(item: &str, answer: u64) -> String {
 /// "1 vote", "3 votes".
 fn votes_text(votes: usize) -> String {
     if votes == 1 {
-        "1 vote".to_owned()
+        "1 票".to_owned()
     } else {
-        format!("{votes} votes")
+        format!("{votes} 票")
     }
 }
 
 /// How long a poll has left, as Discord's client says it.
 fn time_left(seconds: u64) -> String {
     match seconds {
-        86_400.. => format!("{}d left", seconds / 86_400),
-        3_600.. => format!("{}h left", seconds / 3_600),
-        60.. => format!("{}m left", seconds / 60),
-        _ => "< 1m left".to_owned(),
+        86_400.. => format!("還剩 {} 天", seconds / 86_400),
+        3_600.. => format!("還剩 {} 小時", seconds / 3_600),
+        60.. => format!("還剩 {} 分鐘", seconds / 60),
+        _ => "還剩不到 1 分鐘".to_owned(),
     }
 }
 
@@ -218,8 +218,8 @@ fn card<'a>(
     let prompt = match (closed, poll.multiselect) {
         _ if !interactive => "",
         (true, _) => "",
-        (false, true) => "Select one or more answers",
-        (false, false) => "Select one answer",
+        (false, true) => "選擇一個或多個答案",
+        (false, false) => "選擇一個答案",
     };
     if !prompt.is_empty() {
         card = card.push(text(prompt).size(13).color(theme.muted));
@@ -354,7 +354,7 @@ fn poll_footer<'a>(
 ) -> Element<'a, Message> {
     let theme = ctx.look.theme;
     let left = if closed {
-        "Poll closed".to_owned()
+        "投票已結束".to_owned()
     } else {
         poll.expiry
             .map(|expiry| time_left(expiry.saturating_sub(ctx.minute)))
@@ -381,7 +381,7 @@ fn poll_footer<'a>(
         footer = footer.push(
             action(
                 theme,
-                "Show results",
+                "顯示結果",
                 Kind::Ghost,
                 Some(Message::Poll(Event::ShowResults(item.to_owned()))),
             )
@@ -406,14 +406,14 @@ fn poll_footer<'a>(
         });
         let enabled = voted || shown || any_picked;
         let (label, kind, event) = match act {
-            Act::Vote => ("Vote", Kind::Primary, Event::Vote(item.to_owned())),
+            Act::Vote => ("投票", Kind::Primary, Event::Vote(item.to_owned())),
             Act::RemoveVote => (
-                "Remove Vote",
+                "移除投票",
                 Kind::Plain,
                 Event::RemoveVote(item.to_owned()),
             ),
             Act::BackToVote => (
-                "Go back to vote",
+                "返回投票",
                 Kind::Plain,
                 Event::BackToVote(item.to_owned()),
             ),
@@ -428,21 +428,21 @@ fn poll_footer<'a>(
     }
     let ask = column![
         crate::controls::bar(theme.line, Length::Fill, 1),
-        text("End the poll now? This will close it immediately and reveal the results.")
+        text("現在結束投票嗎？這會立即關閉投票並公布結果。")
             .size(14)
             .color(theme.secondary),
         row![
             Space::new().width(Length::Fill),
             action(
                 theme,
-                "Cancel",
+                "取消",
                 Kind::Ghost,
                 Some(Message::Poll(Event::KeepPoll))
             )
             .small(),
             action(
                 theme,
-                "End Poll Now",
+                "立即結束投票",
                 Kind::Danger,
                 Some(Message::Poll(Event::EndPoll))
             )
@@ -466,10 +466,10 @@ fn found_footer<'a>(ctx: crate::ctx::Ctx<'a>, closed: bool, total: usize) -> Ele
     if closed {
         footer = footer
             .push(text(votes_text(total)).size(14).color(theme.secondary))
-            .push(text("\u{00b7}  Poll closed").size(14).color(theme.muted));
+            .push(text("\u{00b7}  投票已結束").size(14).color(theme.muted));
     } else {
         footer = footer.push(
-            text("View original message to interact")
+            text("查看原始訊息以進行互動")
                 .size(14)
                 .color(theme.secondary),
         );

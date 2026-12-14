@@ -26,14 +26,14 @@ impl<'a> Page<'a> {
         let layout = self.cx.layout;
         let size = super::message_size(&layout.prefs);
         let preview = column![
-            text("Preview").size(14).font(MEDIUM).color(theme.muted),
+            text("預覽").size(14).font(MEDIUM).color(theme.muted),
             self.sample(vec![
-                text("what happened to all the beans")
+                text("豆子都跑去哪了")
                     .size(size)
                     .color(theme.text)
                     .into(),
                 row![
-                    text("here's a link ").size(size).color(theme.text),
+                    text("這裡有個連結 ").size(size).color(theme.text),
                     text("https://discord.com/accessibility")
                         .size(size)
                         .color(theme.link),
@@ -52,7 +52,7 @@ impl<'a> Page<'a> {
             .map(|&size| (u32::from(size - least), format!("{size}px")))
             .collect();
         let text_size = slider(
-            "Text size in chat",
+            "聊天文字大小",
             u32::from(px - least),
             u32::from(most - least),
             move |value| pref(Pref::TextPx(least.saturating_add(value as u8))),
@@ -70,7 +70,7 @@ impl<'a> Page<'a> {
             .map(|(index, speed)| (index as u32, format!("{speed}%")))
             .collect();
         let scroll_speed = slider(
-            "Scroll speed",
+            "捲動速度",
             speed_index as u32,
             (SCROLL_SPEEDS.len() - 1) as u32,
             |index| pref(Pref::ScrollSpeed(index as usize)),
@@ -88,7 +88,7 @@ impl<'a> Page<'a> {
             .group_spacing()
             .unwrap_or(if compact { 0 } else { 16 });
         let group_spacing = slider(
-            "Space between message groups",
+            "訊息群組間距",
             u32::from(spacing),
             u32::from(GROUP_SPACINGS[GROUP_SPACINGS.len() - 1]),
             |value| {
@@ -141,13 +141,13 @@ impl<'a> Page<'a> {
             );
         let mut display = self.row(Key::ChatDisplay).end(self.end_dropdown(
             Drop::ChatDisplay,
-            &["Default", "Compact"],
+            &["預設", "緊湊"],
             usize::from(compact),
             |index| pref(Pref::CompactDisplay(index == 1)),
         ));
         if own_layout {
             display =
-                display.hint("Your theme lays messages out its own way, so they keep its layout.");
+                display.hint("你的主題以自己的方式排版訊息，因此會保留其版面配置。");
         }
         let density = self.card(Card::Density).push(display.view(look)).push(
             self.row(Key::GroupSpacing)
@@ -163,11 +163,11 @@ impl<'a> Page<'a> {
         let mut plays = self.card(Card::Animations).push(
             self.row(Key::Animations)
                 .off(stilled.then_some(
-                    "This setting has been automatically disabled because of your Reduced Motion setting.",
+                    "此設定已因你的「減少動態效果」設定而自動停用。",
                 ))
                 .end(self.end_choice(
                     Drop::Animations,
-                    &["While Yapfast is focused", "Always", "Never", "On hover"],
+                    &["使用 Yapfast 時", "一律", "永不", "懸停時"],
                     animate,
                     form::ROW_END,
                     true,

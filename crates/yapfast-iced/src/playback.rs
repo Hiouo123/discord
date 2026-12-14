@@ -555,8 +555,8 @@ pub fn voice_card<'a>(
             },
             match (volume_open, tuning.muted) {
                 (true, _) => "",
-                (false, true) => "Unmute",
-                (false, false) => "Mute",
+                (false, true) => "取消靜音",
+                (false, false) => "靜音",
             },
             Message::Voice(Event::Mute(!tuning.muted)),
         );
@@ -691,7 +691,7 @@ pub fn clip_cell<'a>(
         } else if video.loading {
             layers = layers.push(
                 container(
-                    container(text("Loading...").size(13).color(Color::WHITE))
+                    container(text("載入中...").size(13).color(Color::WHITE))
                         .padding([0, 10])
                         .height(28)
                         .align_y(Alignment::Center)
@@ -773,7 +773,7 @@ pub fn audio_card<'a>(
             let mut bar = row![ctx.look.face_button(
                 ctx.look.glyph(Icon::Play, 16, Color::WHITE),
                 CLIP_BUTTON,
-                "Play",
+                "播放",
                 play,
             )]
             .spacing(6)
@@ -891,9 +891,9 @@ fn media_bar<'a>(
         )
     };
     let mut bar = row![if video.playing {
-        button(Icon::Pause, "Pause", Message::Clip(Clip::Toggle))
+        button(Icon::Pause, "暫停", Message::Clip(Clip::Toggle))
     } else {
-        button(Icon::Play, "Play", Message::Clip(Clip::Toggle))
+        button(Icon::Play, "播放", Message::Clip(Clip::Toggle))
     }]
     .spacing(6)
     .padding(Padding {
@@ -915,13 +915,13 @@ fn media_bar<'a>(
         let mute = if video.muted {
             button(
                 Icon::VolumeOff,
-                if open { "" } else { "Unmute" },
+                if open { "" } else { "取消靜音" },
                 Message::Clip(Clip::Mute(false)),
             )
         } else {
             button(
                 Icon::Volume,
-                if open { "" } else { "Mute" },
+                if open { "" } else { "靜音" },
                 Message::Clip(Clip::Mute(true)),
             )
         };
@@ -939,9 +939,9 @@ fn media_bar<'a>(
     }
     if !audio {
         let (icon, label) = if full {
-            (Icon::Minimize, "Exit full screen")
+            (Icon::Minimize, "退出全螢幕")
         } else {
-            (Icon::Maximize, "Full screen")
+            (Icon::Maximize, "全螢幕")
         };
         bar = bar.push(button(icon, label, Message::Clip(Clip::Full(!full))));
     }

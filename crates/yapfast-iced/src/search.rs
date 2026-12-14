@@ -298,7 +298,7 @@ pub fn header_search<'a>(
     let typed = !searching.text.is_empty();
     let end: Element<'a, Message> = if typed {
         cx.look
-            .icon_button(Icon::X, "Clear search", Message::Search(Event::Clear))
+            .icon_button(Icon::X, "清除搜尋", Message::Search(Event::Clear))
             .size(24.0, 14)
             .below()
             .into()
@@ -648,9 +648,9 @@ pub fn open_sort_menu(app: &mut App, at: iced::Point) -> Task<Message> {
         return Task::none();
     };
     let rows = [
-        (SearchSort::Newest, "Newest", "newest"),
-        (SearchSort::Oldest, "Oldest", "oldest"),
-        (SearchSort::Relevant, "Most Relevant", "relevant"),
+        (SearchSort::Newest, "最新", "newest"),
+        (SearchSort::Oldest, "最舊", "oldest"),
+        (SearchSort::Relevant, "最相關", "relevant"),
     ]
     .into_iter()
     .map(|(sort, label, key)| MenuRow {
@@ -681,14 +681,14 @@ pub fn open_found_menu(app: &mut App, index: usize, at: iced::Point) -> Task<Mes
     };
     let copy =
         |label, icon, copied: String| MenuRow::new(MenuAct::CopyTextLink, label, icon).key(copied);
-    let mut rows = vec![copy("Copy Message Link", Icon::Chain, link)];
+    let mut rows = vec![copy("複製訊息連結", Icon::Chain, link)];
     if app.layout.developer_mode {
         rows.push(MenuRow {
             separated: true,
-            ..copy("Copy Message ID", Icon::Id, id)
+            ..copy("複製訊息 ID", Icon::Id, id)
         });
         if let Some(author) = discord::sender_user(&message.sender) {
-            rows.push(copy("Copy Author ID", Icon::Id, author.to_owned()));
+            rows.push(copy("複製作者 ID", Icon::Id, author.to_owned()));
         }
     }
     app.win.menu = Some(Menu::new(at, rows));
@@ -757,10 +757,10 @@ pub fn page_buttons(selected: u32, count: u32, visible: u32) -> Vec<PageButton> 
 /// what it says instead.
 fn count(search: &Search) -> String {
     match search {
-        search if search.loading && search.total == 0 => "Searching…".to_owned(),
-        search if search.total == 0 => "No Results".to_owned(),
-        search if search.total == 1 => "1 Result".to_owned(),
-        search => format!("{} Results", search.total),
+        search if search.loading && search.total == 0 => "搜尋中…".to_owned(),
+        search if search.total == 0 => "無結果".to_owned(),
+        search if search.total == 1 => "1 個結果".to_owned(),
+        search => format!("{} 個結果", search.total),
     }
 }
 
@@ -795,14 +795,14 @@ pub fn view<'a>(searching: &'a Searching, cx: Ctx<'a>) -> Option<Element<'a, Mes
     .align_y(Alignment::Center);
     if search.indexing_older && !search.loading {
         // Discord links its help on indexing; this says what it says.
-        let indexing = elide("Indexing").size(13).color(theme.link);
+        let indexing = elide("建立索引中").size(13).color(theme.link);
         title = title.push(
             iced::widget::tooltip(
                 indexing,
                 controls::tip(
                     theme,
                     format!(
-                        "{} results indexed so far. We’re still indexing older messages.",
+                        "目前已建立 {} 個結果的索引。我們仍在為較舊的訊息建立索引。",
                         search.total
                     ),
                 ),
@@ -813,16 +813,16 @@ pub fn view<'a>(searching: &'a Searching, cx: Ctx<'a>) -> Option<Element<'a, Mes
     }
     let sort = cx
         .look
-        .icon_button(Icon::ArrowsUpDown, "Sort", Message::Search(Event::SortMenu))
+        .icon_button(Icon::ArrowsUpDown, "排序", Message::Search(Event::SortMenu))
         .below();
     // Discord's Filters button, with how many the search has.
     let set = parse(&search.query, cx.state).filters();
     let filters = controls::action(
         theme,
         if set == 0 {
-            "Filters".to_owned()
+            "篩選條件".to_owned()
         } else {
-            format!("Filters ({set})")
+            format!("篩選條件 ({set})")
         },
         Kind::Ghost,
         Some(Message::Search(Event::Filters(
@@ -837,7 +837,7 @@ pub fn view<'a>(searching: &'a Searching, cx: Ctx<'a>) -> Option<Element<'a, Mes
                 filters,
                 sort,
                 cx.look
-                    .icon_button(Icon::X, "Close search", Message::Search(Event::Clear))
+                    .icon_button(Icon::X, "關閉搜尋", Message::Search(Event::Clear))
                     .below(),
             ]
             .spacing(4)
@@ -849,15 +849,15 @@ pub fn view<'a>(searching: &'a Searching, cx: Ctx<'a>) -> Option<Element<'a, Mes
         bar(theme.line, Length::Fill, 1),
     ];
     let note = match &search.error {
-        Some(_) => Some("We dropped the magnifying glass. Can you try searching again?"),
+        Some(_) => Some("我們弄丟了放大鏡。可以再搜尋一次嗎？"),
         // Discord's words while it indexes, before it finds anything.
         None if search.indexing && search.results.is_empty() => Some(if server {
-            "Before searching, we need to index this server. Give us a bit."
+            "搜尋之前，我們需要先為這個伺服器建立索引。請稍等一下。"
         } else {
-            "Before searching, we need to index this DM. Give us a bit."
+            "搜尋之前，我們需要先為這個私訊建立索引。請稍等一下。"
         }),
         None if !search.loading && search.results.is_empty() => {
-            Some("We searched far and wide. Unfortunately, no results were found.")
+            Some("我們四處搜尋過了。很可惜，找不到任何結果。")
         }
         None => None,
     };
@@ -865,7 +865,7 @@ pub fn view<'a>(searching: &'a Searching, cx: Ctx<'a>) -> Option<Element<'a, Mes
     if search.page + 1 >= SEARCH_PAGES {
         list = list.push(notice(
             cx,
-            "We can only return up to 400 pages of results. Try making your search more specific!",
+            "我們最多只能回傳 400 頁結果。試著讓搜尋條件更明確！",
         ));
     }
     let card = crate::style::rounded(theme.chat, 8.0);
@@ -873,12 +873,12 @@ pub fn view<'a>(searching: &'a Searching, cx: Ctx<'a>) -> Option<Element<'a, Mes
         list = list.push(
             container(
                 column![
-                    text("Want to filter out search results from bots?")
+                    text("想篩掉機器人的搜尋結果嗎？")
                         .size(14)
                         .color(theme.text),
                     link(
                         cx,
-                        "Try adding authorType: user to your search.",
+                        "試著在搜尋中加入 authorType: user。",
                         Message::Search(Event::Append("authorType: user")),
                     ),
                 ]
@@ -919,18 +919,18 @@ pub fn view<'a>(searching: &'a Searching, cx: Ctx<'a>) -> Option<Element<'a, Mes
         // Discord's words, plurals and all; its sentence about the blocked
         // has straight apostrophes.
         let (results, messages) = if hidden == 1 {
-            ("1 result".to_owned(), "1 message".to_owned())
+            ("1 個結果".to_owned(), "1 則訊息".to_owned())
         } else {
-            (format!("{hidden} results"), format!("{hidden} messages"))
+            (format!("{hidden} 個結果"), format!("{hidden} 則訊息"))
         };
         let label = match (search.show_hidden, blocked, ignored) {
-            (true, _, 0) => format!("Hide {messages} from blocked users"),
-            (true, 0, _) => format!("Hide {messages} from ignored users"),
-            (true, ..) => format!("Hide {hidden} messages from blocked and ignored users"),
-            (false, _, 0) => format!("We've hidden {results} from users you've blocked."),
-            (false, 0, _) => format!("We’ve hidden {results} from users you’ve ignored."),
+            (true, _, 0) => format!("隱藏來自封鎖使用者的 {messages}"),
+            (true, 0, _) => format!("隱藏來自忽略使用者的 {messages}"),
+            (true, ..) => format!("隱藏來自封鎖與忽略使用者的 {hidden} 則訊息"),
+            (false, _, 0) => format!("我們已隱藏來自你封鎖的使用者的 {results}。"),
+            (false, 0, _) => format!("我們已隱藏來自你忽略的使用者的 {results}。"),
             (false, ..) => {
-                format!("We’ve hidden {hidden} messages from users you’ve blocked and ignored.")
+                format!("我們已隱藏來自你封鎖與忽略的使用者的 {hidden} 則訊息。")
             }
         };
         list = list.push(
@@ -1059,9 +1059,9 @@ fn pages<'a>(cx: Ctx<'a>, search: &Search) -> Element<'a, Message> {
             PageButton::Back { disabled } | PageButton::Next { disabled } => {
                 let back = matches!(button, PageButton::Back { .. });
                 let (label, to) = if back {
-                    ("Back", selected.saturating_sub(2))
+                    ("上一頁", selected.saturating_sub(2))
                 } else {
-                    ("Next", selected)
+                    ("下一頁", selected)
                 };
                 controls::action(
                     theme,
@@ -1127,7 +1127,7 @@ pub fn search_field<'a>(
         ctx.look.glyph(Icon::Search, 16, theme.secondary).into()
     } else {
         ctx.look
-            .icon_button(Icon::X, "Clear search", clear)
+            .icon_button(Icon::X, "清除搜尋", clear)
             .size(24.0, 14)
             .below()
             .into()

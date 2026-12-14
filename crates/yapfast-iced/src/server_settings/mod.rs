@@ -383,7 +383,7 @@ impl<'a> View<'a> {
         let mut page = column![].spacing(form::GAP).width(Length::Fill);
         let mut fill = false;
         if core.loading() {
-            page = page.push(form::note(theme, "Loading..."));
+            page = page.push(form::note(theme, "載入中…"));
         }
         if let Some(shown) = &core.page {
             let (view, fills) = match shown {
@@ -432,7 +432,7 @@ impl<'a> View<'a> {
             self.server_nav(core),
             page,
             message(Event::Close),
-            "Server settings",
+            "伺服器設定",
         )
         .bar(bar)
         .fill(fill)
@@ -490,13 +490,13 @@ impl<'a> View<'a> {
             let heading = match section {
                 SettingsSection::Emoji
                 | SettingsSection::Stickers
-                | SettingsSection::Soundboard => "EXPRESSION",
+                | SettingsSection::Soundboard => "表情",
                 SettingsSection::Members | SettingsSection::Roles | SettingsSection::Invites => {
-                    "PEOPLE"
+                    "成員"
                 }
-                SettingsSection::Integrations => "APPS",
+                SettingsSection::Integrations => "應用程式",
                 SettingsSection::Safety | SettingsSection::AuditLog | SettingsSection::Bans => {
-                    "MODERATION"
+                    "管理"
                 }
                 _ => "",
             };
@@ -523,7 +523,7 @@ impl<'a> View<'a> {
                 rows.push(Nav::Line);
             }
             rows.push(Nav::Page {
-                label: "Delete Server".into(),
+                label: "刪除伺服器".into(),
                 icon: Icon::Trash,
                 selected: false,
                 danger: true,
@@ -555,20 +555,20 @@ impl<'a> View<'a> {
 /// A page's name and icon in the column.
 fn section_look(section: SettingsSection) -> (&'static str, Icon) {
     match section {
-        SettingsSection::Profile => ("Server Profile", Icon::Pencil),
-        SettingsSection::Engagement => ("Engagement", Icon::Bell),
-        SettingsSection::BoostPerks => ("Boost Perks", Icon::Pin),
-        SettingsSection::Members => ("Members", Icon::Users),
-        SettingsSection::Roles => ("Roles", Icon::Shield),
-        SettingsSection::Invites => ("Invites", Icon::Chain),
-        SettingsSection::Integrations => ("Integrations", Icon::Settings),
-        SettingsSection::Safety => ("Safety Setup", Icon::Lock),
-        SettingsSection::AuditLog => ("Audit Log", Icon::History),
-        SettingsSection::Bans => ("Bans", Icon::Gavel),
-        SettingsSection::Emoji => ("Emoji", Icon::Smile),
-        SettingsSection::Stickers => ("Stickers", Icon::StickyNote),
-        SettingsSection::Soundboard => ("Soundboard", Icon::Soundboard),
-        SettingsSection::Template => ("Server Template", Icon::Copy),
+        SettingsSection::Profile => ("伺服器個人資料", Icon::Pencil),
+        SettingsSection::Engagement => ("互動", Icon::Bell),
+        SettingsSection::BoostPerks => ("加成權益", Icon::Pin),
+        SettingsSection::Members => ("成員", Icon::Users),
+        SettingsSection::Roles => ("身分組", Icon::Shield),
+        SettingsSection::Invites => ("邀請", Icon::Chain),
+        SettingsSection::Integrations => ("整合", Icon::Settings),
+        SettingsSection::Safety => ("安全設定", Icon::Lock),
+        SettingsSection::AuditLog => ("稽核記錄", Icon::History),
+        SettingsSection::Bans => ("封鎖", Icon::Gavel),
+        SettingsSection::Emoji => ("表情符號", Icon::Smile),
+        SettingsSection::Stickers => ("貼圖", Icon::StickyNote),
+        SettingsSection::Soundboard => ("音效板", Icon::Soundboard),
+        SettingsSection::Template => ("伺服器範本", Icon::Copy),
     }
 }
 
@@ -577,8 +577,8 @@ fn pick_sound() -> Task<Message> {
     Task::perform(
         async move {
             rfd::AsyncFileDialog::new()
-                .set_title("Upload Sound")
-                .add_filter("Audio", &["mp3", "ogg"][..])
+                .set_title("上傳音效")
+                .add_filter("音訊", &["mp3", "ogg"][..])
                 .pick_file()
                 .await
                 .map(|file| file.path().to_owned())
@@ -596,15 +596,15 @@ fn pick(kind: ServerPicture) -> Task<Message> {
         async move {
             rfd::AsyncFileDialog::new()
                 .set_title(match kind {
-                    ServerPicture::Icon => "Change Server Icon",
-                    ServerPicture::Banner => "Upload Server Banner",
-                    ServerPicture::Splash => "Upload Invite Background",
-                    ServerPicture::RoleIcon => "Choose Role Icon",
-                    ServerPicture::Emoji => "Upload Emoji",
-                    ServerPicture::Sticker => "Upload Sticker",
+                    ServerPicture::Icon => "變更伺服器圖示",
+                    ServerPicture::Banner => "上傳伺服器橫幅",
+                    ServerPicture::Splash => "上傳邀請背景",
+                    ServerPicture::RoleIcon => "選擇身分組圖示",
+                    ServerPicture::Emoji => "上傳表情符號",
+                    ServerPicture::Sticker => "上傳貼圖",
                 })
                 .add_filter(
-                    "Pictures",
+                    "圖片",
                     // Discord's stickers are PNG, APNG, JPEG or GIF.
                     if kind == ServerPicture::Sticker {
                         &["png", "apng", "jpg", "jpeg", "gif"][..]

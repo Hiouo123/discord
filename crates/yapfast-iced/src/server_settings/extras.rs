@@ -25,9 +25,9 @@ fn extra(input: ServerExtraInput) -> Message {
 
 fn webhook_kind_label(kind: u8) -> &'static str {
     match kind {
-        1 => "Incoming",
-        2 => "Channel Follower",
-        3 => "Application",
+        1 => "傳入",
+        2 => "頻道追蹤者",
+        3 => "應用程式",
         _ => "Webhook",
     }
 }
@@ -43,10 +43,10 @@ impl<'a> View<'a> {
     ) -> Element<'a, Message> {
         let theme = self.cx.look.theme;
         let mut parts = vec![
-            form::title(theme, "Integrations"),
+            form::title(theme, "整合"),
             form::note(
                 theme,
-                "Manage incoming webhooks and view bots or apps connected to this server.",
+                "管理傳入 Webhook，並查看已連接到此伺服器的機器人或應用程式。",
             ),
         ];
         if let Some(webhooks) = &page.webhooks {
@@ -55,7 +55,7 @@ impl<'a> View<'a> {
         if let Some(integrations) = &page.integrations {
             let mut rows = column![].spacing(8).width(Length::Fill);
             if integrations.is_empty() {
-                rows = rows.push(form::note(theme, "No apps or bots connected."));
+                rows = rows.push(form::note(theme, "尚未連接任何應用程式或機器人。"));
             }
             for item in integrations {
                 let surface = theme.raised;
@@ -65,7 +65,7 @@ impl<'a> View<'a> {
                     detail.push_str(account);
                 }
                 if !item.enabled {
-                    detail.push_str(" · Disabled");
+                    detail.push_str(" · 已停用");
                 }
                 rows = rows.push(
                     container(
@@ -81,7 +81,7 @@ impl<'a> View<'a> {
                 );
             }
             parts.push(form::group([
-                form::heading(theme, "BOTS AND APPS"),
+                form::heading(theme, "機器人與應用程式"),
                 rows.into(),
             ]));
         }
@@ -105,7 +105,7 @@ impl<'a> View<'a> {
                     .find(|(cid, _)| cid == id)
                     .map(|(_, name)| format!("#{name}"))
             })
-            .unwrap_or_else(|| "Unknown channel".to_owned())
+            .unwrap_or_else(|| "未知頻道".to_owned())
         };
         let selected_idx = page
             .new_channel
@@ -131,13 +131,13 @@ impl<'a> View<'a> {
         .view(self.cx.look);
 
         let create_row = row![
-            form::entry(theme, "webhook-name", "Webhook name", &page.new_name)
+            form::entry(theme, "webhook-name", "Webhook 名稱", &page.new_name)
                 .on_input_maybe(ready.then_some(|t| extra(ServerExtraInput::WebhookName(t))))
                 .width(Length::FillPortion(2)),
             container(channel_drop).width(Length::FillPortion(2)),
             action(
                 theme,
-                "New Webhook",
+                "新增 Webhook",
                 Kind::Primary,
                 (ready && !channels.is_empty()).then(|| extra(ServerExtraInput::CreateWebhook)),
             ),
@@ -147,7 +147,7 @@ impl<'a> View<'a> {
 
         let mut rows = column![].spacing(8).width(Length::Fill);
         if webhooks.is_empty() {
-            rows = rows.push(form::note(theme, "No webhooks in this server yet."));
+            rows = rows.push(form::note(theme, "此伺服器尚無 Webhook。"));
         }
         for hook in webhooks {
             let surface = theme.raised;
@@ -157,7 +157,7 @@ impl<'a> View<'a> {
                 buttons.push(
                     action(
                         theme,
-                        "Copy Webhook URL",
+                        "複製 Webhook URL",
                         Kind::Plain,
                         Some(message(Event::Copy(url))),
                     )
@@ -167,7 +167,7 @@ impl<'a> View<'a> {
             buttons.push(
                 action(
                     theme,
-                    "Delete Webhook",
+                    "刪除 Webhook",
                     Kind::Danger,
                     ready.then(|| extra(ServerExtraInput::DeleteWebhook(hook.id.clone()))),
                 )
@@ -198,7 +198,7 @@ impl<'a> View<'a> {
             );
         }
         form::group([
-            form::heading(theme, "WEBHOOKS"),
+            form::heading(theme, "WEBHOOK"),
             create_row.into(),
             rows.into(),
         ])
@@ -212,15 +212,15 @@ impl<'a> View<'a> {
         if let Some(template) = &page.template {
             let link = format!("https://discord.new/{}", template.code);
             let surface = theme.raised;
-            let mut meta = format!("Used {} times", template.usage_count);
+            let mut meta = format!("已使用 {} 次", template.usage_count);
             if !template.creator_name.is_empty() {
-                meta.push_str(" · Created by ");
+                meta.push_str(" · 建立者：");
                 meta.push_str(&template.creator_name);
             }
             let mut buttons: Vec<Element<'a, Message>> = vec![
                 action(
                     theme,
-                    "Copy Link",
+                    "複製連結",
                     Kind::Primary,
                     Some(message(Event::Copy(link.clone()))),
                 )
@@ -232,7 +232,7 @@ impl<'a> View<'a> {
                 buttons.push(
                     action(
                         theme,
-                        "Sync Template",
+                        "同步範本",
                         Kind::Plain,
                         ready.then(|| extra(ServerExtraInput::SyncTemplate)),
                     )
@@ -242,7 +242,7 @@ impl<'a> View<'a> {
             buttons.push(
                 action(
                     theme,
-                    "Delete Template",
+                    "刪除範本",
                     Kind::Danger,
                     ready.then(|| extra(ServerExtraInput::DeleteTemplate)),
                 )
@@ -264,8 +264,7 @@ impl<'a> View<'a> {
                     if template.is_dirty {
                         Element::from(
                             text(
-                                "* You have unsynced changes. Update the channels, roles and \
-                                 permissions in your template by syncing.",
+                                "* 你有尚未同步的變更。請同步範本，以更新其中的頻道、身分組與權限。",
                             )
                             .size(12)
                             .color(theme.secondary),
@@ -282,38 +281,38 @@ impl<'a> View<'a> {
             .style(move |_| rounded(surface, 8));
 
             return form::page([
-                form::title(theme, "Server Template"),
+                form::title(theme, "伺服器範本"),
                 form::note(
                     theme,
-                    "Share a reusable blueprint of your server's channels, roles, and permissions.",
+                    "分享可重複使用的藍圖，包含你伺服器的頻道、身分組與權限。",
                 ),
-                form::group([form::heading(theme, "TEMPLATE LINK"), card.into()]),
+                form::group([form::heading(theme, "範本連結"), card.into()]),
             ]);
         }
 
         form::page([
-            form::title(theme, "Server Template"),
+            form::title(theme, "伺服器範本"),
             form::note(
                 theme,
-                "Generate a template link so others can create a new server with your channels, roles, and settings.",
+                "產生範本連結，讓其他人能用你的頻道、身分組與設定建立新伺服器。",
             ),
             form::group([
-                form::heading(theme, "TEMPLATE TITLE"),
+                form::heading(theme, "範本標題"),
                 form::entry(
                     theme,
                     "template-name",
-                    "Who is this server for? E.g. School Club, Artists' Community",
+                    "這個伺服器是為誰而設？例如：學校社團、藝術家社群",
                     &page.new_name,
                 )
                 .on_input_maybe(ready.then_some(|t| extra(ServerExtraInput::TemplateName(t))))
                 .into(),
             ]),
             form::group([
-                form::heading(theme, "TEMPLATE DESCRIPTION"),
+                form::heading(theme, "範本說明"),
                 form::entry(
                     theme,
                     "template-desc",
-                    "What can people do in this server?",
+                    "大家可以在這個伺服器做什麼？",
                     &page.new_description,
                 )
                 .on_input_maybe(
@@ -323,7 +322,7 @@ impl<'a> View<'a> {
             ]),
             action(
                 theme,
-                "Generate Template",
+                "產生範本",
                 Kind::Primary,
                 page.ready()
                     .then(|| extra(ServerExtraInput::CreateTemplate)),
@@ -339,20 +338,18 @@ impl<'a> View<'a> {
             yapfast_core::application::SettingsPage::Integrations(page) => {
                 let name = &page.webhook(page.confirm.as_deref()?)?.name;
                 (
-                    format!("Delete {name}"),
+                    format!("刪除 {name}"),
                     format!(
-                        "Are you sure you want to delete the {name} webhook? This action \
-                         cannot be undone."
+                        "確定要刪除 {name} Webhook 嗎？此操作無法復原。"
                     ),
-                    "Delete",
+                    "刪除",
                 )
             }
             yapfast_core::application::SettingsPage::Template(page) if page.confirm => (
-                "Delete Template".to_owned(),
-                "Are you sure you want to delete your template? This will prevent anyone \
-                 with the link from using it."
+                "刪除範本".to_owned(),
+                "確定要刪除你的範本嗎？這將使任何持有連結的人都無法再使用它。"
                     .to_owned(),
-                "Delete Template",
+                "刪除範本",
             ),
             _ => return None,
         };
@@ -364,7 +361,7 @@ impl<'a> View<'a> {
                 Space::new().width(Length::Fill),
                 action(
                     theme,
-                    "Cancel",
+                    "取消",
                     Kind::Ghost,
                     Some(extra(ServerExtraInput::Cancel)),
                 ),

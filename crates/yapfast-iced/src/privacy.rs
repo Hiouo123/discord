@@ -103,18 +103,18 @@ impl Detail {
     /// Its switch's label in Settings.
     pub fn label(self) -> &'static str {
         match self {
-            Detail::Usernames => "Usernames (@handle)",
-            Detail::DisplayNames => "Display names",
-            Detail::Avatars => "Avatars",
-            Detail::Messages => "Messages",
-            Detail::Profiles => "Profile details",
-            Detail::Statuses => "Custom status",
-            Detail::Account => "Email, phone and account",
-            Detail::Invites => "Invite links",
-            Detail::Servers => "Server names and icons",
-            Detail::DmPreviews => "DM list previews",
-            Detail::Notifications => "Notifications and toasts",
-            Detail::Plugins => "What plugins mark private",
+            Detail::Usernames => "使用者名稱（@handle）",
+            Detail::DisplayNames => "顯示名稱",
+            Detail::Avatars => "頭像",
+            Detail::Messages => "訊息",
+            Detail::Profiles => "個人檔案詳細資料",
+            Detail::Statuses => "自訂狀態",
+            Detail::Account => "電子郵件、電話與帳號",
+            Detail::Invites => "邀請連結",
+            Detail::Servers => "伺服器名稱與圖示",
+            Detail::DmPreviews => "私訊清單預覽",
+            Detail::Notifications => "通知與彈出通知",
+            Detail::Plugins => "外掛標記為私密的內容",
         }
     }
 
@@ -122,37 +122,37 @@ impl Detail {
     pub fn description(self) -> &'static str {
         match self {
             Detail::Usernames => {
-                "Anyone's @username, on profiles, in reactions and suggestions, and yours on the account card. A display name that is the same as the username goes with it."
+                "任何人的 @使用者名稱，包括個人檔案、反應與建議中顯示的，以及帳號卡片上你的使用者名稱。與使用者名稱相同的顯示名稱也會一併隱藏。"
             }
             Detail::DisplayNames => {
-                "Names in the chat's author line, replies, mentions, the member and DM lists and the typing line. Off, only usernames are hidden."
+                "聊天作者列、回覆、提及、成員與私訊清單，以及輸入提示列中的名稱。關閉時，只會隱藏使用者名稱。"
             }
             Detail::Avatars => {
-                "People's pictures, and the faces of DMs and groups, drawn as a shape."
+                "人們的圖片，以及私訊與群組的頭像，會繪製成形狀。"
             }
             Detail::Messages => {
-                "What messages say, in DMs and in servers. Off, the chat stays readable on stream."
+                "私訊與伺服器中訊息的內容。關閉時，聊天內容在直播中仍可閱讀。"
             }
             Detail::Profiles => {
-                "Bio, pronouns, connected accounts, notes, mutual servers and friends, member since and roles on profile cards."
+                "個人檔案卡片上的自我介紹、代名詞、已連結帳號、備註、共同伺服器與好友、成為成員的日期與身分組。"
             }
             Detail::Statuses => {
-                "A person's custom status and what they're playing or listening to."
+                "個人的自訂狀態，以及他們正在遊玩或聆聽的內容。"
             }
             Detail::Account => {
-                "Your email, phone number and account card in Settings, as Discord's Hide Personal Information does."
+                "設定中的電子郵件、電話號碼與帳號卡片，就像 Discord 的「隱藏個人資訊」一樣。"
             }
             Detail::Invites => {
-                "Invite links in messages and in the invite dialog, as Discord's Hide Instant Invite Links does."
+                "訊息與邀請對話框中的邀請連結，就像 Discord 的「隱藏即時邀請連結」一樣。"
             }
             Detail::Servers => {
-                "Server icons and their names on the rail. Off by default, as Discord leaves them."
+                "伺服器列上的伺服器圖示與名稱。預設關閉，就像 Discord 不會隱藏它們一樣。"
             }
-            Detail::DmPreviews => "What the DM list says under each name.",
+            Detail::DmPreviews => "私訊清單中每個名稱下方的內容。",
             Detail::Notifications => {
-                "Desktop notifications say only that something came, and plugins' toasts are covered."
+                "桌面通知只會提示有新內容，外掛的彈出通知也會被遮住。"
             }
-            Detail::Plugins => "Anything a plugin draws and marks private.",
+            Detail::Plugins => "外掛繪製並標記為私密的任何內容。",
         }
     }
 

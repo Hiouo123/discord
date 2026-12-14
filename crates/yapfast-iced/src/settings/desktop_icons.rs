@@ -137,8 +137,8 @@ impl Settings {
                 return Task::perform(
                     async {
                         let file = rfd::AsyncFileDialog::new()
-                            .set_title("Choose an icon")
-                            .add_filter("Images", &["png", "ico", "jpg", "jpeg", "webp"])
+                            .set_title("選擇圖示")
+                            .add_filter("圖片", &["png", "ico", "jpg", "jpeg", "webp"])
                             .pick_file()
                             .await?;
                         Some(
@@ -146,7 +146,7 @@ impl Settings {
                                 desktop::desktop().prepare_icon(file.path()).map(Arc::from)
                             })
                             .await
-                            .unwrap_or_else(|_| Err("Could not prepare the icon.".into())),
+                            .unwrap_or_else(|_| Err("無法準備圖示。".into())),
                         )
                     },
                     move |result| message(Event::Picked(target, picker, result)),
@@ -226,7 +226,7 @@ impl<'a> Page<'a> {
             );
         if let Some(grid) = &icons.tray {
             card = card.push(
-                form::setting("Tray icon")
+                form::setting("系統匣圖示")
                     .below(self.icon_picker(
                         IconTarget::Tray,
                         prefs.tray_icon.as_ref().unwrap_or(&IconChoice::Default),
@@ -298,9 +298,9 @@ impl<'a> Page<'a> {
         let theme = self.cx.look.theme;
         let saved = preview.is_some();
         let label = if saved {
-            "Custom image"
+            "自訂圖片"
         } else {
-            "Upload image…"
+            "上傳圖片…"
         };
         let face = self
             .icon_face(label, preview, current, width)
@@ -322,7 +322,7 @@ impl<'a> Page<'a> {
         }
         let replace = action(
             theme,
-            "Replace",
+            "取代",
             Kind::Plain,
             Some(message(Event::Pick(target))),
         )

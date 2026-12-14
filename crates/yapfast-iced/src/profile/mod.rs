@@ -820,7 +820,7 @@ pub fn profile_panel_view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Me
     let foot = container(
         action(
             theme,
-            "View Full Profile",
+            "查看完整個人檔案",
             Kind::Plain,
             Some(Message::Profile(Event::Enlarge(None, true))),
         )

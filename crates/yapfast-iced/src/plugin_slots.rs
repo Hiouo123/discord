@@ -698,12 +698,12 @@ fn plugin_strip<'a>(
     let dismiss = tooltip(
         controls::action(
             theme,
-            "Dismiss",
+            "關閉",
             ActionKind::Ghost,
             Some(dismissed(&plugin.id, drawn.slot)),
         )
         .small(),
-        controls::tip(theme, format!("From the {}", credit_line(&plugin.name))),
+        controls::tip(theme, format!("來自{}", credit_line(&plugin.name))),
         tooltip::Position::Bottom,
     )
     .gap(6);
@@ -766,7 +766,7 @@ pub fn dialog<'a>(ctx: Ctx<'a>, subject: &'a str) -> Option<Element<'a, Message>
         dismissed(&plugin.id, Slot::Dialog)
     };
     let paint = ctx.plugin_kept.paint(ctx, plugin, Slot::Dialog);
-    let label = format!("Close \u{b7} {}", credit_line(&plugin.name));
+    let label = format!("關閉 \u{b7} {}", credit_line(&plugin.name));
     // A locked dialog's head is its title alone: nothing to close it with.
     let head_of = |title: Element<'a, Message>| -> Element<'a, Message> {
         if drawn.tree.lock {
@@ -900,9 +900,9 @@ fn rate_strip<'a>(ctx: Ctx<'a>) -> Option<Element<'a, Message>> {
     }
     let theme = ctx.look.theme;
     let title = match shown.level {
-        yapfast_core::plugins::rates::Level::Refused => "Discord refused a plugin's requests",
-        yapfast_core::plugins::rates::Level::Reached => "A plugin reached Discord's rate limit",
-        _ => "A plugin is close to Discord's rate limit",
+        yapfast_core::plugins::rates::Level::Refused => "Discord 已拒絕某個外掛的請求",
+        yapfast_core::plugins::rates::Level::Reached => "某個外掛已達到 Discord 的速率限制",
+        _ => "某個外掛快達到 Discord 的速率限制",
     };
     Some(crate::banners::strip(
         ctx,
@@ -923,7 +923,7 @@ fn rate_strip<'a>(ctx: Ctx<'a>) -> Option<Element<'a, Message>> {
         [
             controls::action(
                 theme,
-                "Open its page",
+                "開啟其頁面",
                 ActionKind::Ghost,
                 Some(Message::PluginRate(RateAct::Open(shown.plugin.to_string()))),
             )
@@ -931,7 +931,7 @@ fn rate_strip<'a>(ctx: Ctx<'a>) -> Option<Element<'a, Message>> {
             .into(),
             controls::action(
                 theme,
-                "Dismiss",
+                "關閉",
                 ActionKind::Ghost,
                 Some(Message::PluginRate(RateAct::Dismiss)),
             )
@@ -1408,7 +1408,7 @@ pub fn aside_panel<'a>(ctx: Ctx<'a>) -> Option<Element<'a, Message>> {
     let (drawn, plugin) = shown(ctx, Slot::Aside).into_iter().next()?;
     let theme = ctx.look.theme;
     let (title, rest) = titled(&drawn.tree, &plugin.name, false);
-    let close = format!("Close \u{b7} {}", credit_line(&plugin.name));
+    let close = format!("關閉 \u{b7} {}", credit_line(&plugin.name));
     let head = row![
         container(
             crate::elide::elide(title.to_owned())
@@ -1734,7 +1734,7 @@ pub fn author_badges<'a>(
                     icon: None,
                     small: false,
                 },
-                "A plugin's badge".to_owned(),
+                "外掛徽章".to_owned(),
             ));
         }
     }
@@ -1767,7 +1767,7 @@ pub fn under_message<'a>(
                 shown = shown.push(credited(
                     theme,
                     plugin,
-                    format!("Styled by {}", plugin.name),
+                    format!("由 {} 設定樣式", plugin.name),
                 ));
                 any = true;
             }
@@ -1900,7 +1900,7 @@ pub fn replaced<'a>(
     } else {
         tooltip(
             body,
-            controls::tip(theme, format!("Drawn by the {}", credit_line(&plugin.name))),
+            controls::tip(theme, format!("由{}繪製", credit_line(&plugin.name))),
             tooltip::Position::Top,
         )
         .into()
@@ -1920,7 +1920,7 @@ pub(crate) fn credit_line(name: &str) -> String {
     if name.to_lowercase().ends_with("plugin") {
         name.to_owned()
     } else {
-        format!("{name} plugin")
+        format!("{name} 外掛")
     }
 }
 
@@ -1928,7 +1928,7 @@ pub(crate) fn credit_line(name: &str) -> String {
 fn credited<'a>(theme: &'a Theme, plugin: &PluginName, words: String) -> Element<'a, Message> {
     tooltip(
         text(words).size(11).font(BOLD).color(theme.muted),
-        controls::tip(theme, format!("Plugin {}", plugin.id)),
+        controls::tip(theme, format!("外掛 {}", plugin.id)),
         tooltip::Position::Top,
     )
     .into()
@@ -1961,7 +1961,7 @@ fn named_on_rest<'a>(
 ) -> Element<'a, Message> {
     tooltip(
         part,
-        controls::tip(theme, format!("From the {}", credit_line(&plugin.name))),
+        controls::tip(theme, format!("來自{}", credit_line(&plugin.name))),
         tooltip::Position::Top,
     )
     .gap(4)
@@ -2249,7 +2249,7 @@ pub fn credit_tip(ctx: Ctx<'_>, plugin: &PluginName) -> Option<String> {
 
 /// How a plugin's drawing is labelled: its name and id.
 pub fn from(plugin: &PluginName) -> String {
-    format!("{} \u{b7} plugin {}", plugin.name, plugin.id)
+    format!("{} \u{b7} 外掛 {}", plugin.name, plugin.id)
 }
 
 /// The strip over the conversation while a plugin sends as an agent, without a
@@ -2267,14 +2267,14 @@ pub fn agent_strip<'a>(cx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> 
         container(
             row![
                 text(format!(
-                    "{} is sending messages for you, without you pressing a key",
+                    "{} 正在替你傳送訊息，你並未按下任何按鍵",
                     shown.name
                 ))
                 .size(13)
                 .font(BOLD)
                 .color(theme.text)
                 .width(Length::Fill),
-                controls::action(theme, "Stop", ActionKind::Danger, Some(stop)).small(),
+                controls::action(theme, "停止", ActionKind::Danger, Some(stop)).small(),
             ]
             .spacing(8)
             .align_y(Alignment::Center),
@@ -2307,7 +2307,7 @@ pub fn recording_bar<'a>(cx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>
     let bar = container(
         row![
             text("●").size(13).color(on),
-            text(format!("{} is recording your microphone", shown.by))
+            text(format!("{} 正在錄製你的麥克風", shown.by))
                 .size(13)
                 .font(BOLD)
                 .color(on),
@@ -2315,7 +2315,7 @@ pub fn recording_bar<'a>(cx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>
                 .size(13)
                 .font(MEDIUM)
                 .color(on),
-            iced::widget::button(text("Stop").size(12).font(BOLD).color(danger))
+            iced::widget::button(text("停止").size(12).font(BOLD).color(danger))
                 .on_press(Message::PluginStopRecording)
                 .padding([3, 10])
                 .style(move |_, _| iced::widget::button::Style {
@@ -2365,7 +2365,7 @@ pub fn playing_strip<'a>(cx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>
             row![
                 cx.look
                     .glyph(crate::pictures::Icon::Volume, 14, theme.secondary),
-                text(format!("The {} plugin is playing a sound", shown.name))
+                text(format!("{} 外掛正在播放音效", shown.name))
                     .size(12)
                     .font(MEDIUM)
                     .color(theme.secondary),
@@ -2382,7 +2382,7 @@ pub fn playing_strip<'a>(cx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>
 
 /// The line under a message a plugin sent, which the person didn't type.
 pub fn sent_by<'a>(theme: &'a Theme, name: &str) -> Element<'a, Message> {
-    text(format!("Sent by {name}, a plugin, not typed by you"))
+    text(format!("由外掛 {name} 傳送，並非你親自輸入"))
         .size(11)
         .font(BOLD)
         .color(plugin_tree::tone_colour(

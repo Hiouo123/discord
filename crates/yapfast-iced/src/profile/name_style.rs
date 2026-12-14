@@ -60,7 +60,7 @@ const LIGHT_INK: u32 = 0x313338;
 
 /// Discord's fonts, by `font_id`, with the names their tiles show.
 const FACES: [(u8, &str); 12] = [
-    (11, "Default"),
+    (11, "預設"),
     (12, "Tempo"),
     (3, "Sakura"),
     (4, "Jellybean"),
@@ -75,13 +75,13 @@ const FACES: [(u8, &str); 12] = [
 ];
 /// Discord's effects, by `effect_id`, in its order.
 const EFFECTS: [(u8, &str); 7] = [
-    (1, "Solid"),
-    (2, "Gradient"),
-    (3, "Neon"),
-    (4, "Toon"),
+    (1, "純色"),
+    (2, "漸層"),
+    (3, "霓虹"),
+    (4, "卡通"),
     (5, "Pop"),
-    (8, "Gummy"),
-    (7, "Prism"),
+    (8, "軟糖"),
+    (7, "稜鏡"),
 ];
 /// The usual font's weight on its tile and in the effects' names.
 const DEFAULT_WEIGHT: u16 = 500;
@@ -533,13 +533,13 @@ pub(super) fn name_style_view<'a>(
         Space::new().width(Length::Fill),
         action(
             theme,
-            "Surprise Me",
+            "給我驚喜",
             Kind::Plain,
             Some(message(Event::Surprise))
         ),
         action(
             theme,
-            "Apply",
+            "套用",
             Kind::Primary,
             window.changed().then(|| message(Event::Apply))
         ),
@@ -558,7 +558,7 @@ pub(super) fn name_style_view<'a>(
     .style(move |_| rounded(ground, 16).shadow(crate::style::window_shadow()));
     let close = ctx
         .look
-        .icon_button(Icon::X, "Close", message(Event::Close))
+        .icon_button(Icon::X, "關閉", message(Event::Close))
         .size(32.0, 20)
         .below();
     let card = stack![card, placed(close, width - 32.0 - 12.0, 12.0)];
@@ -616,15 +616,15 @@ fn style_choices<'a>(ctx: crate::ctx::Ctx<'a>, window: &'a Window) -> Element<'a
         )
     });
     column![
-        text("Change Display Name Style")
+        text("變更顯示名稱樣式")
             .size(22)
             .font(BOLD)
             .color(theme.text),
-        label("Font"),
+        label("字型"),
         grid(faces.into_iter().collect()),
-        label("Effect"),
+        label("特效"),
         grid(effects.into_iter().collect()),
-        label("Colour"),
+        label("顏色"),
         colour_choices(ctx, window),
     ]
     .spacing(12)
@@ -959,7 +959,7 @@ fn style_previews<'a>(
         ..rounded(sample_fill, 10)
     });
     let note = container(
-        text("Colours and effects don't show in servers, and may look different across Discord.")
+        text("顏色與特效不會在伺服器中顯示，且在 Discord 各處的外觀可能有所不同。")
             .size(12)
             .color(theme.muted),
     )

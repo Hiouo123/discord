@@ -70,15 +70,15 @@ fn picture_buttons<'a>(
     let may = core.may_picture(kind);
     let reading = core.reading.as_ref().is_some_and(|(read, _)| *read == kind);
     let change = match kind {
-        ProfilePicture::Avatar => "Change Avatar",
-        ProfilePicture::Banner => "Change Banner",
+        ProfilePicture::Avatar => "更換頭像",
+        ProfilePicture::Banner => "更換橫幅",
     };
     // A server's goes back to the main profile's, the main one's goes.
     let reset = match (kind, core.main()) {
-        (ProfilePicture::Avatar, true) => "Remove Avatar",
-        (ProfilePicture::Banner, true) => "Remove Banner",
-        (ProfilePicture::Avatar, false) => "Reset Avatar",
-        (ProfilePicture::Banner, false) => "Reset Banner",
+        (ProfilePicture::Avatar, true) => "移除頭像",
+        (ProfilePicture::Banner, true) => "移除橫幅",
+        (ProfilePicture::Avatar, false) => "重設頭像",
+        (ProfilePicture::Banner, false) => "重設橫幅",
     };
     let press = if may {
         (ready && core.reading.is_none()).then(|| message(Event::Pick(kind)))
@@ -106,7 +106,7 @@ fn picture_buttons<'a>(
     }
     let mut parts = vec![form::buttons(buttons)];
     if reading {
-        parts.push(form::note(theme, "Reading the picture..."));
+        parts.push(form::note(theme, "正在讀取圖片..."));
     }
     column(parts).spacing(form::TIGHT).into()
 }
@@ -115,11 +115,11 @@ fn picture_buttons<'a>(
 fn too_long(core: &ProfileEditor, field: ProfileText) -> Option<String> {
     (core.too_long() == Some(field)).then(|| match field {
         ProfileText::Name if core.main() => {
-            format!("A display name can be up to {NAME_LIMIT} characters.")
+            format!("顯示名稱最多 {NAME_LIMIT} 個字元。")
         }
-        ProfileText::Name => format!("A nickname can be up to {NAME_LIMIT} characters."),
-        ProfileText::Pronouns => format!("Pronouns can be up to {PRONOUNS_LIMIT} characters."),
-        _ => format!("The bio can be up to {BIO_LIMIT} characters."),
+        ProfileText::Name => format!("暱稱最多 {NAME_LIMIT} 個字元。"),
+        ProfileText::Pronouns => format!("代名詞最多 {PRONOUNS_LIMIT} 個字元。"),
+        _ => format!("簡介最多 {BIO_LIMIT} 個字元。"),
     })
 }
 
@@ -138,9 +138,9 @@ pub(crate) fn profiles_form<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, 
         parts.push(form::note(
             theme,
             if main {
-                "Loading your profile..."
+                "正在載入你的個人檔案..."
             } else {
-                "Loading your profile in this server..."
+                "正在載入你在這個伺服器的個人檔案..."
             },
         ));
     }
@@ -151,10 +151,10 @@ pub(crate) fn profiles_form<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, 
     // goes by the display name while empty.
     let fallback = core.profile.as_ref().map(|own| &own.fallback);
     let (name_head, name_hint) = if main {
-        ("Display name", profile.handle.as_str())
+        ("顯示名稱", profile.handle.as_str())
     } else {
         (
-            "Server nickname",
+            "伺服器暱稱",
             fallback.map_or("", |own| own.name.as_str()),
         )
     };
@@ -170,7 +170,7 @@ pub(crate) fn profiles_form<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, 
     if !may_name && !core.loading() {
         name.push(form::note(
             theme,
-            "You can't change your nickname in this server.",
+            "你無法在此伺服器變更暱稱。",
         ));
     }
     name.extend(too_long(core, ProfileText::Name).map(|words| form::error(theme, words).into()));
@@ -178,7 +178,7 @@ pub(crate) fn profiles_form<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, 
     let pronoun_hint = fallback
         .map(|own| own.pronouns.as_str())
         .filter(|pronouns| !pronouns.is_empty())
-        .unwrap_or("Add your pronouns");
+        .unwrap_or("新增你的代名詞");
     let mut pronouns = vec![
         form::entry(theme, PRONOUNS, pronoun_hint, &core.pronouns)
             .on_input_maybe(
@@ -189,10 +189,10 @@ pub(crate) fn profiles_form<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, 
     pronouns.extend(
         too_long(core, ProfileText::Pronouns).map(|words| form::error(theme, words).into()),
     );
-    parts.push(section(ctx, "Pronouns", false, pronouns));
+    parts.push(section(ctx, "代名詞", false, pronouns));
     parts.push(section(
         ctx,
-        if main { "Avatar" } else { "Server avatar" },
+        if main { "頭像" } else { "伺服器頭像" },
         !core.may_picture(ProfilePicture::Avatar) && !core.loading(),
         vec![picture_buttons(ctx, core, ProfilePicture::Avatar, ready)],
     ));
@@ -205,7 +205,7 @@ pub(crate) fn profiles_form<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, 
     banner.push(picture_buttons(ctx, core, ProfilePicture::Banner, ready));
     parts.push(section(
         ctx,
-        if main { "Banner" } else { "Server banner" },
+        if main { "橫幅" } else { "伺服器橫幅" },
         !core.may_picture(ProfilePicture::Banner) && !core.loading(),
         banner,
     ));
@@ -213,7 +213,7 @@ pub(crate) fn profiles_form<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, 
         let colour = |text: &str| super::colour::parse_colour(text).map_or(theme.raised, hex);
         let handles = row![
             column![
-                iced::widget::text("Primary").size(13).color(theme.muted),
+                iced::widget::text("主要顏色").size(13).color(theme.muted),
                 container(super::colour::theme_handle(
                     ctx,
                     editor,
@@ -225,7 +225,7 @@ pub(crate) fn profiles_form<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, 
             ]
             .spacing(6),
             column![
-                iced::widget::text("Accent").size(13).color(theme.muted),
+                iced::widget::text("強調顏色").size(13).color(theme.muted),
                 container(super::colour::theme_handle(
                     ctx,
                     editor,
@@ -245,9 +245,9 @@ pub(crate) fn profiles_form<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, 
                 action(
                     theme,
                     if core.upgrade() {
-                        "Upgrade Nitro"
+                        "升級 Nitro"
                     } else {
-                        "Unlock with Nitro"
+                        "使用 Nitro 解鎖"
                     },
                     Kind::Primary,
                     Some(message(Event::Nitro)),
@@ -261,13 +261,13 @@ pub(crate) fn profiles_form<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, 
         } else {
             theme_parts.push(handles.into());
         }
-        parts.push(section(ctx, "Profile theme", locked, theme_parts));
+        parts.push(section(ctx, "個人檔案主題", locked, theme_parts));
     }
     let may_bio = core.may_write(ProfileText::Bio);
     let left = BIO_LIMIT as i64 - core.bio.chars().count() as i64;
     parts.push(section(
         ctx,
-        "About me",
+        "關於我",
         !may_bio && !core.loading(),
         vec![
             mouse_area(form::area(
@@ -275,9 +275,9 @@ pub(crate) fn profiles_form<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, 
                 &editor.bio,
                 BIO,
                 if main {
-                    "Tell everyone a bit about yourself"
+                    "向大家簡單介紹一下自己"
                 } else {
-                    "Tell this server a bit about yourself"
+                    "向這個伺服器簡單介紹一下自己"
                 },
                 left,
                 ready && may_bio,
@@ -290,7 +290,7 @@ pub(crate) fn profiles_form<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, 
     if main {
         parts.push(form::note(
             theme,
-            "Your display name style, server tag, profile effect and avatar decoration are on your profile card, under Edit Profile.",
+            "你的顯示名稱樣式、伺服器標籤、個人檔案特效與頭像裝飾位於個人檔案卡片的「編輯個人檔案」中。",
         ));
     }
     if let Some(error) = &core.error {

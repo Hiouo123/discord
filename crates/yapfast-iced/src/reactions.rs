@@ -111,7 +111,7 @@ impl<'a> View<'a> {
             .on_press(Message::Reactions(Event::Close))
             .style(lit_style(None, theme.hover, 6.0));
         let head = row![
-            text(if window.poll { "Votes" } else { "Reactions" })
+            text(if window.poll { "投票" } else { "反應" })
                 .size(20)
                 .font(BOLD)
                 .color(theme.text)
@@ -208,7 +208,7 @@ impl<'a> View<'a> {
                 line = line.push(
                     iced::widget::tooltip(
                         remove,
-                        controls::tip(theme, "Remove Reaction"),
+                        controls::tip(theme, "移除反應"),
                         iced::widget::tooltip::Position::Top,
                     )
                     .gap(6),
@@ -222,7 +222,7 @@ impl<'a> View<'a> {
         }
         if window.loading || state.more_reactors() {
             people = people.push(
-                container(text("Loading...").size(14).color(theme.secondary))
+                container(text("載入中...").size(14).color(theme.secondary))
                     .center_x(Length::Fill)
                     .height(ROW)
                     .align_y(Alignment::Center),

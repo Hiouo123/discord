@@ -151,18 +151,18 @@ impl<'a> Page<'a> {
         let mut body = column![
             self.cx
                 .look
-                .dialog_head("Change your username", cancel.clone()),
-            form::note(theme, "Enter a new username and your existing password."),
+                .dialog_head("變更你的使用者名稱", cancel.clone()),
+            form::note(theme, "請輸入新的使用者名稱和你現有的密碼。"),
             column![
-                form::heading(theme, "USERNAME"),
+                form::heading(theme, "使用者名稱"),
                 username,
                 form::note(
                     theme,
-                    "Please only use numbers, letters, underscores _ , or periods."
+                    "請僅使用數字、字母、底線 _ 或句點。"
                 ),
             ]
             .spacing(8),
-            column![form::heading(theme, "CURRENT PASSWORD"), password].spacing(8),
+            column![form::heading(theme, "目前的密碼"), password].spacing(8),
         ]
         .spacing(16)
         .padding(20);
@@ -174,13 +174,13 @@ impl<'a> Page<'a> {
                 Space::new().width(Length::Fill),
                 action(
                     theme,
-                    "Cancel",
+                    "取消",
                     Kind::Ghost,
                     (!saving).then(|| cancel.clone())
                 ),
                 action(
                     theme,
-                    if saving { "Saving..." } else { "Done" },
+                    if saving { "儲存中..." } else { "完成" },
                     Kind::Primary,
                     save
                 ),
@@ -223,7 +223,7 @@ impl<'a> Page<'a> {
         .push(linked.then(|| {
             action(
                 theme,
-                "Edit profile",
+                "編輯個人檔案",
                 Kind::Plain,
                 Some(crate::app::settings(Event::EditProfile)),
             )
@@ -232,17 +232,17 @@ impl<'a> Page<'a> {
         }))
         .spacing(16)
         .align_y(Alignment::Center);
-        let mut card = form::section("Account").push(form::padded(
+        let mut card = form::section("帳號").push(form::padded(
             self.cx.cover(crate::privacy::Detail::Account, identity),
         ));
         if linked && !state.preview {
             card = card.push(
-                form::setting("Username")
-                    .hint(state.account_username.as_deref().unwrap_or("Not set"))
+                form::setting("使用者名稱")
+                    .hint(state.account_username.as_deref().unwrap_or("尚未設定"))
                     .end(
                         action(
                             theme,
-                            "Edit",
+                            "編輯",
                             Kind::Plain,
                             Some(account_message(AccountEvent::EditUsername)),
                         )
@@ -253,15 +253,15 @@ impl<'a> Page<'a> {
         }
         if linked {
             card = card.push(
-                form::setting("Custom status")
-                    .hint("The line and emoji under your name.")
+                form::setting("自訂狀態")
+                    .hint("你名字下方的文字與表情符號。")
                     .end(
                         action(
                             theme,
                             if state.custom_status.is_some() {
-                                "Change custom status"
+                                "變更自訂狀態"
                             } else {
-                                "Set a custom status"
+                                "設定自訂狀態"
                             },
                             Kind::Plain,
                             Some(account_message(AccountEvent::CustomStatus)),
@@ -272,22 +272,22 @@ impl<'a> Page<'a> {
                     .view(look),
             );
         }
-        let mut device = form::section("This device");
+        let mut device = form::section("此裝置");
         if let Some(storage) = state.storage {
             device = device.push(
-                form::setting("Where your login is kept")
+                form::setting("登入資訊的儲存位置")
                     .hint(storage)
                     .view(look),
             );
         }
         if !state.preview && !state.online {
             device = device.push(
-                form::setting("Yapfast is offline")
-                    .hint("Reconnect asks Discord to try again now.")
+                form::setting("Yapfast 目前離線")
+                    .hint("重新連線會要求 Discord 立即再試一次。")
                     .end(
                         action(
                             theme,
-                            "Reconnect",
+                            "重新連線",
                             Kind::Plain,
                             (!state.busy).then_some(account_message(AccountEvent::Reconnect)),
                         )
@@ -298,10 +298,10 @@ impl<'a> Page<'a> {
             );
         }
         let leave = if state.preview {
-            form::setting("You're in the preview").end(
+            form::setting("你正在預覽模式中").end(
                 action(
                     theme,
-                    "Back to sign in",
+                    "返回登入",
                     Kind::Plain,
                     Some(account_message(AccountEvent::SignOut)),
                 )
@@ -309,12 +309,12 @@ impl<'a> Page<'a> {
                 .icon(look.icon(Icon::LogOut, 16, ink)),
             )
         } else {
-            form::setting("Sign out of Yapfast")
-                .hint("Leave this account on this device.")
+            form::setting("登出 Yapfast")
+                .hint("在此裝置上登出這個帳號。")
                 .end(
                     action(
                         theme,
-                        "Sign out",
+                        "登出",
                         Kind::Danger,
                         (!state.busy && state.sending.is_none())
                             .then_some(account_message(AccountEvent::SignOut)),

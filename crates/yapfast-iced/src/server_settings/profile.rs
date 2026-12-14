@@ -28,25 +28,25 @@ use crate::{
 
 /// The inactive timeouts' names, as [`AFK_TIMEOUTS`] lists them.
 const TIMEOUTS: [&str; 5] = [
-    "1 minute",
-    "5 minutes",
-    "15 minutes",
-    "30 minutes",
-    "1 hour",
+    "1 分鐘",
+    "5 分鐘",
+    "15 分鐘",
+    "30 分鐘",
+    "1 小時",
 ];
 
 /// Engagement's switches: each system message's bit and words.
 const SYSTEM_MESSAGES: [(u64, &str); 4] = [
     (
         WELCOME,
-        "Send a random welcome message when someone joins this server.",
+        "有人加入此伺服器時，傳送隨機歡迎訊息。",
     ),
     (
         WELCOME_STICKER,
-        "Prompt members to reply to welcome messages with a sticker.",
+        "提示成員以貼圖回覆歡迎訊息。",
     ),
-    (BOOSTED, "Send a message when someone boosts this server."),
-    (SETUP_TIPS, "Send helpful tips for server setup."),
+    (BOOSTED, "有人加成此伺服器時，傳送一則訊息。"),
+    (SETUP_TIPS, "傳送有用的伺服器設定提示。"),
 ];
 
 impl<'a> View<'a> {
@@ -77,7 +77,7 @@ impl<'a> View<'a> {
         let mut buttons = vec![
             action(
                 theme,
-                "Change Server Icon",
+                "變更伺服器圖示",
                 Kind::Plain,
                 (ready && !reading).then(|| message(Event::Pick(ServerPicture::Icon))),
             )
@@ -87,7 +87,7 @@ impl<'a> View<'a> {
             buttons.push(
                 action(
                     theme,
-                    "Remove Icon",
+                    "移除圖示",
                     Kind::Ghost,
                     ready.then(|| message(Event::Remove(ServerPicture::Icon))),
                 )
@@ -96,13 +96,13 @@ impl<'a> View<'a> {
         }
         let left = DESCRIPTION_LIMIT as i64 - page.description.trim().chars().count() as i64;
         form::page([
-            form::title(theme, "Server Profile"),
+            form::title(theme, "伺服器個人資料"),
             form::note(
                 theme,
-                "Customize how your server appears in invite links and, if enabled, in Server Discovery and Announcement Channel messages.",
+                "自訂伺服器在邀請連結中的顯示方式；若已啟用，也會套用於伺服器探索與公告頻道訊息。",
             ),
             form::group([
-                form::heading(theme, "NAME"),
+                form::heading(theme, "名稱"),
                 form::entry(theme, "server-name", "", &page.name)
                     .on_input_maybe(
                         ready.then_some(|text| message(Event::Write(SettingsText::Name, text))),
@@ -110,16 +110,16 @@ impl<'a> View<'a> {
                     .into(),
             ]),
             form::group([
-                form::heading(theme, "ICON"),
+                form::heading(theme, "圖示"),
                 row![
                     icon,
                     column![
                         form::note(
                             theme,
                             if reading {
-                                "Reading the picture..."
+                                "讀取圖片中…"
                             } else {
-                                "We recommend an image of at least 512x512."
+                                "建議使用至少 512x512 的圖片。"
                             }
                         ),
                         form::buttons(buttons)
@@ -131,12 +131,12 @@ impl<'a> View<'a> {
                 .into(),
             ]),
             form::group([
-                form::heading(theme, "DESCRIPTION"),
+                form::heading(theme, "說明"),
                 form::area(
                     theme,
                     &screen.description,
                     DESCRIPTION,
-                    "Tell people what your server is about.",
+                    "告訴大家你的伺服器主題是什麼。",
                     left,
                     ready,
                     |event| message(Event::Description(event)),
@@ -160,12 +160,12 @@ impl<'a> View<'a> {
         let text_channels = app.settings_channels(&core.server, false);
         let voice_channels = app.settings_channels(&core.server, true);
         let system = channel_list(
-            "No System Messages",
+            "沒有系統訊息",
             &text_channels,
             page.system_channel.as_deref(),
         );
         let afk = channel_list(
-            "No Inactive Channel",
+            "沒有閒置頻道",
             &voice_channels,
             page.afk_channel.as_deref(),
         );
@@ -187,12 +187,12 @@ impl<'a> View<'a> {
         .enabled(ready)
         .view(self.cx.look);
         let mut parts = vec![
-            form::title(theme, "Engagement"),
+            form::title(theme, "互動"),
             form::group([
-                form::heading(theme, "SYSTEM MESSAGES CHANNEL"),
+                form::heading(theme, "系統訊息頻道"),
                 form::note(
                     theme,
-                    "This is the channel we send system event messages to. These can be turned off at any time.",
+                    "這是我們傳送系統事件訊息的頻道，隨時可以關閉。",
                 ),
                 system_drop,
             ]),
@@ -245,23 +245,23 @@ impl<'a> View<'a> {
         .view(self.cx.look);
         parts.extend([
             form::group([
-                form::heading(theme, "DEFAULT NOTIFICATION SETTINGS"),
+                form::heading(theme, "預設通知設定"),
                 form::note(
                     theme,
-                    "This will determine whether members who have not explicitly set their notification settings receive a notification for every message sent in this server or not.",
+                    "這將決定未明確設定通知設定的成員，是否會收到此伺服器中每則訊息的通知。",
                 ),
                 crate::controls::choices(
                     theme,
-                    &["All Messages", "Only @mentions"],
+                    &["所有訊息", "僅 @提及"],
                     usize::from(page.default_notifications.min(1)),
                     |index| message(Event::Choose(SettingsChoice::Notifications(index as u8))),
                 ),
             ]),
             form::group([
-                form::heading(theme, "INACTIVE CHANNEL"),
+                form::heading(theme, "閒置頻道"),
                 form::note(
                     theme,
-                    "Automatically move members to this channel and mute them when they have been idle for longer than the inactive timeout. This does not affect browsers.",
+                    "成員閒置超過閒置逾時時間後，自動將他們移至此頻道並靜音。這不會影響瀏覽器使用者。",
                 ),
                 row![
                     // The row is shared out 19 to 13.
@@ -285,39 +285,39 @@ impl<'a> View<'a> {
         let theme = self.cx.look.theme;
         let ready = !core.saving && core.reading.is_none();
         let level = match page.original.premium_tier {
-            0 => "No Level".to_owned(),
-            tier => format!("Level {tier}"),
+            0 => "沒有等級".to_owned(),
+            tier => format!("等級 {tier}"),
         };
         form::page([
             row![
-                iced::widget::container(form::title(theme, "Boost Perks")).width(Length::Fill),
+                iced::widget::container(form::title(theme, "加成權益")).width(Length::Fill),
                 text(level).size(14).font(BOLD).color(theme.muted)
             ]
             .align_y(Alignment::Center)
             .into(),
             form::switch(
-                "Show Boost progress bar",
+                "顯示加成進度條",
                 page.progress_bar,
                 (!core.saving).then(|| message(Event::Toggle(SettingsToggle::ProgressBar))),
             )
             .description(
-                "This progress bar will display in your channel list, attached to your server name (or server banner if you have one set).",
+                "此進度條會顯示在頻道清單中，附在伺服器名稱旁（若已設定伺服器橫幅，則附在橫幅旁）。",
             )
             .view(self.cx.look),
             self.boost_background(
                 page,
                 ServerPicture::Banner,
                 2,
-                "SERVER BANNER BACKGROUND",
-                "The recommended minimum size is 960x540 and recommended aspect ratio is 16:9.",
+                "伺服器橫幅背景",
+                "建議最小尺寸為 960x540，建議長寬比為 16:9。",
                 ready,
             ),
             self.boost_background(
                 page,
                 ServerPicture::Splash,
                 1,
-                "SERVER INVITE BACKGROUND",
-                "Servers who reach Boosting Level 1 and above get unique invite embeds with custom Server Invite Backgrounds. The recommended minimum size is 1920x1080 and recommended aspect ratio is 16:9.",
+                "伺服器邀請背景",
+                "達到加成等級 1 以上的伺服器，可使用自訂伺服器邀請背景，打造獨特的邀請嵌入內容。建議最小尺寸為 1920x1080，建議長寬比為 16:9。",
                 ready,
             ),
         ])
@@ -338,16 +338,16 @@ impl<'a> View<'a> {
         let (url, new) = page.picture(kind);
         let unlocked = page.unlocked(kind);
         let empty = text(if unlocked {
-            "No image".to_owned()
+            "沒有圖片".to_owned()
         } else {
-            format!("Unlocks at Level {level}")
+            format!("等級 {level} 解鎖")
         })
         .size(13)
         .font(SEMIBOLD)
         .color(theme.muted);
         let mut buttons = column![action(
             theme,
-            "Upload Background",
+            "上傳背景",
             Kind::Plain,
             (ready && unlocked).then(|| message(Event::Pick(kind))),
         )]
@@ -355,7 +355,7 @@ impl<'a> View<'a> {
         if url.is_some() || new.is_some() {
             buttons = buttons.push(action(
                 theme,
-                "Remove Background",
+                "移除背景",
                 Kind::Ghost,
                 ready.then(|| message(Event::Remove(kind))),
             ));
