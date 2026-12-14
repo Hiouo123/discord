@@ -55,7 +55,7 @@ impl Api {
         }
         match self.json(self.request(Method::GET, &path)).await? {
             Value::Array(users) => Ok(users),
-            _ => bail!("could not understand Discord's answer"),
+            _ => bail!("無法理解 Discord 的回應"),
         }
     }
 
@@ -125,7 +125,7 @@ impl Api {
             .await?;
         match answer.get("embeds") {
             Some(Value::Array(embeds)) => Ok(embeds.clone()),
-            _ => bail!("could not understand Discord's answer"),
+            _ => bail!("無法理解 Discord 的回應"),
         }
     }
 }

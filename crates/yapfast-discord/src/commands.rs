@@ -636,7 +636,7 @@ impl Kept {
         }
         if failed.is_some_and(|at| at.elapsed() < RETRY_AFTER) {
             return index.clone().ok_or_else(|| {
-                anyhow!("Discord didn't list the commands. Try again in a moment.")
+                anyhow!("Discord 沒有列出指令。請稍後再試一次。")
             });
         }
         let mut fetched = Ok(None);
@@ -650,7 +650,7 @@ impl Kept {
             }
         }
         let fetched = fetched.and_then(|value| {
-            value.ok_or_else(|| anyhow!("Discord is still listing the commands. Try again soon."))
+            value.ok_or_else(|| anyhow!("Discord 還在列出指令。請稍後再試一次。"))
         });
         let mut slots = self.slots();
         let slot = slots.iter_mut().find(|slot| slot.owner == owner);

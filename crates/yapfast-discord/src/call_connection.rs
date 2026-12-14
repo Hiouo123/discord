@@ -301,7 +301,7 @@ async fn run(
                         interrupted = Some(Ended::Dropped(again));
                     }
                     Err(again) => {
-                        listener.disconnected(&format!("{error:#}; then {again:#}"));
+                        listener.disconnected(&format!("{error:#}；接著 {again:#}"));
                         return;
                     }
                 }

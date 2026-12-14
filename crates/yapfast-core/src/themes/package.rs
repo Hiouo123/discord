@@ -1169,7 +1169,7 @@ const RETIRED_KEYS: [&str; 1] = ["cursors"];
 /// `variants.dark.cursors`).
 fn retired_note(place: &str) -> String {
     format!(
-        "\"{place}\": Yapfast doesn't use custom cursors; the system's cursor shows, and the theme's cursor files aren't installed"
+        "\"{place}\"：Yapfast 不使用自訂游標；會顯示系統游標，且不會安裝主題的游標檔案"
     )
 }
 
@@ -1185,7 +1185,7 @@ pub const MAX_SHORT_FIELD: usize = 200;
 pub(crate) fn plain(field: &str, text: &str) -> Result<(), Error> {
     if let Some(c) = text.chars().find(|c| super::refused_char(*c)) {
         bail!(
-            "\"{field}\" holds U+{:04X}, a control, line-break or text-direction character; take it out",
+            "\"{field}\" 包含 U+{:04X}，即控制、換行或文字方向字元；請移除它",
             u32::from(c)
         );
     }
@@ -1196,11 +1196,11 @@ pub(crate) fn plain(field: &str, text: &str) -> Result<(), Error> {
 /// every one [`plain`].
 fn check_authors(authors: &[String]) -> Result<(), Error> {
     if authors.len() > MAX_AUTHORS {
-        bail!("\"authors\" names at most {MAX_AUTHORS} people");
+        bail!("\"authors\" 最多指定 {MAX_AUTHORS} 人");
     }
     for author in authors {
         if author.trim().is_empty() || author.chars().count() > MAX_AUTHOR {
-            bail!("each of \"authors\" is 1 to {MAX_AUTHOR} characters");
+            bail!("\"authors\" 的每一項是 1 到 {MAX_AUTHOR} 個字元");
         }
         plain("authors", author)?;
     }
@@ -1218,33 +1218,33 @@ impl Package {
     /// with the place it's at.
     pub fn parse(text: &str) -> Result<Self, Error> {
         let value: Value = serde_json::from_str(text)
-            .map_err(|error| Error(format!("{MANIFEST} isn't valid JSON: {error}")))?;
+            .map_err(|error| Error(format!("{MANIFEST} 不是有效的 JSON：{error}")))?;
         let Value::Object(top) = &value else {
-            bail!("{MANIFEST} has to be an object");
+            bail!("{MANIFEST} 必須是物件");
         };
         let mut notes = Vec::new();
         let api = top
             .get("theme_api")
             .and_then(Value::as_u64)
-            .ok_or_else(|| Error(format!("{MANIFEST} needs \"theme_api\": {THEME_API}")))?;
+            .ok_or_else(|| Error(format!("{MANIFEST} 需要 \"theme_api\": {THEME_API}")))?;
         if api != u64::from(THEME_API) {
-            bail!("this theme is for theme API {api}, and this Yapfast reads {THEME_API}");
+            bail!("此主題適用於 theme API {api}，而此 Yapfast 讀取 {THEME_API}");
         }
-        let id = string(top, "id")?.ok_or_else(|| Error("it needs an \"id\"".into()))?;
+        let id = string(top, "id")?.ok_or_else(|| Error("它需要 \"id\"".into()))?;
         check_id(&id)?;
-        let name = string(top, "name")?.ok_or_else(|| Error("it needs a \"name\"".into()))?;
+        let name = string(top, "name")?.ok_or_else(|| Error("它需要 \"name\"".into()))?;
         if name.trim().is_empty() || name.chars().count() > 48 {
-            bail!("\"name\" has to be 1 to 48 characters");
+            bail!("\"name\" 必須是 1 到 48 個字元");
         }
         plain("name", &name)?;
         let version =
-            string(top, "version")?.ok_or_else(|| Error("it needs a \"version\"".into()))?;
+            string(top, "version")?.ok_or_else(|| Error("它需要 \"version\"".into()))?;
         check_version(&version)?;
         let description = string(top, "description")?.unwrap_or_default();
         let length = description.chars().count();
         if length > MAX_DESCRIPTION {
             bail!(
-                "\"description\" is {length} characters, and a theme's description is at most {MAX_DESCRIPTION}; shorten it"
+                "\"description\" 是 {length} 個字元，而主題描述最多 {MAX_DESCRIPTION} 個；請縮短它"
             );
         }
         plain("description", &description)?;
@@ -1255,10 +1255,10 @@ impl Package {
                 .map(|item| {
                     item.as_str()
                         .map(str::to_owned)
-                        .ok_or_else(|| Error("\"authors\" is a list of names".into()))
+                        .ok_or_else(|| Error("\"authors\" 是名稱清單".into()))
                 })
                 .collect::<Result<_, _>>()?,
-            Some(_) => bail!("\"authors\" is a list of names"),
+            Some(_) => bail!("\"authors\" 是名稱清單"),
         };
         check_authors(&authors)?;
         let preview = match top.get("preview") {
@@ -1267,14 +1267,14 @@ impl Package {
                 .iter()
                 .map(|item| {
                     item.as_str()
-                        .ok_or_else(|| Error("\"preview\" is a list of file names".into()))
+                        .ok_or_else(|| Error("\"preview\" 是檔案名稱清單".into()))
                         .and_then(|text| relative(text, "preview"))
                 })
                 .collect::<Result<_, _>>()?,
-            Some(_) => bail!("\"preview\" is a list of file names"),
+            Some(_) => bail!("\"preview\" 是檔案名稱清單"),
         };
         if preview.len() > MAX_PREVIEWS {
-            bail!("\"preview\" lists at most {MAX_PREVIEWS} pictures");
+            bail!("\"preview\" 最多列出 {MAX_PREVIEWS} 張圖片");
         }
         let icon = string(top, "icon")?
             .map(|text| relative(&text, "icon"))
@@ -1284,7 +1284,7 @@ impl Package {
                 notes.push(retired_note(key));
             } else if !TOP_KEYS.contains(&key.as_str()) && !LAYER_KEYS.contains(&key.as_str()) {
                 notes.push(format!(
-                    "\"{key}\" isn't something this Yapfast reads; ignored"
+                    "\"{key}\" 不是此 Yapfast 讀取的項目；已忽略"
                 ));
             }
         }
@@ -1292,19 +1292,19 @@ impl Package {
             parts_notes(parts, &mut notes);
         }
         let Some(Value::Object(variants)) = top.get("variants") else {
-            bail!("it needs \"variants\" with \"dark\", \"light\" or both");
+            bail!("它需要 \"variants\"，含 \"dark\"、\"light\" 或兩者");
         };
         for key in variants.keys() {
             if key != "dark" && key != "light" {
                 notes.push(format!(
-                    "the variant \"{key}\" isn't dark or light; ignored"
+                    "變體 \"{key}\" 不是 dark 或 light；已忽略"
                 ));
             }
         }
         let dark = variants.get("dark").cloned();
         let light = variants.get("light").cloned();
         if dark.is_none() && light.is_none() {
-            bail!("\"variants\" needs \"dark\", \"light\" or both");
+            bail!("\"variants\" 需要 \"dark\"、\"light\" 或兩者");
         }
         // A set may still change a retired layer (an older theme's cursor
         // colours): read, then ignored with the layer, and noted.
@@ -1325,7 +1325,7 @@ impl Package {
                 });
                 if retired {
                     notes.push(format!(
-                        "\"sets.{name}\": its cursor changes are ignored; Yapfast doesn't use custom cursors"
+                        "\"sets.{name}\"：其游標變更已忽略；Yapfast 不使用自訂游標"
                     ));
                 }
             }
@@ -1340,7 +1340,7 @@ impl Package {
             let text = string(top, key)?;
             if let Some(text) = &text {
                 if text.chars().count() > MAX_SHORT_FIELD {
-                    bail!("\"{key}\" is at most {MAX_SHORT_FIELD} characters");
+                    bail!("\"{key}\" 最多 {MAX_SHORT_FIELD} 個字元");
                 }
                 plain(key, text)?;
             }
@@ -1464,7 +1464,7 @@ impl Package {
             Mode::Dark => self.dark.as_ref(),
             Mode::Light => self.light.as_ref(),
         }
-        .ok_or_else(|| Error(format!("it has no {} variant", mode.name())))?;
+        .ok_or_else(|| Error(format!("它沒有 {} 變體", mode.name())))?;
         // Options rewrite the theme's own JSON, so what they set is read and
         // checked as the theme's own values are. A theme without options
         // reads its JSON as it is.
@@ -1484,20 +1484,20 @@ impl Package {
             (&changed.0, &changed.1)
         };
         let Value::Object(variant) = variant else {
-            bail!("the {} variant has to be an object", mode.name());
+            bail!("{} 變體必須是物件", mode.name());
         };
         let at = |layer: &str| format!("variants.{}.{layer}", mode.name());
         let base = variant
             .get("base")
             .and_then(Value::as_str)
-            .ok_or_else(|| Error(format!("the {} variant needs a \"base\"", mode.name())))?
+            .ok_or_else(|| Error(format!("{} 變體需要 \"base\"", mode.name())))?
             .to_owned();
         for key in variant.keys() {
             if RETIRED_KEYS.contains(&key.as_str()) {
                 notes.push(retired_note(&at(key)));
             } else if key != "base" && !LAYER_KEYS.contains(&key.as_str()) {
                 notes.push(format!(
-                    "\"{}\" isn't something this Yapfast reads; ignored",
+                    "\"{}\" 不是此 Yapfast 讀取的項目；已忽略",
                     at(key)
                 ));
             }
@@ -1652,10 +1652,10 @@ pub fn slug(name: &str) -> String {
 /// The licence file an exported or new theme starts with, until its author
 /// writes their own.
 pub const LICENCE_PLACEHOLDER: &str = "\
-This theme's licence goes here. theme.json names CC0-1.0, which gives the
-theme to the public domain (https://creativecommons.org/publicdomain/zero/1.0/);
-change both if you choose another, and list every font, picture and sound you
-add with its own licence.
+此主題的授權放在這裡。theme.json 指定 CC0-1.0，將主題
+釋出到公有領域 (https://creativecommons.org/publicdomain/zero/1.0/)；
+若選擇其他授權，請同時變更兩者，並列出你加入的每個字型、圖片與音效
+及其各自的授權。
 ";
 
 /// A theme.json for one of the person's own colour themes, so it can be
@@ -1674,7 +1674,7 @@ pub fn export(name: &str, author: &str, base: &str, dark: bool, colours: &[(&str
         "id": format!("local.{}", slug(name)),
         "name": name,
         "version": "1.0.0",
-        "description": format!("{name}, a colour theme made in Yapfast."),
+        "description": format!("{name}，在 Yapfast 中製作的色彩主題。"),
         "authors": if author.is_empty() { Vec::new() } else { vec![author] },
         "license": "CC0-1.0",
         "source": "",
@@ -1759,9 +1759,9 @@ pub fn export_with(
     };
     let mut value: Value = serde_json::from_str(&text).expect("just written");
     let layers: Value = serde_json::from_str(layers)
-        .map_err(|error| format!("the theme's {MANIFEST} doesn't read: {error}"))?;
+        .map_err(|error| format!("無法讀取主題的 {MANIFEST}：{error}"))?;
     let Value::Object(layers) = layers else {
-        return Err(format!("the theme's {MANIFEST} isn't an object"));
+        return Err(format!("主題的 {MANIFEST} 不是物件"));
     };
     let mode = if dark { "dark" } else { "light" };
     let top = value.as_object_mut().expect("written as an object");
@@ -1867,7 +1867,7 @@ pub fn write_export(
             .any(|part| !matches!(part, Component::Normal(_)))
         {
             return Err(format!(
-                "{} isn't inside the theme",
+                "{} 不在主題內",
                 super::theme_path(&relative)
             ));
         }
@@ -1879,7 +1879,7 @@ pub fn write_export(
             })
             .ok_or_else(|| {
                 format!(
-                    "the theme names {}, which isn't in its folder",
+                    "主題指定了 {}，但它不在其資料夾中",
                     super::theme_path(&relative)
                 )
             })?;
@@ -1907,7 +1907,7 @@ fn string(object: &serde_json::Map<String, Value>, key: &str) -> Result<Option<S
     match object.get(key) {
         None | Some(Value::Null) => Ok(None),
         Some(Value::String(text)) => Ok(Some(text.clone())),
-        Some(_) => Err(Error(format!("\"{key}\" has to be text"))),
+        Some(_) => Err(Error(format!("\"{key}\" 必須是文字"))),
     }
 }
 
@@ -1930,7 +1930,7 @@ fn check_id(id: &str) -> Result<(), Error> {
         Ok(())
     } else {
         Err(Error(format!(
-            "\"id\" is reverse-DNS in lowercase, such as com.example.vaporwave, not \"{id}\""
+            "\"id\" 是小寫的反向 DNS，例如 com.example.vaporwave，而不是 \"{id}\""
         )))
     }
 }
@@ -1947,7 +1947,7 @@ fn check_version(version: &str) -> Result<(), Error> {
         Ok(())
     } else {
         Err(Error(format!(
-            "\"version\" is written as 1.2.0, not \"{version}\""
+            "\"version\" 寫成 1.2.0，而不是 \"{version}\""
         )))
     }
 }
@@ -1956,23 +1956,23 @@ fn check_version(version: &str) -> Result<(), Error> {
 /// backslashes, so it means the same on Windows and Linux.
 pub fn relative(text: &str, field: &str) -> Result<PathBuf, Error> {
     if text.contains("://") || text.starts_with("data:") || text.starts_with("//") {
-        bail!("\"{field}\" names \"{text}\": a theme bundles its files, it never links to them");
+        bail!("\"{field}\" 指定 \"{text}\"：主題會打包其檔案，永遠不會連結到它們");
     }
     if text.contains('\\') || text.is_empty() {
-        bail!("\"{field}\" names \"{text}\", which isn't a path such as fonts/Body.ttf");
+        bail!("\"{field}\" 指定 \"{text}\"，它不是 fonts/Body.ttf 之類的路徑");
     }
     let path = Path::new(text);
     let inside = path
         .components()
         .all(|component| matches!(component, Component::Normal(_) | Component::CurDir));
     if !inside {
-        bail!("\"{field}\" names \"{text}\", which isn't inside the theme's folder");
+        bail!("\"{field}\" 指定 \"{text}\"，它不在主題資料夾內");
     }
     for part in path.components() {
         if let Component::Normal(part) = part
             && let Some(problem) = unportable(&part.to_string_lossy())
         {
-            bail!("\"{field}\" names \"{text}\": {problem}");
+            bail!("\"{field}\" 指定 \"{text}\"：{problem}");
         }
     }
     Ok(path
@@ -1989,10 +1989,10 @@ fn unportable(name: &str) -> Option<&'static str> {
         .chars()
         .any(|c| c.is_control() || matches!(c, ':' | '<' | '>' | '"' | '|' | '?' | '*'))
     {
-        return Some("a file name can't hold : < > \" | ? * or control characters");
+        return Some("檔案名稱不能包含 : < > \" | ? * 或控制字元");
     }
     if name.ends_with('.') || name.ends_with(' ') {
-        return Some("a file name can't end in a dot or a space");
+        return Some("檔案名稱不能以句點或空格結尾");
     }
     let stem = name
         .split('.')
@@ -2004,7 +2004,7 @@ fn unportable(name: &str) -> Option<&'static str> {
         || ((stem.starts_with("COM") || stem.starts_with("LPT"))
             && stem.len() == 4
             && stem.as_bytes()[3].is_ascii_digit());
-    device.then_some("Windows keeps that name for a device")
+    device.then_some("Windows 將該名稱保留給裝置")
 }
 
 /// A colour as `#rgb`, `#rrggbb` or `#rrggbbaa`, as ARGB.
@@ -2075,15 +2075,15 @@ pub(super) fn object<'a>(
 ) -> Result<&'a serde_json::Map<String, Value>, Error> {
     value
         .as_object()
-        .ok_or_else(|| Error(format!("\"{place}\" has to be an object")))
+        .ok_or_else(|| Error(format!("\"{place}\" 必須是物件")))
 }
 
 pub(super) fn number(value: &Value, place: &str, (low, high): (f32, f32)) -> Result<f32, Error> {
     let number = value
         .as_f64()
-        .ok_or_else(|| Error(format!("\"{place}\" has to be a number")))? as f32;
+        .ok_or_else(|| Error(format!("\"{place}\" 必須是數字")))? as f32;
     if !(low..=high).contains(&number) {
-        bail!("\"{place}\" is {number}, outside {low} to {high}");
+        bail!("\"{place}\" 是 {number}，超出 {low} 到 {high}");
     }
     Ok(number)
 }
@@ -2092,18 +2092,18 @@ pub(super) fn colour_at(value: &Value, place: &str) -> Result<u32, Error> {
     value
         .as_str()
         .and_then(parse_colour)
-        .ok_or_else(|| Error(format!("\"{place}\" has to be a colour such as #1e1f24")))
+        .ok_or_else(|| Error(format!("\"{place}\" 必須是 #1e1f24 之類的顏色")))
 }
 
 /// A colour, or a gradient written `linear(135deg, #ff71ce, #01cdfe)`.
 pub(crate) fn paint_at(value: &Value, place: &str) -> Result<Paint, Error> {
     let text = value
         .as_str()
-        .ok_or_else(|| Error(format!("\"{place}\" has to be a colour such as #1e1f24")))?;
+        .ok_or_else(|| Error(format!("\"{place}\" 必須是 #1e1f24 之類的顏色")))?;
     if text.trim_start().starts_with("linear(") {
         parse_linear(text).ok_or_else(|| {
             Error(format!(
-                "\"{place}\" isn't a gradient Yapfast reads: write linear(135deg, #ff71ce, #01cdfe)"
+                "\"{place}\" 不是 Yapfast 讀取的漸層：請寫 linear(135deg, #ff71ce, #01cdfe)"
             ))
         })
     } else {
@@ -2125,35 +2125,35 @@ fn read_colours(
             .find(|token| token == name)
         else {
             notes.push(format!(
-                "\"{place}.{name}\" isn't a colour Yapfast has; ignored"
+                "\"{place}.{name}\" 不是 Yapfast 有的顏色；已忽略"
             ));
             continue;
         };
         if LOCKED_COLOURS.contains(&token) {
             notes.push(format!(
-                "\"{place}.{name}\" can't be set: warnings and destructive actions keep Yapfast's own red"
+                "\"{place}.{name}\" 無法設定：警告與破壞性動作保留 Yapfast 自己的紅色"
             ));
             continue;
         }
         let Some(text) = written.as_str() else {
-            bail!("\"{place}.{name}\" has to be a colour such as #1e1f24");
+            bail!("\"{place}.{name}\" 必須是 #1e1f24 之類的顏色");
         };
         let paint = if text.trim_start().starts_with("linear(") {
             if !BRUSHES.contains(&token) {
                 bail!(
-                    "\"{place}.{name}\" can't be a gradient; only {} take one",
+                    "\"{place}.{name}\" 不能是漸層；只有 {} 可以",
                     BRUSHES.join(", ")
                 );
             }
             parse_linear(text).ok_or_else(|| {
                 Error(format!(
-                    "\"{place}.{name}\" isn't a gradient Yapfast reads: write linear(135deg, #ff71ce, #01cdfe)"
+                    "\"{place}.{name}\" 不是 Yapfast 讀取的漸層：請寫 linear(135deg, #ff71ce, #01cdfe)"
                 ))
             })?
         } else {
             Paint::Colour(parse_colour(text).ok_or_else(|| {
                 Error(format!(
-                    "\"{place}.{name}\" is \"{text}\", which isn't a colour such as #1e1f24"
+                    "\"{place}.{name}\" 是 \"{text}\"，它不是 #1e1f24 之類的顏色"
                 ))
             })?)
         };
@@ -2181,7 +2181,7 @@ fn read_shapes(
                     "large" => 2,
                     _ => {
                         notes.push(format!(
-                            "\"{at}.{key}\" isn't small, medium or large; ignored"
+                            "\"{at}.{key}\" 不是 small、medium 或 large；已忽略"
                         ));
                         continue;
                     }
@@ -2205,7 +2205,7 @@ fn read_shapes(
         }
         let Some(surface) = Surface::named(name) else {
             notes.push(format!(
-                "\"{place}.{name}\" isn't a surface Yapfast has; ignored"
+                "\"{place}.{name}\" 不是 Yapfast 有的表面；已忽略"
             ));
             continue;
         };
@@ -2251,7 +2251,7 @@ fn read_shapes(
                         Some("lower") => 1,
                         Some("upper") => 2,
                         Some("as written") => 0,
-                        _ => bail!("\"{here}\" is lower, upper or \"as written\""),
+                        _ => bail!("\"{here}\" 是 lower、upper 或 \"as written\""),
                     });
                 }
                 "width" if surface == Surface::Scrollbar => {
@@ -2273,7 +2273,7 @@ fn read_shapes(
                     };
                 }
                 _ => notes.push(format!(
-                    "\"{here}\" isn't something a surface takes; ignored"
+                    "\"{here}\" 不是 surface 可接受的項目；已忽略"
                 )),
             }
         }
@@ -2285,17 +2285,17 @@ fn read_shapes(
 fn read_paint(value: &Value, here: &str) -> Result<Paint, Error> {
     let text = value
         .as_str()
-        .ok_or_else(|| Error(format!("\"{here}\" has to be a colour such as #1e1f24")))?;
+        .ok_or_else(|| Error(format!("\"{here}\" 必須是 #1e1f24 之類的顏色")))?;
     if text.trim_start().starts_with("linear(") {
         return parse_linear(text).ok_or_else(|| {
             Error(format!(
-                "\"{here}\" isn't a gradient Yapfast reads: write linear(135deg, #ff71ce, #01cdfe)"
+                "\"{here}\" 不是 Yapfast 讀取的漸層：請寫 linear(135deg, #ff71ce, #01cdfe)"
             ))
         });
     }
     parse_colour(text).map(Paint::Colour).ok_or_else(|| {
         Error(format!(
-            "\"{here}\" is \"{text}\", which isn't a colour such as #1e1f24"
+            "\"{here}\" 是 \"{text}\"，它不是 #1e1f24 之類的顏色"
         ))
     })
 }
@@ -2315,7 +2315,7 @@ fn read_stripe(value: &Value, here: &str) -> Result<Stripe, Error> {
     let colour = colour_at(
         fields
             .get("colour")
-            .ok_or_else(|| Error(format!("\"{here}\" needs a \"colour\"")))?,
+            .ok_or_else(|| Error(format!("\"{here}\" 需要 \"colour\"")))?,
         &format!("{here}.colour"),
     )?;
     let mut stripe = Stripe {
@@ -2328,7 +2328,7 @@ fn read_stripe(value: &Value, here: &str) -> Result<Stripe, Error> {
         let at = format!("{here}.lists");
         let items = lists.as_array().ok_or_else(|| {
             Error(format!(
-                "\"{at}\" is a list of channels, members and messages"
+                "\"{at}\" 是頻道、成員與訊息的清單"
             ))
         })?;
         stripe.channels = false;
@@ -2339,7 +2339,7 @@ fn read_stripe(value: &Value, here: &str) -> Result<Stripe, Error> {
                 Some("channels") => stripe.channels = true,
                 Some("members") => stripe.members = true,
                 Some("messages") => stripe.messages = true,
-                _ => bail!("\"{at}\" lists channels, members or messages"),
+                _ => bail!("\"{at}\" 列出頻道、成員或訊息"),
             }
         }
     }
@@ -2372,7 +2372,7 @@ fn read_types(
     for (name, written) in object(value, place)? {
         let Some(role) = Role::named(name) else {
             notes.push(format!(
-                "\"{place}.{name}\" isn't a kind of text Yapfast has; ignored"
+                "\"{place}.{name}\" 不是 Yapfast 有的文字種類；已忽略"
             ));
             continue;
         };
@@ -2383,7 +2383,7 @@ fn read_types(
             match key.as_str() {
                 "font" => {
                     let text = value.as_str().ok_or_else(|| {
-                        Error(format!("\"{here}\" names a font file in the theme"))
+                        Error(format!("\"{here}\" 指定主題中的字型檔案"))
                     })?;
                     let path = relative(text, &here)?;
                     let extension = path
@@ -2391,7 +2391,7 @@ fn read_types(
                         .and_then(|extension| extension.to_str())
                         .map(str::to_ascii_lowercase);
                     if !matches!(extension.as_deref(), Some("ttf" | "otf")) {
-                        bail!("\"{here}\" names \"{text}\": fonts are .ttf or .otf files");
+                        bail!("\"{here}\" 指定 \"{text}\"：字型是 .ttf 或 .otf 檔案");
                     }
                     kind.font = Some(path);
                 }
@@ -2413,10 +2413,10 @@ fn read_types(
                     kind.uppercase = Some(
                         value
                             .as_bool()
-                            .ok_or_else(|| Error(format!("\"{here}\" is true or false")))?,
+                            .ok_or_else(|| Error(format!("\"{here}\" 是 true 或 false")))?,
                     );
                 }
-                _ => notes.push(format!("\"{here}\" isn't something {name} takes; ignored")),
+                _ => notes.push(format!("\"{here}\" 不是 {name} 可接受的項目；已忽略")),
             }
         }
     }
@@ -2435,7 +2435,7 @@ fn read_spacing(
         let name = density.as_str().unwrap_or("");
         let preset = Spacing::density(name).ok_or_else(|| {
             Error(format!(
-                "\"{place}.density\" is compact, default or roomy, not \"{name}\""
+                "\"{place}.density\" 是 compact、default 或 roomy，而不是 \"{name}\""
             ))
         })?;
         for (field, ..) in Spacing::FIELDS {
@@ -2453,7 +2453,7 @@ fn read_spacing(
         }
         let here = format!("{place}.{key}");
         let Some(&(_, low, high)) = Spacing::FIELDS.iter().find(|(name, ..)| name == key) else {
-            notes.push(format!("\"{here}\" isn't a spacing Yapfast has; ignored"));
+            notes.push(format!("\"{here}\" 不是 Yapfast 有的間距；已忽略"));
             continue;
         };
         let number = number(value, &here, (low, high))?;
@@ -2477,7 +2477,7 @@ pub(super) fn named<T: Copy>(
         .ok_or_else(|| {
             let names: Vec<&str> = all.iter().map(|item| name(*item)).collect();
             Error(format!(
-                "\"{place}\" is one of {}, not \"{text}\"",
+                "\"{place}\" 是 {} 之一，而不是 \"{text}\"",
                 names.join(", ")
             ))
         })
@@ -2514,7 +2514,7 @@ fn read_motion(
             "unfocused" => {
                 motion.unfocused = Some(named(value, &here, &Unfocused::ALL, Unfocused::name)?);
             }
-            _ => notes.push(format!("\"{here}\" isn't something motion takes; ignored")),
+            _ => notes.push(format!("\"{here}\" 不是 motion 可接受的項目；已忽略")),
         }
     }
     Ok(())
@@ -2544,7 +2544,7 @@ fn bezier(value: &Value, place: &str) -> Result<[f32; 4], Error> {
             Ok([x1, y1, x2, y2])
         }
         _ => {
-            bail!("\"{place}\" is \"{text}\", not cubic-bezier(x1, y1, x2, y2) with x from 0 to 1")
+            bail!("\"{place}\" 是 \"{text}\"，不是 x 從 0 到 1 的 cubic-bezier(x1, y1, x2, y2)")
         }
     }
 }
@@ -2581,9 +2581,9 @@ fn read_animations(
 ) -> Result<Vec<Animation>, Error> {
     let items = value
         .as_array()
-        .ok_or_else(|| Error(format!("\"{place}\" is a list of animations")))?;
+        .ok_or_else(|| Error(format!("\"{place}\" 是動畫清單")))?;
     if items.len() > MAX_ANIMATIONS {
-        bail!("\"{place}\" lists at most {MAX_ANIMATIONS} animations");
+        bail!("\"{place}\" 最多列出 {MAX_ANIMATIONS} 個動畫");
     }
     let mut animations = Vec::with_capacity(items.len());
     for (index, item) in items.iter().enumerate() {
@@ -2592,13 +2592,13 @@ fn read_animations(
         let slot_name = fields.get("slot").and_then(Value::as_str).unwrap_or("");
         let Some(slot) = Slot::named(slot_name) else {
             notes.push(format!(
-                "\"{at}.slot\" is \"{slot_name}\", which isn't a slot Yapfast has; that animation is left out"
+                "\"{at}.slot\" 是 \"{slot_name}\"，它不是 Yapfast 有的插槽；該動畫已省略"
             ));
             continue;
         };
         let property_name = fields.get("property").and_then(Value::as_str).unwrap_or("");
         let Some(property) = Property::named(property_name) else {
-            bail!("\"{at}.property\" is \"{property_name}\", which isn't one Yapfast animates");
+            bail!("\"{at}.property\" 是 \"{property_name}\"，它不是 Yapfast 會動畫化的屬性");
         };
         if !slot.properties().contains(&property) {
             let names: Vec<&str> = slot
@@ -2607,7 +2607,7 @@ fn read_animations(
                 .map(|property| property.name())
                 .collect();
             bail!(
-                "\"{at}\" moves {} of {}, which only moves {}",
+                "\"{at}\" 移動 {} 的 {}，但它只能移動 {}",
                 property.name(),
                 slot.name(),
                 names.join(", ")
@@ -2616,9 +2616,9 @@ fn read_animations(
         let values = fields
             .get("values")
             .and_then(Value::as_array)
-            .ok_or_else(|| Error(format!("\"{at}.values\" is a list")))?;
+            .ok_or_else(|| Error(format!("\"{at}.values\" 是清單")))?;
         if !(2..=32).contains(&values.len()) {
-            bail!("\"{at}.values\" lists 2 to 32 values");
+            bail!("\"{at}.values\" 列出 2 到 32 個值");
         }
         let (mut numbers, mut colours) = (Vec::new(), Vec::new());
         for (step, value) in values.iter().enumerate() {
@@ -2658,7 +2658,7 @@ fn read_animations(
             None | Some("loop") => Repeat::Loop,
             Some("alternate") => Repeat::Alternate,
             Some("once") => Repeat::Once,
-            Some(other) => bail!("\"{at}.repeat\" is loop, alternate or once, not \"{other}\""),
+            Some(other) => bail!("\"{at}.repeat\" 是 loop、alternate 或 once，而不是 \"{other}\""),
         };
         let delay = fields.get("delay").map_or(Ok(0.0), |value| {
             number(value, &format!("{at}.delay"), (0.0, 60_000.0))
@@ -2675,7 +2675,7 @@ fn read_animations(
             .contains(&key.as_str())
             {
                 notes.push(format!(
-                    "\"{at}.{key}\" isn't something an animation takes; ignored"
+                    "\"{at}.{key}\" 不是 animation 可接受的項目；已忽略"
                 ));
             }
         }
@@ -2706,7 +2706,7 @@ fn read_effects(
     for (name, written) in object(value, place)? {
         let here = format!("{place}.{name}");
         let Some(slot) = TextSlot::named(name) else {
-            notes.push(format!("\"{here}\" isn't a text slot Yapfast has; ignored"));
+            notes.push(format!("\"{here}\" 不是 Yapfast 有的文字插槽；已忽略"));
             continue;
         };
         let (effect_name, duration) = match written {
@@ -2719,11 +2719,11 @@ fn read_effects(
                 effects.retain(|effect| effect.slot != slot);
                 continue;
             }
-            _ => bail!("\"{here}\" is an effect's name, or an object with \"effect\""),
+            _ => bail!("\"{here}\" 是效果名稱，或含 \"effect\" 的物件"),
         };
         let effect = Effect::named(effect_name).ok_or_else(|| {
             Error(format!(
-                "\"{here}\" is decrypt or typewriter, not \"{effect_name}\""
+                "\"{here}\" 是 decrypt 或 typewriter，而不是 \"{effect_name}\""
             ))
         })?;
         let duration = duration.map_or(Ok(600.0), |value| {
@@ -2744,13 +2744,13 @@ fn read_effects(
 /// broken.
 fn parts_notes(parts: &Value, notes: &mut Vec<String>) {
     let Some(parts) = parts.as_object() else {
-        notes.push("\"parts\" has to be an object; ignored".into());
+        notes.push("\"parts\" 必須是物件；已忽略".into());
         return;
     };
     for (name, part) in parts {
         if !PARTS.contains(&name.as_str()) {
             notes.push(format!(
-                "\"parts.{name}\" isn't a part Yapfast has; ignored"
+                "\"parts.{name}\" 不是 Yapfast 有的部件；已忽略"
             ));
             continue;
         }
@@ -2763,16 +2763,16 @@ fn parts_notes(parts: &Value, notes: &mut Vec<String>) {
             Some((major.parse::<u32>().ok()?, minor.parse::<u32>().ok()?))
         });
         let note = match (offered, wanted) {
-            (None, _) => format!("\"parts.{name}\" needs a later Yapfast; the stock {name} shows"),
+            (None, _) => format!("\"parts.{name}\" 需要較新版的 Yapfast；會顯示預設的 {name}"),
             (Some(_), None) => {
-                format!("\"parts.{name}.contract\" is written as 1.0; the stock {name} shows")
+                format!("\"parts.{name}.contract\" 寫成 1.0；會顯示預設的 {name}")
             }
             (Some((major, minor)), Some((wanted_major, wanted_minor)))
                 if wanted_major != major || wanted_minor > minor =>
             {
                 format!(
-                    "\"parts.{name}\" is built for contract {wanted_major}.{wanted_minor}, and this \
-                     Yapfast offers {major}.{minor}; the stock {name} shows"
+                    "\"parts.{name}\" 是為合約 {wanted_major}.{wanted_minor} 建置的，而此 \
+                     Yapfast 提供 {major}.{minor}；會顯示預設的 {name}"
                 )
             }
             (Some(_), Some(_)) => continue,

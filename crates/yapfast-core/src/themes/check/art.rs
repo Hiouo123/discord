@@ -291,7 +291,7 @@ pub fn readable(variant: &Resolved, files: &Files) -> (Vec<String>, Vec<String>)
                 let on_average = contrast(0xffff_ffff, mean(&colours));
                 if on_average < READABLE - 0.005 {
                     errors.push(format!(
-                        "the viewer's white text on the lightbox art contrasts {on_average:.1}:1 on average, under {READABLE:.1}:1; dim the art"
+                        "檢視器在燈箱美術上的白色文字平均對比為 {on_average:.1}:1，低於 {READABLE:.1}:1；請調暗美術"
                     ));
                 }
             }
@@ -321,7 +321,7 @@ pub fn readable(variant: &Resolved, files: &Files) -> (Vec<String>, Vec<String>)
             };
             if on_average < own - 0.005 {
                 errors.push(format!(
-                    "{token} on the {} art contrasts {on_average:.1}:1 on average, under {own:.1}:1; dim the art or change the colours",
+                    "{token} 在 {} 美術上的平均對比為 {on_average:.1}:1，低於 {own:.1}:1；請調暗美術或變更顏色",
                     surface.name()
                 ));
                 continue;
@@ -331,7 +331,7 @@ pub fn readable(variant: &Resolved, files: &Files) -> (Vec<String>, Vec<String>)
             let tenth = each[each.len() / 10];
             if *token == "text" && tenth < 3.0 {
                 warnings.push(format!(
-                    "text on the {} art reads under 3:1 over a tenth of it ({tenth:.1}:1)",
+                    "{} 美術上十分之一範圍的文字對比低於 3:1（{tenth:.1}:1）",
                     surface.name()
                 ));
             }
@@ -399,7 +399,7 @@ fn bubbles(
         let on_average = contrast(ink, average);
         if on_average < READABLE - 0.005 {
             errors.push(format!(
-                "text on layout.bubbles.{side}'s art contrasts {on_average:.1}:1 on average, under {READABLE:.1}:1; dim the art or change the colours"
+                "layout.bubbles.{side} 美術上的文字平均對比為 {on_average:.1}:1，低於 {READABLE:.1}:1；請調暗美術或變更顏色"
             ));
             continue;
         }
@@ -408,7 +408,7 @@ fn bubbles(
         let tenth = each[each.len() / 10];
         if tenth < 3.0 {
             warnings.push(format!(
-                "text on layout.bubbles.{side}'s art reads under 3:1 over a tenth of it ({tenth:.1}:1)"
+                "layout.bubbles.{side} 美術上十分之一範圍的文字對比低於 3:1（{tenth:.1}:1）"
             ));
         }
     }

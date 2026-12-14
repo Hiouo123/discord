@@ -485,7 +485,7 @@ fn read_card_art(
     };
     if items.len() > MAX_CARD_ART {
         return Err(Error(format!(
-            "\"{place}\" puts at most {MAX_CARD_ART} pictures on a card"
+            "\"{place}\" 在一張卡片上最多放 {MAX_CARD_ART} 張圖片"
         )));
     }
     let mut read = Vec::new();
@@ -502,14 +502,14 @@ fn read_card_art(
         if let Some(Value::Array(images)) = fields.get("image") {
             if images.is_empty() || images.len() > MAX_CARD_CHOICES {
                 return Err(Error(format!(
-                    "\"{at}.image\" lists 1 to {MAX_CARD_CHOICES} pictures to pick from"
+                    "\"{at}.image\" 列出 1 到 {MAX_CARD_CHOICES} 張可選圖片"
                 )));
             }
             for (number, image) in images.iter().enumerate() {
                 let here = format!("{at}.image[{number}]");
                 let text = image
                     .as_str()
-                    .ok_or_else(|| Error(format!("\"{here}\" is a file name")))?;
+                    .ok_or_else(|| Error(format!("\"{here}\" 是檔案名稱")))?;
                 choices.push(relative(text, &here)?);
             }
             picture.insert("image".to_owned(), images[0].clone());
@@ -518,7 +518,7 @@ fn read_card_art(
         let layer = read_layer(&Value::Object(picture), &at, notes)?;
         if layer.moves() {
             return Err(Error(format!(
-                "\"{at}\" stays still on its card: no drift or frames"
+                "\"{at}\" 在其卡片上保持靜止：不漂移、不播放影格"
             )));
         }
         let mut art = CardArt {
@@ -538,7 +538,7 @@ fn read_card_art(
                     let pair = value
                         .as_array()
                         .filter(|items| items.len() == 2)
-                        .ok_or_else(|| Error(format!("\"{here}\" is [width, height]")))?;
+                        .ok_or_else(|| Error(format!("\"{here}\" 是 [width, height]")))?;
                     art.full = pair[0].as_str() == Some("full");
                     let width = if art.full {
                         MAX_CARD_ART_WIDTH
@@ -554,7 +554,7 @@ fn read_card_art(
                     let pair = value
                         .as_array()
                         .filter(|items| items.len() == 2)
-                        .ok_or_else(|| Error(format!("\"{here}\" is [x, y]")))?;
+                        .ok_or_else(|| Error(format!("\"{here}\" 是 [x, y]")))?;
                     art.offset = (
                         number(&pair[0], &format!("{here}[0]"), (-64.0, 64.0))?,
                         number(&pair[1], &format!("{here}[1]"), (-64.0, 64.0))?,
@@ -613,7 +613,7 @@ pub(super) fn read_layout(
                         }
                         "separator" => layout.irc.separator = Some(short(value, &at, 3)?),
                         "rule" => layout.irc.rule = Some(boolean(value, &at)?),
-                        _ => notes.push(format!("\"{at}\" isn't something irc takes; ignored")),
+                        _ => notes.push(format!("\"{at}\" 不是 irc 可接受的項目；已忽略")),
                     }
                 }
             }
@@ -639,7 +639,7 @@ pub(super) fn read_layout(
                         "padding" => layout.bubbles.padding = Some(pair(value, &at, (4.0, 24.0))?),
                         "own_text" => layout.bubbles.own_text = Some(colour_at(value, &at)?),
                         "radius" => layout.bubbles.radius = Some(number(value, &at, (0.0, 999.0))?),
-                        _ => notes.push(format!("\"{at}\" isn't something bubbles takes; ignored")),
+                        _ => notes.push(format!("\"{at}\" 不是 bubbles 可接受的項目；已忽略")),
                     }
                 }
             }
@@ -662,7 +662,7 @@ pub(super) fn read_layout(
                         "tab" => layout.cards.tab = Some(read_tab(value, &at, notes)?),
                         "stagger" => layout.cards.stagger = Some(number(value, &at, (0.0, 48.0))?),
                         "tint_art" => layout.cards.tint_art = boolean(value, &at)?,
-                        _ => notes.push(format!("\"{at}\" isn't something cards takes; ignored")),
+                        _ => notes.push(format!("\"{at}\" 不是 cards 可接受的項目；已忽略")),
                     }
                 }
             }
@@ -678,7 +678,7 @@ pub(super) fn read_layout(
                             layout.grid.columns = number(value, &at, (2.0, 6.0))?.round() as u32;
                         }
                         "size" => layout.grid.size = number(value, &at, (32.0, 96.0))?,
-                        _ => notes.push(format!("\"{at}\" isn't something grid takes; ignored")),
+                        _ => notes.push(format!("\"{at}\" 不是 grid 可接受的項目；已忽略")),
                     }
                 }
             }
@@ -690,16 +690,16 @@ pub(super) fn read_layout(
                             layout.tree.expand_many = match value.as_str() {
                                 Some("one") => false,
                                 Some("many") => true,
-                                _ => return Err(Error(format!("\"{at}\" is one or many"))),
+                                _ => return Err(Error(format!("\"{at}\" 是 one 或 many"))),
                             }
                         }
                         "root" => layout.tree.root = short(value, &at, 24)?,
                         "dms" => layout.tree.dms = short(value, &at, 24)?,
-                        _ => notes.push(format!("\"{at}\" isn't something tree takes; ignored")),
+                        _ => notes.push(format!("\"{at}\" 不是 tree 可接受的項目；已忽略")),
                     }
                 }
             }
-            _ => notes.push(format!("\"{here}\" isn't something layout takes; ignored")),
+            _ => notes.push(format!("\"{here}\" 不是 layout 可接受的項目；已忽略")),
         }
     }
     Ok(())
@@ -731,7 +731,7 @@ fn read_tab(value: &Value, at: &str, notes: &mut Vec<String>) -> Result<CardTab,
                     let word = &after[..close];
                     if word != "name" && word != "time" {
                         return Err(Error(format!(
-                            "\"{here}\" can't use {{{word}}}; it takes {{name}} and {{time}}"
+                            "\"{here}\" 不能使用 {{{word}}}；它接受 {{name}} 與 {{time}}"
                         )));
                     }
                     rest = &after[close + 1..];
@@ -740,7 +740,7 @@ fn read_tab(value: &Value, at: &str, notes: &mut Vec<String>) -> Result<CardTab,
             }
             "font" => {
                 tab.role = Some(value.as_str().and_then(Role::named).ok_or_else(|| {
-                    Error(format!("\"{here}\" names a type role, such as labels"))
+                    Error(format!("\"{here}\" 指定一種文字角色，例如 labels"))
                 })?);
             }
             "size" => tab.size = Some(number(value, &here, (8.0, 24.0))?),
@@ -749,7 +749,7 @@ fn read_tab(value: &Value, at: &str, notes: &mut Vec<String>) -> Result<CardTab,
             "ground" => tab.ground = Some(colour_at(value, &here)?),
             "uppercase" => tab.uppercase = boolean(value, &here)?,
             _ => notes.push(format!(
-                "\"{here}\" isn't something a card's tab takes; ignored"
+                "\"{here}\" 不是卡片分頁可接受的項目；已忽略"
             )),
         }
     }
@@ -763,7 +763,7 @@ fn pair(value: &Value, place: &str, range: (f32, f32)) -> Result<(f32, f32), Err
             number(&items[0], place, range)?,
             number(&items[1], place, range)?,
         )),
-        Value::Array(_) => Err(Error(format!("\"{place}\" is a number or [across, down]"))),
+        Value::Array(_) => Err(Error(format!("\"{place}\" 是數字或 [across, down]"))),
         _ => {
             let both = number(value, place, range)?;
             Ok((both, both))
@@ -792,7 +792,7 @@ fn read_gloss(value: &Value, place: &str, notes: &mut Vec<String>) -> Result<Glo
             "max" => gloss.max = number(value, &here, (4.0, 96.0))?,
             "inset" => gloss.inset = pair(value, &here, (0.0, 16.0))?,
             "radius" => gloss.radius = Some(number(value, &here, (0.0, 999.0))?),
-            _ => notes.push(format!("\"{here}\" isn't something a gloss takes; ignored")),
+            _ => notes.push(format!("\"{here}\" 不是 gloss 可接受的項目；已忽略")),
         }
     }
     Ok(gloss)
@@ -809,7 +809,7 @@ fn read_glow(value: &Value, place: &str, notes: &mut Vec<String>) -> Result<Glow
         match key.as_str() {
             "colour" => glow.colour = colour_at(value, &here)?,
             "height" => glow.height = number(value, &here, (2.0, 48.0))?,
-            _ => notes.push(format!("\"{here}\" isn't something a glow takes; ignored")),
+            _ => notes.push(format!("\"{here}\" 不是 glow 可接受的項目；已忽略")),
         }
     }
     Ok(glow)
@@ -841,7 +841,7 @@ fn read_bubble(
                     match key.as_str() {
                         "light" => gel.rim_light = Some(colour_at(value, &at)?),
                         "dark" => gel.rim_dark = Some(colour_at(value, &at)?),
-                        _ => notes.push(format!("\"{at}\" isn't something a rim takes; ignored")),
+                        _ => notes.push(format!("\"{at}\" 不是 rim 可接受的項目；已忽略")),
                     }
                 }
             }
@@ -853,7 +853,7 @@ fn read_bubble(
                 };
                 if items.len() > MAX_LAYERS {
                     return Err(Error(format!(
-                        "\"{here}\" stacks at most {MAX_LAYERS} layers"
+                        "\"{here}\" 最多堆疊 {MAX_LAYERS} 層"
                     )));
                 }
                 for (index, item) in items.into_iter().enumerate() {
@@ -861,14 +861,14 @@ fn read_bubble(
                     let layer = read_layer(item, &at, notes)?;
                     if layer.moves() {
                         return Err(Error(format!(
-                            "\"{at}\" stays still on its bubble: no drift or frames"
+                            "\"{at}\" 在其泡泡上保持靜止：不漂移、不播放影格"
                         )));
                     }
                     art.push(layer);
                 }
             }
             _ => notes.push(format!(
-                "\"{here}\" isn't something a bubble takes; ignored"
+                "\"{here}\" 不是 bubble 可接受的項目；已忽略"
             )),
         }
     }
@@ -897,7 +897,7 @@ pub(super) fn read_outlines(
         for (name, value) in object(borders, &here)? {
             let at = format!("{here}.{name}");
             let Some(place) = BorderPlace::named(name) else {
-                notes.push(format!("\"{at}\" isn't an outline Yapfast dashes; ignored"));
+                notes.push(format!("\"{at}\" 不是 Yapfast 會畫成虛線的外框；已忽略"));
                 continue;
             };
             layout
@@ -952,7 +952,7 @@ fn read_border(value: &Value, at: &str, notes: &mut Vec<String>) -> Result<Borde
             "width" => border.width = Some(number(value, &here, (1.0, 4.0))?),
             "colour" => border.colour = Some(colour_at(value, &here)?),
             _ => notes.push(format!(
-                "\"{here}\" isn't something an outline takes; ignored"
+                "\"{here}\" 不是 outline 可接受的項目；已忽略"
             )),
         }
     }
@@ -966,7 +966,7 @@ fn read_names(value: &Value, at: &str) -> Result<Names, Error> {
         Some("ransom") => {}
         other => {
             return Err(Error(format!(
-                "\"{at}.style\" is ransom, not \"{}\"",
+                "\"{at}.style\" 是 ransom，不是 \"{}\"",
                 other.unwrap_or("")
             )));
         }
@@ -977,14 +977,14 @@ fn read_names(value: &Value, at: &str) -> Result<Names, Error> {
             .iter()
             .map(|item| {
                 item.as_str()
-                    .ok_or_else(|| Error(format!("\"{at}.fonts\" is a list of font files")))
+                    .ok_or_else(|| Error(format!("\"{at}.fonts\" 是字型檔案清單")))
                     .and_then(|text| relative(text, &format!("{at}.fonts")))
             })
             .collect::<Result<Vec<_>, _>>()?,
-        Some(_) => return Err(Error(format!("\"{at}.fonts\" is a list of font files"))),
+        Some(_) => return Err(Error(format!("\"{at}.fonts\" 是字型檔案清單"))),
     };
     if fonts.len() == 1 || fonts.len() > 8 {
-        return Err(Error(format!("\"{at}.fonts\" lists 2 to 8 fonts")));
+        return Err(Error(format!("\"{at}.fonts\" 列出 2 到 8 種字型")));
     }
     let papers = match fields.get("papers") {
         None => Vec::new(),
@@ -996,19 +996,19 @@ fn read_names(value: &Value, at: &str) -> Result<Names, Error> {
                 match item.as_array().map(Vec::as_slice) {
                     Some([ground, ink]) => Ok((colour_at(ground, &here)?, colour_at(ink, &here)?)),
                     _ => Err(Error(format!(
-                        "\"{here}\" is a pair of colours, the scrap's and its letter's"
+                        "\"{here}\" 是一對顏色：紙片的顏色與其字母的顏色"
                     ))),
                 }
             })
             .collect::<Result<Vec<_>, _>>()?,
         Some(_) => {
             return Err(Error(format!(
-                "\"{at}.papers\" is a list of [ground, ink] colour pairs"
+                "\"{at}.papers\" 是 [ground, ink] 顏色對的清單"
             )));
         }
     };
     if papers.len() > 6 {
-        return Err(Error(format!("\"{at}.papers\" lists at most 6 pairs")));
+        return Err(Error(format!("\"{at}.papers\" 最多列出 6 對")));
     }
     Ok(Names { fonts, papers })
 }
@@ -1016,17 +1016,17 @@ fn read_names(value: &Value, at: &str) -> Result<Names, Error> {
 fn boolean(value: &Value, place: &str) -> Result<bool, Error> {
     value
         .as_bool()
-        .ok_or_else(|| Error(format!("\"{place}\" has to be true or false")))
+        .ok_or_else(|| Error(format!("\"{place}\" 必須是 true 或 false")))
 }
 
 /// A short text, at most `most` characters and without control characters.
 fn short(value: &Value, place: &str, most: usize) -> Result<String, Error> {
     let text = value
         .as_str()
-        .ok_or_else(|| Error(format!("\"{place}\" has to be text")))?;
+        .ok_or_else(|| Error(format!("\"{place}\" 必須是文字")))?;
     if text.chars().count() > most || text.chars().any(super::refused_char) {
         return Err(Error(format!(
-            "\"{place}\" is plain text, at most {most} characters, on one line"
+            "\"{place}\" 是純文字，最多 {most} 個字元，且在同一行"
         )));
     }
     Ok(text.to_owned())

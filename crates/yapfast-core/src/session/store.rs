@@ -22,9 +22,9 @@ pub enum SecretStorage {
 impl SecretStorage {
     pub fn notice(self) -> &'static str {
         match self {
-            Self::Keyring => "Credentials are stored in the OS credential store.",
+            Self::Keyring => "憑證儲存在作業系統的憑證儲存區中。",
             Self::PrivateFile => {
-                "Secret Service is unavailable. Credentials are in a private file readable by your Linux user."
+                "Secret Service 無法使用。憑證存放在僅你的 Linux 使用者可讀取的私人檔案中。"
             }
         }
     }
@@ -65,9 +65,9 @@ impl SessionStore {
         }
         let lock = options
             .open(lock_path)
-            .context("could not open the session lock")?;
+            .context("無法開啟工作階段鎖定檔")?;
         lock.try_lock()
-            .context("another Yapfast process is using this session directory")?;
+            .context("另一個 Yapfast 程序正在使用此工作階段目錄")?;
         Ok(Self { root, _lock: lock })
     }
 
@@ -77,33 +77,33 @@ impl SessionStore {
         let bytes = match fs::read(path) {
             Ok(bytes) => bytes,
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
-            Err(_) => bail!("could not read session metadata"),
+            Err(_) => bail!("無法讀取工作階段中繼資料"),
         };
         let active: ActiveSession = serde_json::from_slice(&bytes)
-            .context("session metadata is damaged; preserve the stores before repairing it")?;
+            .context("工作階段中繼資料已損壞；修復前請保留儲存區")?;
         if active.version != 1 {
-            bail!("this session was written by an unsupported Yapfast version")
+            bail!("此工作階段由不受支援的 Yapfast 版本寫入")
         }
         let bytes = match active.storage {
-            SecretStorage::Keyring => entry(active.id)?.get_secret().map_err(|_| anyhow::anyhow!("session credentials are unavailable in the OS credential store; unlock it and retry"))?,
+            SecretStorage::Keyring => entry(active.id)?.get_secret().map_err(|_| anyhow::anyhow!("作業系統憑證儲存區中沒有工作階段憑證；請解鎖後重試"))?,
             SecretStorage::PrivateFile => {
                 #[cfg(not(target_os = "linux"))]
-                bail!("private-file credentials are supported only on Linux");
+                bail!("私人檔案憑證僅支援 Linux");
                 #[cfg(target_os = "linux")]
                 {
                     let path = self.secret_path(active.id);
                     check_private_file(&path)?;
-                    fs::read(path).context("could not read private session credentials")?
+                    fs::read(path).context("無法讀取私人工作階段憑證")?
                 }
             }
         };
         let saved = serde_json::from_slice(&bytes).map_err(|_| {
             anyhow::anyhow!(
-                "session credentials are damaged; preserve the crypto store before repairing them"
+                "工作階段憑證已損壞；修復前請保留加密儲存區"
             )
         })?;
         if !self.sdk_path(active.id).is_dir() {
-            bail!("the session's crypto store is missing; restore it before signing in again")
+            bail!("工作階段的加密儲存區遺失；再次登入前請先還原它")
         }
         Ok(Some((active.id, active.storage, saved)))
     }
@@ -118,7 +118,7 @@ impl SessionStore {
         }
         #[cfg(not(target_os = "linux"))]
         {
-            bail!("the OS credential store is unavailable; unlock it before signing in")
+            bail!("作業系統憑證儲存區無法使用；登入前請先解鎖它")
         }
     }
 
@@ -141,12 +141,12 @@ impl SessionStore {
                 .and_then(|entry| entry.set_password(passphrase))
                 .map_err(|_| {
                     anyhow::anyhow!(
-                        "could not preserve the crypto store password in the OS credential store"
+                        "無法將加密儲存區密碼保留在作業系統憑證儲存區中"
                     )
                 })?,
             SecretStorage::PrivateFile => {
                 #[cfg(not(target_os = "linux"))]
-                bail!("private-file credentials are supported only on Linux");
+                bail!("私人檔案憑證僅支援 Linux");
                 #[cfg(target_os = "linux")]
                 atomic_write(
                     &self.sdk_path(id).join("store-key.secret"),
@@ -166,14 +166,14 @@ impl SessionStore {
 
     pub fn save(&self, id: Uuid, storage: SecretStorage, saved: &SavedSession) -> Result<()> {
         self.save_store_key(id, storage, &saved.passphrase)?;
-        let bytes = serde_json::to_vec(saved).context("could not encode session credentials")?;
+        let bytes = serde_json::to_vec(saved).context("無法編碼工作階段憑證")?;
         match storage {
             SecretStorage::Keyring => entry(id)?.set_secret(&bytes).map_err(|_| {
-                anyhow::anyhow!("could not save credentials in the OS credential store")
+                anyhow::anyhow!("無法將憑證儲存到作業系統憑證儲存區")
             })?,
             SecretStorage::PrivateFile => {
                 #[cfg(not(target_os = "linux"))]
-                bail!("private-file credentials are supported only on Linux");
+                bail!("私人檔案憑證僅支援 Linux");
                 #[cfg(target_os = "linux")]
                 atomic_write(&self.secret_path(id), &bytes)?;
             }
@@ -195,33 +195,33 @@ impl SessionStore {
             SecretStorage::Keyring => match entry(id)?.delete_credential() {
                 Ok(()) | Err(keyring::Error::NoEntry) => {}
                 Err(_) => {
-                    bail!("could not remove session credentials from the OS credential store")
+                    bail!("無法從作業系統憑證儲存區移除工作階段憑證")
                 }
             },
             SecretStorage::PrivateFile => match fs::remove_file(self.secret_path(id)) {
                 Ok(()) => {}
                 Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
-                Err(_) => bail!("could not remove private session credentials"),
+                Err(_) => bail!("無法移除私人工作階段憑證"),
             },
         }
         fs::remove_file(self.root.join("active.json"))
-            .context("could not clear active session metadata")
+            .context("無法清除目前工作階段的中繼資料")
     }
 }
 
 fn entry(id: Uuid) -> Result<Entry> {
     Entry::new(SERVICE, &id.to_string())
-        .map_err(|_| anyhow::anyhow!("could not access the OS credential store"))
+        .map_err(|_| anyhow::anyhow!("無法存取作業系統憑證儲存區"))
 }
 
 fn reject_symlink(path: &Path) -> Result<()> {
     match fs::symlink_metadata(path) {
         Ok(metadata) if metadata.file_type().is_symlink() => {
-            bail!("a session path is a symbolic link; choose a private directory")
+            bail!("工作階段路徑是符號連結；請選擇私人目錄")
         }
         Ok(_) => Ok(()),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
-        Err(_) => bail!("could not inspect a session path"),
+        Err(_) => bail!("無法檢查工作階段路徑"),
     }
 }
 
@@ -236,7 +236,7 @@ fn private_directory(path: &Path) -> Result<()> {
     }
     builder
         .create(path)
-        .context("could not create the session directory")?;
+        .context("無法建立工作階段目錄")?;
     #[cfg(unix)]
     check_private_file(path)?;
     Ok(())
@@ -246,10 +246,10 @@ fn private_directory(path: &Path) -> Result<()> {
 fn check_private_file(path: &Path) -> Result<()> {
     use std::os::unix::fs::PermissionsExt;
     reject_symlink(path)?;
-    let metadata = fs::metadata(path).context("private session file is missing")?;
+    let metadata = fs::metadata(path).context("私人工作階段檔案遺失")?;
     if metadata.permissions().mode() & 0o077 != 0 {
         bail!(
-            "session files must be readable only by their owner; fix permissions before continuing"
+            "工作階段檔案僅能由其擁有者讀取；繼續前請修正權限"
         )
     }
     Ok(())
@@ -257,16 +257,16 @@ fn check_private_file(path: &Path) -> Result<()> {
 
 fn atomic_write(path: &Path, bytes: &[u8]) -> Result<()> {
     reject_symlink(path)?;
-    let parent = path.parent().context("session path has no directory")?;
+    let parent = path.parent().context("工作階段路徑沒有目錄")?;
     let mut file = tempfile::NamedTempFile::new_in(parent)
-        .context("could not create a private session file")?;
+        .context("無法建立私人工作階段檔案")?;
     file.write_all(bytes)
-        .context("could not write session data")?;
+        .context("無法寫入工作階段資料")?;
     file.as_file()
         .sync_all()
-        .context("could not flush session data")?;
+        .context("無法將工作階段資料寫入磁碟")?;
     file.persist(path)
-        .map_err(|_| anyhow::anyhow!("could not replace session data"))?;
+        .map_err(|_| anyhow::anyhow!("無法取代工作階段資料"))?;
     #[cfg(unix)]
     File::open(parent)?.sync_all()?;
     Ok(())

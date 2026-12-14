@@ -157,9 +157,9 @@ impl Performance {
 
     pub fn name(self) -> &'static str {
         match self {
-            Self::Full => "Full",
-            Self::Balanced => "Balanced",
-            Self::Light => "Light",
+            Self::Full => "完整",
+            Self::Balanced => "平衡",
+            Self::Light => "輕量",
         }
     }
 

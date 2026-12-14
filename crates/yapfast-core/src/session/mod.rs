@@ -48,7 +48,7 @@ impl Session {
         let check = store.clone();
         let storage = tokio::task::spawn_blocking(move || {
             if check.load()?.is_some() {
-                bail!("this directory already has a session; restore it or log out first")
+                bail!("此目錄已有工作階段；請先還原它或登出")
             }
             check.choose_storage()
         })
@@ -69,14 +69,14 @@ impl Session {
             .matrix_auth()
             .get_login_types()
             .await
-            .map_err(|_| anyhow::anyhow!("could not check the homeserver's sign-in methods"))?;
+            .map_err(|_| anyhow::anyhow!("無法檢查 homeserver 的登入方式"))?;
         if !flows
             .flows
             .iter()
             .any(|flow| flow.login_type() == "m.login.password")
         {
             bail!(
-                "this homeserver requires SSO or OAuth sign-in; this build supports password sign-in only"
+                "此 homeserver 需要 SSO 或 OAuth 登入；此版本僅支援密碼登入"
             )
         }
         client
@@ -86,7 +86,7 @@ impl Session {
             .send()
             .await
             .map_err(|_| {
-                anyhow::anyhow!("sign-in failed; check the homeserver, username and password")
+                anyhow::anyhow!("登入失敗；請檢查 homeserver、使用者名稱與密碼")
             })?;
         let session = Self {
             client,
@@ -117,15 +117,15 @@ impl Session {
         let check = store.clone();
         let (id, storage, saved) = tokio::task::spawn_blocking(move || check.load())
             .await??
-            .context("no saved session in this directory; sign in first")?;
+            .context("此目錄中沒有已儲存的工作階段；請先登入")?;
         tracing::info!("{}", storage.notice());
         if let Some(expected) = expected_homeserver
             && saved.homeserver.trim_end_matches('/') != expected
         {
-            bail!("the experiment accepts only local test-stack accounts")
+            bail!("此實驗僅接受本機測試環境的帳號")
         }
         let client = build_client(&saved.homeserver, store.sdk_path(id), &saved.passphrase).await?;
-        client.matrix_auth().restore_session(saved.session, Default::default()).await.map_err(|_| anyhow::anyhow!("could not restore the saved device; preserve the crypto store before repairing the session"))?;
+        client.matrix_auth().restore_session(saved.session, Default::default()).await.map_err(|_| anyhow::anyhow!("無法還原已儲存的裝置；修復工作階段前請保留加密儲存區"))?;
         client
             .encryption()
             .wait_for_e2ee_initialization_tasks()
@@ -147,7 +147,7 @@ impl Session {
                 .client
                 .matrix_auth()
                 .session()
-                .context("the client has no authenticated session")?,
+                .context("用戶端沒有已驗證的工作階段")?,
         };
         let store = self.store.clone();
         let id = self.id;
@@ -160,12 +160,12 @@ impl Session {
         let result = sync.wait_until_ready().await;
         sync.stop().await;
         result?;
-        let user = self.client.user_id().context("not signed in")?;
+        let user = self.client.user_id().context("尚未登入")?;
         self.client
             .encryption()
             .request_user_identity(user)
             .await
-            .map_err(|_| anyhow::anyhow!("could not refresh this account's encryption identity"))?;
+            .map_err(|_| anyhow::anyhow!("無法重新整理此帳號的加密身分"))?;
         Ok(())
     }
 
@@ -178,7 +178,7 @@ impl Session {
             .await
             .map_err(|_| {
                 anyhow::anyhow!(
-                    "could not start Matrix sync; this homeserver needs Simplified Sliding Sync"
+                    "無法啟動 Matrix 同步；此 homeserver 需要 Simplified Sliding Sync"
                 )
             })?;
         service.start().await;
@@ -195,15 +195,15 @@ impl Session {
             .recover(key)
             .await
             .map_err(|_| {
-                anyhow::anyhow!("recovery failed; check the recovery key and homeserver connection")
+                anyhow::anyhow!("復原失敗；請檢查復原金鑰與 homeserver 連線")
             })?;
         self.synchronize().await?;
         self.persist().await
     }
 
     pub async fn device_is_trusted(&self) -> Result<bool> {
-        let user = self.client.user_id().context("not signed in")?;
-        let device = self.client.device_id().context("not signed in")?;
+        let user = self.client.user_id().context("尚未登入")?;
+        let device = self.client.device_id().context("尚未登入")?;
         let own = self.client.encryption().get_device(user, device).await?;
         Ok(own.is_some_and(|device| device.is_verified_with_cross_signing()))
     }
@@ -211,7 +211,7 @@ impl Session {
     pub async fn logout(&self) -> Result<()> {
         // Do not discard local credentials when server-side revocation failed.
         self.client.matrix_auth().logout().await.map_err(|_| {
-            anyhow::anyhow!("logout failed; credentials were kept so you can retry")
+            anyhow::anyhow!("登出失敗；憑證已保留，你可以重試")
         })?;
         let store = self.store.clone();
         let id = self.id;
@@ -247,17 +247,17 @@ impl SessionSync {
                 match state.get() {
                     State::SettingUp | State::Running => return Ok(()),
                     State::Error { .. } | State::Terminated { .. } => {
-                        bail!("Matrix sync stopped; check homeserver support and connection")
+                        bail!("Matrix 同步已停止；請檢查 homeserver 支援與連線")
                     }
                     _ => {}
                 }
                 if state.next().await.is_none() {
-                    bail!("Matrix sync stopped before it loaded the account")
+                    bail!("Matrix 同步在載入帳號前已停止")
                 }
             }
         })
         .await
-        .context("Matrix sync did not load the account before its deadline")?
+        .context("Matrix 同步未在期限前載入帳號")?
     }
 }
 impl Drop for SessionSync {
@@ -279,13 +279,13 @@ async fn open_store(root: PathBuf) -> Result<Arc<SessionStore>> {
 }
 
 async fn build_client(homeserver: &str, path: PathBuf, passphrase: &str) -> Result<Client> {
-    let url = url::Url::parse(homeserver).context("invalid homeserver URL")?;
+    let url = url::Url::parse(homeserver).context("homeserver URL 無效")?;
     let local = matches!(url.host_str(), Some("localhost" | "127.0.0.1" | "[::1]"));
     if url.scheme() != "https" && !(url.scheme() == "http" && local) {
-        bail!("homeservers require HTTPS; HTTP is allowed only for the local development stack")
+        bail!("homeserver 需要 HTTPS；HTTP 僅允許用於本機開發環境")
     }
     if !url.username().is_empty() || url.password().is_some() {
-        bail!("homeserver URLs must not contain credentials")
+        bail!("homeserver URL 不得包含憑證")
     }
     // Keep the URL checked above: a login response must not move Yapfast to
     // another, possibly plain-HTTP, homeserver address. The session lock keeps
@@ -300,5 +300,5 @@ async fn build_client(homeserver: &str, path: PathBuf, passphrase: &str) -> Resu
             auto_enable_backups: false,
             backup_download_strategy: BackupDownloadStrategy::AfterDecryptionFailure,
         })
-        .build().await.map_err(|_| anyhow::anyhow!("could not open the Matrix client and encrypted stores; check the homeserver URL and preserve existing stores"))
+        .build().await.map_err(|_| anyhow::anyhow!("無法開啟 Matrix 用戶端與加密儲存區；請檢查 homeserver URL 並保留現有儲存區"))
 }

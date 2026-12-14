@@ -64,7 +64,7 @@ pub struct Captcha {
 
 impl fmt::Display for Captcha {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str("Discord asked for a captcha")
+        formatter.write_str("Discord 要求驗證碼")
     }
 }
 
@@ -121,7 +121,7 @@ pub async fn solving<T, Sent: Future<Output = Result<T>>>(
             return Err(error);
         };
         if tries == TRIES {
-            bail!("Discord didn't take the captcha. Try again.");
+            bail!("Discord 沒有接受驗證碼。請再試一次。");
         }
         let page = Page::serve(&captcha).await?;
         shown(&page.url);
@@ -148,7 +148,7 @@ impl Page {
     pub async fn serve(captcha: &Captcha) -> Result<Self> {
         let listener = TcpListener::bind(("127.0.0.1", 0))
             .await
-            .context("could not show the captcha")?;
+            .context("無法顯示驗證碼")?;
         let port = listener.local_addr()?.port();
         let path = format!("/captcha/{:032x}", rand::random::<u128>());
         let url = format!("http://127.0.0.1:{port}{path}");
@@ -186,7 +186,7 @@ impl Page {
             }
         })
         .await
-        .context("Nobody solved the captcha in time. Try again.")?
+        .context("沒有人在時限內完成驗證碼。請再試一次。")?
     }
 
     /// Answers one request, giving the solution if it brought one.
@@ -194,7 +194,7 @@ impl Page {
         // A browser can open a connection and send nothing on it.
         let (head, body) = tokio::time::timeout(REQUEST_WAIT, read(&mut stream))
             .await
-            .context("no request came")??;
+            .context("沒有收到請求")??;
         let mut words = head.split(' ');
         let (method, path) = (words.next(), words.next());
         if let (Some(client), Some(relayed)) = (
@@ -241,7 +241,7 @@ fn relay_client() -> Result<reqwest::Client> {
         .connect_timeout(Duration::from_secs(15))
         .timeout(RELAY_WAIT)
         .build()
-        .context("could not reach hCaptcha through the proxy")
+        .context("無法透過代理連線到 hCaptcha")
 }
 
 /// Sends one of the page's requests on to hCaptcha, `relayed` naming one of
@@ -320,11 +320,11 @@ async fn read(stream: &mut TcpStream) -> Result<(String, Vec<u8>)> {
     loop {
         let read = stream.read(&mut chunk).await?;
         if read == 0 {
-            bail!("the request ended early");
+            bail!("請求提早結束了");
         }
         request.extend_from_slice(&chunk[..read]);
         if request.len() > MOST {
-            bail!("the request is too large");
+            bail!("請求太大了");
         }
         if let Some(end) = request.windows(4).position(|bytes| bytes == b"\r\n\r\n") {
             let head = String::from_utf8_lossy(&request[..end]).into_owned();
@@ -377,10 +377,10 @@ fn page(captcha: &Captcha, relayed: Option<&str>) -> String {
     };
     format!(
         r#"<!doctype html>
-<html lang="en">
+<html lang="zh-Hant-TW">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
-<title>Discord Captcha — Yapfast</title>
+<title>Discord 驗證碼 — Yapfast</title>
 <style>
   body {{ margin: 0; min-height: 100vh; display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 16px;
@@ -388,8 +388,8 @@ fn page(captcha: &Captcha, relayed: Option<&str>) -> String {
   h1 {{ font-size: 20px; margin: 0; }}
   p {{ margin: 0; color: #b5bac1; }}
 </style>
-<h1>Discord Captcha</h1>
-<p id="note">Discord wants to check you're a person before continuing.</p>
+<h1>Discord 驗證碼</h1>
+<p id="note">Discord 想在繼續之前確認你是真人。</p>
 <div id="captcha"></div>
 <script>
   const sitekey = {sitekey};
@@ -400,14 +400,14 @@ fn page(captcha: &Captcha, relayed: Option<&str>) -> String {
     if (rqdata) hcaptcha.setData(id, {{ rqdata }});
   }}
   async function solved(solution) {{
-    note.textContent = "Sending it to Yapfast...";
+    note.textContent = "正在傳送給 Yapfast……";
     try {{
       const answer = await fetch(location.pathname, {{ method: "POST", body: solution }});
       note.textContent = answer.ok
-        ? "Done. You can close this page and go back to Yapfast."
-        : "Yapfast didn't take it. Try again in Yapfast.";
+        ? "完成。你可以關閉此頁面，回到 Yapfast。"
+        : "Yapfast 沒有接受。請回到 Yapfast 再試一次。";
     }} catch {{
-      note.textContent = "Yapfast stopped waiting. Try again in Yapfast.";
+      note.textContent = "Yapfast 已停止等待。請回到 Yapfast 再試一次。";
     }}
   }}
 </script>

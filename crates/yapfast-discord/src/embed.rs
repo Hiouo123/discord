@@ -68,7 +68,7 @@ fn picture(value: &Value, shown: Shown, thumbnail: bool) -> Option<Attachment> {
     // A video's poster is its first frame alone.
     let animated = !matches!(shown, Shown::Poster(_));
     let preview_url = scaled_url(value, width, height, animated)?;
-    let name = file_name(value["url"].as_str().unwrap_or(proxy)).unwrap_or("image");
+    let name = file_name(value["url"].as_str().unwrap_or(proxy)).unwrap_or("圖片");
     Some(Attachment {
         name: name.to_owned(),
         size: None,
@@ -481,7 +481,7 @@ mod tests {
         let card = &parsed.embeds[0];
         assert_eq!(card.fields.len(), 2);
         assert!(card.fields[0].inline && !card.fields[1].inline);
-        assert_eq!(card.footer.as_deref(), Some("Bot • 6 Oct 2026"));
+        assert_eq!(card.footer.as_deref(), Some("Bot • 2026 年 10 月 6 日"));
         assert!(
             parsed
                 .pictures

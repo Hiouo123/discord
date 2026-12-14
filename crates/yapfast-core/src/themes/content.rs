@@ -263,7 +263,7 @@ impl Content {
     /// duotone pictures, square avatars, theme name colours`.
     pub fn summary(&self) -> Option<String> {
         self.phrase()
-            .map(|phrase| format!("content (if allowed): {phrase}"))
+            .map(|phrase| format!("內容（若允許）: {phrase}"))
     }
 
     /// What it changes, as a list in words: `duotone pictures, square
@@ -271,41 +271,41 @@ impl Content {
     pub fn phrase(&self) -> Option<String> {
         let mut parts: Vec<String> = Vec::new();
         if self.media != Media::Normal {
-            parts.push(format!("{} pictures", self.media.name()));
+            parts.push(format!("{} 圖片", self.media.name()));
         }
         if self.avatars.shape != AvatarShape::Keep {
-            parts.push(format!("{} avatars", self.avatars.shape.name()));
+            parts.push(format!("{} 頭像", self.avatars.shape.name()));
         }
         if self.avatars.initials.is_some() {
-            parts.push("illuminated initials".into());
+            parts.push("花飾首字母".into());
         }
         if self.avatars.ring.is_some() {
-            parts.push("avatar rings".into());
+            parts.push("頭像光環".into());
         } else if self.avatars.decorations == Shown::Hide {
-            parts.push("no decorations".into());
+            parts.push("無裝飾".into());
         }
         if self.names.colours != NameColours::Keep {
-            parts.push(format!("{} name colours", self.names.colours.name()));
+            parts.push(format!("{} 名稱顏色", self.names.colours.name()));
         }
         if self.names.styles == Follow::Theme {
-            parts.push("theme name styles".into());
+            parts.push("主題名稱樣式".into());
         }
         if self.names.nameplates != Nameplates::Keep {
-            parts.push(format!("nameplates {}", self.names.nameplates.name()));
+            parts.push(format!("名牌 {}", self.names.nameplates.name()));
         }
         if self.profiles.themes == Follow::Theme {
-            parts.push("theme profile cards".into());
+            parts.push("主題個人檔案卡片".into());
         }
         if self.profiles.effects == Shown::Hide {
-            parts.push("no profile effects".into());
+            parts.push("無個人檔案效果".into());
         }
         if self.embeds == Follow::Theme {
-            parts.push("theme embeds".into());
+            parts.push("主題嵌入內容".into());
         }
         if self.activity == Follow::Theme {
-            parts.push("theme activity".into());
+            parts.push("主題活動狀態".into());
         }
-        (!parts.is_empty()).then(|| parts.join(", "))
+        (!parts.is_empty()).then(|| parts.join("、"))
     }
 }
 
@@ -332,14 +332,14 @@ pub(super) fn read_content(
                             content.profiles.effects = named(value, &at, Shown::ALL, Shown::name)?;
                         }
                         _ => {
-                            notes.push(format!("\"{at}\" isn't something profiles takes; ignored"));
+                            notes.push(format!("\"{at}\" 不是 profiles 可接受的項目；已忽略"));
                         }
                     }
                 }
             }
             "embeds" => content.embeds = named(value, &here, Follow::ALL, Follow::name)?,
             "activity" => content.activity = named(value, &here, Follow::ALL, Follow::name)?,
-            _ => notes.push(format!("\"{here}\" isn't something content takes; ignored")),
+            _ => notes.push(format!("\"{here}\" 不是 content 可接受的項目；已忽略")),
         }
     }
     Ok(())
@@ -351,7 +351,7 @@ pub(super) fn read_content(
 fn read_media(value: &Value, at: &str) -> Result<Media, Error> {
     let wrong = || {
         Error(format!(
-            "\"{at}\" is \"normal\", \"mono\", {{ \"duotone\": {{ \"dark\", \"light\" }} }}, {{ \"tint\": {{ \"colour\", \"amount\" }} }} or {{ \"dither\": {{ \"palette\" }} }}"
+            "\"{at}\" 是 \"normal\"、\"mono\"、{{ \"duotone\": {{ \"dark\", \"light\" }} }}、{{ \"tint\": {{ \"colour\", \"amount\" }} }} 或 {{ \"dither\": {{ \"palette\" }} }}"
         ))
     };
     match value {
@@ -367,7 +367,7 @@ fn read_media(value: &Value, at: &str) -> Result<Media, Error> {
             let colour = |key: &str| {
                 inner
                     .get(key)
-                    .ok_or_else(|| Error(format!("\"{here}\" needs \"{key}\"")))
+                    .ok_or_else(|| Error(format!("\"{here}\" 需要 \"{key}\"")))
                     .and_then(|value| colour_at(value, &format!("{here}.{key}")))
             };
             match kind.as_str() {
@@ -398,7 +398,7 @@ fn read_dither(fields: &serde_json::Map<String, Value>, here: &str) -> Result<Di
         .filter(|items| (2..=MAX_DITHER).contains(&items.len()))
         .ok_or_else(|| {
             Error(format!(
-                "\"{at}\" is a list of 2 to {MAX_DITHER} colours, such as the theme's darkest and lightest"
+                "\"{at}\" 是 2 到 {MAX_DITHER} 種顏色的清單，例如主題最暗與最亮的顏色"
             ))
         })?;
     let mut colours = items
@@ -423,13 +423,13 @@ fn read_dither(fields: &serde_json::Map<String, Value>, here: &str) -> Result<Di
             "matrix" => {
                 dither.matrix = match value.as_u64() {
                     Some(side @ (2 | 4 | 8)) => side as u8,
-                    _ => return Err(Error(format!("\"{spot}\" is 2, 4 or 8"))),
+                    _ => return Err(Error(format!("\"{spot}\" 是 2、4 或 8"))),
                 }
             }
             "scale" => dither.scale = number(value, &spot, (1.0, 4.0))?.round() as u8,
             _ => {
                 return Err(Error(format!(
-                    "\"{spot}\" isn't something dither takes: \"palette\", \"matrix\" or \"scale\""
+                    "\"{spot}\" 不是 dither 可接受的項目：\"palette\"、\"matrix\" 或 \"scale\""
                 )));
             }
         }
@@ -449,7 +449,7 @@ fn read_avatars(
             "shape" => match value {
                 Value::Object(fields) => {
                     let radius = fields.get("rounded").ok_or_else(|| {
-                        Error(format!("\"{at}\" is a shape name or {{ \"rounded\": 8 }}"))
+                        Error(format!("\"{at}\" 是形狀名稱或 {{ \"rounded\": 8 }}"))
                     })?;
                     avatars.shape = AvatarShape::Rounded;
                     avatars.radius = number(radius, &format!("{at}.rounded"), (0.0, 24.0))?;
@@ -468,7 +468,7 @@ fn read_avatars(
                 }
                 Some("picture") => avatars.initials = None,
                 _ => {
-                    return Err(Error(format!("\"{at}\" is \"picture\" or \"initial\"")));
+                    return Err(Error(format!("\"{at}\" 是 \"picture\" 或 \"initial\"")));
                 }
             },
             "initial" => {
@@ -479,7 +479,7 @@ fn read_avatars(
                 let fields = object(value, &at)?;
                 let colour = fields
                     .get("colour")
-                    .ok_or_else(|| Error(format!("\"{at}\" needs \"colour\"")))
+                    .ok_or_else(|| Error(format!("\"{at}\" 需要 \"colour\"")))
                     .and_then(|value| colour_at(value, &format!("{at}.colour")))?;
                 let width = match fields.get("width") {
                     Some(width) => number(width, &format!("{at}.width"), (1.0, 4.0))?,
@@ -487,7 +487,7 @@ fn read_avatars(
                 };
                 avatars.ring = Some((colour, width));
             }
-            _ => notes.push(format!("\"{at}\" isn't something avatars takes; ignored")),
+            _ => notes.push(format!("\"{at}\" 不是 avatars 可接受的項目；已忽略")),
         }
     }
     Ok(())
@@ -510,7 +510,7 @@ fn read_initial(
                 let fields = object(value, &at)?;
                 let colour = fields
                     .get("colour")
-                    .ok_or_else(|| Error(format!("\"{at}\" needs \"colour\"")))
+                    .ok_or_else(|| Error(format!("\"{at}\" 需要 \"colour\"")))
                     .and_then(|value| colour_at(value, &format!("{at}.colour")))?;
                 let width = match fields.get("width") {
                     Some(width) => number(width, &format!("{at}.width"), (1.0, 4.0))?,
@@ -524,7 +524,7 @@ fn read_initial(
                     Some("initial") => false,
                     _ => {
                         return Err(Error(format!(
-                            "\"{at}\" is \"picture\" (the avatar shows under the pointer) or \"initial\""
+                            "\"{at}\" 是 \"picture\"（指標懸停時顯示頭像）或 \"initial\""
                         )));
                     }
                 }
@@ -532,10 +532,10 @@ fn read_initial(
             "members" => {
                 initials.members = value
                     .as_bool()
-                    .ok_or_else(|| Error(format!("\"{at}\" is true or false")))?;
+                    .ok_or_else(|| Error(format!("\"{at}\" 是 true 或 false")))?;
             }
             _ => notes.push(format!(
-                "\"{at}\" isn't something an initial takes; ignored"
+                "\"{at}\" 不是 initial 可接受的項目；已忽略"
             )),
         }
     }
@@ -553,11 +553,11 @@ fn read_names(
             Some([low, high]) => {
                 let (low, high) = (number(low, at, (0.0, 1.0))?, number(high, at, (0.0, 1.0))?);
                 if low > high {
-                    return Err(Error(format!("\"{at}\" goes from low to high")));
+                    return Err(Error(format!("\"{at}\" 由低到高")));
                 }
                 Ok((low, high))
             }
-            _ => Err(Error(format!("\"{at}\" is [low, high], each 0 to 1"))),
+            _ => Err(Error(format!("\"{at}\" 是 [low, high]，各為 0 到 1"))),
         }
     };
     for (key, value) in object(value, here)? {
@@ -572,7 +572,7 @@ fn read_names(
                     .as_array()
                     .filter(|items| (2..=MAX_PALETTE).contains(&items.len()))
                     .ok_or_else(|| {
-                        Error(format!("\"{at}\" is a list of 2 to {MAX_PALETTE} colours"))
+                        Error(format!("\"{at}\" 是 2 到 {MAX_PALETTE} 種顏色的清單"))
                     })?;
                 names.palette = [0; MAX_PALETTE];
                 for (index, item) in items.iter().enumerate() {
@@ -587,7 +587,7 @@ fn read_names(
             "nameplates" => {
                 names.nameplates = named(value, &at, Nameplates::ALL, Nameplates::name)?;
             }
-            _ => notes.push(format!("\"{at}\" isn't something names takes; ignored")),
+            _ => notes.push(format!("\"{at}\" 不是 names 可接受的項目；已忽略")),
         }
     }
     Ok(())
@@ -837,7 +837,7 @@ mod tests {
                 .content
                 .summary()
                 .unwrap()
-                .contains("dither pictures")
+                .contains("dither 圖片")
         );
         assert!(theme(r##"{ "media": { "dither": { "palette": ["#000000"] } } }"##).is_err());
         assert!(
@@ -914,7 +914,7 @@ mod tests {
         assert_eq!(initials.colour, Some(0xff9e263b));
         assert_eq!(initials.border, Some((0xff29252a, 1.0)));
         assert!(!initials.reveal && initials.members);
-        assert!(content.phrase().unwrap().contains("illuminated initials"));
+        assert!(content.phrase().unwrap().contains("花飾首字母"));
         let plain = theme(r#"{ "avatars": { "mode": "initial" } }"#).unwrap();
         let initials = plain.resolve(Mode::Dark).unwrap().content.avatars.initials;
         assert_eq!(initials, Some(Initials::default()));

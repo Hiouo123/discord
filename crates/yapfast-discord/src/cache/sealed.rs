@@ -72,7 +72,7 @@ pub fn is_sealed(file: &Path) -> bool {
 /// Writes what follows to `out` sealed with `key`, as `login`'s.
 pub fn seal<W: Write>(mut out: W, key: &Key, login: &str) -> std::io::Result<Sealing<W>> {
     if login.len() != LOGIN {
-        return Err(std::io::Error::other("not a login's hash"));
+        return Err(std::io::Error::other("不是登入的雜湊值"));
     }
     let mut prefix = [0; PREFIX];
     OsRng.fill_bytes(&mut prefix);
@@ -102,7 +102,7 @@ impl<W: Write> Write for Sealing<W> {
         if self.chunk.len() == CHUNK {
             self.stream
                 .encrypt_next_in_place(b"", &mut self.chunk)
-                .map_err(|_| std::io::Error::other("could not encrypt"))?;
+                .map_err(|_| std::io::Error::other("無法加密"))?;
             self.out.write_all(&self.chunk)?;
             self.chunk.clear();
         }
@@ -119,7 +119,7 @@ impl<W: Write> Sealing<W> {
     pub fn finish(mut self) -> std::io::Result<W> {
         self.stream
             .encrypt_last_in_place(b"", &mut self.chunk)
-            .map_err(|_| std::io::Error::other("could not encrypt"))?;
+            .map_err(|_| std::io::Error::other("無法加密"))?;
         self.out.write_all(&self.chunk)?;
         Ok(self.out)
     }
@@ -135,10 +135,10 @@ pub fn open(file: &Path, key: &Key) -> std::io::Result<(String, Opening<std::fs:
     let (login, prefix) = rest.split_at(LOGIN);
     let invalid = |why| std::io::Error::new(std::io::ErrorKind::InvalidData, why);
     if magic != MAGIC {
-        return Err(invalid("not a file Yapfast encrypted"));
+        return Err(invalid("不是 Yapfast 加密的檔案"));
     }
     let size = input.metadata()?.len();
-    let (length, chunks) = chunks(size).ok_or_else(|| invalid("cut short"))?;
+    let (length, chunks) = chunks(size).ok_or_else(|| invalid("檔案被截斷"))?;
     let login = String::from_utf8_lossy(login).into_owned();
     Ok((
         login,
@@ -216,7 +216,7 @@ impl<R: Read + Seek> Opening<R> {
             self.chunk.clear();
             return Err(std::io::Error::new(
                 std::io::ErrorKind::InvalidData,
-                "changed or cut short",
+                "檔案已被變更或截斷",
             ));
         }
         self.open = Some(index);
@@ -248,7 +248,7 @@ impl<R: Read + Seek> Seek for Opening<R> {
             SeekFrom::Current(offset) => self.position.checked_add_signed(offset),
         };
         self.position = position.ok_or_else(|| {
-            std::io::Error::new(std::io::ErrorKind::InvalidInput, "before the start")
+            std::io::Error::new(std::io::ErrorKind::InvalidInput, "位置在開頭之前")
         })?;
         Ok(self.position)
     }

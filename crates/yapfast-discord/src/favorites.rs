@@ -43,7 +43,7 @@ impl Favorites {
 fn validate(mut data: &[u8]) -> Result<()> {
     while !data.is_empty() {
         let key = take_varint(&mut data)?;
-        ensure!(key >> 3 != 0, "Invalid Favorites settings");
+        ensure!(key >> 3 != 0, "「我的最愛」設定無效");
         let length = match key & 7 {
             0 => {
                 take_varint(&mut data)?;
@@ -52,9 +52,9 @@ fn validate(mut data: &[u8]) -> Result<()> {
             1 => 8,
             2 => usize::try_from(take_varint(&mut data)?)?,
             5 => 4,
-            _ => anyhow::bail!("Invalid Favorites settings"),
+            _ => anyhow::bail!("「我的最愛」設定無效"),
         };
-        data = data.get(length..).context("Truncated Favorites settings")?;
+        data = data.get(length..).context("「我的最愛」設定被截斷")?;
     }
     Ok(())
 }
@@ -62,15 +62,15 @@ fn validate(mut data: &[u8]) -> Result<()> {
 fn take_varint(data: &mut &[u8]) -> Result<u64> {
     let mut value = 0u64;
     for shift in (0..=63).step_by(7) {
-        let (&byte, rest) = data.split_first().context("Truncated Favorites settings")?;
+        let (&byte, rest) = data.split_first().context("「我的最愛」設定被截斷")?;
         *data = rest;
-        ensure!(shift != 63 || byte <= 1, "Invalid Favorites settings");
+        ensure!(shift != 63 || byte <= 1, "「我的最愛」設定無效");
         value |= u64::from(byte & 127) << shift;
         if byte & 128 == 0 {
             return Ok(value);
         }
     }
-    anyhow::bail!("Invalid Favorites settings")
+    anyhow::bail!("「我的最愛」設定無效")
 }
 
 fn entry_id(data: &[u8]) -> u64 {
@@ -162,7 +162,7 @@ pub fn change(
     favorite: bool,
     nitro: bool,
 ) -> Result<Option<String>> {
-    ensure!(id != 0, "Invalid channel");
+    ensure!(id != 0, "頻道無效");
     let data = STANDARD.decode(encoded)?;
     validate(&data)?;
     let current = message(&data, FAVORITES).unwrap_or_default();
@@ -172,16 +172,16 @@ pub fn change(
     }
     ensure!(
         !favorite || !list.entries.iter().any(|entry| entry.id == id),
-        "That Favorites ID is already in use"
+        "該「我的最愛」ID 已被使用"
     );
     if favorite {
         ensure!(
             list.entries.len() < MOST,
-            "You cannot have more than {MOST} favorites."
+            "「我的最愛」最多只能有 {MOST} 個。"
         );
         ensure!(
             nitro || list.entries.iter().filter(|entry| entry.kind != 2).count() < MOST_FREE,
-            "Free Favorites are limited to {MOST_FREE}. Get Nitro to add up to {MOST} channels and DMs."
+            "免費版「我的最愛」上限為 {MOST_FREE} 個。取得 Nitro 即可新增最多 {MOST} 個頻道與私訊。"
         );
     }
     // Discord's client shows hidden Favorites again when something is added.
@@ -211,7 +211,7 @@ pub fn change(
             .max()
             .unwrap_or(0)
             .checked_add(1)
-            .context("Favorites order is full")?;
+            .context("「我的最愛」排序已滿")?;
         let mut value = Vec::new();
         put_varint(&mut value, 2 << 3);
         put_varint(&mut value, 1);

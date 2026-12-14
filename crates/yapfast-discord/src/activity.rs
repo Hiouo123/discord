@@ -177,11 +177,11 @@ impl Activity {
     pub fn line(&self) -> Option<String> {
         let words = self.short()?;
         Some(match self.kind {
-            Kind::Playing => format!("Playing {words}"),
-            Kind::Streaming => format!("Streaming {words}"),
-            Kind::Listening => format!("Listening to {words}"),
-            Kind::Watching => format!("Watching {words}"),
-            Kind::Competing => format!("Competing in {words}"),
+            Kind::Playing => format!("正在玩 {words}"),
+            Kind::Streaming => format!("正在直播 {words}"),
+            Kind::Listening => format!("正在聽 {words}"),
+            Kind::Watching => format!("正在看 {words}"),
+            Kind::Competing => format!("正在參加 {words} 的比賽"),
             Kind::Hang => return None,
         })
     }
@@ -202,17 +202,20 @@ impl Activity {
         };
         Some(match self.kind {
             Kind::Playing => match self.console {
-                Some(Console::Xbox) => "Playing on Xbox".into(),
-                Some(Console::PlayStation) => "Playing on PlayStation".into(),
-                None => "Playing".into(),
+                Some(Console::Xbox) => "正在 Xbox 上遊玩".into(),
+                Some(Console::PlayStation) => "正在 PlayStation 上遊玩".into(),
+                None => "正在遊玩".into(),
             },
             Kind::Streaming => match &*self.name {
-                "Twitch" | "YouTube" => format!("Streaming {}", self.name),
-                _ => "Streaming".into(),
+                "Twitch" | "YouTube" => format!("正在 {} 直播", self.name),
+                _ => "正在直播".into(),
             },
-            Kind::Listening => named("Listening to"),
-            Kind::Watching => named("Watching"),
-            Kind::Competing => named("Competing in"),
+            Kind::Listening => named("正在聽"),
+            Kind::Watching => named("正在看"),
+            Kind::Competing => match self.details {
+                Some(_) => format!("正在參加 {} 的比賽", self.name),
+                None => "正在參加比賽".to_owned(),
+            },
             Kind::Hang => return None,
         })
     }
@@ -542,13 +545,13 @@ fn time(value: &Value) -> Option<u64> {
 /// A Hang status's words for one of Discord's preset states.
 fn hang_words(state: &str) -> &'static str {
     match state.split(':').next().unwrap_or_default() {
-        "chilling" => "Chilling",
-        "gaming" => "Gaming",
-        "focusing" => "Focusing",
-        "brb" => "Be right back",
-        "eating" => "Eating",
-        "watching" => "Watching stuff",
-        _ => "Hanging out",
+        "chilling" => "放鬆中",
+        "gaming" => "玩遊戲中",
+        "focusing" => "專注中",
+        "brb" => "馬上回來",
+        "eating" => "用餐中",
+        "watching" => "看影片中",
+        _ => "閒晃中",
     }
 }
 
@@ -691,7 +694,7 @@ mod tests {
         let parsed = activities(&json!([
             {"type": 0, "name": "Factorio"},
         ]));
-        let without = subline(&parsed, Some("Playing Factorio"));
+        let without = subline(&parsed, Some("正在玩 Factorio"));
         assert_eq!(
             without,
             Subline {
@@ -753,7 +756,7 @@ mod tests {
                 (1, Some("Arena".into())),
             ]
         );
-        assert_eq!(parsed[2].line().as_deref(), Some("Listening to Ann, Bo"));
+        assert_eq!(parsed[2].line().as_deref(), Some("正在聽 Ann, Bo"));
         assert_eq!(subline(&parsed, None).more, 5, "+5 past the first");
         let named = one_each(&json!([
             {"type": 1, "name": "Twitch", "details": "Speedrun", "status_display_type": 0},
@@ -797,17 +800,17 @@ mod tests {
         ]));
         let headings: Vec<_> = parsed.iter().map(Activity::heading).collect();
         let want = [
-            Some("Playing"),
-            Some("Playing on Xbox"),
-            Some("Playing on PlayStation"),
-            Some("Streaming Twitch"),
-            Some("Streaming"),
-            Some("Listening to Good Looking"),
-            Some("Listening to"),
-            Some("Watching YouTube"),
-            Some("Watching"),
-            Some("Competing in Arena"),
-            Some("Competing in"),
+            Some("正在遊玩"),
+            Some("正在 Xbox 上遊玩"),
+            Some("正在 PlayStation 上遊玩"),
+            Some("正在 Twitch 直播"),
+            Some("正在直播"),
+            Some("正在聽 Good Looking"),
+            Some("正在聽"),
+            Some("正在看 YouTube"),
+            Some("正在看"),
+            Some("正在參加 Arena 的比賽"),
+            Some("正在參加比賽"),
             None,
         ];
         assert_eq!(
@@ -856,7 +859,7 @@ mod tests {
             game.small_image.as_deref(),
             Some("https://media.discordapp.net/external/a/b.png")
         );
-        assert_eq!(game.heading().as_deref(), Some("Playing"));
+        assert_eq!(game.heading().as_deref(), Some("正在遊玩"));
         assert_eq!(game.created, None);
     }
 
@@ -889,7 +892,7 @@ mod tests {
             {"type": 6, "name": "Hang Status", "state": "custom", "details": "Cooking",
              "emoji": {"name": "🍳"}},
         ]));
-        assert_eq!(parsed[0].heading().as_deref(), Some("Listening to Spotify"));
+        assert_eq!(parsed[0].heading().as_deref(), Some("正在聽 Spotify"));
         assert!(parsed[0].spotify());
         assert_eq!(parsed[0].link, None, "a song without its id links nowhere");
         assert_eq!(
@@ -939,9 +942,9 @@ mod tests {
         ]));
         let icon = parsed[0].large_image.as_deref().unwrap();
         assert_eq!(icon_application(icon), Some("42"));
-        assert_eq!(parsed[0].line().as_deref(), Some("Playing Factorio"));
-        assert_eq!(parsed[1].line().as_deref(), Some("Streaming Speedrun"));
-        assert_eq!(parsed[1].heading().as_deref(), Some("Streaming Twitch"));
+        assert_eq!(parsed[0].line().as_deref(), Some("正在玩 Factorio"));
+        assert_eq!(parsed[1].line().as_deref(), Some("正在直播 Speedrun"));
+        assert_eq!(parsed[1].heading().as_deref(), Some("正在 Twitch 直播"));
         assert_eq!(parsed[1].url.as_deref(), Some("https://twitch.tv/ann"));
         assert_eq!(parsed[2].url, None, "only web addresses open");
         let found = json!({"id": "42", "icon": "abc"});

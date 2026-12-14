@@ -1058,31 +1058,31 @@ pub const BUILT_IN: [BuiltIn; 21] = [
     YAP_BUILT_IN,
     BuiltIn {
         id: "bonfire",
-        name: "Bonfire",
+        name: "營火",
         family: "Yapfast",
         theme: BONFIRE,
     },
     BuiltIn {
         id: "graphite",
-        name: "Graphite",
+        name: "石墨",
         family: "Yapfast",
         theme: GRAPHITE,
     },
     BuiltIn {
         id: "lavender",
-        name: "Lavender",
+        name: "薰衣草",
         family: "Yapfast",
         theme: LAVENDER,
     },
     BuiltIn {
         id: "sakura",
-        name: "Sakura",
+        name: "櫻花",
         family: "Yapfast",
         theme: SAKURA,
     },
     BuiltIn {
         id: "void",
-        name: "Void",
+        name: "虛空",
         family: "Yapfast",
         theme: VOID,
     },
@@ -1113,67 +1113,67 @@ pub const BUILT_IN: [BuiltIn; 21] = [
     BuiltIn {
         id: "dracula",
         name: "Dracula",
-        family: "Classic palettes",
+        family: "經典配色",
         theme: DRACULA,
     },
     BuiltIn {
         id: "gruvbox-dark",
         name: "Gruvbox Dark",
-        family: "Classic palettes",
+        family: "經典配色",
         theme: GRUVBOX_DARK,
     },
     BuiltIn {
         id: "gruvbox-light",
         name: "Gruvbox Light",
-        family: "Classic palettes",
+        family: "經典配色",
         theme: GRUVBOX_LIGHT,
     },
     BuiltIn {
         id: "nord",
         name: "Nord",
-        family: "Classic palettes",
+        family: "經典配色",
         theme: NORD,
     },
     BuiltIn {
         id: "one-dark",
         name: "One Dark",
-        family: "Classic palettes",
+        family: "經典配色",
         theme: ONE_DARK,
     },
     BuiltIn {
         id: "one-light",
         name: "One Light",
-        family: "Classic palettes",
+        family: "經典配色",
         theme: ONE_LIGHT,
     },
     BuiltIn {
         id: "rose-pine-dawn",
         name: "Rosé Pine Dawn",
-        family: "Classic palettes",
+        family: "經典配色",
         theme: ROSE_PINE_DAWN,
     },
     BuiltIn {
         id: "solarized-dark",
         name: "Solarized Dark",
-        family: "Classic palettes",
+        family: "經典配色",
         theme: SOLARIZED_DARK,
     },
     BuiltIn {
         id: "solarized-light",
         name: "Solarized Light",
-        family: "Classic palettes",
+        family: "經典配色",
         theme: SOLARIZED_LIGHT,
     },
     BuiltIn {
         id: "tokyo-day",
         name: "Tokyo Day",
-        family: "Classic palettes",
+        family: "經典配色",
         theme: TOKYO_DAY,
     },
     BuiltIn {
         id: "tokyo-night",
         name: "Tokyo Night",
-        family: "Classic palettes",
+        family: "經典配色",
         theme: TOKYO_NIGHT,
     },
 ];
@@ -1469,10 +1469,10 @@ pub enum ImportError {
 impl std::fmt::Display for ImportError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
-            Self::TooLarge => "That is too large to be a theme.",
-            Self::NotATheme => "That is not a Yapfast theme.",
-            Self::Newer => "That theme was made by a newer Yapfast. Update to use it.",
-            Self::Empty => "That theme names no colours Yapfast knows.",
+            Self::TooLarge => "檔案太大，不是主題。",
+            Self::NotATheme => "那不是 Yapfast 主題。",
+            Self::Newer => "該主題由較新版的 Yapfast 製作。請更新後再使用。",
+            Self::Empty => "該主題沒有指定任何 Yapfast 認識的顏色。",
         })
     }
 }
@@ -1533,7 +1533,7 @@ fn clean_name(name: &str) -> String {
         .take(NAME_LIMIT)
         .collect();
     match name.trim() {
-        "" => "Imported theme".into(),
+        "" => "匯入的主題".into(),
         name => name.into(),
     }
 }
@@ -1935,7 +1935,7 @@ mod tests {
         let imported = import(file).unwrap();
         assert_eq!(
             (imported.base, imported.name.as_str()),
-            ("yap", "Imported theme")
+            ("yap", "匯入的主題")
         );
 
         // A name loses control characters and stops at a card's width.

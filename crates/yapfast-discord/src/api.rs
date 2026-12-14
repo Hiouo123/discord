@@ -25,7 +25,7 @@ use crate::{
 const API: &str = "https://discord.com/api/v9";
 /// The web client's page, which carries its build number.
 const WEB_APP: &str = "https://discord.com/app";
-const UNAUTHORIZED: &str = "Discord rejected the login. Link Discord again.";
+const UNAUTHORIZED: &str = "Discord 拒絕了登入。請重新連結 Discord。";
 /// A public server returned by Discord's Server Discovery endpoints.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DiscoverableGuild {
@@ -224,7 +224,7 @@ pub struct Refused(pub StatusCode);
 
 impl std::fmt::Display for Refused {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "Discord answered {}", self.0)
+        write!(f, "Discord 回應了 {}", self.0)
     }
 }
 
@@ -270,7 +270,7 @@ pub struct TooLarge;
 
 impl std::fmt::Display for TooLarge {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("the file is too large")
+        f.write_str("檔案太大了")
     }
 }
 
@@ -283,7 +283,7 @@ pub struct Stalled;
 
 impl std::fmt::Display for Stalled {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "Discord stopped sending the file")
+        write!(f, "Discord 停止傳送檔案了")
     }
 }
 
@@ -386,7 +386,7 @@ impl Api {
             .http2_keep_alive_interval(std::time::Duration::from_secs(10))
             .http2_keep_alive_timeout(std::time::Duration::from_secs(10))
             .build()
-            .context("could not set up HTTPS")?;
+            .context("無法設定 HTTPS")?;
         let base = match client::test_server() {
             Some(server) => format!("{server}/api/v9"),
             None => API.to_owned(),
@@ -551,7 +551,7 @@ impl Api {
         answer["encrypted_token"]
             .as_str()
             .map(str::to_owned)
-            .context("Discord didn't hand over the login.")
+            .context("Discord 沒有交出登入資訊。")
     }
 
     /// Ends this login's session on Discord, as signing out of the web client
@@ -565,7 +565,7 @@ impl Api {
     /// The account the token belongs to.
     pub async fn me(&self) -> Result<User> {
         let body = self.json(self.request(Method::GET, "/users/@me")).await?;
-        serde_json::from_value(body).context("could not understand Discord's answer")
+        serde_json::from_value(body).context("無法理解 Discord 的回應")
     }
 
     /// Streams the games Discord detects to `file`, so no whole copy of the
@@ -584,7 +584,7 @@ impl Api {
         if let Some(etag) = etag {
             request = request.header(header::IF_NONE_MATCH, etag);
         }
-        let mut response = request.send().await.context("Can't reach Discord.")?;
+        let mut response = request.send().await.context("無法連線到 Discord。")?;
         if response.status() == StatusCode::NOT_MODIFIED {
             return Ok(GameList::Unchanged);
         }
@@ -601,7 +601,7 @@ impl Api {
         while let Some(chunk) = response.chunk().await? {
             size += chunk.len() as u64;
             if size > LIMIT {
-                bail!("game catalogue exceeds 32 MiB");
+                bail!("遊戲目錄超過 32 MiB");
             }
             file.write_all(&chunk).await?;
         }
@@ -649,7 +649,7 @@ impl Api {
         }
         match self.json(self.request(Method::GET, &path)).await? {
             Value::Array(messages) => Ok(messages),
-            _ => bail!("could not understand Discord's answer"),
+            _ => bail!("無法理解 Discord 的回應"),
         }
     }
 
@@ -659,7 +659,7 @@ impl Api {
         let path = format!("/channels/{channel}/messages?limit={limit}");
         match self.json(self.request(Method::GET, &path)).await? {
             Value::Array(messages) => Ok(messages),
-            _ => bail!("could not understand Discord's answer"),
+            _ => bail!("無法理解 Discord 的回應"),
         }
     }
 
@@ -670,7 +670,7 @@ impl Api {
         let path = format!("/channels/{channel}/messages?limit={limit}&after={after}");
         match self.json(self.request(Method::GET, &path)).await? {
             Value::Array(messages) => Ok(messages),
-            _ => bail!("could not understand Discord's answer"),
+            _ => bail!("無法理解 Discord 的回應"),
         }
     }
 
@@ -683,7 +683,7 @@ impl Api {
             Value::Array(messages) => Ok(messages
                 .into_iter()
                 .find(|message| message["id"].as_str() == Some(id))),
-            _ => bail!("could not understand Discord's answer"),
+            _ => bail!("無法理解 Discord 的回應"),
         }
     }
 
@@ -885,10 +885,10 @@ impl Api {
         let body = response
             .bytes()
             .await
-            .context("could not read Discord's answer")?;
+            .context("無法讀取 Discord 的回應")?;
         serde_json::from_slice(&body)
             .map(Some)
-            .context("could not understand Discord's answer")
+            .context("無法理解 Discord 的回應")
     }
 
     /// A shop product, such as the profile effect of a SKU, as the client
@@ -945,9 +945,9 @@ impl Api {
         let body = response
             .bytes()
             .await
-            .context("could not read Discord's answer")?;
+            .context("無法讀取 Discord 的回應")?;
         Ok(Some(
-            serde_json::from_slice(&body).context("could not understand Discord's answer")?,
+            serde_json::from_slice(&body).context("無法理解 Discord 的回應")?,
         ))
     }
 
@@ -999,9 +999,9 @@ impl Api {
     ) -> Result<Upload> {
         let file = tokio::fs::File::open(path)
             .await
-            .with_context(|| format!("Yapfast could not open {filename}."))?;
+            .with_context(|| format!("Yapfast 無法開啟 {filename}。"))?;
         if file.metadata().await?.len() != size {
-            bail!("{filename} changed size. Attach it again to send it.");
+            bail!("{filename} 的大小已變更。請重新附加後再傳送。");
         }
         let body = if size == 0 {
             reqwest::Body::from(Vec::new())
@@ -1048,7 +1048,7 @@ impl Api {
             target["upload_url"].as_str(),
             target["upload_filename"].as_str(),
         ) else {
-            bail!("could not understand Discord's answer");
+            bail!("無法理解 Discord 的回應");
         };
         // The upload URL is signed, so it takes no login.
         let response = self
@@ -1058,9 +1058,9 @@ impl Api {
             .body(data)
             .send()
             .await
-            .context("Can't reach Discord's file storage.")?;
+            .context("無法連線到 Discord 的檔案儲存空間。")?;
         if !response.status().is_success() {
-            bail!("Discord's file storage answered {}.", response.status());
+            bail!("Discord 的檔案儲存空間回應了 {}。", response.status());
         }
         Ok(Upload {
             filename: filename.to_owned(),
@@ -1197,7 +1197,7 @@ impl Api {
         }
         match self.json(self.request(Method::GET, &path)).await? {
             Value::Array(users) => Ok(users),
-            _ => bail!("could not understand Discord's answer"),
+            _ => bail!("無法理解 Discord 的回應"),
         }
     }
 
@@ -1235,9 +1235,9 @@ impl Api {
         match self.json(self.request(Method::GET, &path)).await? {
             Value::Object(mut answer) => match answer.remove("users") {
                 Some(Value::Array(users)) => Ok(users),
-                _ => bail!("could not understand Discord's answer"),
+                _ => bail!("無法理解 Discord 的回應"),
             },
-            _ => bail!("could not understand Discord's answer"),
+            _ => bail!("無法理解 Discord 的回應"),
         }
     }
 
@@ -1253,7 +1253,7 @@ impl Api {
         channel["id"]
             .as_str()
             .map(str::to_owned)
-            .context("Discord didn't open the DM.")
+            .context("Discord 沒有開啟私訊。")
     }
 
     /// Fetches public discoverable servers, optionally filtered by `category`
@@ -1357,7 +1357,7 @@ impl Api {
         created["id"]
             .as_str()
             .map(str::to_owned)
-            .context("Discord didn't return the new server's id.")
+            .context("Discord 沒有傳回新伺服器的 ID。")
     }
 
     /// Makes a group DM with `recipients`, as adding friends to a one-to-one
@@ -1373,7 +1373,7 @@ impl Api {
         channel["id"]
             .as_str()
             .map(str::to_owned)
-            .context("Discord didn't make the group.")
+            .context("Discord 沒有建立群組。")
     }
 
     /// Adds `user` to a group DM.
@@ -1405,7 +1405,7 @@ impl Api {
                 .into_iter()
                 .map(|mut item| item["message"].take())
                 .collect()),
-            _ => bail!("could not understand Discord's answer"),
+            _ => bail!("無法理解 Discord 的回應"),
         }
     }
 
@@ -1429,7 +1429,7 @@ impl Api {
         }
         match self.json(self.request(Method::GET, &path)).await? {
             Value::Array(items) => Ok(items),
-            _ => bail!("could not understand Discord's answer"),
+            _ => bail!("無法理解 Discord 的回應"),
         }
     }
 
@@ -1478,9 +1478,9 @@ impl Api {
         let body = response
             .bytes()
             .await
-            .context("could not read Discord's answer")?;
+            .context("無法讀取 Discord 的回應")?;
         let page =
-            serde_json::from_slice(&body).context("could not understand Discord's answer")?;
+            serde_json::from_slice(&body).context("無法理解 Discord 的回應")?;
         Ok(Searched::Page(page))
     }
 
@@ -1657,7 +1657,7 @@ impl Api {
         answer["settings"]
             .as_str()
             .map(str::to_owned)
-            .context("Discord did not return account settings")
+            .context("Discord 沒有傳回帳號設定")
     }
 
     /// Replaces the top-level fields `settings`, base64
@@ -1733,7 +1733,7 @@ impl Api {
             .as_str()
             .filter(|url| url.starts_with("https://"))
             .map(str::to_owned)
-            .context("Discord's answer had no address to sign in at")
+            .context("Discord 的回應中沒有登入用的位址")
     }
 
     /// The applications this account authorized, the latest authorization
@@ -1755,7 +1755,7 @@ impl Api {
         answer["access_token"]
             .as_str()
             .map(str::to_owned)
-            .context("Discord's answer had no token")
+            .context("Discord 的回應中沒有權杖")
     }
 
     /// Ignores a friend request, cancels one, or ends a friendship.
@@ -1934,7 +1934,7 @@ impl Api {
         answer["token"]
             .as_str()
             .map(str::to_owned)
-            .context("Discord gave no token for the confirmation")
+            .context("Discord 沒有給出確認用的權杖")
     }
 
     /// Has Discord text a code for a ticket; it answers with the phone
@@ -2052,9 +2052,9 @@ impl Api {
         let body = response
             .bytes()
             .await
-            .context("could not read Discord's answer")?;
+            .context("無法讀取 Discord 的回應")?;
         let body: Value =
-            serde_json::from_slice(&body).context("could not understand Discord's answer")?;
+            serde_json::from_slice(&body).context("無法理解 Discord 的回應")?;
         Ok(if indexing {
             MembersSearch::Indexing(body["retry_after"].as_f64().unwrap_or(5.0))
         } else {
@@ -2414,19 +2414,19 @@ impl Api {
         let response = self.execute(request).await?;
         // Discord answers 204, with nothing, when the server paused invites.
         if response.status() == StatusCode::NO_CONTENT {
-            bail!("This server has paused invites.");
+            bail!("此伺服器已暫停邀請。");
         }
         let invite: Value = serde_json::from_slice(
             &response
                 .bytes()
                 .await
-                .context("could not read Discord's answer")?,
+                .context("無法讀取 Discord 的回應")?,
         )
-        .context("could not understand Discord's answer")?;
+        .context("無法理解 Discord 的回應")?;
         invite["code"]
             .as_str()
             .map(str::to_owned)
-            .ok_or_else(|| anyhow!("Discord made no invite."))
+            .ok_or_else(|| anyhow!("Discord 沒有建立邀請。"))
     }
 
     /// An invite, as Discord's client asks before joining by it: with the
@@ -2790,7 +2790,7 @@ impl Api {
         while let Some(chunk) = self.next_chunk(&mut response).await? {
             data.extend_from_slice(&chunk);
             if data.len() > limit {
-                bail!("the file is too large");
+                bail!("檔案太大了");
             }
         }
         Ok(data)
@@ -2816,9 +2816,9 @@ impl Api {
             if size > limit {
                 return Err(TooLarge.into());
             }
-            file.write_all(&chunk).context("could not keep the file")?;
+            file.write_all(&chunk).context("無法保留檔案")?;
         }
-        file.flush().context("could not keep the file")?;
+        file.flush().context("無法保留檔案")?;
         Ok(size)
     }
 
@@ -2854,7 +2854,7 @@ impl Api {
                 .headers()
                 .get(header::CONTENT_RANGE)
                 .and_then(|value| content_range(value.to_str().ok()?))
-                .context("Discord sent part of the file without saying which")?
+                .context("Discord 傳來了部分檔案，卻沒有說明是哪一部分")?
         } else {
             (0, response.content_length())
         };
@@ -2868,7 +2868,7 @@ impl Api {
                 match tokio::time::timeout(stall, response.chunk()).await {
                     Err(_) => Some((Err(Stalled.into()), None)),
                     Ok(Err(error)) => Some((
-                        Err(anyhow::Error::new(error).context("the download stopped")),
+                        Err(anyhow::Error::new(error).context("下載已停止")),
                         None,
                     )),
                     Ok(Ok(None)) => None,
@@ -2898,7 +2898,7 @@ impl Api {
         let response = tokio::time::timeout(self.stall, request.send())
             .await
             .map_err(|_| Stalled)?
-            .context("could not reach Discord")?;
+            .context("無法連線到 Discord")?;
         if !response.status().is_success() {
             return Err(Refused(response.status()).into());
         }
@@ -2914,7 +2914,7 @@ impl Api {
         tokio::time::timeout(self.stall, response.chunk())
             .await
             .map_err(|_| Stalled)?
-            .context("the download stopped")
+            .context("下載已停止")
     }
 
     async fn json(&self, request: RequestBuilder) -> Result<Value> {
@@ -2922,8 +2922,8 @@ impl Api {
         let body = response
             .bytes()
             .await
-            .context("could not read Discord's answer")?;
-        serde_json::from_slice(&body).context("could not understand Discord's answer")
+            .context("無法讀取 Discord 的回應")?;
+        serde_json::from_slice(&body).context("無法理解 Discord 的回應")
     }
 
     /// Like [`Self::json`], returning [`Captcha`] to callers that drive their
@@ -2933,8 +2933,8 @@ impl Api {
         let body = response
             .bytes()
             .await
-            .context("could not read Discord's answer")?;
-        serde_json::from_slice(&body).context("could not understand Discord's answer")
+            .context("無法讀取 Discord 的回應")?;
+        serde_json::from_slice(&body).context("無法理解 Discord 的回應")
     }
 
     async fn empty(&self, request: RequestBuilder) -> Result<()> {
@@ -2958,7 +2958,7 @@ impl Api {
         solve_captcha: bool,
     ) -> Result<Response> {
         let (client, request) = request.build_split();
-        let mut request = request.context("could not build the request")?;
+        let mut request = request.context("無法建立請求")?;
         let route = limits::route(request.method(), request.url().path());
         let mut retried = !again;
         let mut captcha_tries = 0usize;
@@ -2968,7 +2968,7 @@ impl Api {
                 Ok(()) => {}
                 Err(Stopped::Unauthorized) => bail!(UNAUTHORIZED),
                 Err(Stopped::Refused(wait)) => bail!(
-                    "Discord refused too many of Yapfast's requests lately, so Yapfast stopped asking. Try again in {} min.",
+                    "Discord 最近拒絕了太多 Yapfast 的請求，因此 Yapfast 已停止傳送。請在 {} 分鐘後再試一次。",
                     wait.as_secs().div_ceil(60)
                 ),
             }
@@ -2981,7 +2981,7 @@ impl Api {
                     ..limits::RateNote::default()
                 });
                 bail!(
-                    "Discord asks Yapfast to slow down. Try again in {} s.",
+                    "Discord 要求 Yapfast 放慢速度。請在 {} 秒後再試一次。",
                     wait.as_secs()
                 );
             }
@@ -2994,7 +2994,7 @@ impl Api {
             let response = client
                 .execute(request)
                 .await
-                .context("Can't reach Discord.")?;
+                .context("無法連線到 Discord。")?;
             let status = response.status();
             let linked = !self.token().is_empty();
             if linked {
@@ -3031,7 +3031,7 @@ impl Api {
                     && let Some(mut next) = backup
                 {
                     if captcha_tries >= captcha::TRIES {
-                        bail!("Discord didn't take the captcha. Try again.");
+                        bail!("Discord 沒有接受驗證碼。請再試一次。");
                     }
                     captcha_tries += 1;
                     let page = captcha::Page::serve(&captcha).await?;
@@ -3045,9 +3045,9 @@ impl Api {
                     headers.remove("x-captcha-session-id");
                     for (name, value) in captcha.headers(&solution) {
                         let key = HeaderName::from_bytes(name.to_ascii_lowercase().as_bytes())
-                            .context("could not build captcha header name")?;
+                            .context("無法建立驗證碼標頭名稱")?;
                         let val = HeaderValue::from_str(value)
-                            .context("could not build captcha header value")?;
+                            .context("無法建立驗證碼標頭值")?;
                         headers.insert(key, val);
                     }
                     request = next;
@@ -3122,69 +3122,69 @@ fn refusal(status: StatusCode, body: &Value) -> anyhow::Error {
         return detail.context(required);
     }
     detail.context(match (status, body["code"].as_u64()) {
-        (_, Some(UNKNOWN_USERNAME)) => anyhow!("Discord has nobody by that username."),
+        (_, Some(UNKNOWN_USERNAME)) => anyhow!("Discord 上沒有這個使用者名稱。"),
         (_, Some(REQUESTS_CLOSED)) => {
-            anyhow!("They don't take friend requests from people they don't know.")
+            anyhow!("對方不接受不認識的人傳送的好友邀請。")
         }
-        (_, Some(ALREADY_FRIENDS)) => anyhow!("You're already friends."),
-        (_, Some(UNKNOWN_APPLICATION)) => anyhow!("Discord doesn't know that application."),
+        (_, Some(ALREADY_FRIENDS)) => anyhow!("你們已經是好友了。"),
+        (_, Some(UNKNOWN_APPLICATION)) => anyhow!("Discord 不認識這個應用程式。"),
         (_, Some(UNKNOWN_INVITE | INVALID_INVITE)) => {
-            anyhow!("This invite is invalid or has expired.")
+            anyhow!("此邀請無效或已過期。")
         }
         (StatusCode::NOT_FOUND, Some(INVALID_REMOTE_AUTH_TICKET)) => {
-            anyhow!("Discord rejected the QR sign-in ticket. Try again with a new code.")
+            anyhow!("Discord 拒絕了 QR 登入票證。請用新的代碼再試一次。")
         }
-        (_, Some(BANNED)) => anyhow!("You're banned from this server."),
+        (_, Some(BANNED)) => anyhow!("你已被此伺服器封鎖。"),
         (_, Some(TOO_MANY_SERVERS)) => {
-            anyhow!("You're in as many servers as Discord allows. Leave one to join another.")
+            anyhow!("你加入的伺服器數量已達 Discord 上限。請先離開一個，再加入其他伺服器。")
         }
-        (_, Some(SERVER_FULL)) => anyhow!("This server is full."),
-        (_, Some(INVITES_PAUSED)) => anyhow!("This server has paused invites."),
-        (_, Some(UNKNOWN_GIFT)) => anyhow!("This gift code is invalid or has expired."),
-        (_, Some(GIFT_EXHAUSTED)) => anyhow!("This gift has already been redeemed."),
-        (_, Some(GIFT_OWNED)) => anyhow!("You already have what this gift grants."),
-        (_, Some(GIFT_SELF)) => anyhow!("You can't redeem a gift you made."),
+        (_, Some(SERVER_FULL)) => anyhow!("此伺服器已滿。"),
+        (_, Some(INVITES_PAUSED)) => anyhow!("此伺服器已暫停邀請。"),
+        (_, Some(UNKNOWN_GIFT)) => anyhow!("此禮物代碼無效或已過期。"),
+        (_, Some(GIFT_EXHAUSTED)) => anyhow!("此禮物已被兌換。"),
+        (_, Some(GIFT_OWNED)) => anyhow!("你已經擁有此禮物提供的內容。"),
+        (_, Some(GIFT_SELF)) => anyhow!("你無法兌換自己建立的禮物。"),
         (_, Some(GIFT_SUBSCRIPTION_MANAGED)) => anyhow!(
-            "You subscribe to Nitro through another provider, such as an app store, so you can't redeem Nitro gifts."
+            "你透過其他供應商（例如應用程式商店）訂閱 Nitro，因此無法兌換 Nitro 禮物。"
         ),
         (_, Some(GIFT_SUBSCRIPTION_INCOMPATIBLE)) => {
-            anyhow!("You can't redeem this gift while you're subscribed to Nitro.")
+            anyhow!("訂閱 Nitro 期間，你無法兌換此禮物。")
         }
         (_, Some(GIFT_INVOICE_OPEN)) => {
-            anyhow!("You can't redeem this gift while your subscription has an open invoice.")
+            anyhow!("你的訂閱有未結清的發票，因此無法兌換此禮物。")
         }
-        (_, Some(GIFT_FRAUD_REJECTED)) => anyhow!("Discord won't let this account use this gift."),
-        (_, Some(UNKNOWN_EVENT)) => anyhow!("This event doesn't exist."),
-        (_, Some(mfa::INVALID_MFA)) => anyhow!("That didn't work. Check it and try again."),
+        (_, Some(GIFT_FRAUD_REJECTED)) => anyhow!("Discord 不允許此帳號使用這個禮物。"),
+        (_, Some(UNKNOWN_EVENT)) => anyhow!("此活動不存在。"),
+        (_, Some(mfa::INVALID_MFA)) => anyhow!("那沒有作用。請檢查後再試一次。"),
         (_, Some(mfa::MFA_REQUIRED)) => {
-            anyhow!("Discord asks for two-factor authentication, which Yapfast can't do here.")
+            anyhow!("Discord 要求雙重驗證，但 Yapfast 無法在此完成。")
         }
         (_, Some(MISSING_PERMISSIONS)) => {
-            anyhow!("You don't have permission to do that in this server.")
+            anyhow!("你沒有在此伺服器執行此操作的權限。")
         }
         (StatusCode::BAD_REQUEST, Some(INVALID_FORM_BODY)) if form_errors(body).is_some() => {
             anyhow!(form_errors(body).unwrap_or_default())
         }
         // Only a 401 without a code of its own is about the login.
         (StatusCode::UNAUTHORIZED, Some(code)) if code != 0 => match body["message"].as_str() {
-            Some(message) => anyhow!("Discord refused: {message}"),
-            None => anyhow!("Discord answered {status}."),
+            Some(message) => anyhow!("Discord 拒絕了請求：{message}"),
+            None => anyhow!("Discord 回應了 {status}。"),
         },
         _ => match status {
             StatusCode::UNAUTHORIZED => anyhow!(UNAUTHORIZED),
             StatusCode::FORBIDDEN => {
-                anyhow!("Discord says you don't have permission to do that here.")
+                anyhow!("Discord 表示你沒有在此執行此操作的權限。")
             }
-            StatusCode::NOT_FOUND => anyhow!("Discord no longer has that message or channel."),
+            StatusCode::NOT_FOUND => anyhow!("Discord 上已沒有該訊息或頻道。"),
             StatusCode::PAYLOAD_TOO_LARGE => {
-                anyhow!("Discord says the file is too large for your account.")
+                anyhow!("Discord 表示此檔案對你的帳號來說太大了。")
             }
             StatusCode::TOO_MANY_REQUESTS => {
                 let wait = body["retry_after"].as_f64().unwrap_or(1.0).ceil();
-                anyhow!("Discord asks Yapfast to slow down. Try again in {wait} s.")
+                anyhow!("Discord 要求 Yapfast 放慢速度。請在 {wait} 秒後再試一次。")
             }
             StatusCode::BAD_REQUEST if body["captcha_key"].is_array() => {
-                let message = "Discord asked for a captcha. Do this in the Discord app for now.";
+                let message = "Discord 要求驗證碼。請先在 Discord 應用程式中完成。";
                 // The captcha, for a caller that can show it.
                 return match Captcha::from_body(body) {
                     Some(captcha) => anyhow::Error::new(captcha).context(message),
@@ -3192,8 +3192,8 @@ fn refusal(status: StatusCode, body: &Value) -> anyhow::Error {
                 };
             }
             _ => match body["message"].as_str() {
-                Some(message) => anyhow!("Discord refused: {message}"),
-                None => anyhow!("Discord answered {status}."),
+                Some(message) => anyhow!("Discord 拒絕了請求：{message}"),
+                None => anyhow!("Discord 回應了 {status}。"),
             },
         },
     })
@@ -3423,7 +3423,7 @@ fn allowed(url: &str) -> Result<()> {
         && !crate::gifs::provider_media(url)
         && !crate::activity::outside_picture(url)
     {
-        bail!("not a Discord file");
+        bail!("這不是 Discord 的檔案");
     }
     Ok(())
 }
@@ -3717,7 +3717,7 @@ mod tests {
         let error = refusal(StatusCode::FORBIDDEN, &denied);
         assert_eq!(
             error.to_string(),
-            "You don't have permission to do that in this server."
+            "你沒有在此伺服器執行此操作的權限。"
         );
 
         let held = json!({"code": 60003, "message": "Two factor is required for this operation",
@@ -3731,7 +3731,7 @@ mod tests {
         let other = json!({"code": 50001, "message": "Missing Access"});
         assert_eq!(
             refusal(StatusCode::UNAUTHORIZED, &other).to_string(),
-            "Discord refused: Missing Access"
+            "Discord 拒絕了請求：Missing Access"
         );
         let login = json!({"code": 0, "message": "401: Unauthorized"});
         assert_eq!(

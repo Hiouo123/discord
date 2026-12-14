@@ -188,7 +188,7 @@ impl Authorization {
         Some(Self {
             authorized_ms: crate::message::snowflake_ms(&id),
             id,
-            name: app["name"].as_str().unwrap_or("Unknown app").to_owned(),
+            name: app["name"].as_str().unwrap_or("未知應用程式").to_owned(),
             description: app["description"].as_str().unwrap_or_default().to_owned(),
             icon,
             permissions,

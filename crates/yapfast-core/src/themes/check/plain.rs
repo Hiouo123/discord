@@ -39,6 +39,7 @@ const HEAVY_ANIMATIONS: u32 = 4;
 fn leading(part: &str) -> Option<f64> {
     let part = part.trim_start_matches('~');
     let part = part.strip_prefix("up to ").unwrap_or(part);
+    let part = part.strip_prefix("每秒最多重繪").unwrap_or(part);
     let end = part
         .find(|character: char| !(character.is_ascii_digit() || character == '.'))
         .unwrap_or(part.len());
@@ -48,13 +49,13 @@ fn leading(part: &str) -> Option<f64> {
 /// What a labelled part is called in the rows: `layout: irc` is Layout.
 fn heading(label: &str) -> &'static str {
     match label {
-        "layout" => "Layout",
-        "rail" | "rail tiles" => "Server rail",
-        "channel rows" => "Channel rows",
-        "member rows" => "Member rows",
-        "content (if allowed)" => "People's content, if you allow it",
-        "chrome" => "Interface",
-        _ => "Also",
+        "layout" | "版面" => "版面配置",
+        "rail" | "rail tiles" | "伺服器列" | "伺服器磚塊" => "伺服器列",
+        "channel rows" | "頻道列" => "頻道列",
+        "member rows" | "成員列" => "成員列",
+        "content (if allowed)" | "內容（若允許）" => "若你允許，他人的內容",
+        "chrome" | "介面" => "介面",
+        _ => "其他",
     }
 }
 
@@ -79,31 +80,65 @@ pub fn plain(line: &str) -> Option<Plain> {
             let heading = heading(label);
             match rows.iter_mut().find(|(name, _)| name == heading) {
                 Some((_, held)) => {
-                    held.push_str(", ");
+                    held.push_str("、");
                     held.push_str(text);
                 }
                 None => rows.push((heading.to_owned(), text.to_owned())),
             }
             continue;
         }
-        if part.ends_with("MB memory") {
+        if part.ends_with("MB memory") || part.ends_with("MB 記憶體") {
             memory = leading(part).unwrap_or(0.0);
-        } else if part.contains("animation") {
+        } else if part.contains("animation") || part.contains("個動畫") {
             animations = leading(part).unwrap_or(0.0) as u32;
             heavy = part
-                .split_once('(')
+                .split_once(['(', '（'])
                 .and_then(|(_, rest)| leading(rest))
                 .unwrap_or(0.0) as u32;
-        } else if part.contains(" idle") {
+        } else if part.contains(" idle") || part.contains("閒置") {
             idle = leading(part).unwrap_or(0.0);
-        } else if part.contains("particle set") || part.contains("overlay") {
+        } else if part.contains("particle set")
+            || part.contains("overlay")
+            || part.contains("組粒子")
+            || part.contains("覆蓋層")
+        {
             moving = true;
         }
-        if part.contains(' ') && leading(part).is_none() && part != "no extra memory" {
-            // A sentence of its own, as `names decrypt under the pointer`.
-            rows.push(("Also".to_owned(), part.to_owned()));
-        } else {
+        // A part of the cost itself, in either language a stored line may
+        // hold; anything else is a sentence of its own, as `names decrypt
+        // under the pointer`.
+        let resource = [
+            "memory",
+            "記憶體",
+            "font",
+            "字型",
+            "still",
+            "靜態",
+            "animation",
+            "動畫",
+            "art layer",
+            "美術圖層",
+            "overlay",
+            "覆蓋層",
+            "particle",
+            "粒子",
+            "redraws a second",
+            "重繪",
+            "idle",
+            "閒置",
+            "text effect",
+            "文字效果",
+            "sound",
+            "音效",
+            "icon",
+            "圖示",
+        ]
+        .iter()
+        .any(|word| part.contains(word));
+        if resource {
             resources.push(part);
+        } else {
+            rows.push(("其他".to_owned(), part.to_owned()));
         }
     }
     let weight = if memory >= HEAVY_MEMORY || idle >= HEAVY_IDLE || heavy >= HEAVY_ANIMATIONS {
@@ -115,22 +150,22 @@ pub fn plain(line: &str) -> Option<Plain> {
     };
     let mut reasons = Vec::new();
     if idle >= HEAVY_IDLE {
-        reasons.push("always-on motion".to_owned());
+        reasons.push("持續動態".to_owned());
     } else if heavy >= HEAVY_ANIMATIONS {
-        reasons.push("lots of animation".to_owned());
+        reasons.push("大量動畫".to_owned());
     } else if animations > 0 || moving {
-        reasons.push("animated".to_owned());
+        reasons.push("有動畫".to_owned());
     }
     if memory >= MODERATE_MEMORY {
-        reasons.push(format!("~{} MB memory", memory.round()));
+        reasons.push(format!("~{} MB 記憶體", memory.round()));
     }
     let summary = match weight {
-        Weight::Light => "Light on resources".to_owned(),
-        Weight::Moderate => format!("Moderate: {}", reasons.join(", ")),
-        Weight::Heavy => format!("Heavier: {}", reasons.join(", ")),
+        Weight::Light => "不佔資源".to_owned(),
+        Weight::Moderate => format!("中等：{}", reasons.join("、")),
+        Weight::Heavy => format!("較重：{}", reasons.join("、")),
     };
     if !resources.is_empty() {
-        rows.insert(0, ("Resources".to_owned(), resources.join(" · ")));
+        rows.insert(0, ("資源".to_owned(), resources.join(" · ")));
     }
     Some(Plain {
         weight,
@@ -149,10 +184,10 @@ mod tests {
         assert_eq!(plain(""), None);
         let still = plain(&Cost::default().text()).unwrap();
         assert_eq!(still.weight, Weight::Light);
-        assert_eq!(still.summary, "Light on resources");
+        assert_eq!(still.summary, "不佔資源");
         assert_eq!(
             still.rows,
-            [("Resources".to_owned(), "no extra memory · still".to_owned())]
+            [("資源".to_owned(), "無額外記憶體 · 靜態".to_owned())]
         );
     }
 
@@ -169,28 +204,28 @@ mod tests {
             idle: 0.01,
             idle_balanced: 0.01,
             looks: vec![
-                "layout: bubbles".to_owned(),
-                "rail tiles: circle 48×48, label none".to_owned(),
-                "content (if allowed): tint pictures".to_owned(),
+                "版面: 對話泡泡".to_owned(),
+                "伺服器磚塊: circle 48×48、標籤 none".to_owned(),
+                "內容（若允許）: 為圖片上色".to_owned(),
             ],
             ..Cost::default()
         };
         let read = plain(&cost.text()).unwrap();
         assert_eq!(read.weight, Weight::Moderate);
-        assert_eq!(read.summary, "Moderate: animated, ~19 MB memory");
-        assert_eq!(read.rows[0].0, "Resources");
-        assert!(read.rows[0].1.starts_with("~19.1 MB memory · 2 fonts"));
+        assert_eq!(read.summary, "中等：有動畫、~19 MB 記憶體");
+        assert_eq!(read.rows[0].0, "資源");
+        assert!(read.rows[0].1.starts_with("~19.1 MB 記憶體 · 2 種字型"));
         assert_eq!(
             read.rows[1..],
             [
-                ("Layout".to_owned(), "bubbles".to_owned()),
+                ("版面配置".to_owned(), "對話泡泡".to_owned()),
                 (
-                    "Server rail".to_owned(),
-                    "circle 48×48, label none".to_owned()
+                    "伺服器列".to_owned(),
+                    "circle 48×48、標籤 none".to_owned()
                 ),
                 (
-                    "People's content, if you allow it".to_owned(),
-                    "tint pictures".to_owned()
+                    "若你允許，他人的內容".to_owned(),
+                    "為圖片上色".to_owned()
                 ),
             ]
         );
@@ -204,7 +239,7 @@ mod tests {
         };
         let read = plain(&memory.text()).unwrap();
         assert_eq!(read.weight, Weight::Heavy);
-        assert_eq!(read.summary, "Heavier: ~56 MB memory");
+        assert_eq!(read.summary, "較重：~56 MB 記憶體");
         let idle = Cost {
             animations: 12,
             heavy: 4,
@@ -214,7 +249,7 @@ mod tests {
         };
         assert_eq!(
             plain(&idle.text()).unwrap().summary,
-            "Heavier: always-on motion"
+            "較重：持續動態"
         );
         let heavy = Cost {
             animations: 12,
@@ -223,7 +258,7 @@ mod tests {
         };
         assert_eq!(
             plain(&heavy.text()).unwrap().summary,
-            "Heavier: lots of animation"
+            "較重：大量動畫"
         );
     }
 
@@ -233,9 +268,9 @@ mod tests {
         assert_eq!(
             read.rows,
             [
-                ("Resources".to_owned(), "no extra memory · still".to_owned()),
+                ("資源".to_owned(), "no extra memory · still".to_owned()),
                 (
-                    "Also".to_owned(),
+                    "其他".to_owned(),
                     "names decrypt under the pointer".to_owned()
                 ),
             ]

@@ -161,7 +161,7 @@ pub struct BuiltInFont {
 pub const FONTS: [BuiltInFont; 8] = [
     BuiltInFont {
         key: "default",
-        label: "Default",
+        label: "預設",
         family: "",
         weight: 500,
         file: None,
@@ -169,7 +169,7 @@ pub const FONTS: [BuiltInFont; 8] = [
     },
     BuiltInFont {
         key: "readable",
-        label: "Readable",
+        label: "易讀",
         family: "Atkinson Hyperlegible Next",
         weight: 400,
         file: Some("AtkinsonHyperlegibleNext-Regular.ttf"),
@@ -177,7 +177,7 @@ pub const FONTS: [BuiltInFont; 8] = [
     },
     BuiltInFont {
         key: "slab",
-        label: "Slab",
+        label: "粗襯線",
         family: "Tempo",
         weight: 600,
         file: Some("DisplayName-Tempo.ttf"),
@@ -185,7 +185,7 @@ pub const FONTS: [BuiltInFont; 8] = [
     },
     BuiltInFont {
         key: "modern",
-        label: "Modern",
+        label: "現代",
         family: "Modern",
         weight: 500,
         file: Some("DisplayName-Modern.ttf"),
@@ -193,7 +193,7 @@ pub const FONTS: [BuiltInFont; 8] = [
     },
     BuiltInFont {
         key: "playful",
-        label: "Playful",
+        label: "活潑",
         family: "Monkey Bars",
         weight: 700,
         file: Some("DisplayName-MonkeyBars.ttf"),
@@ -201,7 +201,7 @@ pub const FONTS: [BuiltInFont; 8] = [
     },
     BuiltInFont {
         key: "hand",
-        label: "Handwritten",
+        label: "手寫",
         family: "Journal",
         weight: 700,
         file: Some("DisplayName-Journal.ttf"),
@@ -209,7 +209,7 @@ pub const FONTS: [BuiltInFont; 8] = [
     },
     BuiltInFont {
         key: "pixel",
-        label: "Pixel",
+        label: "像素",
         family: "8Bit",
         weight: 500,
         file: Some("DisplayName-8Bit.ttf"),
@@ -217,7 +217,7 @@ pub const FONTS: [BuiltInFont; 8] = [
     },
     BuiltInFont {
         key: "tech",
-        label: "Tech",
+        label: "科技",
         family: "Mainframe",
         weight: 700,
         file: Some("DisplayName-Mainframe.ttf"),
@@ -839,7 +839,7 @@ const PICTURE_SIDE: u32 = 1920;
 /// to at most 1920 pixels, re-encodes it as a JPEG under the themes' 2 MiB,
 /// and reads its colours.
 pub fn prepare_picture(bytes: &[u8]) -> Result<PreparedPicture, String> {
-    let refused = || "That file isn't a picture Yapfast can use".to_owned();
+    let refused = || "該檔案不是 Yapfast 可使用的圖片".to_owned();
     let format = image::guess_format(bytes).map_err(|_| refused())?;
     let mut reader = image::ImageReader::with_format(std::io::Cursor::new(bytes), format);
     let mut limits = image::Limits::default();
@@ -1036,20 +1036,20 @@ pub struct FontFacts {
 }
 
 /// What a font that isn't one gets told.
-pub const NOT_A_FONT: &str = "That file isn't a font Yapfast can use";
+pub const NOT_A_FONT: &str = "該檔案不是 Yapfast 可使用的字型";
 
 /// Checks a font the person chose, as a theme's fonts are checked, and reads
 /// its family, licence and how much of basic Latin it draws.
 pub fn inspect_font(bytes: &[u8]) -> Result<FontFacts, String> {
     if bytes.len() as u64 > MAX_FONT_BYTES {
         return Err(format!(
-            "That font is larger than {} MB, the most a theme can carry",
+            "該字型大於 {} MB，即主題可攜帶的上限",
             MAX_FONT_BYTES >> 20
         ));
     }
     check::check_font(bytes).map_err(|reason| {
-        if reason.contains("Latin") {
-            "That font has no Latin letters, so Yapfast can't draw text with it".to_owned()
+        if reason.contains("拉丁") {
+            "該字型沒有拉丁字母，因此 Yapfast 無法用它繪製文字".to_owned()
         } else {
             NOT_A_FONT.to_owned()
         }
@@ -1118,7 +1118,7 @@ pub fn store_font(folder: &Path, bytes: &[u8]) -> Result<ImportedFont, String> {
     let facts = inspect_font(bytes)?;
     let file = format!("fonts/{}.{}", slug(&facts.family), facts.extension);
     write_file(&folder.join(&file), bytes)
-        .map_err(|error| format!("The font couldn't be kept: {error}"))?;
+        .map_err(|error| format!("無法保留字型：{error}"))?;
     Ok(ImportedFont {
         file,
         family: facts.family,
@@ -1253,7 +1253,7 @@ pub fn manifest(spec: &Spec, name: &str, id: &str, derived: &Derived) -> String 
     let mut theme = json!({
         "theme_api": THEME_API,
         "id": format!("local.creator.{}", slug(id)),
-        "name": if name.trim().is_empty() { "My theme" } else { name.trim() },
+        "name": if name.trim().is_empty() { "我的主題" } else { name.trim() },
         "version": "1.0.0",
         "description": description(spec),
         "authors": [],
@@ -1378,14 +1378,14 @@ fn description(spec: &Spec) -> String {
         } else if let Some(font) = spec.fonts.iter().find(|font| font.file == key) {
             fonts.push(match &font.licence {
                 Some(licence) => format!("{} ({})", font.family, short(licence, 60)),
-                None => format!("{} (licence not stated)", font.family),
+                None => format!("{}（未註明授權）", font.family),
             });
         }
     }
     fonts.dedup();
-    let mut text = "Made with Yapfast's theme creator.".to_owned();
+    let mut text = "使用 Yapfast 的主題建立工具製作。".to_owned();
     if !fonts.is_empty() {
-        text.push_str(" Fonts: ");
+        text.push_str(" 字型：");
         text.push_str(&fonts.join(", "));
         text.push('.');
     }
@@ -1404,8 +1404,8 @@ fn short(text: &str, most: usize) -> String {
 /// The theme's `LICENSE`: its fonts' licences, and its own.
 pub fn licence(spec: &Spec) -> String {
     let mut text = String::from(
-        "This theme's colours and settings: CC0-1.0, no rights reserved.\n\n\
-         Only share themes with fonts and pictures you're allowed to share.\n",
+        "此主題的顏色與設定：CC0-1.0，不保留任何權利。\n\n\
+         只分享含有你有權分享之字型與圖片的主題。\n",
     );
     for key in std::iter::once(spec.body.as_str()).chain(spec.headings.as_deref()) {
         if let Some(font) = FONTS
@@ -1413,7 +1413,7 @@ pub fn licence(spec: &Spec) -> String {
             .find(|font| font.key == key && font.file.is_some())
         {
             let line = format!(
-                "\nfonts/{}: {}, under the SIL Open Font License 1.1 (https://openfontlicense.org).\n",
+                "\nfonts/{}：{}，採用 SIL Open Font License 1.1 (https://openfontlicense.org)。\n",
                 font.file.unwrap_or_default(),
                 font.typeface
             );
@@ -1427,7 +1427,7 @@ pub fn licence(spec: &Spec) -> String {
                 font.family,
                 font.licence
                     .as_deref()
-                    .unwrap_or("whose licence its file doesn't state.")
+                    .unwrap_or("其檔案未註明授權。")
             );
             if !text.contains(&line) {
                 text.push_str(&line);
@@ -1437,7 +1437,7 @@ pub fn licence(spec: &Spec) -> String {
     if spec.background == Background::Picture && spec.picture.is_some() {
         let _ = write!(
             text,
-            "\n{PICTURE}: chosen by the theme's maker; its rights are theirs to check.\n"
+            "\n{PICTURE}：由主題製作者選用；其權利由他們自行確認。\n"
         );
     }
     text
@@ -1503,13 +1503,13 @@ pub fn export_folder(from: &Path, to: &Path) -> std::io::Result<()> {
     {
         return Err(std::io::Error::new(
             std::io::ErrorKind::AlreadyExists,
-            format!("{} already exists and isn't empty", to.display()),
+            format!("{} 已存在且非空", to.display()),
         ));
     }
     if !from.is_dir() {
         return Err(std::io::Error::new(
             std::io::ErrorKind::NotFound,
-            "the theme's files are gone",
+            "主題的檔案已遺失",
         ));
     }
     copy_tree(from, to)

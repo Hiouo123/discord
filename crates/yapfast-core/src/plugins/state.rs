@@ -590,7 +590,7 @@ impl PluginState {
                 Vec::new(),
                 values
                     .keys()
-                    .map(|key| (key.clone(), "its settings couldn't be read".to_owned()))
+                    .map(|key| (key.clone(), "無法讀取它的設定".to_owned()))
                     .collect(),
             );
         };

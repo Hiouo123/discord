@@ -229,7 +229,7 @@ impl RailTiles {
     /// One summary line for `yapfast theme check`.
     pub fn summary(&self) -> String {
         let mut line = format!(
-            "rail tiles: {} {}×{}, label {}",
+            "伺服器磚塊: {} {}×{}、標籤 {}",
             self.shape.name(),
             self.width,
             self.height,
@@ -238,23 +238,22 @@ impl RailTiles {
         if !self.frame.is_empty() {
             let _ = write!(
                 line,
-                ", {} frame{}",
-                self.frame.len(),
-                plural(self.frame.len())
+                "、{} 個影格",
+                self.frame.len()
             );
         }
         if self.hover != HoverKind::None {
-            let _ = write!(line, ", hover {} {}", self.hover.name(), self.hover_amount);
+            let _ = write!(line, "、懸停 {} {}", self.hover.name(), self.hover_amount);
         }
         if self.selected.offset != (0.0, 0.0) {
             let _ = write!(
                 line,
-                ", selected offset {},{}",
+                "、選取偏移 {},{}",
                 self.selected.offset.0, self.selected.offset.1
             );
         }
         if self.reflection {
-            line += ", reflection";
+            line += "、倒影";
         }
         line
     }
@@ -268,49 +267,48 @@ impl ChannelRows {
             parts.push(format!("{height} px"));
         }
         if let Some(font) = self.font {
-            parts.push(format!("{} face", font.name()));
+            parts.push(format!("{} 字型", font.name()));
         }
         if !self.frame.is_empty() {
             parts.push(format!(
-                "{} frame{}",
-                self.frame.len(),
-                plural(self.frame.len())
+                "{} 個影格",
+                self.frame.len()
             ));
         }
         if self.fit_text {
-            parts.push("fitted to the name".into());
+            parts.push("依名稱調整大小".into());
         }
         if self.tilt > 0.0 {
-            parts.push(format!("tilt ±{}°", self.tilt));
+            parts.push(format!("傾斜 ±{}°", self.tilt));
         }
         if self.selected.underline.is_some() {
-            parts.push("selected underline".into());
+            parts.push("選取底線".into());
         }
         if !self.selected.prefix.is_empty() {
-            parts.push("selected prefix".into());
+            parts.push("選取前綴".into());
         }
         if !self.meta.voice.is_empty() {
-            parts.push("custom voice counts".into());
+            parts.push("自訂語音計數".into());
         }
         if !self.headers.text.is_empty() {
-            parts.push("custom headings".into());
+            parts.push("自訂標題".into());
         }
         if let Some(rule) = self.server_rule {
             parts.push(format!(
-                "{} header rule",
+                "{} 標頭分隔線",
                 match rule.style {
-                    RuleStyle::Solid => "solid",
-                    RuleStyle::Dashed => "dashed",
-                    RuleStyle::Dotted => "dotted",
+                    RuleStyle::Solid => "實線",
+                    RuleStyle::Dashed => "虛線",
+                    RuleStyle::Dotted => "點線",
                 }
             ));
         }
         format!(
-            "channel rows: {}",
+            "頻道列: {}",
             if parts.is_empty() {
-                "stock".into()
+                "預設".into()
             } else {
-                parts.join(", ")
+                parts.join("、")
             }
         )
     }
@@ -325,36 +323,35 @@ impl MemberRows {
         }
         if let Some(size) = self.avatar.size {
             parts.push(if size == 0.0 {
-                "no avatar".into()
+                "無頭像".into()
             } else {
-                format!("{size} px avatar")
+                format!("{size} px 頭像")
             });
         }
         if !self.frame.is_empty() {
             parts.push(format!(
-                "{} frame{}",
-                self.frame.len(),
-                plural(self.frame.len())
+                "{} 個影格",
+                self.frame.len()
             ));
         }
         if self.meta.is_set() {
-            parts.push("meta words".into());
+            parts.push("附加文字".into());
         }
         if let Some(status) = self.status {
-            parts.push(format!("status {}", status.name()));
+            parts.push(format!("狀態 {}", status.name()));
         }
         if self.badge.is_some() {
-            parts.push("online badges".into());
+            parts.push("上線徽章".into());
         }
         if !self.headers.text.is_empty() {
-            parts.push("custom headings".into());
+            parts.push("自訂標題".into());
         }
         format!(
-            "member rows: {}",
+            "成員列: {}",
             if parts.is_empty() {
-                "stock".into()
+                "預設".into()
             } else {
-                parts.join(", ")
+                parts.join("、")
             }
         )
     }
@@ -425,14 +422,14 @@ fn read_rule(value: &Value, place: &str, notes: &mut Vec<String>) -> Result<Rule
                     Some("solid") => RuleStyle::Solid,
                     Some("dashed") => RuleStyle::Dashed,
                     Some("dotted") => RuleStyle::Dotted,
-                    _ => return Err(Error(format!("\"{here}\" is solid, dashed or dotted"))),
+                    _ => return Err(Error(format!("\"{here}\" 是 solid、dashed 或 dotted"))),
                 }
             }
-            _ => notes.push(format!("\"{here}\" isn't something a rule takes; ignored")),
+            _ => notes.push(format!("\"{here}\" 不是 rule 可接受的項目；已忽略")),
         }
     }
     if !coloured {
-        return Err(Error(format!("\"{place}\" needs a \"colour\"")));
+        return Err(Error(format!("\"{place}\" 需要 \"colour\"")));
     }
     Ok(rule)
 }
@@ -483,7 +480,7 @@ fn read_badge(value: &Value, place: &str, notes: &mut Vec<String>) -> Result<Men
             "ink" => badge.ink = Some(colour_at(value, &at)?),
             "radius" => badge.radius = Some(number(value, &at, (0.0, 12.0))?),
             _ => notes.push(format!(
-                "\"{at}\" isn't something a mention badge takes; ignored"
+                "\"{at}\" 不是 mention badge 可接受的項目；已忽略"
             )),
         }
     }
@@ -538,7 +535,7 @@ fn read_offset_shadow(value: &Value, place: &str) -> Result<(u32, f32, f32), Err
             "colour" => shadow.0 = colour_at(value, &at)?,
             "x" => shadow.1 = number(value, &at, (-8.0, 8.0))?,
             "y" => shadow.2 = number(value, &at, (-8.0, 8.0))?,
-            _ => return Err(Error(format!("\"{at}\" isn't something a shadow takes"))),
+            _ => return Err(Error(format!("\"{at}\" 不是 shadow 可接受的項目\"))),
         }
     }
     Ok(shadow)
@@ -738,23 +735,20 @@ pub struct MemberRows {
     pub foot: Option<TileArt>,
 }
 
-fn plural(count: usize) -> &'static str {
-    if count == 1 { "" } else { "s" }
-}
 
 fn boolean(value: &Value, place: &str) -> Result<bool, Error> {
     value
         .as_bool()
-        .ok_or_else(|| Error(format!("\"{place}\" is true or false")))
+        .ok_or_else(|| Error(format!("\"{place}\" 是 true 或 false")))
 }
 
 fn text(value: &Value, place: &str, most: usize) -> Result<String, Error> {
     let text = value
         .as_str()
-        .ok_or_else(|| Error(format!("\"{place}\" is text")))?;
+        .ok_or_else(|| Error(format!("\"{place}\" 是文字")))?;
     if text.chars().count() > most || text.chars().any(super::refused_char) {
         return Err(Error(format!(
-            "\"{place}\" is plain text, at most {most} characters, on one line"
+            "\"{place}\" 是純文字，最多 {most} 個字元，且在同一行"
         )));
     }
     Ok(text.to_owned())
@@ -769,7 +763,7 @@ fn numbers<const N: usize>(
     let items = value
         .as_array()
         .filter(|items| items.len() == N)
-        .ok_or_else(|| Error(format!("\"{place}\" is [{what}]")))?;
+        .ok_or_else(|| Error(format!("\"{place}\" 是 [{what}]")))?;
     let mut read = [0.0; N];
     for (index, item) in items.iter().enumerate() {
         read[index] = number(item, &format!("{place}[{index}]"), range)?;
@@ -787,7 +781,7 @@ fn read_one(value: &Value, place: &str, notes: &mut Vec<String>) -> Result<TileA
         .collect();
     let mut layer = read_layer(&Value::Object(picture), place, notes)?;
     if layer.drift != (0.0, 0.0) {
-        return Err(Error(format!("\"{place}\" stays in its place: no drift")));
+        return Err(Error(format!("\"{place}\" 留在原位：不漂移")));
     }
     // A slot's picture fills the box it's given unless the theme says how.
     if !fields.contains_key("fit") && matches!(layer.source, Source::Image(_)) {
@@ -852,7 +846,7 @@ fn read_one(value: &Value, place: &str, notes: &mut Vec<String>) -> Result<TileA
         && (x + width > frame_w + 0.5 || y + height > frame_h + 0.5)
     {
         return Err(Error(format!(
-            "\"{place}.window\" reaches past the frame's size"
+            "\"{place}.window\" 超出影格大小"
         )));
     }
     Ok(art)
@@ -872,9 +866,9 @@ pub fn read_tile_art(
     };
     if items.is_empty() || items.len() > most {
         return Err(Error(if most == 1 {
-            format!("\"{place}\" is one picture")
+            format!("\"{place}\" 是一張圖片")
         } else {
-            format!("\"{place}\" is one picture or a list of up to {most}")
+            format!("\"{place}\" 是一張圖片，或最多 {most} 張的清單")
         }));
     }
     items
@@ -949,7 +943,7 @@ fn read_separator(value: &Value, place: &str, notes: &mut Vec<String>) -> Result
                 *inset = (left, right);
             }
             _ => notes.push(format!(
-                "\"{here}\" isn't something a separator takes; ignored"
+                "\"{here}\" 不是 separator 可接受的項目；已忽略"
             )),
         }
     }
@@ -1011,7 +1005,7 @@ fn read_headers(value: &Value, place: &str, notes: &mut Vec<String>) -> Result<H
                 // other words.
                 if !headers.text.contains("{name}") && !headers.text.contains("{role}") {
                     return Err(Error(format!(
-                        "\"{here}\" has to show {{name}} or {{role}}"
+                        "\"{here}\" 必須顯示 {{name}} 或 {{role}}"
                     )));
                 }
             }
@@ -1023,7 +1017,7 @@ fn read_headers(value: &Value, place: &str, notes: &mut Vec<String>) -> Result<H
             "inset" => headers.inset = Some(number(value, &here, (0.0, 32.0))?),
             "chevron" => headers.chevron = Some(boolean(value, &here)?),
             "shadow" => headers.shadow = Some(read_offset_shadow(value, &here)?),
-            _ => notes.push(format!("\"{here}\" isn't something headers take; ignored")),
+            _ => notes.push(format!("\"{here}\" 不是 headers 可接受的項目；已忽略")),
         }
     }
     Ok(headers)
@@ -1102,7 +1096,7 @@ pub fn read_rail_tiles(
             "label_case" => tiles.label_case = case(value, &here)?,
             "label_lines" => {
                 if number(value, &here, (1.0, 1.0)).is_err() {
-                    return Err(Error(format!("\"{here}\" is always 1")));
+                    return Err(Error(format!("\"{here}\" 永遠是 1")));
                 }
             }
             "label_box" => {
@@ -1141,7 +1135,7 @@ pub fn read_rail_tiles(
                     let at = format!("{here}.{key}");
                     match key.as_str() {
                         "gap" => tiles.add_gap = Some(number(value, &at, (0.0, 48.0))?),
-                        _ => notes.push(format!("\"{at}\" isn't something add takes; ignored")),
+                        _ => notes.push(format!("\"{at}\" 不是 add 可接受的項目；已忽略")),
                     }
                 }
             }
@@ -1164,10 +1158,10 @@ pub fn read_rail_tiles(
                             divider.dotted = match value.as_str() {
                                 Some("dotted") => true,
                                 Some("solid") => false,
-                                _ => return Err(Error(format!("\"{at}\" is solid or dotted"))),
+                                _ => return Err(Error(format!("\"{at}\" 是 solid 或 dotted"))),
                             }
                         }
-                        _ => notes.push(format!("\"{at}\" isn't something divider takes; ignored")),
+                        _ => notes.push(format!("\"{at}\" 不是 divider 可接受的項目；已忽略")),
                     }
                 }
                 tiles.divider = Some(divider);
@@ -1185,7 +1179,7 @@ pub fn read_rail_tiles(
                         "scale" => tiles.selected.scale = Some(number(value, &at, (0.9, 1.2))?),
                         "stamp_ms" => tiles.selected.stamp_ms = number(value, &at, (0.0, 600.0))?,
                         _ => {
-                            notes.push(format!("\"{at}\" isn't something selected takes; ignored"));
+                            notes.push(format!("\"{at}\" 不是 selected 可接受的項目；已忽略"));
                         }
                     }
                 }
@@ -1198,12 +1192,12 @@ pub fn read_rail_tiles(
                         "open_frame" => tiles.folder_open_frame = Some(one_art(value, &at, notes)?),
                         "colour" => tiles.folder_colour = Some(colour_at(value, &at)?),
                         "mini" => tiles.folder_mini = Some(number(value, &at, (8.0, 24.0))?),
-                        _ => notes.push(format!("\"{at}\" isn't something folder takes; ignored")),
+                        _ => notes.push(format!("\"{at}\" 不是 folder 可接受的項目；已忽略")),
                     }
                 }
             }
             _ => notes.push(format!(
-                "\"{here}\" isn't something rail_tiles takes; ignored"
+                "\"{here}\" 不是 rail_tiles 可接受的項目；已忽略"
             )),
         }
     }
@@ -1215,12 +1209,12 @@ pub fn read_rail_tiles(
     };
     if reach > tiles.gap + 2.0 * tiles.pad + 0.5 {
         return Err(Error(format!(
-            "\"{place}\": a hovered tile reaches {reach:.1}px past its own, more than the gap and pad leave"
+            "\"{place}\"：懸停的磚塊超出自身 {reach:.1}px，超過間距與內距留下的空間"
         )));
     }
     if tiles.frame.iter().any(|frame| frame.layer.frames.is_some()) {
         notes.push(format!(
-            "\"{place}.frame\" plays frames on every tile; mind the cost"
+            "\"{place}.frame\" 在每個磚塊上播放影格；請留意成本"
         ));
     }
     Ok(tiles)
@@ -1274,7 +1268,7 @@ pub fn read_channel_rows(
                     match key.as_str() {
                         "colour" => rows.pill_colour = Some(colour_at(value, &at)?),
                         "rim" => rows.pill_rim = Some(colour_at(value, &at)?),
-                        _ => notes.push(format!("\"{at}\" isn't something pill takes; ignored")),
+                        _ => notes.push(format!("\"{at}\" 不是 pill 可接受的項目；已忽略")),
                     }
                 }
             }
@@ -1288,7 +1282,7 @@ pub fn read_channel_rows(
                         "colour" => rows.icon.colour = Some(colour_at(value, &at)?),
                         "hover" => rows.icon.hover = Some(colour_at(value, &at)?),
                         "selected" => rows.icon.selected = Some(colour_at(value, &at)?),
-                        _ => notes.push(format!("\"{at}\" isn't something icon takes; ignored")),
+                        _ => notes.push(format!("\"{at}\" 不是 icon 可接受的項目；已忽略")),
                     }
                 }
             }
@@ -1298,7 +1292,7 @@ pub fn read_channel_rows(
                     match key.as_str() {
                         "outset" => rows.focus_outset = number(value, &at, (0.0, 6.0))?,
                         "radius" => rows.focus_radius = Some(number(value, &at, (0.0, 32.0))?),
-                        _ => notes.push(format!("\"{at}\" isn't something focus takes; ignored")),
+                        _ => notes.push(format!("\"{at}\" 不是 focus 可接受的項目；已忽略")),
                     }
                 }
             }
@@ -1314,7 +1308,7 @@ pub fn read_channel_rows(
                         "selected_shadow" => rows.ink.selected_shadow = Some(colour?),
                         "hover" => rows.ink.hover = Some(colour?),
                         "emboss" => rows.emboss = boolean(value, &at)?,
-                        _ => notes.push(format!("\"{at}\" isn't something ink takes; ignored")),
+                        _ => notes.push(format!("\"{at}\" 不是 ink 可接受的項目；已忽略")),
                     }
                 }
             }
@@ -1333,7 +1327,7 @@ pub fn read_channel_rows(
                         "blink_ms" => {
                             let ms = number(value, &at, (0.0, 1200.0))?;
                             if ms > 0.0 && ms < 300.0 {
-                                return Err(Error(format!("\"{at}\" is 0, or 300 to 1200")));
+                                return Err(Error(format!("\"{at}\" 是 0，或 300 到 1200")));
                             }
                             rows.selected.blink_ms = ms;
                         }
@@ -1353,14 +1347,14 @@ pub fn read_channel_rows(
                                         underline.offset = number(value, &line, (0.0, 8.0))?;
                                     }
                                     _ => notes.push(format!(
-                                        "\"{line}\" isn't something underline takes; ignored"
+                                        "\"{line}\" 不是 underline 可接受的項目；已忽略"
                                     )),
                                 }
                             }
                             rows.selected.underline = Some(underline);
                         }
                         _ => {
-                            notes.push(format!("\"{at}\" isn't something selected takes; ignored"));
+                            notes.push(format!("\"{at}\" 不是 selected 可接受的項目；已忽略"));
                         }
                     }
                 }
@@ -1380,14 +1374,14 @@ pub fn read_channel_rows(
                         "colour" => rows.meta.colour = Some(colour_at(value, &at)?),
                         "inset" => rows.meta.inset = Some(number(value, &at, (0.0, 32.0))?),
                         "badge" => rows.meta.badge = read_badge(value, &at, notes)?,
-                        _ => notes.push(format!("\"{at}\" isn't something meta takes; ignored")),
+                        _ => notes.push(format!("\"{at}\" 不是 meta 可接受的項目；已忽略")),
                     }
                 }
             }
             "headers" => rows.headers = read_headers(value, &here, notes)?,
             "server_rule" => rows.server_rule = Some(read_rule(value, &here, notes)?),
             _ => notes.push(format!(
-                "\"{here}\" isn't something channel_rows takes; ignored"
+                "\"{here}\" 不是 channel_rows 可接受的項目；已忽略"
             )),
         }
     }
@@ -1396,7 +1390,7 @@ pub fn read_channel_rows(
         && rows.selected.prefix_art.is_none()
     {
         notes.push(format!(
-            "\"{place}.selected.blink_ms\" blinks nothing without a prefix"
+            "\"{place}.selected.blink_ms\" 沒有前綴時不會閃爍任何東西"
         ));
     }
     Ok(rows)
@@ -1412,7 +1406,7 @@ fn read_status_glyphs(
         let at = format!("{place}.{key}");
         match PRESENCES.iter().position(|presence| presence == key) {
             Some(index) => glyphs[index] = Some(glyph(value, &at, notes)?),
-            None => notes.push(format!("\"{at}\" isn't a presence; ignored")),
+            None => notes.push(format!("\"{at}\" 不是一種上線狀態；已忽略")),
         }
     }
     Ok(())
@@ -1457,7 +1451,7 @@ pub fn read_member_rows(
                 rows.activity = match value.as_str() {
                     Some("shown") => true,
                     Some("hidden") => false,
-                    _ => return Err(Error(format!("\"{here}\" is shown or hidden"))),
+                    _ => return Err(Error(format!("\"{here}\" 是 shown 或 hidden"))),
                 }
             }
             "reserve" => rows.reserve = number(value, &here, (0.0, 400.0))?,
@@ -1469,7 +1463,7 @@ pub fn read_member_rows(
                         "name" => rows.name_ink = Some(colour_at(value, &at)?),
                         "crown" => rows.crown_ink = Some(colour_at(value, &at)?),
                         "glow" => rows.name_glow = Some(colour_at(value, &at)?),
-                        _ => notes.push(format!("\"{at}\" isn't something ink takes; ignored")),
+                        _ => notes.push(format!("\"{at}\" 不是 ink 可接受的項目；已忽略")),
                     }
                 }
             }
@@ -1488,7 +1482,7 @@ pub fn read_member_rows(
                         "size" => {
                             let size = number(value, &at, (0.0, 64.0))?;
                             if size > 0.0 && size < 20.0 {
-                                return Err(Error(format!("\"{at}\" is 0, or 20 to 64")));
+                                return Err(Error(format!("\"{at}\" 是 0，或 20 到 64")));
                             }
                             rows.avatar.size = Some(size);
                         }
@@ -1518,7 +1512,7 @@ pub fn read_member_rows(
                                             .as_array()
                                             .ok_or_else(|| {
                                                 Error(format!(
-                                                    "\"{ring_at}\" is a list of presences"
+                                                    "\"{ring_at}\" 是上線狀態清單"
                                                 ))
                                             })?
                                             .iter()
@@ -1526,13 +1520,13 @@ pub fn read_member_rows(
                                             .collect::<Result<_, _>>()?;
                                     }
                                     _ => notes.push(format!(
-                                        "\"{ring_at}\" isn't something ring takes; ignored"
+                                        "\"{ring_at}\" 不是 ring 可接受的項目；已忽略"
                                     )),
                                 }
                             }
                             rows.avatar.ring = Some(ring);
                         }
-                        _ => notes.push(format!("\"{at}\" isn't something avatar takes; ignored")),
+                        _ => notes.push(format!("\"{at}\" 不是 avatar 可接受的項目；已忽略")),
                     }
                 }
             }
@@ -1553,7 +1547,7 @@ pub fn read_member_rows(
                         "size" => rows.meta.size = Some(number(value, &at, (9.0, 16.0))?),
                         "colour" => rows.meta.colour = Some(colour_at(value, &at)?),
                         "max_width" => rows.meta.max_width = number(value, &at, (40.0, 140.0))?,
-                        _ => notes.push(format!("\"{at}\" isn't something meta takes; ignored")),
+                        _ => notes.push(format!("\"{at}\" 不是 meta 可接受的項目；已忽略")),
                     }
                 }
             }
@@ -1573,7 +1567,7 @@ pub fn read_member_rows(
                         "ink" => badge.ink = colour_at(value, &at)?,
                         "font" => badge.font = font(value, &at)?,
                         "online_only" => badge.online_only = boolean(value, &at)?,
-                        _ => notes.push(format!("\"{at}\" isn't something badge takes; ignored")),
+                        _ => notes.push(format!("\"{at}\" 不是 badge 可接受的項目；已忽略")),
                     }
                 }
                 rows.badge = Some(badge);
@@ -1586,7 +1580,7 @@ pub fn read_member_rows(
                         "frame" => rows.selected_frame = Some(one_art(value, &at, notes)?),
                         "over" => rows.selected_over = Some(one_art(value, &at, notes)?),
                         _ => {
-                            notes.push(format!("\"{at}\" isn't something selected takes; ignored"));
+                            notes.push(format!("\"{at}\" 不是 selected 可接受的項目；已忽略"));
                         }
                     }
                 }
@@ -1602,7 +1596,7 @@ pub fn read_member_rows(
                             rows.title.centre = match value.as_str() {
                                 Some("centre" | "center") => true,
                                 Some("left") => false,
-                                _ => return Err(Error(format!("\"{at}\" is left or centre"))),
+                                _ => return Err(Error(format!("\"{at}\" 是 left 或 centre"))),
                             }
                         }
                         "shadow" => rows.title.shadow = Some(read_offset_shadow(value, &at)?),
@@ -1628,17 +1622,17 @@ pub fn read_member_rows(
                                         rows.title.count_colour = Some(colour_at(value, &count)?);
                                     }
                                     _ => notes.push(format!(
-                                        "\"{count}\" isn't something count takes; ignored"
+                                        "\"{count}\" 不是 count 可接受的項目；已忽略"
                                     )),
                                 }
                             }
                         }
-                        _ => notes.push(format!("\"{at}\" isn't something title takes; ignored")),
+                        _ => notes.push(format!("\"{at}\" 不是 title 可接受的項目；已忽略")),
                     }
                 }
             }
             _ => notes.push(format!(
-                "\"{here}\" isn't something member_rows takes; ignored"
+                "\"{here}\" 不是 member_rows 可接受的項目；已忽略"
             )),
         }
     }
@@ -1720,17 +1714,17 @@ pub(super) fn check_with(
         .unwrap_or(0.0);
     if layout.rail == Some(super::layout::RailSide::Hidden) && workspaces < 1.0 {
         return Err(Error(
-            "\"layout.rail\" is \"hidden\" without \"chrome.topbar.workspaces\": nothing would switch servers".into(),
+            "\"layout.rail\" 是 \"hidden\"，但沒有 \"chrome.topbar.workspaces\"：將沒有任何東西可以切換伺服器".into(),
         ));
     }
     if layout.rail_tiles.is_some() {
         if resolved.chrome.rail == Some(RailMode::Text) {
             return Err(Error(
-                "\"layout.rail_tiles\" and a text rail (\"chrome.rail\") both draw the rail: pick one".into(),
+                "\"layout.rail_tiles\" 與文字伺服器列（\"chrome.rail\"）都會繪製伺服器列：請選一個".into(),
             ));
         }
         if matches!(layout.rail, Some(super::layout::RailSide::Hidden)) {
-            notes.push("\"layout.rail_tiles\" is ignored: the rail is hidden".into());
+            notes.push("\"layout.rail_tiles\" 已忽略：伺服器列是隱藏的".into());
         }
     }
     if let Some(rows) = &layout.channel_rows
@@ -1738,12 +1732,12 @@ pub(super) fn check_with(
     {
         if rows.tilt > 0.0 {
             return Err(Error(
-                    "\"layout.channel_rows.tilt\" breaks the channel tree's lines: a tree's rows stay straight".into(),
+                    "\"layout.channel_rows.tilt\" 會破壞頻道樹的線條：樹的列保持筆直".into(),
                 ));
         }
         if rows.fit_text {
             notes.push(
-                "\"layout.channel_rows.fit_text\" with a channel tree leaves gaps in its lines"
+                "\"layout.channel_rows.fit_text\" 與頻道樹一起使用時，線條會留下空隙"
                     .into(),
             );
         }
@@ -1751,11 +1745,11 @@ pub(super) fn check_with(
     if let Some(rows) = &layout.member_rows {
         if resolved.chrome.tree.contains(&TreeList::Members) && rows.avatar.tilt > 0.0 {
             return Err(Error(
-                "\"layout.member_rows.avatar.tilt\" breaks the member tree's lines: a tree's rows stay straight".into(),
+                "\"layout.member_rows.avatar.tilt\" 會破壞成員樹的線條：樹的列保持筆直".into(),
             ));
         }
         if rows.meta.is_set() && !resolved.chrome.status.is_empty() {
-            notes.push("\"layout.member_rows.meta\" replaces the status column (\"chrome.members.columns\")".into());
+            notes.push("\"layout.member_rows.meta\" 取代狀態欄（\"chrome.members.columns\"）".into());
         }
     }
     Ok(())
@@ -1826,7 +1820,7 @@ mod tests {
             (rule.colour, rule.width, rule.style),
             (0xffa9_91dd, 2.0, RuleStyle::Dotted)
         );
-        assert!(read.summary().contains("dotted header rule"));
+        assert!(read.summary().contains("點線 標頭分隔線"));
         assert!(rows(json!({ "server_rule": { "colour": "#000", "style": "wavy" } })).is_err());
         assert!(rows(json!({ "server_rule": { "width": 2 } })).is_err());
         assert!(rows(json!({ "server_rule": { "colour": "#000", "width": 9 } })).is_err());
@@ -1870,7 +1864,7 @@ mod tests {
             json!({ "height": 72, "hover": "magnify", "hover_amount": 1.25, "gap": 0, "pad": 0 }),
         )
         .unwrap_err();
-        assert!(error.0.contains("reaches"), "{}", error.0);
+        assert!(error.0.contains("超出"), "{}", error.0);
     }
 
     #[test]

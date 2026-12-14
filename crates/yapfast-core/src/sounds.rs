@@ -569,7 +569,7 @@ fn play_samples(
 ) -> anyhow::Result<()> {
     use anyhow::Context;
     // Speakers that are gone play on the default ones.
-    let mut output = Output::<i16>::open_or_default(speaker, "Sound", RATE, 2, None)
+    let mut output = Output::<i16>::open_or_default(speaker, "音效", RATE, 2, None)
         .context("could not open the speakers")?;
     let mut chunk = [0i16; RATE as usize / 50 * 2];
     while samples.len() > 0 {

@@ -79,13 +79,13 @@ impl Files {
     pub fn read(folder: &Path) -> Result<Self, String> {
         let manifest_path = folder.join(MANIFEST);
         let size = std::fs::metadata(&manifest_path)
-            .map_err(|_| format!("{} has no {MANIFEST}", folder.display()))?
+            .map_err(|_| format!("{} 沒有 {MANIFEST}", folder.display()))?
             .len();
         if size > MAX_MANIFEST_BYTES {
-            return Err(format!("{MANIFEST} is at most 256 KiB"));
+            return Err(format!("{MANIFEST} 最多 256 KiB"));
         }
         let manifest = std::fs::read_to_string(&manifest_path)
-            .map_err(|error| format!("{MANIFEST} couldn't be read: {error}"))?;
+            .map_err(|error| format!("無法讀取 {MANIFEST}：{error}"))?;
         let mut files = BTreeMap::new();
         if let Ok(package) = Package::parse(&manifest) {
             let mut total = size;
@@ -105,12 +105,12 @@ impl Files {
                 total += metadata.len();
                 if metadata.len() > MAX_FONT_BYTES.max(MAX_IMAGE_BYTES) || total > MAX_THEME_BYTES {
                     return Err(format!(
-                        "{} is too large: a theme holds at most 24 MiB, a font 4 MiB and a picture 2 MiB",
+                        "{} 太大：主題最多 24 MiB、字型 4 MiB、圖片 2 MiB",
                         super::theme_path(&relative)
                     ));
                 }
                 let bytes = std::fs::read(&path).map_err(|error| {
-                    format!("{} couldn't be read: {error}", super::theme_path(&relative))
+                    format!("無法讀取 {}：{error}", super::theme_path(&relative))
                 })?;
                 files.insert(relative, bytes);
             }
@@ -188,25 +188,25 @@ impl Report {
                 package
                     .modes()
                     .iter()
-                    .map(|mode| mode.name())
+                    .map(|mode| match mode { Mode::Dark => "深色", Mode::Light => "淺色" })
                     .collect::<Vec<_>>()
-                    .join(" and ")
+                    .join(" 與 ")
             );
         }
         for error in &self.errors {
-            let _ = writeln!(out, "error: {}", super::sentence(error));
+            let _ = writeln!(out, "錯誤：{}", super::sentence(error));
         }
         for warning in &self.warnings {
-            let _ = writeln!(out, "warning: {}", super::shown(warning));
+            let _ = writeln!(out, "警告：{}", super::shown(warning));
         }
         for note in &self.notes {
-            let _ = writeln!(out, "note: {}", super::shown(note));
+            let _ = writeln!(out, "備註：{}", super::shown(note));
         }
-        let _ = writeln!(out, "cost: {}", self.cost.text());
+        let _ = writeln!(out, "成本：{}", self.cost.text());
         out.push_str(if self.passed() {
-            "passed\n"
+            "通過\n"
         } else {
-            "failed\n"
+            "未通過\n"
         });
         out
     }
@@ -248,51 +248,47 @@ impl Cost {
     /// animations (1 heavy) · up to 60 redraws a second`.
     pub fn text(&self) -> String {
         let mut parts = vec![if self.memory == 0 {
-            "no extra memory".to_owned()
+            "無額外記憶體".to_owned()
         } else {
-            format!("~{:.1} MB memory", self.memory as f64 / 1_000_000.0)
+            format!("~{:.1} MB 記憶體", self.memory as f64 / 1_000_000.0)
         }];
         if self.fonts > 0 {
             parts.push(format!(
-                "{} font{}",
-                self.fonts,
-                if self.fonts == 1 { "" } else { "s" }
+                "{} 種字型",
+                self.fonts
             ));
         }
         match (self.animations, self.heavy) {
-            (0, _) => parts.push("still".to_owned()),
+            (0, _) => parts.push("靜態".to_owned()),
             (count, 0) => parts.push(format!(
-                "{count} animation{}",
-                if count == 1 { "" } else { "s" }
+                "{count} 個動畫"
             )),
             (count, heavy) => parts.push(format!(
-                "{count} animation{} ({heavy} heavy)",
-                if count == 1 { "" } else { "s" }
+                "{count} 個動畫（{heavy} 個繁重）"
             )),
         }
         let plural = |count: usize, one: &str, many: &str| {
             format!("{count} {}", if count == 1 { one } else { many })
         };
         if self.layers > 0 {
-            parts.push(plural(self.layers, "art layer", "art layers"));
+            parts.push(plural(self.layers, "個美術圖層", "個美術圖層"));
         }
         if self.overlays > 0 {
-            parts.push(plural(self.overlays, "overlay", "overlays"));
+            parts.push(plural(self.overlays, "個覆蓋層", "個覆蓋層"));
         }
         if self.particles > 0 {
-            parts.push(plural(self.particles, "particle set", "particle sets"));
+            parts.push(plural(self.particles, "組粒子", "組粒子"));
         }
         if self.redraws > 0 {
-            parts.push(format!("up to {} redraws a second", self.redraws));
+            parts.push(format!("每秒最多重繪{}次", self.redraws));
         }
         if self.idle >= 0.01 {
             parts.push(format!(
-                "~{:.2} {} idle ({:.2} in Balanced){}",
+                "~{:.2} 個核心閒置（平衡模式 {:.2}）{}",
                 self.idle,
-                if self.idle < 1.005 { "core" } else { "cores" },
                 self.idle_balanced,
                 if self.idle > 1.0 {
-                    ", more than the window can draw"
+                    "，超過視窗能繪製的量"
                 } else {
                     ""
                 }
@@ -300,23 +296,20 @@ impl Cost {
         }
         if self.effects > 0 {
             parts.push(format!(
-                "{} text effect{}",
-                self.effects,
-                if self.effects == 1 { "" } else { "s" }
+                "{} 種文字效果",
+                self.effects
             ));
         }
         if self.sounds > 0 {
             parts.push(format!(
-                "{} sound{}",
-                self.sounds,
-                if self.sounds == 1 { "" } else { "s" }
+                "{} 個音效",
+                self.sounds
             ));
         }
         if self.icons > 0 {
             parts.push(format!(
-                "{} icon{}",
-                self.icons,
-                if self.icons == 1 { "" } else { "s" }
+                "{} 個圖示",
+                self.icons
             ));
         }
         parts.extend(self.looks.iter().cloned());
@@ -427,16 +420,16 @@ pub fn check(files: &Files, strictness: Strictness) -> Report {
             Ok(variant) => {
                 match crate::theme::find(&variant.base) {
                     None => report.errors.push(format!(
-                        "the {} variant's base \"{}\" isn't a theme Yapfast comes with",
+                        "{} 變體的基礎 \"{}\" 不是 Yapfast 內建的主題",
                         mode.name(),
                         variant.base
                     )),
                     Some(base) if base.theme.dark != (mode == Mode::Dark) => {
                         report.errors.push(format!(
-                            "the {} variant's base \"{}\" is a {} theme",
+                            "{} 變體的基礎 \"{}\" 是{}主題",
                             mode.name(),
                             variant.base,
-                            if base.theme.dark { "dark" } else { "light" }
+                            if base.theme.dark { "深色" } else { "淺色" }
                         ));
                     }
                     Some(_) => {}
@@ -475,7 +468,7 @@ pub fn check(files: &Files, strictness: Strictness) -> Report {
         if let Some(known) = seen.get(&folded) {
             if *known != relative {
                 report.errors.push(format!(
-                    "{} and {} differ only in letter case, which Windows and macOS read as one file",
+                    "{} 與 {} 僅字母大小寫不同，Windows 與 macOS 會將它們視為同一個檔案",
                     super::theme_path(known),
                     super::theme_path(&relative)
                 ));
@@ -490,7 +483,7 @@ pub fn check(files: &Files, strictness: Strictness) -> Report {
     for relative in package.files() {
         let Some(bytes) = files.files.get(&relative) else {
             report.errors.push(format!(
-                "{MANIFEST} names {}, which isn't in the theme",
+                "{MANIFEST} 指定了 {}，但主題中沒有這個檔案",
                 super::theme_path(&relative)
             ));
             continue;
@@ -515,7 +508,7 @@ pub fn check(files: &Files, strictness: Strictness) -> Report {
                     && *seconds > slot.longest() + 0.005
                 {
                     let sentence = format!(
-                        "{}: lasts {seconds:.1} s, and a {} sound lasts at most {} s",
+                        "{}：長度 {seconds:.1} 秒，而 {} 音效最多 {} 秒",
                         super::theme_path(file),
                         slot.name(),
                         slot.longest()
@@ -528,7 +521,7 @@ pub fn check(files: &Files, strictness: Strictness) -> Report {
         }
     }
     if files.bytes() > MAX_THEME_BYTES {
-        report.errors.push("a theme holds at most 24 MiB".into());
+        report.errors.push("主題最多 24 MiB".into());
     }
     if strictness == Strictness::Marketplace {
         if package
@@ -538,11 +531,11 @@ pub fn check(files: &Files, strictness: Strictness) -> Report {
         {
             report
                 .errors
-                .push("a listed theme names its licence in \"license\", such as OFL-1.1".into());
+                .push("上架的主題要在 \"license\" 中寫明授權，例如 OFL-1.1".into());
         }
         if files.licence.is_none() {
             report.errors.push(format!(
-                "a listed theme ships its licence as {}",
+                "上架的主題要附上授權檔案：{}",
                 LICENCE_FILES.join(", ")
             ));
         }
@@ -550,29 +543,29 @@ pub fn check(files: &Files, strictness: Strictness) -> Report {
             Some(source) if github(source) => {}
             _ => report
                 .errors
-                .push("a listed theme names its public GitHub repository in \"source\"".into()),
+                .push("上架的主題要在 \"source\" 中寫明其公開的 GitHub 儲存庫".into()),
         }
         if package.description.trim().is_empty() {
             report
                 .errors
-                .push("a listed theme says what it looks like in \"description\"".into());
+                .push("上架的主題要在 \"description\" 中說明它的外觀".into());
         }
         if package.preview.is_empty() {
             report
                 .errors
-                .push("a listed theme shows at least one picture in \"preview\"".into());
+                .push("上架的主題要在 \"preview\" 中至少展示一張圖片".into());
         }
     } else if package.preview.is_empty() {
         report
             .warnings
-            .push("no \"preview\": the marketplace needs at least one".into());
+            .push("沒有 \"preview\"：市集至少需要一張".into());
     }
     if let Some(based_on) = &package.based_on
         && !github(based_on)
     {
         report
             .warnings
-            .push("\"based_on\" names a repository that isn't on GitHub".into());
+            .push("\"based_on\" 指定的儲存庫不在 GitHub 上".into());
     }
     if let Some(note) = display_type(&resolved, files) {
         report.notes.push(note);
@@ -607,7 +600,7 @@ fn check_options(package: &Package, files: &Files, report: &mut Report) {
                 Ok(variant) => {
                     for note in notes {
                         if !stock_notes.contains(&note) {
-                            sentences.push(note.replace("; ignored", ""));
+                            sentences.push(note.replace("; ignored", "").replace("；已忽略", ""));
                         }
                     }
                     sentences.extend(unreadable(&variant));
@@ -700,9 +693,9 @@ pub fn display_face(path: &Path, bytes: &[u8]) -> Option<&'static str> {
             .any(|name| words.iter().any(|word| name.contains(word)))
     };
     if named(&BLACKLETTER) {
-        Some("blackletter")
+        Some("黑體字")
     } else if named(&PIXEL) {
-        Some("pixel")
+        Some("像素字")
     } else {
         None
     }
@@ -729,21 +722,21 @@ fn display_type(resolved: &[Resolved], files: &Files) -> Option<String> {
             };
             if let Some(face) = display_face(font, bytes) {
                 add(format!(
-                    "{} in {face} ({})",
+                    "{} 使用{face}（{}）",
                     role.name(),
                     super::theme_path(font)
                 ));
             }
         }
         if variant.layout.names.is_some() {
-            add("names cut as ransom letters".to_owned());
+            add("名稱以剪貼字母呈現".to_owned());
         }
     }
     (!found.is_empty()).then(|| {
         format!(
-            "display type for reading text: {}. Some people find it hard to read; \
-             Settings → Appearance → Readable text keeps the theme and draws messages, \
-             names and labels in Yapfast's own font, without text effects",
+            "閱讀文字使用了展示字型：{}。有些人覺得難以閱讀；\
+             設定 → 外觀 → 易讀文字會保留主題，並以 Yapfast 自己的字型繪製訊息、\
+             名稱與標籤，不套用文字效果",
             found.join(", ")
         )
     })
@@ -800,10 +793,10 @@ pub fn see_through_text(variant: &Resolved) -> Vec<String> {
         return Vec::new();
     }
     vec![format!(
-        "the {} variant's window lets {}% of the desktop through, and text on chat could fall to {worst:.1}:1 over a {} desktop; a lower see_through keeps it readable, and a blurred or frosted look helps",
-        if variant.dark { "dark" } else { "light" },
+        "{}變體的視窗會透出 {}% 的桌面，在{}桌面上，聊天區文字的對比可能降到 {worst:.1}:1；降低 see_through 可保持易讀，模糊或磨砂效果也有幫助",
+        if variant.dark { "深色" } else { "淺色" },
         window.amount,
-        if variant.dark { "white" } else { "black" },
+        if variant.dark { "白色" } else { "黑色" },
     )]
 }
 
@@ -855,7 +848,7 @@ pub fn unreadable(variant: &Resolved) -> Vec<String> {
                 .fold(f64::INFINITY, f64::min);
             if worst < needed {
                 let sentence = format!(
-                    "{text} on {surface} contrasts {worst:.1}:1, under {:.1}:1; text has to stay readable",
+                    "{text} 在 {surface} 上的對比為 {worst:.1}:1，低於 {:.1}:1；文字必須保持易讀",
                     needed + 0.005
                 );
                 if !refused.contains(&sentence) {
@@ -890,7 +883,7 @@ fn crowded(variant: &Resolved) -> Vec<String> {
             || reserve.left + reserve.right > width * 0.5
         {
             warnings.push(format!(
-                "the {} art's reserve leaves its content little room in a small window",
+                "{} 美術的預留空間讓小視窗中的內容幾乎沒有位置",
                 surface.name()
             ));
         }
@@ -907,71 +900,68 @@ fn looks(variant: &Resolved) -> Vec<String> {
         changes.push(style.name().to_owned());
     }
     if let Some(side) = layout.rail {
-        changes.push(format!("rail {}", side.name()));
+        changes.push(format!("伺服器列 {}", side.name()));
     }
     if let Some(side) = layout.members {
-        changes.push(format!("members {}", side.name()));
+        changes.push(format!("成員 {}", side.name()));
     }
     let bubble_art = layout.bubbles.own_art.len() + layout.bubbles.other_art.len();
     if bubble_art > 0 {
         changes.push(format!(
-            "{bubble_art} picture{} on bubbles",
-            if bubble_art == 1 { "" } else { "s" }
+            "對話泡泡上有 {bubble_art} 張圖片"
         ));
     }
     if let Some(stagger) = layout.cards.stagger.filter(|stagger| *stagger > 0.0) {
-        changes.push(format!("cards staggered {stagger}px"));
+        changes.push(format!("卡片錯開 {stagger}px"));
     }
     if let Some(side) = layout.composer {
-        changes.push(format!("composer {}", side.name()));
+        changes.push(format!("輸入框 {}", side.name()));
     }
     if let Some(width) = layout.chat_max_width {
-        changes.push(format!("chat at most {width}px"));
+        changes.push(format!("聊天區最多 {width}px"));
     }
     if layout.chat_avatars == Some(false) {
-        changes.push("no chat avatars".to_owned());
+        changes.push("無聊天頭像".to_owned());
     }
     if layout.irc.rule == Some(true) {
-        changes.push("irc rule".to_owned());
+        changes.push("IRC 分隔線".to_owned());
     }
     if let Some(width) = layout.outline_width {
-        changes.push(format!("{width}px outlines"));
+        changes.push(format!("{width}px 外框"));
     }
     if !layout.borders.is_empty() {
         changes.push(format!(
-            "{} cut outline{}",
-            layout.borders.len(),
-            if layout.borders.len() == 1 { "" } else { "s" }
+            "{} 個剪裁外框",
+            layout.borders.len()
         ));
     }
     if layout.cards.shadow.is_some() {
-        changes.push("card shadows".to_owned());
+        changes.push("卡片陰影".to_owned());
     }
     if !layout.cards.art.is_empty() {
         let count = layout.cards.art.len();
         let choices: usize = layout.cards.art.iter().map(|art| art.choices.len()).sum();
         changes.push(format!(
-            "{count} picture{} on each card{}",
-            if count == 1 { "" } else { "s" },
+            "每張卡片 {count} 張圖片{}",
             if choices > 0 {
-                format!(" ({} to pick from)", count + choices)
+                format!("（共 {} 張可選）", count + choices)
             } else {
                 String::new()
             }
         ));
     }
     if layout.cards.tab.is_some() {
-        changes.push("words on card tabs".to_owned());
+        changes.push("卡片分頁上有文字".to_owned());
     }
     if layout.members_style == Some(super::layout::MembersStyle::Grid) {
-        changes.push(format!("member tiles ({} across)", layout.grid.columns));
+        changes.push(format!("成員磚塊（橫向 {} 個）", layout.grid.columns));
     }
     for (surface, what) in [
-        (super::package::Surface::Label, "label bars"),
-        (super::package::Surface::Header, "own header"),
+        (super::package::Surface::Label, "標籤列"),
+        (super::package::Surface::Header, "自訂標頭"),
         (
             super::package::Surface::CardSection,
-            "boxed profile sections",
+            "方框個人檔案區塊",
         ),
     ] {
         if variant.shapes.contains_key(&surface) {
@@ -983,42 +973,42 @@ fn looks(variant: &Resolved) -> Vec<String> {
         .get(&super::package::Surface::Row)
         .is_some_and(|shape| shape.stripe.is_some())
     {
-        changes.push("striped rows".to_owned());
+        changes.push("條紋列".to_owned());
     }
     if let Some(names) = &layout.names {
         changes.push(if names.fonts.is_empty() {
-            "ransom names".to_owned()
+            "剪貼字母名稱".to_owned()
         } else {
-            format!("ransom names ({} fonts)", names.fonts.len())
+            format!("剪貼字母名稱（{} 種字型）", names.fonts.len())
         });
     }
     for surface in super::package::art::RESERVING {
         if let Some(reserve) = variant.art.reserve(surface) {
             let edges: Vec<String> = [
-                ("top", reserve.top),
-                ("bottom", reserve.bottom),
-                ("left", reserve.left),
-                ("right", reserve.right),
+                ("上", reserve.top),
+                ("下", reserve.bottom),
+                ("左", reserve.left),
+                ("右", reserve.right),
             ]
             .into_iter()
             .filter(|(_, pixels)| *pixels > 0.0)
-            .map(|(edge, pixels)| format!("{pixels}px {edge}"))
+            .map(|(edge, pixels)| format!("{edge} {pixels}px"))
             .collect();
             if !edges.is_empty() {
                 changes.push(format!(
-                    "{} content clear of its art ({})",
+                    "{} 的內容避開其美術（{}）",
                     surface.name(),
-                    edges.join(", ")
+                    edges.join("、")
                 ));
             }
         }
     }
     let mut out = Vec::new();
     if !changes.is_empty() {
-        out.push(format!("layout: {}", changes.join(", ")));
+        out.push(format!("版面: {}", changes.join("、")));
     }
     if variant.layout.rail == Some(super::layout::RailSide::Hidden) {
-        out.push("rail: hidden, the top bar switches servers".into());
+        out.push("伺服器列: 隱藏，由頂列切換伺服器".into());
     } else if let Some(tiles) = &variant.layout.rail_tiles {
         out.push(tiles.summary());
     }
@@ -1042,11 +1032,11 @@ fn looks(variant: &Resolved) -> Vec<String> {
         .events
         .contains_key(&super::package::art::EventSlot::NameHover)
     {
-        out.push("names decrypt under the pointer".into());
+        out.push("指標懸停時名稱會解密".into());
     }
     let chrome = variant.chrome.summary();
     if !chrome.is_empty() {
-        out.push(format!("chrome: {}", chrome.join(", ")));
+        out.push(format!("介面: {}", chrome.join("、")));
     }
     out
 }
@@ -1066,7 +1056,7 @@ pub fn unreadable_content(variant: &Resolved) -> Vec<String> {
             .fold(f64::INFINITY, f64::min);
         if worst < READABLE - 0.005 {
             refused.push(format!(
-                "content.names.palette[{index}] on chat contrasts {worst:.1}:1, under {READABLE:.1}:1; text has to stay readable"
+                "content.names.palette[{index}] 在聊天區上的對比為 {worst:.1}:1，低於 {READABLE:.1}:1；文字必須保持易讀"
             ));
         }
     }
@@ -1083,7 +1073,7 @@ pub fn unreadable_content(variant: &Resolved) -> Vec<String> {
             .fold(f64::INFINITY, f64::min);
         if worst < READABLE - 0.005 {
             refused.push(format!(
-                "content.names.colour on {ground} contrasts {worst:.1}:1, under {READABLE:.1}:1; text has to stay readable"
+                "content.names.colour 在 {ground} 上的對比為 {worst:.1}:1，低於 {READABLE:.1}:1；文字必須保持易讀"
             ));
         }
     }
@@ -1110,7 +1100,7 @@ fn unreadable_initials(variant: &Resolved) -> Vec<String> {
         .fold(f64::INFINITY, f64::min);
     if worst < 3.0 - 0.005 {
         return vec![format!(
-            "content.avatars.initial's letter contrasts {worst:.1}:1 with its ground, under 3.0:1; it has to stay readable"
+            "content.avatars.initial 的字母與其底色的對比為 {worst:.1}:1，低於 3.0:1；必須保持易讀"
         )];
     }
     Vec::new()
@@ -1139,7 +1129,7 @@ fn unreadable_topbar(variant: &Resolved) -> Vec<String> {
             .fold(f64::INFINITY, f64::min);
         if worst < least - 0.005 {
             refused.push(format!(
-                "chrome.topbar.{name} contrasts {worst:.1}:1 with the bar, under {least:.1}:1; text has to stay readable"
+                "chrome.topbar.{name} 與頂列的對比為 {worst:.1}:1，低於 {least:.1}:1；文字必須保持易讀"
             ));
         }
     }
@@ -1370,7 +1360,7 @@ pub fn unreadable_layout(variant: &Resolved) -> Vec<String> {
             .fold(f64::INFINITY, f64::min);
         if worst < READABLE - 0.005 {
             refused.push(format!(
-                "{text} on {ground} contrasts {worst:.1}:1, under {READABLE:.1}:1; text has to stay readable"
+                "{text} 在 {ground} 上的對比為 {worst:.1}:1，低於 {READABLE:.1}:1；文字必須保持易讀"
             ));
         }
     }
@@ -1437,7 +1427,7 @@ pub fn check_file(path: &Path, bytes: &[u8]) -> Result<(), String> {
         "png" | "jpg" | "jpeg" | "webp" => check_image(bytes),
         "svg" => check_svg(bytes),
         "wav" | "ogg" | "opus" | "mp3" => media::decode_sound(path, bytes).map(|_| ()),
-        _ => Err("isn't a kind of file a theme holds: fonts are .ttf or .otf, pictures .png, .jpg, .webp or .svg, sounds .wav, .ogg, .opus or .mp3".into()),
+        _ => Err("不是主題可包含的檔案類型：字型為 .ttf 或 .otf，圖片為 .png、.jpg、.webp 或 .svg，音效為 .wav、.ogg、.opus 或 .mp3".into()),
     }
 }
 
@@ -1446,30 +1436,30 @@ pub fn check_file(path: &Path, bytes: &[u8]) -> Result<(), String> {
 /// caught, and the file refused.
 pub fn check_font(bytes: &[u8]) -> Result<(), String> {
     if bytes.len() as u64 > MAX_FONT_BYTES {
-        return Err("a font is at most 4 MiB".into());
+        return Err("字型最多 4 MiB".into());
     }
     let parsed = std::panic::catch_unwind(|| {
         let face = ttf_parser::Face::parse(bytes, 0)
-            .map_err(|error| format!("isn't a font Yapfast reads ({error})"))?;
+            .map_err(|error| format!("不是 Yapfast 能讀取的字型（{error}）"))?;
         if face.number_of_glyphs() == 0 {
-            return Err("holds no glyphs".to_owned());
+            return Err("不含任何字形".to_owned());
         }
         let named = face
             .names()
             .into_iter()
             .any(|name| name.name_id == ttf_parser::name_id::FAMILY && name.to_string().is_some());
         if !named {
-            return Err("has no family name".to_owned());
+            return Err("沒有字型家族名稱".to_owned());
         }
         if face.glyph_index('a').is_none() && face.glyph_index('A').is_none() {
-            return Err("has no Latin letters to draw text with".to_owned());
+            return Err("沒有可用來繪製文字的拉丁字母".to_owned());
         }
         Ok(face.names().into_iter().count())
     });
     match parsed {
         Ok(Ok(_)) => Ok(()),
         Ok(Err(error)) => Err(error),
-        Err(_) => Err("isn't a font Yapfast reads".into()),
+        Err(_) => Err("不是 Yapfast 能讀取的字型".into()),
     }
 }
 
@@ -1477,15 +1467,15 @@ pub fn check_font(bytes: &[u8]) -> Result<(), String> {
 /// side, and decodes whole.
 pub fn check_image(bytes: &[u8]) -> Result<(), String> {
     if bytes.len() as u64 > MAX_IMAGE_BYTES {
-        return Err("a picture is at most 2 MiB".into());
+        return Err("圖片最多 2 MiB".into());
     }
     let format =
-        image::guess_format(bytes).map_err(|_| "isn't a picture Yapfast reads".to_owned())?;
+        image::guess_format(bytes).map_err(|_| "不是 Yapfast 能讀取的圖片".to_owned())?;
     if !matches!(
         format,
         image::ImageFormat::Png | image::ImageFormat::Jpeg | image::ImageFormat::WebP
     ) {
-        return Err("is a picture Yapfast doesn't take: use PNG, JPEG or WebP".into());
+        return Err("是 Yapfast 不接受的圖片：請使用 PNG、JPEG 或 WebP".into());
     }
     let mut reader = image::ImageReader::with_format(std::io::Cursor::new(bytes), format);
     let mut limits = image::Limits::default();
@@ -1495,9 +1485,9 @@ pub fn check_image(bytes: &[u8]) -> Result<(), String> {
     reader.limits(limits);
     reader.decode().map(|_| ()).map_err(|error| match error {
         image::ImageError::Limits(_) => format!(
-            "is too large to decode: at most {MAX_IMAGE_SIDE} pixels on a side, and 8 bits a channel for the largest pictures"
+            "太大而無法解碼：每邊最多 {MAX_IMAGE_SIDE} 像素，最大的圖片每通道 8 位元"
         ),
-        _ => "doesn't decode".into(),
+        _ => "無法解碼".into(),
     })
 }
 
@@ -1520,54 +1510,54 @@ const SVG_REFUSED: [&str; 9] = [
 /// to render.
 pub fn check_svg(bytes: &[u8]) -> Result<(), String> {
     if bytes.len() as u64 > MAX_IMAGE_BYTES {
-        return Err("a picture is at most 2 MiB".into());
+        return Err("圖片最多 2 MiB".into());
     }
-    let text = std::str::from_utf8(bytes).map_err(|_| "isn't UTF-8 text".to_owned())?;
+    let text = std::str::from_utf8(bytes).map_err(|_| "不是 UTF-8 文字".to_owned())?;
     if text.contains("<!ENTITY") || text.contains("<!DOCTYPE") {
-        return Err("declares entities or a doctype, which an SVG in a theme can't".into());
+        return Err("宣告了實體或 doctype，主題中的 SVG 不可如此".into());
     }
     let options = resvg::usvg::roxmltree::ParsingOptions {
         allow_dtd: false,
         ..Default::default()
     };
     let document = resvg::usvg::roxmltree::Document::parse_with_options(text, options)
-        .map_err(|error| format!("isn't an SVG Yapfast reads ({error})"))?;
+        .map_err(|error| format!("不是 Yapfast 能讀取的 SVG（{error}）"))?;
     for node in document.descendants().filter(|node| node.is_element()) {
         let name = node.tag_name().name();
         if SVG_REFUSED.contains(&name) {
-            return Err(format!("holds <{name}>, which an SVG in a theme can't"));
+            return Err(format!("包含 <{name}>，主題中的 SVG 不可如此"));
         }
         for attribute in node.attributes() {
             let key = attribute.name();
             let value = attribute.value().trim();
             if key.to_ascii_lowercase().starts_with("on") {
                 return Err(format!(
-                    "has an event handler ({key}), which an SVG in a theme can't"
+                    "有事件處理器（{key}），主題中的 SVG 不可如此"
                 ));
             }
             if key == "href" && !value.starts_with('#') {
                 return Err(format!(
-                    "links to \"{}\": an SVG in a theme only refers to itself",
+                    "連結到 \"{}\"：主題中的 SVG 只能參照自身",
                     value.chars().take(40).collect::<String>()
                 ));
             }
             if (key == "style" || name == "style") && outside_reference(value) {
-                return Err("its style reaches outside the file".into());
+                return Err("它的樣式參照到檔案外部".into());
             }
             if outside_reference(value) && value.contains("url(") {
-                return Err(format!("{key} reaches outside the file"));
+                return Err(format!("{key} 參照到檔案外部"));
             }
         }
         if name == "style"
             && let Some(css) = node.text()
             && outside_reference(css)
         {
-            return Err("its style reaches outside the file".into());
+            return Err("它的樣式參照到檔案外部".into());
         }
     }
     resvg::usvg::Tree::from_data(bytes, &resvg::usvg::Options::default())
         .map(|_| ())
-        .map_err(|error| format!("doesn't render ({error})"))
+        .map_err(|error| format!("無法繪製（{error}）"))
 }
 
 /// Whether CSS or an attribute refers to something that isn't in the file:
@@ -1642,7 +1632,7 @@ mod tests {
             report
                 .errors
                 .iter()
-                .any(|error| error.contains("letter case")),
+                .any(|error| error.contains("字母大小寫")),
             "{:?}",
             report.errors
         );
@@ -1788,7 +1778,7 @@ mod tests {
             !plain
                 .notes
                 .iter()
-                .any(|note| note.contains("Readable text")),
+                .any(|note| note.contains("易讀文字")),
             "{:?}",
             plain.notes
         );
@@ -1810,17 +1800,17 @@ mod tests {
         let note = report
             .notes
             .iter()
-            .find(|note| note.contains("Readable text"))
+            .find(|note| note.contains("易讀文字"))
             .expect("a note about display type");
         assert!(
-            note.contains("names in blackletter (fonts/HurtFraktur-Bold.ttf)"),
+            note.contains("names 使用黑體字（fonts/HurtFraktur-Bold.ttf）"),
             "{note}"
         );
         assert!(
-            note.contains("labels in pixel (fonts/Silkscreen-Regular.ttf)"),
+            note.contains("labels 使用像素字（fonts/Silkscreen-Regular.ttf）"),
             "{note}"
         );
-        assert!(note.contains("ransom"), "{note}");
+        assert!(note.contains("剪貼字母"), "{note}");
         assert!(
             !note.contains("Pixelify"),
             "headings may keep a display face: {note}"
@@ -1828,7 +1818,7 @@ mod tests {
         assert_eq!(display_face(Path::new("fonts/Geist.ttf"), &[]), None);
         assert_eq!(
             display_face(Path::new("PressStart2P.ttf"), &[]),
-            Some("pixel")
+            Some("像素字")
         );
     }
 
@@ -1870,7 +1860,7 @@ mod tests {
             report
                 .cost
                 .text()
-                .contains("content (if allowed): mono pictures, theme name colours"),
+                .contains("內容（若允許）: mono 圖片、theme 名稱顏色"),
             "{}",
             report.cost.text()
         );
@@ -1895,7 +1885,7 @@ mod tests {
             report
                 .errors
                 .iter()
-                .any(|error| error.contains("is a light theme")),
+                .any(|error| error.contains("是淺色主題")),
             "{:?}",
             report.errors
         );
@@ -1907,7 +1897,7 @@ mod tests {
             report
                 .errors
                 .iter()
-                .any(|error| error.contains("isn't a theme Yapfast comes with"))
+                .any(|error| error.contains("不是 Yapfast 內建的主題"))
         );
     }
 
@@ -1922,7 +1912,7 @@ mod tests {
             report
                 .errors
                 .iter()
-                .any(|error| error.contains("isn't in the theme"))
+                .any(|error| error.contains("主題中沒有這個檔案"))
         );
         let mut with = files(&manifest);
         with.files
@@ -1932,7 +1922,7 @@ mod tests {
             report
                 .errors
                 .iter()
-                .any(|error| error.contains("isn't a font")),
+                .any(|error| error.contains("不是 Yapfast 能讀取的字型")),
             "{:?}",
             report.errors
         );
@@ -2024,12 +2014,12 @@ mod tests {
             refused
                 .errors
                 .iter()
-                .any(|error| error.contains("text on the chat art")),
+                .any(|error| error.contains("chat 美術上")),
             "{:?}",
             refused.errors
         );
         assert!(
-            theme(0.05).cost.text().contains("1 art layer"),
+            theme(0.05).cost.text().contains("1 個美術圖層"),
             "{}",
             theme(0.05).cost.text()
         );
@@ -2046,7 +2036,7 @@ mod tests {
             report
                 .errors
                 .iter()
-                .any(|error| error.contains("art/sky.jpg, which isn't in the theme")),
+                .any(|error| error.contains("指定了 art/sky.jpg，但主題中沒有這個檔案")),
             "{:?}",
             report.errors
         );
@@ -2077,7 +2067,7 @@ mod tests {
             report
                 .errors
                 .iter()
-                .any(|error| error.contains("layout.bubbles.own_text on layout.bubbles.own")),
+                .any(|error| error.contains("layout.bubbles.own_text 在 layout.bubbles.own 上的對比")),
             "{:?}",
             report.errors
         );
@@ -2117,7 +2107,7 @@ mod tests {
             report
                 .errors
                 .iter()
-                .any(|error| error.contains("on the members art")),
+                .any(|error| error.contains("members 美術上")),
             "{:?}",
             report.errors
         );
@@ -2147,7 +2137,7 @@ mod tests {
             report
                 .errors
                 .iter()
-                .any(|error| error.contains("layout.bubbles.own_text on layout.bubbles.own")),
+                .any(|error| error.contains("layout.bubbles.own_text 在 layout.bubbles.own 上的對比")),
             "{:?}",
             report.errors
         );
@@ -2159,7 +2149,7 @@ mod tests {
             report
                 .errors
                 .iter()
-                .any(|error| error.contains("text on layout.bubbles.other")),
+                .any(|error| error.contains("text 在 layout.bubbles.other 上")),
             "{:?}",
             report.errors
         );
@@ -2189,7 +2179,7 @@ mod tests {
             report
                 .errors
                 .iter()
-                .any(|error| error.contains("text on actions")),
+                .any(|error| error.contains("text 在 actions 上")),
             "{:?}",
             report.errors
         );
@@ -2223,7 +2213,7 @@ mod tests {
             report
                 .errors
                 .iter()
-                .any(|error| error.contains("layout.bubbles.own_text on layout.bubbles.own.gloss"))
+                .any(|error| error.contains("layout.bubbles.own_text 在 layout.bubbles.own.gloss 上的對比"))
         };
         // White text on deep blue reads; a bright gloss over its first
         // line doesn't.
@@ -2303,7 +2293,7 @@ mod tests {
         assert!(report.passed(), "{:?}", report.errors);
         let text = report.cost.text();
         assert!(
-            text.contains("chrome: no member-avatars, text rail, prompt"),
+            text.contains("介面: 無 member-avatars、文字伺服器列、提示字元"),
             "{text}"
         );
         let broken = PLUM.replace(
@@ -2323,14 +2313,14 @@ mod tests {
         assert!(report.passed(), "{:?}", report.errors);
         let text = report.cost.text();
         assert!(
-            text.contains("layout: irc, rail top, ransom names"),
+            text.contains("版面: irc、伺服器列 top、剪貼字母名稱"),
             "{text}"
         );
         assert!(
             !check(&files(PLUM), Strictness::Install)
                 .cost
                 .text()
-                .contains("layout")
+                .contains("版面")
         );
     }
 
@@ -2347,7 +2337,7 @@ mod tests {
         assert_eq!(report.cost.animations, 2);
         assert_eq!(report.cost.heavy, 1);
         assert!(
-            report.cost.text().contains("2 animations (1 heavy)"),
+            report.cost.text().contains("2 個動畫（1 個繁重）"),
             "{}",
             report.cost.text()
         );
@@ -2387,8 +2377,8 @@ mod tests {
         let reason = report
             .reason()
             .expect("a description over 300 characters fails");
-        assert!(reason.contains("301 characters"), "{reason}");
-        assert!(reason.contains("at most 300"), "{reason}");
+        assert!(reason.contains("301 個字元"), "{reason}");
+        assert!(reason.contains("最多 300"), "{reason}");
     }
 
     #[test]
@@ -2412,7 +2402,7 @@ mod tests {
             report.cost.memory
         );
         assert!(
-            report.cost.text().contains("2 sounds · 1 icon"),
+            report.cost.text().contains("2 個音效 · 1 個圖示"),
             "{}",
             report.cost.text()
         );
@@ -2429,7 +2419,7 @@ mod tests {
             report
                 .errors
                 .iter()
-                .any(|error| error.contains("a hover sound lasts at most 1.5 s")),
+                .any(|error| error.contains("hover 音效最多 1.5 秒")),
             "{:?}",
             report.errors
         );
@@ -2495,7 +2485,7 @@ mod tests {
         let fast = budget::pieces(&fast.resolve(Mode::Dark).unwrap());
         let grain = fast
             .iter()
-            .find(|piece| piece.what.contains("grain"))
+            .find(|piece| piece.what.contains("顆粒"))
             .unwrap();
         assert!((grain.cores - 0.16).abs() <= 0.02, "{grain:?}");
         near("flare", 0.86);
@@ -2513,7 +2503,7 @@ mod tests {
                 .iter()
                 .any(|piece| piece.what.contains("channel.name"))
         );
-        assert_eq!(pieces[0].what, "a flare 900 px across");
+        assert_eq!(pieces[0].what, "寬 900 px 的光暈");
     }
 
     #[test]
@@ -2523,10 +2513,10 @@ mod tests {
         let grain = report
             .warnings
             .iter()
-            .find(|warning| warning.contains("grain"))
+            .find(|warning| warning.contains("顆粒"))
             .expect("a warning about the grain");
         assert!(
-            grain.contains("grain period 100ms redraws the whole window 10 times a second: try ≥600ms, or a still grain"),
+            grain.contains("顆粒週期 100ms 會每秒重繪整個視窗 10 次：請嘗試 ≥600ms，或靜止顆粒"),
             "{grain}"
         );
         // Slower grain is under the budget.
@@ -2535,38 +2525,38 @@ mod tests {
             !slow
                 .warnings
                 .iter()
-                .any(|warning| warning.contains("grain"))
+                .any(|warning| warning.contains("顆粒"))
         );
         assert!(
             report
                 .warnings
                 .iter()
-                .any(|warning| warning.contains("flare"))
+                .any(|warning| warning.contains("光暈"))
         );
         assert!(report.cost.idle > 2.0, "{}", report.cost.idle);
         // Balanced holds the heavy tint and halves the rest.
         assert!(report.cost.idle_balanced < report.cost.idle / 2.0);
         let text = report.cost.text();
-        assert!(text.contains("cores idle ("), "{text}");
-        assert!(text.contains("more than the window can draw"), "{text}");
+        assert!(text.contains("個核心閒置（"), "{text}");
+        assert!(text.contains("超過視窗能繪製的量"), "{text}");
     }
 
     #[test]
     fn still_motion_costs_nothing_idle() {
         let report = check(&files(PLUM), Strictness::Install);
         assert_eq!(report.cost.idle, 0.0);
-        assert!(!report.cost.text().contains("idle"));
+        assert!(!report.cost.text().contains("閒置"));
         assert!(
             !report
                 .warnings
                 .iter()
-                .any(|warning| warning.contains("idle cost"))
+                .any(|warning| warning.contains("閒置成本"))
         );
         // Grain that doesn't change, and the vignette, cost nothing either.
         let package = Package::parse(&hurt_motion(0, "")).unwrap();
         let pieces = budget::pieces(&package.resolve(Mode::Dark).unwrap());
-        assert!(!pieces.iter().any(|piece| piece.what.contains("grain")));
-        assert!(!pieces.iter().any(|piece| piece.what.contains("vignette")));
+        assert!(!pieces.iter().any(|piece| piece.what.contains("顆粒")));
+        assert!(!pieces.iter().any(|piece| piece.what.contains("暗角")));
     }
 
     #[test]
@@ -2581,7 +2571,7 @@ mod tests {
             !report
                 .warnings
                 .iter()
-                .any(|warning| warning.contains("idle cost"))
+                .any(|warning| warning.contains("閒置成本"))
         );
     }
 
@@ -2604,10 +2594,10 @@ mod tests {
         let together: Vec<&String> = report
             .warnings
             .iter()
-            .filter(|warning| warning.contains("idle cost"))
+            .filter(|warning| warning.contains("閒置成本"))
             .collect();
         assert_eq!(together.len(), 1, "{together:?}");
-        assert!(together[0].contains("together"), "{}", together[0]);
+        assert!(together[0].contains("合計"), "{}", together[0]);
     }
 
     #[test]
@@ -2647,16 +2637,16 @@ mod tests {
         assert!(report.passed(), "{:?}", report.errors);
         let notes = report.notes.join("\n");
         assert!(
-            notes.contains("\"cursors\": Yapfast doesn't use custom cursors"),
+            notes.contains("\"cursors\"：Yapfast 不使用自訂游標"),
             "{notes}"
         );
         assert!(notes.contains("\"variants.dark.cursors\""), "{notes}");
         assert!(
-            notes.contains("\"sets.paw\": its cursor changes are ignored"),
+            notes.contains("\"sets.paw\"：其游標變更已忽略"),
             "{notes}"
         );
         assert!(
-            !report.cost.text().contains("cursor"),
+            !report.cost.text().contains("游標"),
             "{}",
             report.cost.text()
         );
@@ -2718,7 +2708,7 @@ mod tests {
             report
                 .warnings
                 .iter()
-                .any(|warning| warning.contains("of the desktop through"))
+                .any(|warning| warning.contains("的桌面"))
         };
         assert!(!warned(10));
         assert!(warned(60));
@@ -2744,19 +2734,19 @@ mod lists_summary {
         assert!(
             lines
                 .iter()
-                .any(|line| line.starts_with("rail tiles: card 44×52, label inside")),
+                .any(|line| line.starts_with("伺服器磚塊: card 44×52、標籤 inside")),
             "{lines:?}"
         );
         assert!(
             lines
                 .iter()
-                .any(|line| line == "channel rows: 40 px, custom voice counts"),
+                .any(|line| line == "頻道列: 40 px、自訂語音計數"),
             "{lines:?}"
         );
         assert!(
             lines
                 .iter()
-                .any(|line| line == "member rows: no avatar, meta words"),
+                .any(|line| line == "成員列: 無頭像、附加文字"),
             "{lines:?}"
         );
     }

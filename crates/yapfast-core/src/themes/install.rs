@@ -52,13 +52,13 @@ impl Fetched {
     ) -> Result<Self, String> {
         if !check::github(&source) {
             return Err(
-                "Themes come from public GitHub repositories for now; that address isn't one"
+                "目前主題來自公開的 GitHub 儲存庫；該位址不是其中之一"
                     .into(),
             );
         }
         let report = check::check(&files, Strictness::Install);
         if let Some(reason) = report.reason() {
-            return Err(format!("This theme can't be installed: {reason}"));
+            return Err(format!("無法安裝此主題：{reason}"));
         }
         Ok(Fetched {
             source,
@@ -77,7 +77,7 @@ impl Fetched {
         let files = Files::read(&folder)?;
         let report = check::check(&files, Strictness::Install);
         if let Some(reason) = report.reason() {
-            return Err(format!("This theme can't be installed: {reason}"));
+            return Err(format!("無法安裝此主題：{reason}"));
         }
         Ok(Self {
             source: folder.to_string_lossy().into_owned(),
@@ -155,7 +155,7 @@ impl Themes {
         let Some(themes) = lock.get("themes") else {
             return Ok(BTreeMap::new());
         };
-        serde_json::from_value(themes.clone()).context("the lock file's themes aren't readable")
+        serde_json::from_value(themes.clone()).context("鎖定檔的主題無法讀取")
     }
 
     /// Every installed theme whose files are where the lock file says and
@@ -192,7 +192,7 @@ impl Themes {
                     tracing::warn!(%id, %error, "an installed theme's entry isn't readable");
                     refused.push((
                         id.clone(),
-                        format!("its lock file entry isn't readable: {error}"),
+                        format!("其鎖定檔項目無法讀取：{error}"),
                     ));
                     continue;
                 }
@@ -211,17 +211,17 @@ impl Themes {
 
     fn load(&self, id: &str, entry: &Entry) -> Result<Installed> {
         if !is_address(&entry.store) {
-            anyhow::bail!("its store directory isn't one Yapfast names");
+            anyhow::bail!("其儲存目錄不是 Yapfast 命名的目錄");
         }
         let folder = self.root.join(STORE).join(&entry.store);
         let text = fs::read_to_string(folder.join(MANIFEST))
             .with_context(|| format!("{} is missing", folder.display()))?;
         if hex(&Sha256::digest(text.as_bytes())) != entry.manifest_sha256 {
-            anyhow::bail!("its theme.json changed since it was installed");
+            anyhow::bail!("其 theme.json 自安裝後已變更");
         }
         let package = Package::parse(&text).map_err(|error| anyhow::anyhow!(error.0))?;
         if package.id != id {
-            anyhow::bail!("its theme.json is for {}", package.id);
+            anyhow::bail!("其 theme.json 是給 {} 的", package.id);
         }
         Ok(Installed {
             id: id.to_owned(),
@@ -247,7 +247,7 @@ impl Themes {
             let source = entry.get("source").and_then(Value::as_str).unwrap_or("");
             let path = entry.get("path").and_then(Value::as_str).unwrap_or("");
             if source != fetched.source || path != fetched.path {
-                anyhow::bail!("another theme already uses {id}");
+                anyhow::bail!("另一個主題已使用 {id}");
             }
         }
         let mut entry = serde_json::json!({
@@ -290,12 +290,12 @@ impl Themes {
         self.write_folder(&fetched.files, &address)?;
         let object = lock
             .as_object_mut()
-            .context("the lock file isn't an object")?;
+            .context("鎖定檔不是物件")?;
         object
             .entry("themes")
             .or_insert_with(|| Value::Object(Default::default()))
             .as_object_mut()
-            .context("the lock file's themes aren't an object")?
+            .context("鎖定檔的主題不是物件")?
             .insert(id.to_owned(), entry);
         self.write_lock(&lock)?;
         self.prune(&before, &lock);
@@ -309,12 +309,12 @@ impl Themes {
         let themes = lock
             .get_mut("themes")
             .and_then(Value::as_object_mut)
-            .context("no theme is installed")?;
-        let entry = themes.get_mut(id).context("that theme isn't installed")?;
+            .context("尚未安裝任何主題")?;
+        let entry = themes.get_mut(id).context("該主題尚未安裝")?;
         let previous = entry
             .get("previous")
             .cloned()
-            .context("there's no earlier version to go back to")?;
+            .context("沒有較早的版本可回復")?;
         *entry = previous;
         self.write_lock(&lock)?;
         self.prune(&before, &lock);
@@ -341,7 +341,7 @@ impl Themes {
                 return Ok(serde_json::json!({ "version": LOCK_VERSION, "themes": {} }));
             }
             Err(error) => {
-                return Err(error).with_context(|| format!("could not read {}", path.display()));
+                return Err(error).with_context(|| format!("無法讀取 {}", path.display()));
             }
         };
         let lock: Value = serde_json::from_str(&text)
@@ -357,7 +357,7 @@ impl Themes {
     }
 
     fn write_lock(&self, lock: &Value) -> Result<()> {
-        let text = serde_json::to_vec_pretty(lock).context("could not write the lock file")?;
+        let text = serde_json::to_vec_pretty(lock).context("無法寫入鎖定檔")?;
         write_atomically(&self.root.join(LOCK), &text)
     }
 
@@ -405,13 +405,13 @@ impl Themes {
         let temporary = self.root.join(STORE).join(format!(".{address}.tmp"));
         let _ = fs::remove_dir_all(&temporary);
         fs::create_dir_all(&temporary)
-            .with_context(|| format!("could not create {}", temporary.display()))?;
+            .with_context(|| format!("無法建立 {}", temporary.display()))?;
         write_file(&temporary.join(MANIFEST), files.manifest.as_bytes())?;
         for (relative, bytes) in &files.files {
             let path = temporary.join(relative);
             if let Some(parent) = path.parent() {
                 fs::create_dir_all(parent)
-                    .with_context(|| format!("could not create {}", parent.display()))?;
+                    .with_context(|| format!("無法建立 {}", parent.display()))?;
             }
             write_file(&path, bytes)?;
         }
@@ -420,7 +420,7 @@ impl Themes {
         }
         let _ = fs::remove_dir_all(&target);
         fs::rename(&temporary, &target)
-            .with_context(|| format!("could not move the theme into {}", target.display()))
+            .with_context(|| format!("無法將主題移入 {}", target.display()))
     }
 }
 
@@ -477,17 +477,17 @@ fn hex(bytes: &[u8]) -> String {
 
 fn write_file(path: &Path, bytes: &[u8]) -> Result<()> {
     let mut file =
-        fs::File::create(path).with_context(|| format!("could not write {}", path.display()))?;
+        fs::File::create(path).with_context(|| format!("無法寫入 {}", path.display()))?;
     file.write_all(bytes)
-        .with_context(|| format!("could not write {}", path.display()))?;
+        .with_context(|| format!("無法寫入 {}", path.display()))?;
     file.sync_all()
-        .with_context(|| format!("could not flush {}", path.display()))
+        .with_context(|| format!("無法寫出 {}", path.display()))
 }
 
 fn write_atomically(path: &Path, bytes: &[u8]) -> Result<()> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)
-            .with_context(|| format!("could not create {}", parent.display()))?;
+            .with_context(|| format!("無法建立 {}", parent.display()))?;
     }
     // Named for this process, so the app and `yapfast theme install` writing
     // at once don't write into one temporary file; flushed before the rename,
@@ -504,7 +504,7 @@ fn write_atomically(path: &Path, bytes: &[u8]) -> Result<()> {
     }
     fs::rename(&temporary, path).with_context(|| {
         let _ = fs::remove_file(&temporary);
-        format!("could not replace {}", path.display())
+        format!("無法取代 {}", path.display())
     })
 }
 
@@ -677,7 +677,7 @@ mod tests {
         assert!(
             refused[0]
                 .1
-                .contains("theme.json changed since it was installed"),
+                .contains("theme.json 自安裝後已變更"),
             "{}",
             refused[0].1
         );
@@ -793,7 +793,7 @@ mod tests {
         )
         .unwrap_err();
         assert!(
-            error.contains("art/gone.png, which isn't in its folder"),
+            error.contains("art/gone.png，但它不在其資料夾中"),
             "{error}"
         );
     }

@@ -654,7 +654,7 @@ fn heap_kib() -> Option<u64> {
 pub fn measure(path: &Path, samples: usize) -> Result<Measurement> {
     anyhow::ensure!(
         (1..=1000).contains(&samples),
-        "samples must be between 1 and 1000"
+        "樣本數必須介於 1 到 1000 之間"
     );
     let heap_before_kib = heap_kib();
     let catalog = Catalog::read(path)?;

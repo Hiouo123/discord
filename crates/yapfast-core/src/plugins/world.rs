@@ -952,7 +952,7 @@ fn system_locale() -> String {
             return tag;
         }
     }
-    "en-GB".to_owned()
+    "zh-TW".to_owned()
 }
 
 /// `en_GB.UTF-8` as a language tag, `en-GB`: what a POSIX locale looks like as

@@ -607,7 +607,7 @@ pub(super) fn read_art(
                 for (name, layers) in object(value, &here)? {
                     let at = format!("{here}.{name}");
                     let Some(surface) = ArtSurface::read(name) else {
-                        notes.push(format!("\"{at}\" isn't a surface art lies on; ignored"));
+                        notes.push(format!("\"{at}\" 不是美術所在的表面；已忽略"));
                         continue;
                     };
                     let items: Vec<&Value> = match layers {
@@ -616,7 +616,7 @@ pub(super) fn read_art(
                     };
                     if items.len() > MAX_LAYERS {
                         return Err(Error(format!(
-                            "\"{at}\" stacks at most {MAX_LAYERS} layers"
+                            "\"{at}\" 最多堆疊 {MAX_LAYERS} 層"
                         )));
                     }
                     let mut read = Vec::new();
@@ -624,7 +624,7 @@ pub(super) fn read_art(
                         let layer = read_layer(item, &format!("{at}[{index}]"), notes)?;
                         if layer.reserve.is_some() && !RESERVING.contains(&surface) {
                             notes.push(format!(
-                                "\"{at}[{index}].reserve\": only sidebar, members, chat and composer keep their content clear of art; ignored"
+                                "\"{at}[{index}].reserve\"：只有 sidebar、members、chat 與 composer 會讓其內容避開美術；已忽略"
                             ));
                         }
                         read.push(layer);
@@ -635,10 +635,10 @@ pub(super) fn read_art(
             "overlays" => {
                 let items = value
                     .as_array()
-                    .ok_or_else(|| Error(format!("\"{here}\" is a list of overlays")))?;
+                    .ok_or_else(|| Error(format!("\"{here}\" 是覆蓋層清單")))?;
                 if items.len() > MAX_OVERLAYS {
                     return Err(Error(format!(
-                        "\"{here}\" lists at most {MAX_OVERLAYS} overlays"
+                        "\"{here}\" 最多列出 {MAX_OVERLAYS} 個覆蓋層"
                     )));
                 }
                 art.overlays = items
@@ -652,7 +652,7 @@ pub(super) fn read_art(
                 for (name, look) in object(value, &here)? {
                     let at = format!("{here}.{name}");
                     let Some(role) = TextRole::named(name) else {
-                        notes.push(format!("\"{at}\" isn't text a theme can light; ignored"));
+                        notes.push(format!("\"{at}\" 不是主題可以打光的文字；已忽略"));
                         continue;
                     };
                     art.text.insert(role, read_text(look, &at, notes)?);
@@ -661,10 +661,10 @@ pub(super) fn read_art(
             "particles" => {
                 let items = value
                     .as_array()
-                    .ok_or_else(|| Error(format!("\"{here}\" is a list of particle sets")))?;
+                    .ok_or_else(|| Error(format!("\"{here}\" 是粒子組清單")))?;
                 if items.len() > MAX_PARTICLES {
                     return Err(Error(format!(
-                        "\"{here}\" lists at most {MAX_PARTICLES} particle sets"
+                        "\"{here}\" 最多列出 {MAX_PARTICLES} 組粒子"
                     )));
                 }
                 art.particles = items
@@ -677,7 +677,7 @@ pub(super) fn read_art(
                 for (name, event) in object(value, &here)? {
                     let at = format!("{here}.{name}");
                     let Some(slot) = EventSlot::named(name) else {
-                        notes.push(format!("\"{at}\" isn't an event slot; ignored"));
+                        notes.push(format!("\"{at}\" 不是事件插槽；已忽略"));
                         continue;
                     };
                     match read_event(slot, event, &at, notes)? {
@@ -694,7 +694,7 @@ pub(super) fn read_art(
                 let kind = named(
                     fields
                         .get("kind")
-                        .ok_or_else(|| Error(format!("\"{here}\" needs a \"kind\"")))?,
+                        .ok_or_else(|| Error(format!("\"{here}\" 需要 \"kind\"")))?,
                     &format!("{here}.kind"),
                     TransitionKind::ALL,
                     TransitionKind::name,
@@ -704,7 +704,7 @@ pub(super) fn read_art(
                 })?;
                 art.transition = Some(Transition { kind, duration });
             }
-            _ => notes.push(format!("\"{here}\" isn't something art takes; ignored")),
+            _ => notes.push(format!("\"{here}\" 不是 art 可接受的項目；已忽略")),
         }
     }
     Ok(())
@@ -720,7 +720,7 @@ fn read_keys(
         let at = format!("{place}.{name}");
         let Some(slot) = KeySlot::named(name) else {
             notes.push(format!(
-                "\"{at}\" isn't a composer button: plus, gif, sticker or emoji; ignored"
+                "\"{at}\" 不是輸入框按鈕：plus、gif、sticker 或 emoji；已忽略"
             ));
             continue;
         };
@@ -732,12 +732,12 @@ fn read_keys(
                     let here = format!("{at}.{field}");
                     let text = value
                         .as_str()
-                        .ok_or_else(|| Error(format!("\"{here}\" is a file name")))?;
+                        .ok_or_else(|| Error(format!("\"{here}\" 是檔案名稱")))?;
                     relative(text, &here)
                 })
                 .transpose()
         };
-        let image = file("image")?.ok_or_else(|| Error(format!("\"{at}\" needs an \"image\"")))?;
+        let image = file("image")?.ok_or_else(|| Error(format!("\"{at}\" 需要 \"image\"")))?;
         let pressed = file("pressed")?;
         let size = fields
             .get("size")
@@ -749,7 +749,7 @@ fn read_keys(
         for field in fields.keys() {
             if !["image", "pressed", "size", "travel"].contains(&field.as_str()) {
                 notes.push(format!(
-                    "\"{at}.{field}\" isn't something a key takes; ignored"
+                    "\"{at}.{field}\" 不是 key 可接受的項目；已忽略"
                 ));
             }
         }
@@ -779,7 +779,7 @@ fn read_foil(value: &Value, place: &str, notes: &mut Vec<String>) -> Result<Foil
             "surfaces" => {
                 let items = value
                     .as_array()
-                    .ok_or_else(|| Error(format!("\"{here}\" is a list: card, tile")))?;
+                    .ok_or_else(|| Error(format!("\"{here}\" 是清單：card、tile")))?;
                 foil.surfaces = items
                     .iter()
                     .enumerate()
@@ -797,14 +797,14 @@ fn read_foil(value: &Value, place: &str, notes: &mut Vec<String>) -> Result<Foil
                 let items = value
                     .as_array()
                     .filter(|items| items.len() == 3)
-                    .ok_or_else(|| Error(format!("\"{here}\" is three colours")))?;
+                    .ok_or_else(|| Error(format!("\"{here}\" 是三種顏色")))?;
                 for (index, item) in items.iter().enumerate() {
                     foil.colours[index] = colour_at(item, &format!("{here}[{index}]"))?;
                 }
             }
             "opacity" => foil.opacity = number(value, &here, (0.0, 1.0))?,
             "period" => foil.period = number(value, &here, (1000.0, 60_000.0))?,
-            _ => notes.push(format!("\"{here}\" isn't something foil takes; ignored")),
+            _ => notes.push(format!("\"{here}\" 不是 foil 可接受的項目；已忽略")),
         }
     }
     Ok(foil)
@@ -825,7 +825,7 @@ fn pair(value: &Value, place: &str, range: (f32, f32)) -> Result<(f32, f32), Err
                 .map_or(Ok(0.0), |y| number(y, &format!("{place}.y"), range))?,
         )),
         _ => Err(Error(format!(
-            "\"{place}\" is {{ \"x\": …, \"y\": … }} or [x, y]"
+            "\"{place}\" 是 {{ \"x\": …, \"y\": … }} 或 [x, y]"
         ))),
     }
 }
@@ -845,7 +845,7 @@ fn position(value: &Value, place: &str) -> Result<(f32, f32), Error> {
             "center" | "centre" => {}
             _ => {
                 return Err(Error(format!(
-                    "\"{place}\" is made of top, bottom, left, right and center, not \"{text}\""
+                    "\"{place}\" 由 top、bottom、left、right 與 center 組成，而不是 \"{text}\""
                 )));
             }
         }
@@ -863,7 +863,7 @@ pub(crate) fn read_layer(
         (Some(image), None) => Source::Image(relative(
             image
                 .as_str()
-                .ok_or_else(|| Error(format!("\"{place}.image\" is a file name")))?,
+                .ok_or_else(|| Error(format!("\"{place}.image\" 是檔案名稱")))?,
             &format!("{place}.image"),
         )?),
         (None, Some(texture)) => Source::Texture(named(
@@ -874,7 +874,7 @@ pub(crate) fn read_layer(
         )?),
         _ => {
             return Err(Error(format!(
-                "\"{place}\" needs an \"image\" or a \"texture\", not both"
+                "\"{place}\" 需要 \"image\" 或 \"texture\"，不能兩者都有"
             )));
         }
     };
@@ -928,12 +928,12 @@ pub(crate) fn read_layer(
             "heavy" => layer.heavy = value.as_bool().unwrap_or(false),
             "size" => layer.size = Some(pair(value, &here, (4.0, MAX_LAYER_SIDE))?),
             "reserve" => layer.reserve = Some(read_reserve(value, &here, notes)?),
-            _ => notes.push(format!("\"{here}\" isn't something a layer takes; ignored")),
+            _ => notes.push(format!("\"{here}\" 不是 layer 可接受的項目；已忽略")),
         }
     }
     if layer.frames.is_some() && layer.fit == Fit::Tile {
         return Err(Error(format!(
-            "\"{place}\" can't both tile and play frames"
+            "\"{place}\" 不能同時平鋪又播放影格"
         )));
     }
     Ok(layer)
@@ -951,7 +951,7 @@ fn read_reserve(value: &Value, place: &str, notes: &mut Vec<String>) -> Result<R
             "right" => &mut reserve.right,
             _ => {
                 notes.push(format!(
-                    "\"{here}\" isn't an edge (top, bottom, left, right); ignored"
+                    "\"{here}\" 不是邊緣（top、bottom、left、right）；已忽略"
                 ));
                 continue;
             }
@@ -973,7 +973,7 @@ fn read_overlay(value: &Value, place: &str, notes: &mut Vec<String>) -> Result<O
         (None, Some(_)) => OverlayKind::Image,
         (None, None) => {
             return Err(Error(format!(
-                "\"{place}\" needs a \"kind\" (scanlines, grain, vignette, band, flare) or an \"image\""
+                "\"{place}\" 需要 \"kind\"（scanlines、grain、vignette、band、flare）或 \"image\""
             )));
         }
     };
@@ -1013,14 +1013,14 @@ fn read_overlay(value: &Value, place: &str, notes: &mut Vec<String>) -> Result<O
                 overlay.chat = match value.as_str() {
                     Some("chat") => true,
                     Some("window") => false,
-                    _ => return Err(Error(format!("\"{here}\" is window or chat"))),
+                    _ => return Err(Error(format!("\"{here}\" 是 window 或 chat"))),
                 }
             }
             "ghost" if kind == OverlayKind::Lcd => overlay.ghost = value.as_bool().unwrap_or(false),
             "image" if kind == OverlayKind::Image => {}
             _ if kind == OverlayKind::Image && LAYER_FIELDS.contains(&key.as_str()) => {}
             _ => notes.push(format!(
-                "\"{here}\" isn't something an overlay takes; ignored"
+                "\"{here}\" 不是 overlay 可接受的項目；已忽略"
             )),
         }
     }
@@ -1037,11 +1037,11 @@ fn read_overlay(value: &Value, place: &str, notes: &mut Vec<String>) -> Result<O
     }
     if matches!(kind, OverlayKind::Scanlines | OverlayKind::Lcd) && overlay.size < 2.0 {
         return Err(Error(format!(
-            "\"{place}.size\" is at least 2 for scanlines"
+            "\"{place}.size\" 對 scanlines 至少是 2"
         )));
     }
     if overlay.period > 0.0 && overlay.period < 100.0 {
-        return Err(Error(format!("\"{place}.period\" is 0 or 100 to 60000")));
+        return Err(Error(format!("\"{place}.period\" 是 0 或 100 到 60000")));
     }
     // A layer over the whole window that moves is heavy unless it says
     // otherwise.
@@ -1067,7 +1067,7 @@ fn read_glass(value: &Value, place: &str, notes: &mut Vec<String>) -> Result<Gla
             "surfaces" => {
                 let items = value
                     .as_array()
-                    .ok_or_else(|| Error(format!("\"{here}\" is a list of surfaces")))?;
+                    .ok_or_else(|| Error(format!("\"{here}\" 是表面清單")))?;
                 glass.surfaces.clear();
                 for (index, item) in items.iter().enumerate() {
                     let account = Value::from("account");
@@ -1084,12 +1084,12 @@ fn read_glass(value: &Value, place: &str, notes: &mut Vec<String>) -> Result<Gla
                     )?;
                     if surface == ArtSurface::Window {
                         return Err(Error(format!(
-                            "\"{here}\": the window is what glass shows, not a glass pane"
+                            "\"{here}\"：視窗是玻璃顯示的內容，不是玻璃窗格"
                         )));
                     }
                     if surface.over() {
                         return Err(Error(format!(
-                            "\"{here}\": card_over lies over the card's content, so it can't be glass"
+                            "\"{here}\"：card_over 位於卡片內容之上，因此不能是玻璃"
                         )));
                     }
                     glass.surfaces.push(surface);
@@ -1106,7 +1106,7 @@ fn read_glass(value: &Value, place: &str, notes: &mut Vec<String>) -> Result<Gla
                 let colour = colour_at(
                     fields
                         .get("colour")
-                        .ok_or_else(|| Error(format!("\"{here}\" needs a \"colour\"")))?,
+                        .ok_or_else(|| Error(format!("\"{here}\" 需要 \"colour\"")))?,
                     &format!("{here}.colour"),
                 )?;
                 let width = fields.get("width").map_or(Ok(1.0), |width| {
@@ -1117,12 +1117,12 @@ fn read_glass(value: &Value, place: &str, notes: &mut Vec<String>) -> Result<Gla
                     .filter(|key| *key != "colour" && *key != "width")
                 {
                     notes.push(format!(
-                        "\"{here}.{key}\" isn't something a rim takes; ignored"
+                        "\"{here}.{key}\" 不是 rim 可接受的項目；已忽略"
                     ));
                 }
                 glass.rim = Some((colour, width));
             }
-            _ => notes.push(format!("\"{here}\" isn't something glass takes; ignored")),
+            _ => notes.push(format!("\"{here}\" 不是 glass 可接受的項目；已忽略")),
         }
     }
     Ok(glass)
@@ -1139,7 +1139,7 @@ fn read_text(value: &Value, place: &str, notes: &mut Vec<String>) -> Result<Text
                 let colour = colour_at(
                     fields
                         .get("colour")
-                        .ok_or_else(|| Error(format!("\"{here}\" needs a \"colour\"")))?,
+                        .ok_or_else(|| Error(format!("\"{here}\" 需要 \"colour\"")))?,
                     &format!("{here}.colour"),
                 )?;
                 let size = fields.get("size").map_or(Ok(4.0), |size| {
@@ -1155,13 +1155,13 @@ fn read_text(value: &Value, place: &str, notes: &mut Vec<String>) -> Result<Text
                 let colour = colour_at(
                     fields
                         .get("colour")
-                        .ok_or_else(|| Error(format!("\"{here}\" needs a \"colour\"")))?,
+                        .ok_or_else(|| Error(format!("\"{here}\" 需要 \"colour\"")))?,
                     &format!("{here}.colour"),
                 )?;
                 look.outline = Some((width, colour));
             }
             "emboss" => look.emboss = value.as_bool().unwrap_or(false),
-            _ => notes.push(format!("\"{here}\" isn't something text takes; ignored")),
+            _ => notes.push(format!("\"{here}\" 不是 text 可接受的項目；已忽略")),
         }
     }
     Ok(look)
@@ -1172,7 +1172,7 @@ fn read_particles(value: &Value, place: &str, notes: &mut Vec<String>) -> Result
     let preset = named(
         fields
             .get("preset")
-            .ok_or_else(|| Error(format!("\"{place}\" needs a \"preset\"")))?,
+            .ok_or_else(|| Error(format!("\"{place}\" 需要 \"preset\"")))?,
         &format!("{place}.preset"),
         Preset::ALL,
         Preset::name,
@@ -1220,14 +1220,14 @@ fn read_particles(value: &Value, place: &str, notes: &mut Vec<String>) -> Result
                         .map(|(index, item)| colour_at(item, &format!("{here}[{index}]")))
                         .collect::<Result<_, _>>()?,
                     Value::String(_) => vec![colour_at(value, &here)?],
-                    _ => return Err(Error(format!("\"{here}\" is 1 to 8 colours"))),
+                    _ => return Err(Error(format!("\"{here}\" 是 1 到 8 種顏色"))),
                 }
             }
             "sprite" => {
                 particles.sprite = Some(relative(
                     value
                         .as_str()
-                        .ok_or_else(|| Error(format!("\"{here}\" is a file name")))?,
+                        .ok_or_else(|| Error(format!("\"{here}\" 是檔案名稱")))?,
                     &here,
                 )?);
             }
@@ -1237,7 +1237,7 @@ fn read_particles(value: &Value, place: &str, notes: &mut Vec<String>) -> Result
             "life" | "duration" => particles.life = number(value, &here, (300.0, 12_000.0))?,
             "heavy" => particles.heavy = value.as_bool().unwrap_or(particles.heavy),
             _ => notes.push(format!(
-                "\"{here}\" isn't something particles take; ignored"
+                "\"{here}\" 不是 particles 可接受的項目；已忽略"
             )),
         }
     }
@@ -1255,12 +1255,12 @@ fn read_event(
         Value::Object(fields) => (
             fields
                 .get("effect")
-                .ok_or_else(|| Error(format!("\"{place}\" needs an \"effect\"")))?,
+                .ok_or_else(|| Error(format!("\"{place}\" 需要 \"effect\"")))?,
             Some(fields),
         ),
         _ => {
             return Err(Error(format!(
-                "\"{place}\" is an effect's name or an object"
+                "\"{place}\" 是效果名稱或物件"
             )));
         }
     };
@@ -1275,7 +1275,7 @@ fn read_event(
     }
     if effect != slot.effect() {
         return Err(Error(format!(
-            "\"{place}\" plays {} or none, not {}",
+            "\"{place}\" 播放 {} 或 none，而不是 {}",
             slot.effect().name(),
             effect.name()
         )));
@@ -1302,7 +1302,7 @@ fn read_event(
             "colour" => event.colour = colour_at(value, &here)?,
             "duration" => event.duration = number(value, &here, (80.0, 3000.0))?,
             _ => notes.push(format!(
-                "\"{here}\" isn't something an event takes; ignored"
+                "\"{here}\" 不是 event 可接受的項目；已忽略"
             )),
         }
     }

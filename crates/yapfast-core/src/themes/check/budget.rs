@@ -86,18 +86,18 @@ pub fn pieces(variant: &Resolved) -> Vec<Piece> {
                 let rate = (1000.0 / overlay.period).min(clock);
                 (
                     format!(
-                        "grain over the {} changing every {:.0} ms",
-                        if overlay.chat { "conversation" } else { "window" },
+                        "覆蓋{}的顆粒每 {:.0} ms 變化一次",
+                        if overlay.chat { "對話" } else { "視窗" },
                         overlay.period
                     ),
                     drawn(area, rate),
                     format!(
-                        "grain period {:.0}ms redraws the {} {:.0} times a second: try ≥600ms, or a still grain (period 0)",
+                        "顆粒週期 {:.0}ms 會每秒重繪{} {:.0} 次：請嘗試 ≥600ms，或靜止顆粒（period 0）",
                         overlay.period,
                         if overlay.chat {
-                            "conversation"
+                            "對話"
                         } else {
-                            "whole window"
+                            "整個視窗"
                         },
                         rate
                     ),
@@ -107,23 +107,23 @@ pub fn pieces(variant: &Resolved) -> Vec<Piece> {
                 let across = overlay.size / SIZE.1;
                 let area = (across * across * SIZE.1 / SIZE.0 * GRADIENT).min(area * GRADIENT);
                 (
-                    format!("a flare {:.0} px across", overlay.size),
+                    format!("寬 {:.0} px 的光暈", overlay.size),
                     drawn(area, clock),
-                    "a pulsing flare redraws its square every frame: make it smaller, or still (period 0), or mark it heavy so Balanced holds it".into(),
+                    "脈動光暈每幀都會重繪其方形範圍：請縮小它、讓它靜止（period 0），或標記為繁重，讓平衡模式將它靜止".into(),
                 )
             }
             OverlayKind::Band => (
-                format!("a band rolling down every {:.0} ms", overlay.period),
+                format!("每 {:.0} ms 向下滾動的光帶", overlay.period),
                 drawn((2.0 * overlay.size / SIZE.1 + 0.1).min(area), clock),
-                "a rolling band redraws its strip every frame: make it thinner, or mark it heavy".into(),
+                "滾動光帶每幀都會重繪其條狀範圍：請讓它更薄，或標記為繁重".into(),
             ),
             _ => (
-                format!("a moving {} overlay", overlay.kind.name()),
+                format!("移動中的 {} 覆蓋層", overlay.kind.name()),
                 drawn(
                     area,
                     overlay.layer.as_ref().map_or(clock, |layer| layer_rate(layer, clock)),
                 ),
-                "a moving overlay redraws the whole window as it moves: hold it still, slow its frames, or mark it heavy".into(),
+                "移動中的覆蓋層在移動時會重繪整個視窗：請讓它靜止、降低幀率，或標記為繁重".into(),
             ),
         };
         pieces.push(Piece {
@@ -138,22 +138,22 @@ pub fn pieces(variant: &Resolved) -> Vec<Piece> {
             let area = layer_area(*surface, layer);
             pieces.push(Piece {
                 what: format!(
-                    "a {} picture on {}",
+                    "{} 上的{}圖片",
+                    surface.name(),
                     if layer.drift != (0.0, 0.0) {
-                        "drifting"
+                        "漂移"
                     } else {
-                        "sprite-sheet"
-                    },
-                    surface.name()
+                        "精靈圖"
+                    }
                 ),
                 cores: drawn(area, layer_rate(layer, clock)),
                 heavy: layer.heavy,
                 fix: format!(
-                    "a moving picture redraws {} as it moves: give it a size, fewer frames a second, or mark it heavy so Balanced holds it",
+                    "移動中的圖片在移動時會重繪{}：請給它尺寸、降低每秒幀數，或標記為繁重，讓平衡模式將它靜止",
                     if area >= 0.99 {
-                        "the whole window".to_owned()
+                        "整個視窗".to_owned()
                     } else {
-                        format!("the {}", surface.name())
+                        format!("{}", surface.name())
                     }
                 ),
             });
@@ -161,10 +161,10 @@ pub fn pieces(variant: &Resolved) -> Vec<Piece> {
     }
     if art.foil.is_some() {
         pieces.push(Piece {
-            what: "foil sweeping over cards".into(),
+            what: "掃過卡片的箔光".into(),
             cores: drawn(FOIL, clock),
             heavy: false,
-            fix: "foil sweeps by itself every frame while a card shows: a longer period doesn't help, leave it out or keep it to the pointer".into(),
+            fix: "卡片顯示時箔光每幀都會自行掃過：拉長週期沒有幫助，請移除它或只讓它跟隨指標".into(),
         });
     }
     for particles in &art.particles {
@@ -174,14 +174,14 @@ pub fn pieces(variant: &Resolved) -> Vec<Piece> {
         let alive = alive(particles.count, particles.rate, particles.life);
         pieces.push(Piece {
             what: format!(
-                "{} ambient {} ({alive:.0} alive at once)",
+                "{} 個環境 {}（同時存在 {alive:.0} 個）",
                 particles.count,
                 particles.preset.name()
             ),
             cores: alive * PARTICLE,
             heavy: particles.heavy,
             fix: format!(
-                "{alive:.0} particles alive move every frame: fewer (count, rate × life), or mark them heavy"
+                "同時存在的 {alive:.0} 個粒子每幀都會移動：請減少數量（count、rate × life），或標記為繁重"
             ),
         });
     }
@@ -205,7 +205,7 @@ fn animation_piece(animation: &Animation) -> Option<Piece> {
         return None;
     }
     let what = format!(
-        "the {} {} animation, period {:.0} ms",
+        "{} {} 動畫，週期 {:.0} ms",
         animation.slot.name(),
         animation.property.name(),
         animation.period
@@ -221,11 +221,11 @@ fn animation_piece(animation: &Animation) -> Option<Piece> {
             (
                 (veil + (FRAME + WINDOW) * changes / 60.0).min(FRAME + WINDOW),
                 format!(
-                    "{} redraws the whole window {changes:.0} times a second: fewer steps, a longer period, or a smaller change",
+                    "{}每秒重繪整個視窗 {changes:.0} 次：請減少步數、拉長週期，或縮小變化",
                     if animation.slot == Slot::Window {
-                        "a window tint"
+                        "視窗色調"
                     } else {
-                        "an accent colour animation"
+                        "強調色動畫"
                     }
                 ),
             )
@@ -239,7 +239,7 @@ fn animation_piece(animation: &Animation) -> Option<Piece> {
             let many = if slot == Slot::RailIcon { 3.0 } else { 1.0 };
             (
                 each * many * changes / 60.0,
-                format!("it changes {changes:.0} times a second: use steps, or a longer period"),
+                format!("它每秒變化 {changes:.0} 次：請使用步進或拉長週期"),
             )
         }
     };
@@ -368,7 +368,7 @@ pub fn warnings(pieces: &[Piece]) -> Vec<String> {
         .filter(|piece| piece.cores >= WARN_CORES)
         .map(|piece| {
             format!(
-                "idle cost: {} costs about {:.2} of a core while nobody touches the window — {}",
+                "閒置成本：無人操作視窗時，{} 約佔用 {:.2} 個核心 — {}",
                 piece.what, piece.cores, piece.fix
             )
         })
@@ -381,8 +381,8 @@ pub fn warnings(pieces: &[Piece]) -> Vec<String> {
             .map(|piece| piece.what.as_str())
             .collect();
         warnings.push(format!(
-            "idle cost: the theme's always-on motion costs about {full:.2} of a core together ({}): hold some still, or mark them heavy",
-            names.join(", ")
+            "閒置成本：主題的持續動態合計約佔用 {full:.2} 個核心（{}）：請讓部分靜止，或標記為繁重",
+            names.join("、")
         ));
     }
     warnings

@@ -65,27 +65,27 @@ pub fn default_id(name: &str, author: &str) -> String {
 pub fn manifest(new: &NewTheme) -> Result<String, String> {
     let name = new.name.trim();
     if name.is_empty() {
-        return Err("a theme needs a name".into());
+        return Err("主題需要名稱".into());
     }
     if let Some(start) = &new.start
         && start.dark == new.light
     {
         return Err(format!(
-            "{} is a {} theme; {}",
+            "{} 是{}主題；{}",
             start.from,
-            if start.dark { "dark" } else { "light" },
+            if start.dark { "深色" } else { "淺色" },
             if start.dark {
-                "leave out --light"
+                "請省略 --light"
             } else {
-                "add --light"
+                "請加上 --light"
             }
         ));
     }
     let template =
-        std::str::from_utf8(template_file(MANIFEST).ok_or("the template has no theme.json")?)
-            .map_err(|_| "the template's theme.json isn't text")?;
+        std::str::from_utf8(template_file(MANIFEST).ok_or("範本沒有 theme.json")?)
+            .map_err(|_| "範本的 theme.json 不是文字")?;
     let parsed: Value = serde_json::from_str(template)
-        .map_err(|error| format!("the template's theme.json doesn't read: {error}"))?;
+        .map_err(|error| format!("無法讀取範本的 theme.json：{error}"))?;
     let id = new
         .id
         .clone()
@@ -93,8 +93,8 @@ pub fn manifest(new: &NewTheme) -> Result<String, String> {
     let author = new.author.trim();
     let quote = |text: &str| Value::String(text.to_owned()).to_string();
     let description = match &new.start {
-        Some(start) => format!("{name}, from {}'s colours.", start.from),
-        None => format!("{name}, a theme for Yapfast."),
+        Some(start) => format!("{name}，來自 {} 的顏色。", start.from),
+        None => format!("{name}，Yapfast 的主題。"),
     };
     // A checkout that turns line ends into CRLF (Git's `core.autocrlf` on
     // Windows) builds the template in with them; a new theme is written with
@@ -116,11 +116,11 @@ pub fn manifest(new: &NewTheme) -> Result<String, String> {
     ] {
         let was = parsed
             .get(field)
-            .ok_or_else(|| format!("the template's theme.json has no \"{field}\""))?;
+            .ok_or_else(|| format!("範本的 theme.json 沒有 \"{field}\""))?;
         let line = format!("\"{field}\": {was}");
         if !text.contains(&line) {
             return Err(format!(
-                "the template's theme.json doesn't write \"{field}\" on one line"
+                "範本的 theme.json 沒有將 \"{field}\" 寫在一行"
             ));
         }
         text = text.replacen(&line, &format!("\"{field}\": {value}"), 1);
@@ -131,13 +131,13 @@ pub fn manifest(new: &NewTheme) -> Result<String, String> {
         None => parsed["variants"][mode.name()].clone(),
     };
     if variant.is_null() {
-        return Err(format!("the template has no {} variant", mode.name()));
+        return Err(format!("範本沒有 {} 變體", mode.name()));
     }
     // `variants` is the template's last field: everything from it is
     // written again with the one variant.
     let cut = text
         .find("\n  \"variants\":")
-        .ok_or("the template's theme.json doesn't end with its variants")?;
+        .ok_or("範本的 theme.json 不是以其變體結尾")?;
     text.truncate(cut);
     let variants = serde_json::to_string_pretty(&serde_json::json!({ mode.name(): variant }))
         .expect("JSON values serialise")
@@ -145,7 +145,7 @@ pub fn manifest(new: &NewTheme) -> Result<String, String> {
     let _ = write!(text, "\n  \"variants\": {variants}\n}}\n");
     let package = Package::parse(&text).map_err(|error| error.0)?;
     if package.id != id {
-        return Err(format!("\"{id}\" isn't an id a theme can have"));
+        return Err(format!("\"{id}\" 不是主題可使用的 id"));
     }
     Ok(text)
 }
@@ -156,7 +156,7 @@ pub fn manifest(new: &NewTheme) -> Result<String, String> {
 pub fn create(folder: &Path, new: &NewTheme) -> Result<Vec<PathBuf>, String> {
     let text = manifest(new)?;
     if std::fs::read_dir(folder).is_ok_and(|mut entries| entries.next().is_some()) {
-        return Err(format!("{} already holds files", folder.display()));
+        return Err(format!("{} 已包含檔案", folder.display()));
     }
     let package = Package::parse(&text).map_err(|error| error.0)?;
     let mut written = vec![PathBuf::from(MANIFEST)];
@@ -169,10 +169,10 @@ pub fn create(folder: &Path, new: &NewTheme) -> Result<Vec<PathBuf>, String> {
         let path = folder.join(relative);
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent)
-                .map_err(|error| format!("{} couldn't be made: {error}", parent.display()))?;
+                .map_err(|error| format!("無法建立 {}：{error}", parent.display()))?;
         }
         std::fs::write(&path, bytes)
-            .map_err(|error| format!("{} couldn't be written: {error}", path.display()))
+            .map_err(|error| format!("無法寫入 {}：{error}", path.display()))
     };
     write(Path::new(MANIFEST), text.as_bytes())?;
     for (relative, bytes) in files {
@@ -184,7 +184,7 @@ pub fn create(folder: &Path, new: &NewTheme) -> Result<Vec<PathBuf>, String> {
             None if relative == Path::new("LICENSE") => LICENCE_PLACEHOLDER.as_bytes(),
             None => {
                 return Err(format!(
-                    "the template names {}, which it doesn't hold",
+                    "範本指定了 {}，但它不包含該檔案",
                     super::theme_path(&relative)
                 ));
             }
@@ -199,19 +199,19 @@ pub fn create(folder: &Path, new: &NewTheme) -> Result<Vec<PathBuf>, String> {
 pub fn next_steps(folder: &Path, written: &[PathBuf], report: &check::Report) -> String {
     let shown = folder.display();
     let mut out = format!(
-        "Made {shown} ({} files) from Yapfast's template.\n",
+        "已從 Yapfast 的範本建立 {shown}（{} 個檔案）。\n",
         written.len()
     );
     out.push_str(&report.text());
     let _ = write!(
         out,
-        "\nNext:\n  \
-         yapfast --theme-dev {shown}            # shows it, and again on each save\n  \
-         yapfast theme check {shown}            # the checks an install runs\n  \
-         yapfast theme check {shown} --marketplace   # and those for listing\n\n\
-         Edit theme.json: the template sets every layer, so delete what you don't want.\n\
-         Before you publish, set \"source\" to its GitHub repository, add a preview, and\n\
-         put your licence in LICENSE and \"license\".\n"
+        "\n下一步：\n  \
+         yapfast --theme-dev {shown}            # 顯示它，並在每次儲存時重新顯示\n  \
+         yapfast theme check {shown}            # 安裝時執行的檢查\n  \
+         yapfast theme check {shown} --marketplace   # 以及上架的檢查\n\n\
+         編輯 theme.json：範本設定了每一層，因此刪除你不想要的。\n\
+         發布前，將 \"source\" 設為其 GitHub 儲存庫，加入預覽，並\n\
+         將你的授權放入 LICENSE 與 \"license\" 中。\n"
     );
     out
 }
@@ -323,7 +323,7 @@ mod tests {
         );
         from.light = true;
         let error = manifest(&from).unwrap_err();
-        assert!(error.contains("dark theme"), "{error}");
+        assert!(error.contains("深色主題"), "{error}");
     }
 
     #[test]
@@ -331,7 +331,7 @@ mod tests {
         let directory = tempfile::tempdir().unwrap();
         std::fs::write(directory.path().join("notes.txt"), "mine").unwrap();
         let error = create(directory.path(), &new("Tide")).unwrap_err();
-        assert!(error.contains("already holds"), "{error}");
+        assert!(error.contains("已包含檔案"), "{error}");
         assert!(manifest(&new("  ")).is_err());
         let mut odd = new("Tide");
         odd.id = Some("Not An Id".into());

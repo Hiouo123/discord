@@ -306,7 +306,7 @@ pub fn grouped(
     );
     if !favorite.is_empty() {
         groups.push(SoundGroup {
-            name: "Favorites".into(),
+            name: "我的最愛".into(),
             sounds: favorite,
         });
     }
@@ -322,7 +322,7 @@ pub fn grouped(
     let defaults = choices(&mut defaults.iter());
     if !defaults.is_empty() {
         groups.push(SoundGroup {
-            name: "Default".into(),
+            name: "預設".into(),
             sounds: defaults,
         });
     }
@@ -451,7 +451,7 @@ pub(crate) fn decode(data: &[u8]) -> Result<Vec<i16>> {
         samples.len() < longest
     })?;
     if samples.is_empty() {
-        bail!("the sound is empty");
+        bail!("音效是空的");
     }
     samples.truncate(longest);
     samples.shrink_to_fit();
@@ -462,8 +462,8 @@ pub(crate) fn decode(data: &[u8]) -> Result<Vec<i16>> {
 /// stereo handed to `each`, until the file ends or `each` says stop: what a
 /// long sound plays from without being held whole.
 pub(crate) fn stream(data: &[u8], mut each: impl FnMut(&[i16]) -> bool) -> Result<()> {
-    let mut file = Video::open_sound(Cursor::new(data)).context("not a sound Yapfast can play")?;
-    let (rate, channels) = file.sound.context("the file has no sound")?;
+    let mut file = Video::open_sound(Cursor::new(data)).context("不是 Yapfast 可播放的音效")?;
+    let (rate, channels) = file.sound.context("檔案沒有音效")?;
     let mut resampler = Resampler::new(rate, channels);
     let mut piece = Vec::new();
     while file.decode_sound()?.is_some() {

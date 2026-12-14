@@ -178,7 +178,7 @@ pub fn read_commit(body: &[u8]) -> Result<String, String> {
     if is_commit(&text) {
         Ok(text)
     } else {
-        Err("GitHub didn't say which commit that is".into())
+        Err("GitHub 未說明是哪個 commit".into())
     }
 }
 
@@ -243,7 +243,7 @@ fn walk(
     kept: &mut BTreeMap<PathBuf, Vec<u8>>,
     too_large: &mut Vec<PathBuf>,
 ) -> Result<(), String> {
-    let broken = |error: std::io::Error| format!("The theme's archive couldn't be read: {error}");
+    let broken = |error: std::io::Error| format!("無法讀取主題的封存檔：{error}");
     let decoder = flate2::read::GzDecoder::new(archive).take(MAX_UNPACKED_BYTES + 1);
     let mut tar = tar::Archive::new(decoder);
     let (mut entries, mut unpacked) = (0usize, 0u64);
@@ -252,7 +252,7 @@ fn walk(
         entries += 1;
         if entries > MAX_ARCHIVE_ENTRIES {
             return Err(format!(
-                "The repository holds more than {MAX_ARCHIVE_ENTRIES} files; a theme's should hold only the theme"
+                "儲存庫包含超過 {MAX_ARCHIVE_ENTRIES} 個檔案；主題的儲存庫應只包含主題"
             ));
         }
         // The entry's size, as a PAX record may give it, not the header's.
@@ -260,7 +260,7 @@ fn walk(
         unpacked = unpacked.saturating_add(size);
         if unpacked > MAX_UNPACKED_BYTES {
             return Err(
-                "The repository is too large to be a theme's: it unpacks to more than 128 MiB"
+                "儲存庫太大，不像主題的：解壓後超過 128 MiB"
                     .into(),
             );
         }
@@ -317,7 +317,7 @@ fn inside_path(raw: &Path) -> Result<PathBuf, String> {
             Component::CurDir => {}
             Component::ParentDir | Component::RootDir | Component::Prefix(_) => {
                 return Err(format!(
-                    "The theme's archive names {}, outside itself, so nothing in it was kept",
+                    "主題的封存檔指定了 {}，位於其外部，因此未保留其中任何內容",
                     raw.display()
                 ));
             }
@@ -334,7 +334,7 @@ fn files_of(mut kept: BTreeMap<PathBuf, Vec<u8>>, too_large: &[PathBuf]) -> Resu
     }
     let manifest = kept
         .remove(Path::new(MANIFEST))
-        .ok_or_else(|| format!("That repository has no {MANIFEST} where the theme should be"))?;
+        .ok_or_else(|| format!("該儲存庫在主題應在的位置沒有 {MANIFEST}"))?;
     let manifest = String::from_utf8(manifest).map_err(|_| format!("{MANIFEST} isn't text"))?;
     let mut files = BTreeMap::new();
     if let Ok(package) = super::Package::parse(&manifest) {
@@ -342,7 +342,7 @@ fn files_of(mut kept: BTreeMap<PathBuf, Vec<u8>>, too_large: &[PathBuf]) -> Resu
         let named = package.files();
         if named.len() > MAX_THEME_FILES {
             return Err(format!(
-                "The theme names {} files; a theme from GitHub holds at most {MAX_THEME_FILES}",
+                "主題指定了 {} 個檔案；來自 GitHub 的主題最多包含 {MAX_THEME_FILES} 個",
                 named.len()
             ));
         }
@@ -359,7 +359,7 @@ fn files_of(mut kept: BTreeMap<PathBuf, Vec<u8>>, too_large: &[PathBuf]) -> Resu
             };
             total += bytes.len() as u64;
             if total > MAX_THEME_BYTES {
-                return Err("The theme is too large: a theme holds at most 24 MiB".into());
+                return Err("主題太大：主題最多包含 24 MiB".into());
             }
             files.insert(relative, bytes);
         }
@@ -381,7 +381,7 @@ pub fn verify(files: &Files, sha256: &str) -> Result<(), String> {
         Ok(())
     } else {
         Err(
-            "The theme's files aren't the ones the marketplace listed, so it wasn't installed"
+            "主題的檔案不是市集列出的檔案，因此未安裝"
                 .into(),
         )
     }
@@ -439,9 +439,9 @@ impl Listing {
     /// "Dark", "Light" or "Dark and light".
     pub fn modes(&self) -> &'static str {
         match (self.dark, self.light) {
-            (true, true) => "Dark and light",
-            (false, true) => "Light",
-            _ => "Dark",
+            (true, true) => "深色與淺色",
+            (false, true) => "淺色",
+            _ => "深色",
         }
     }
 
@@ -451,32 +451,32 @@ impl Listing {
             text.chars().count() <= most && !text.chars().any(super::refused_char)
         };
         if self.id.is_empty() || self.name.trim().is_empty() {
-            Some("it has no id or name")
+            Some("它沒有 id 或 name")
         } else if !plain(&self.name, 48) {
-            Some("its name is too long or holds a control or text-direction character")
+            Some("其 name 太長或包含控制或文字方向字元")
         } else if !plain(&self.author, super::package::MAX_AUTHOR) {
-            Some("its author is too long or holds a control or text-direction character")
+            Some("其 author 太長或包含控制或文字方向字元")
         } else if !plain(&self.description, super::package::MAX_DESCRIPTION) {
-            Some("its description is too long or holds a control or text-direction character")
+            Some("其 description 太長或包含控制或文字方向字元")
         } else if !repository.is_some_and(|repository| repository.reference.is_none()) {
-            Some("its repo isn't a GitHub repository's address")
+            Some("其 repo 不是 GitHub 儲存庫位址")
         } else if !self
             .path
             .split('/')
             .filter(|part| !part.is_empty())
             .all(folder_part)
         {
-            Some("its path isn't a folder in the repository")
+            Some("其 path 不是儲存庫中的資料夾")
         } else if !is_commit(&self.commit) {
-            Some("its commit isn't a full commit hash")
+            Some("其 commit 不是完整的 commit 雜湊")
         } else if !is_digest(&self.sha256) {
-            Some("its sha256 isn't a SHA-256 digest")
+            Some("其 sha256 不是 SHA-256 摘要")
         } else if !self.preview.is_empty()
             && !self
                 .preview
                 .starts_with("https://raw.githubusercontent.com/")
         {
-            Some("its preview isn't on raw.githubusercontent.com")
+            Some("其 preview 不在 raw.githubusercontent.com 上")
         } else {
             None
         }
@@ -496,13 +496,13 @@ struct CatalogFile {
 /// already listed is left out too.
 pub fn read_catalog(bytes: &[u8]) -> Result<Catalog, String> {
     if bytes.len() as u64 > MAX_CATALOG_BYTES {
-        return Err("The theme catalog is too large to read".into());
+        return Err("主題目錄太大，無法讀取".into());
     }
     let file: CatalogFile = serde_json::from_slice(bytes)
-        .map_err(|error| format!("The theme catalog couldn't be read: {error}"))?;
+        .map_err(|error| format!("無法讀取主題目錄：{error}"))?;
     if file.version == 0 || file.version > CATALOG_VERSION {
         return Err(format!(
-            "The theme catalog is version {}, and this Yapfast reads version {CATALOG_VERSION}; an update may read it",
+            "主題目錄是版本 {}，而此 Yapfast 讀取版本 {CATALOG_VERSION}；更新後可能可讀取",
             file.version
         ));
     }
@@ -513,18 +513,18 @@ pub fn read_catalog(bytes: &[u8]) -> Result<Catalog, String> {
             Err(error) => {
                 catalog
                     .skipped
-                    .push(format!("entry {} isn't a listing: {error}", index + 1));
+                    .push(format!("第 {} 個項目不是清單項目：{error}", index + 1));
                 continue;
             }
         };
         if let Some(problem) = listing.problem() {
             catalog
                 .skipped
-                .push(format!("{} was left out: {problem}", listing.id));
+                .push(format!("{} 已省略：{problem}", listing.id));
         } else if catalog.themes.iter().any(|listed| listed.id == listing.id) {
             catalog
                 .skipped
-                .push(format!("{} was left out: it's listed twice", listing.id));
+                .push(format!("{} 已省略：它被列出兩次", listing.id));
         } else {
             catalog.themes.push(listing);
         }
@@ -634,7 +634,7 @@ mod tests {
         assert!(files.files.is_empty(), "only what theme.json names");
         assert_eq!(files.licence.unwrap().0, PathBuf::from("LICENSE"));
         let error = unpack(&bytes, "").unwrap_err();
-        assert!(error.contains("no theme.json"), "{error}");
+        assert!(error.contains("沒有 theme.json"), "{error}");
     }
 
     #[test]
@@ -650,7 +650,7 @@ mod tests {
                 (hostile, b"x"),
             ]);
             let error = unpack(&bytes, "").unwrap_err();
-            assert!(error.contains("outside itself"), "{hostile}: {error}");
+            assert!(error.contains("位於其外部"), "{hostile}: {error}");
         }
     }
 
@@ -662,7 +662,7 @@ mod tests {
         let entries: Vec<(&str, &[u8])> =
             names.iter().map(|name| (name.as_str(), &b""[..])).collect();
         let error = unpack(&archive(&entries), "").unwrap_err();
-        assert!(error.contains("more than 4096 files"), "{error}");
+        assert!(error.contains("超過 4096 個檔案"), "{error}");
 
         // A font over the limit, named by theme.json.
         let manifest = r##"{ "theme_api": 1, "id": "com.example.plum", "name": "Plum", "version": "1.0.0",
@@ -674,7 +674,7 @@ mod tests {
             ("ada-plum-0123/fonts/Big.ttf", &big),
         ]);
         let error = unpack(&bytes, "").unwrap_err();
-        assert!(error.contains("too large"), "{error}");
+        assert!(error.contains("太大"), "{error}");
 
         // More files named than a theme may hold: every icon, and eight
         // sounds for every slot.
@@ -704,7 +704,7 @@ mod tests {
         );
         let bytes = archive(&[("ada-plum-0123/theme.json", many.as_bytes())]);
         let error = unpack(&bytes, "").unwrap_err();
-        assert!(error.contains("at most 256"), "{error}");
+        assert!(error.contains("最多包含 256"), "{error}");
 
         // Garbage isn't an archive.
         assert!(unpack(b"not gzip", "").is_err());
@@ -718,7 +718,7 @@ mod tests {
         let pinned = digest(&files);
         verify(&files, &pinned).unwrap();
         let error = verify(&files, &"0".repeat(64)).unwrap_err();
-        assert!(error.contains("aren't the ones"), "{error}");
+        assert!(error.contains("不是市集列出的"), "{error}");
 
         let fetched = Fetched::new(
             "https://github.com/ada/plum".into(),
@@ -759,11 +759,11 @@ mod tests {
         let catalog = read_catalog(text.as_bytes()).unwrap();
         assert_eq!(catalog.themes.len(), 1);
         let plum = &catalog.themes[0];
-        assert_eq!((plum.name.as_str(), plum.modes()), ("Plum", "Dark"));
+        assert_eq!((plum.name.as_str(), plum.modes()), ("Plum", "深色"));
         let repository = plum.repository();
         assert_eq!(repository.reference.as_deref(), Some(COMMIT));
         assert_eq!(catalog.skipped.len(), 5, "{:?}", catalog.skipped);
-        assert!(catalog.skipped[0].contains("twice"));
+        assert!(catalog.skipped[0].contains("兩次"));
         assert!(catalog.skipped[1].contains("GitHub"));
         assert!(catalog.skipped[2].contains("commit"));
         assert!(catalog.skipped[3].contains("preview"));

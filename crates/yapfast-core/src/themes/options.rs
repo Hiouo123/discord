@@ -210,9 +210,9 @@ impl ThemeOption {
         match &self.kind {
             Kind::Toggle { .. } => {
                 if value.as_bool().unwrap_or(false) {
-                    "on".into()
+                    "開啟".into()
                 } else {
-                    "off".into()
+                    "關閉".into()
                 }
             }
             Kind::Choice { choices, .. } => value
@@ -293,8 +293,8 @@ pub fn oklch(lightness: f64, chroma: f64, hue: f64) -> [u8; 3] {
 pub fn sounds_option() -> ThemeOption {
     ThemeOption {
         id: SOUNDS.to_owned(),
-        label: "Theme sounds".to_owned(),
-        description: "How loud the theme's own sounds play; all the way down is off. Yapfast's own sounds keep their volume."
+        label: "主題音效".to_owned(),
+        description: "主題自身音效的播放音量；調到最低為關閉。Yapfast 自己的音效保持其音量。"
             .to_owned(),
         kind: Kind::Slider {
             default: 100.0,
@@ -316,14 +316,14 @@ pub fn mode_option() -> ThemeOption {
     };
     ThemeOption {
         id: MODE.to_owned(),
-        label: "Light or dark".to_owned(),
-        description: "Auto follows your system's light or dark windows.".to_owned(),
+        label: "淺色或深色".to_owned(),
+        description: "自動跟隨你系統的淺色或深色視窗。".to_owned(),
         kind: Kind::Choice {
             default: 0,
             choices: vec![
-                choice("auto", "Auto"),
-                choice("dark", "Dark"),
-                choice("light", "Light"),
+                choice("auto", "自動"),
+                choice("dark", "深色"),
+                choice("light", "淺色"),
             ],
         },
         when: None,
@@ -336,8 +336,8 @@ pub fn mode_option() -> ThemeOption {
 pub fn ransom_option() -> ThemeOption {
     ThemeOption {
         id: RANSOM.to_owned(),
-        label: "Ransom names".to_owned(),
-        description: "People's names cut from the theme's letters. Off, they show as plain text."
+        label: "剪貼字母名稱".to_owned(),
+        description: "以主題的字母剪貼出人們的名稱。關閉時以純文字顯示。"
             .to_owned(),
         kind: Kind::Toggle {
             default: true,
@@ -378,13 +378,13 @@ pub fn combinations(options: &[ThemeOption]) -> Vec<(String, Choices)> {
             values.insert(0, option.default_value());
         }
         for value in values {
-            let mut phrase = format!("with \"{}\" {}", option.label, option.describe(&value));
+            let mut phrase = format!("將 \"{}\" 設為 {}", option.label, option.describe(&value));
             let mut choices = Choices::new();
             if let Some((other, wanted)) = &option.when {
                 if let Some(other) = options.iter().find(|known| known.id == *other) {
                     let _ = write!(
                         phrase,
-                        " and \"{}\" {}",
+                        "，且將 \"{}\" 設為 {}",
                         other.label,
                         other.describe(wanted)
                     );
@@ -425,50 +425,50 @@ pub fn read_options(
                 let at = format!("sets.{name}");
                 let Value::Object(changes) = changes else {
                     return fail(format!(
-                        "\"{at}\" is an object of fields and the values they take"
+                        "\"{at}\" 是由欄位及其接受值組成的物件"
                     ));
                 };
                 named.insert(name.clone(), read_changes(changes, &at, layers)?);
             }
         }
         Some(_) => {
-            return fail("\"sets\" is an object of named changes".into());
+            return fail("\"sets\" 是具名變更的物件".into());
         }
     }
     let Some(options) = options else {
         return Ok(Vec::new());
     };
     let Value::Array(items) = options else {
-        return fail("\"options\" is a list".into());
+        return fail("\"options\" 是清單".into());
     };
     if items.len() > MAX_OPTIONS {
-        return fail(format!("\"options\" lists at most {MAX_OPTIONS}"));
+        return fail(format!("\"options\" 最多列出 {MAX_OPTIONS} 個"));
     }
     let mut read: Vec<ThemeOption> = Vec::new();
     for (index, item) in items.iter().enumerate() {
         let at = format!("options[{index}]");
         let Value::Object(fields) = item else {
-            return fail(format!("\"{at}\" is an object"));
+            return fail(format!("\"{at}\" 是物件"));
         };
         let text = |key: &str| fields.get(key).and_then(Value::as_str);
-        let id = text("id").ok_or_else(|| Error(format!("\"{at}\" needs an \"id\"")))?;
+        let id = text("id").ok_or_else(|| Error(format!("\"{at}\" 需要 \"id\"")))?;
         if !word(id) {
             return fail(format!(
-                "\"{at}.id\" is 1 to 32 lowercase letters, digits and dashes"
+                "\"{at}.id\" 是 1 到 32 個小寫字母、數字與連字號"
             ));
         }
         if read.iter().any(|option| option.id == id) {
-            return fail(format!("two options have the id \"{id}\""));
+            return fail(format!("兩個選項都有 id \"{id}\""));
         }
         let at = format!("options.{id}");
-        let label = text("label").ok_or_else(|| Error(format!("\"{at}\" needs a \"label\"")))?;
+        let label = text("label").ok_or_else(|| Error(format!("\"{at}\" 需要 \"label\"")))?;
         if label.trim().is_empty() || label.chars().count() > 40 {
-            return fail(format!("\"{at}.label\" is 1 to 40 characters"));
+            return fail(format!("\"{at}.label\" 是 1 到 40 個字元"));
         }
         super::package::plain(&format!("{at}.label"), label)?;
         let description = text("description").unwrap_or_default();
         if description.chars().count() > 160 {
-            return fail(format!("\"{at}.description\" is at most 160 characters"));
+            return fail(format!("\"{at}.description\" 最多 160 個字元"));
         }
         super::package::plain(&format!("{at}.description"), description)?;
         let changes = |key: &str| -> Result<Overrides, Error> {
@@ -482,28 +482,28 @@ pub fn read_options(
                 let default = match fields.get("default") {
                     None => true,
                     Some(Value::Bool(default)) => *default,
-                    Some(_) => return fail(format!("\"{at}.default\" is true or false")),
+                    Some(_) => return fail(format!("\"{at}.default\" 是 true 或 false")),
                 };
                 let (on, off) = (changes("on")?, changes("off")?);
                 if on.is_empty() && off.is_empty() {
                     return fail(format!(
-                        "\"{at}\" changes nothing: give it \"on\" or \"off\""
+                        "\"{at}\" 不改變任何東西：請給它 \"on\" 或 \"off\""
                     ));
                 }
                 Kind::Toggle { default, on, off }
             }
             Some("choice") => {
                 let Some(Value::Array(list)) = fields.get("choices") else {
-                    return fail(format!("\"{at}\" needs \"choices\", a list"));
+                    return fail(format!("\"{at}\" 需要 \"choices\"，一個清單"));
                 };
                 if list.len() < 2 || list.len() > MAX_CHOICES {
-                    return fail(format!("\"{at}.choices\" lists 2 to {MAX_CHOICES}"));
+                    return fail(format!("\"{at}.choices\" 列出 2 到 {MAX_CHOICES} 個"));
                 }
                 let mut choices: Vec<Choice> = Vec::new();
                 for (number, choice) in list.iter().enumerate() {
                     let here = format!("{at}.choices[{number}]");
                     let Value::Object(choice) = choice else {
-                        return fail(format!("\"{here}\" is an object"));
+                        return fail(format!("\"{here}\" 是物件"));
                     };
                     let value = choice
                         .get("value")
@@ -511,17 +511,17 @@ pub fn read_options(
                         .filter(|value| word(value))
                         .ok_or_else(|| {
                             Error(format!(
-                                "\"{here}.value\" is 1 to 32 lowercase letters, digits and dashes"
+                                "\"{here}.value\" 是 1 到 32 個小寫字母、數字與連字號"
                             ))
                         })?;
                     if choices.iter().any(|known| known.value == value) {
-                        return fail(format!("\"{at}\" has two choices \"{value}\""));
+                        return fail(format!("\"{at}\" 有兩個 \"{value}\" 選項"));
                     }
                     let label = choice
                         .get("label")
                         .and_then(Value::as_str)
                         .filter(|label| !label.trim().is_empty() && label.chars().count() <= 24)
-                        .ok_or_else(|| Error(format!("\"{here}.label\" is 1 to 24 characters")))?;
+                        .ok_or_else(|| Error(format!("\"{here}.label\" 是 1 到 24 個字元")))?;
                     super::package::plain(&format!("{here}.label"), label)?;
                     let set = match choice.get("set") {
                         None => Vec::new(),
@@ -541,7 +541,7 @@ pub fn read_options(
                             choices.iter().position(|choice| choice.value == default)
                         })
                         .ok_or_else(|| {
-                            Error(format!("\"{at}.default\" names one of its choices' values"))
+                            Error(format!("\"{at}.default\" 指定其選項值之一"))
                         })?,
                 };
                 Kind::Choice { default, choices }
@@ -552,7 +552,7 @@ pub fn read_options(
                         .get(key)
                         .and_then(Value::as_f64)
                         .filter(|value| value.is_finite())
-                        .ok_or_else(|| Error(format!("\"{at}\" needs \"{key}\", a number")))
+                        .ok_or_else(|| Error(format!("\"{at}\" 需要 \"{key}\"（數字）")))
                 };
                 let (min, max) = (number("min")?, number("max")?);
                 let step = match fields.get("step") {
@@ -561,7 +561,7 @@ pub fn read_options(
                 };
                 if min >= max || step <= 0.0 || (max - min) / step > MAX_STEPS {
                     return fail(format!(
-                        "\"{at}\" needs \"min\" under \"max\" and at most {MAX_STEPS} steps between"
+                        "\"{at}\" 需要 \"min\" 小於 \"max\"，且兩者之間最多 {MAX_STEPS} 步"
                     ));
                 }
                 let default = match fields.get("default") {
@@ -569,19 +569,19 @@ pub fn read_options(
                     Some(_) => number("default")?,
                 };
                 if default < min || default > max {
-                    return fail(format!("\"{at}.default\" is between \"min\" and \"max\""));
+                    return fail(format!("\"{at}.default\" 在 \"min\" 與 \"max\" 之間"));
                 }
                 let paths: Vec<String> = match fields.get("paths") {
                     Some(Value::Array(paths)) => paths
                         .iter()
                         .map(|path| path.as_str().map(str::to_owned))
                         .collect::<Option<_>>()
-                        .ok_or_else(|| Error(format!("\"{at}.paths\" is a list of fields")))?,
+                        .ok_or_else(|| Error(format!("\"{at}.paths\" 是欄位清單")))?,
                     Some(Value::String(path)) => vec![path.clone()],
-                    _ => return fail(format!("\"{at}\" needs \"paths\", the fields it sets")),
+                    _ => return fail(format!("\"{at}\" 需要 \"paths\"，即它設定的欄位")),
                 };
                 if paths.is_empty() || paths.len() > 8 {
-                    return fail(format!("\"{at}.paths\" lists 1 to 8 fields"));
+                    return fail(format!("\"{at}.paths\" 列出 1 到 8 個欄位"));
                 }
                 for path in &paths {
                     check_path(path, &format!("{at}.paths"), layers)?;
@@ -600,15 +600,15 @@ pub fn read_options(
                     Some(value) => value
                         .as_f64()
                         .filter(|hue| (0.0..=360.0).contains(hue))
-                        .ok_or_else(|| Error(format!("\"{at}.default\" is 0 to 360 degrees")))?,
+                        .ok_or_else(|| Error(format!("\"{at}.default\" 是 0 到 360 度")))?,
                 };
                 let Some(Value::Object(list)) = fields.get("colours") else {
                     return fail(format!(
-                        "\"{at}\" needs \"colours\": each colour it makes, by name or path"
+                        "\"{at}\" 需要 \"colours\"：它產生的每個顏色，以名稱或路徑表示"
                     ));
                 };
                 if list.is_empty() || list.len() > 96 {
-                    return fail(format!("\"{at}.colours\" makes 1 to 96 colours"));
+                    return fail(format!("\"{at}.colours\" 產生 1 到 96 種顏色"));
                 }
                 let mut colours = Vec::new();
                 for (key, made) in list {
@@ -627,7 +627,7 @@ pub fn read_options(
                     {
                         Some(value) if (range.0..=range.1).contains(&value) => Ok(value),
                         _ => Err(Error(format!(
-                            "\"{here}.{name}\" is a number from {} to {}",
+                            "\"{here}.{name}\" 是 {} 到 {} 的數字",
                             range.0, range.1
                         ))),
                     };
@@ -642,7 +642,7 @@ pub fn read_options(
             }
             _ => {
                 return fail(format!(
-                    "\"{at}.kind\" is \"toggle\", \"choice\", \"slider\" or \"hue\""
+                    "\"{at}.kind\" 是 \"toggle\"、\"choice\"、\"slider\" 或 \"hue\""
                 ));
             }
         };
@@ -652,7 +652,7 @@ pub fn read_options(
                 let (other, wanted) = when.iter().next().expect("one");
                 let Some(known) = read.iter().find(|option| option.id == *other) else {
                     return fail(format!(
-                        "\"{at}.when\" names \"{other}\", which has to be an option listed before it"
+                        "\"{at}.when\" 指定 \"{other}\"，它必須是列在它之前的選項"
                     ));
                 };
                 let fits = match &known.kind {
@@ -664,14 +664,14 @@ pub fn read_options(
                 };
                 if !fits {
                     return fail(format!(
-                        "\"{at}.when\" needs one of \"{other}\"'s choices, or true or false for a switch"
+                        "\"{at}.when\" 需要 \"{other}\" 的選項之一，或開關的 true／false"
                     ));
                 }
                 Some((other.clone(), wanted.clone()))
             }
             Some(_) => {
                 return fail(format!(
-                    "\"{at}.when\" is one option's id and the value it has to have"
+                    "\"{at}.when\" 是一個選項的 id 與它必須具有的值"
                 ));
             }
         };
@@ -707,7 +707,7 @@ fn resolve_changes(
         Value::Object(changes) => read_changes(changes, at, layers),
         Value::String(name) => named.get(name).cloned().ok_or_else(|| {
             Error(format!(
-                "\"{at}\" names the set \"{name}\", which \"sets\" doesn't have"
+                "\"{at}\" 指定集合 \"{name}\"，但 \"sets\" 中沒有它"
             ))
         }),
         Value::Array(items) => {
@@ -723,7 +723,7 @@ fn resolve_changes(
             Ok(all)
         }
         _ => Err(Error(format!(
-            "\"{at}\" is an object of fields and values, a set's name, or a list of them"
+            "\"{at}\" 是欄位與值的物件、集合名稱，或它們的清單"
         ))),
     }
 }
@@ -752,8 +752,8 @@ fn check_path(path: &str, at: &str, layers: &[&str]) -> Result<(), Error> {
     };
     if steps.iter().any(|step| step.is_empty()) || !layers.contains(&layer) {
         return Err(Error(format!(
-            "\"{at}\" changes \"{path}\": a path starts at one of the theme's layers ({})",
-            layers.join(", ")
+            "\"{at}\" 變更 \"{path}\"：路徑從主題的圖層之一開始（{}）",
+            layers.join("、")
         )));
     }
     Ok(())
@@ -804,7 +804,7 @@ pub fn apply(
 
 fn missing(path: &str) -> Error {
     Error(format!(
-        "an option takes away \"{path}\", which the theme doesn't have"
+        "一個選項移除了 \"{path}\"，但主題沒有它"
     ))
 }
 
@@ -1150,9 +1150,9 @@ mod tests {
             phrases,
             [
                 "",
-                "with \"Grain\" off",
-                "with \"Side\" Right",
-                "with \"Side\" Top"
+                "將 \"Grain\" 設為 關閉",
+                "將 \"Side\" 設為 Right",
+                "將 \"Side\" 設為 Top"
             ]
         );
     }

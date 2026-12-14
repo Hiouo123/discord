@@ -504,51 +504,51 @@ impl Chrome {
     pub fn summary(&self) -> Vec<String> {
         let mut parts = Vec::new();
         if !self.labels.is_empty() {
-            parts.push(format!("{} labels", self.labels.len()));
+            parts.push(format!("{} 個標籤", self.labels.len()));
         }
         let marks = self.prefix.len() + self.suffix.len() + usize::from(self.time.is_some());
         if marks > 0 {
-            parts.push(format!("{marks} marks"));
+            parts.push(format!("{marks} 個標記"));
         }
         for hidden in &self.hide {
-            parts.push(format!("no {}", hidden.name()));
+            parts.push(format!("無 {}", hidden.name()));
         }
         if self.rail_text() {
-            parts.push("text rail".into());
+            parts.push("文字伺服器列".into());
         }
         if self.caret == Some(Caret::Block) {
-            parts.push("block caret".into());
+            parts.push("方塊插入點".into());
         }
         if self.prompt.is_some() {
-            parts.push("prompt".into());
+            parts.push("提示字元".into());
         }
         if !self.status.is_empty() {
-            parts.push("status column".into());
+            parts.push("狀態欄".into());
         }
         if self.folders.is_some() {
-            parts.push("folders".into());
+            parts.push("資料夾".into());
         }
         if let Some(font) = self.font {
-            parts.push(format!("{} face", font.name()));
+            parts.push(format!("{} 字型", font.name()));
         }
         if let Some(bar) = &self.topbar {
-            parts.push(format!("top bar ({} workspaces)", bar.workspaces));
+            parts.push(format!("頂列（{} 個工作區）", bar.workspaces));
         }
         if self.console.is_some() {
-            parts.push("console composer".into());
+            parts.push("主控台輸入框".into());
         }
         if !self.tree.is_empty() {
             let lists: Vec<&str> = self.tree.iter().map(|list| list.name()).collect();
-            parts.push(format!("trees ({})", lists.join(", ")));
+            parts.push(format!("樹狀清單（{}）", lists.join("、")));
         }
         if !self.member_by_role.is_empty() {
-            parts.push("marks by role".into());
+            parts.push("依身分組標記".into());
         }
         if !self.system.is_empty() {
-            parts.push("notice marks".into());
+            parts.push("通知標記".into());
         }
         if self.status_line.is_some() {
-            parts.push("status line".into());
+            parts.push("狀態列".into());
         }
         if let Some(frame) = self
             .box_frame
@@ -556,14 +556,14 @@ impl Chrome {
             .filter(|frame| !frame.panes.is_empty())
         {
             let panes: Vec<&str> = frame.panes.iter().map(|pane| pane.name()).collect();
-            parts.push(format!("box frames ({})", panes.join(", ")));
+            parts.push(format!("方框邊框（{}）", panes.join("、")));
         }
         if self
             .counts
             .as_ref()
             .is_some_and(|counts| !counts.mentions.is_empty() || !counts.unread.is_empty())
         {
-            parts.push("row counts".into());
+            parts.push("列計數".into());
         }
         parts
     }
@@ -629,11 +629,20 @@ pub fn split_typing(line: &str) -> (String, usize) {
     if line.starts_with("Several people") {
         return ("several people".into(), 4);
     }
+    if line.starts_with("多人") || line.starts_with("好幾個人") {
+        return ("多人".into(), 4);
+    }
     let names = line
         .strip_suffix(" is typing...")
         .or_else(|| line.strip_suffix(" are typing..."))
+        .or_else(|| line.strip_suffix(" 正在輸入..."))
+        .or_else(|| line.strip_suffix("正在輸入..."))
         .unwrap_or(line);
-    let count = 1 + names.matches(", ").count() + names.matches(" and ").count();
+    let count = 1
+        + names.matches(", ").count()
+        + names.matches(" and ").count()
+        + names.matches("、").count()
+        + names.matches(" 和 ").count();
     (names.to_owned(), count)
 }
 
@@ -642,10 +651,10 @@ pub fn split_typing(line: &str) -> (String, usize) {
 fn plain(value: &Value, place: &str, most: usize) -> Result<String, Error> {
     let text = value
         .as_str()
-        .ok_or_else(|| Error(format!("\"{place}\" has to be text")))?;
+        .ok_or_else(|| Error(format!("\"{place}\" 必須是文字")))?;
     if text.chars().count() > most || text.chars().any(super::refused_char) {
         return Err(Error(format!(
-            "\"{place}\" is plain text, at most {most} characters, on one line"
+            "\"{place}\" 是純文字，最多 {most} 個字元，且在同一行"
         )));
     }
     Ok(text.to_owned())
@@ -660,16 +669,16 @@ fn placeholders(text: &str, place: &str, allowed: &[&str]) -> Result<(), Error> 
         let key = &after[..close];
         if !allowed.contains(&key) {
             let takes = if allowed.is_empty() {
-                "none".to_owned()
+                "無".to_owned()
             } else {
                 allowed
                     .iter()
                     .map(|name| format!("{{{name}}}"))
                     .collect::<Vec<_>>()
-                    .join(", ")
+                    .join("、")
             };
             return Err(Error(format!(
-                "\"{place}\" can't use {{{key}}}; it takes {takes}"
+                "\"{place}\" 不能使用 {{{key}}}；它接受 {takes}"
             )));
         }
         rest = &after[close + 1..];
@@ -695,7 +704,7 @@ fn marks(
                 .filter(|items| !items.is_empty() && items.len() <= MAX_ROLE_MARKS)
                 .ok_or_else(|| {
                     Error(format!(
-                        "\"{at}\" is a list of 1 to {MAX_ROLE_MARKS} marks, the first group's first"
+                        "\"{at}\" 是 1 到 {MAX_ROLE_MARKS} 個標記的清單，第一個群組排在最前"
                     ))
                 })?;
             *by_role = items
@@ -709,7 +718,7 @@ fn marks(
             Some(spot) => {
                 into.insert(spot, plain(value, &at, MAX_MARK)?);
             }
-            None => notes.push(format!("\"{at}\" isn't a place for a mark; ignored")),
+            None => notes.push(format!("\"{at}\" 不是放置標記的位置；已忽略")),
         }
     }
     Ok(())
@@ -730,7 +739,7 @@ fn read_composer(
             }
             Some("box") => chrome.console = None,
             _ => {
-                return Err(Error(format!("\"{here}.style\" is \"box\" or \"console\"")));
+                return Err(Error(format!("\"{here}.style\" 是 \"box\" 或 \"console\"")));
             }
         }
     }
@@ -739,7 +748,7 @@ fn read_composer(
         let console = |chrome: &mut Chrome| -> Result<(), Error> {
             if chrome.console.is_none() {
                 return Err(Error(format!(
-                    "\"{at}\" is for the console composer: set \"style\": \"console\""
+                    "\"{at}\" 是給主控台輸入框用的：請設定 \"style\": \"console\""
                 )));
             }
             Ok(())
@@ -775,7 +784,7 @@ fn read_composer(
                     number(value, &at, (0.0, 400.0))?;
             }
             _ => notes.push(format!(
-                "\"{at}\" isn't something the composer takes; ignored"
+                "\"{at}\" 不是 composer 可接受的項目；已忽略"
             )),
         }
     }
@@ -814,7 +823,7 @@ fn read_topbar(
             "effect" => bar.effect = named(value, &at, BarEffect::ALL, BarEffect::name)?,
             "home" => bar.home = Some(plain(value, &at, 3)?),
             _ => notes.push(format!(
-                "\"{at}\" isn't something the top bar takes; ignored"
+                "\"{at}\" 不是 top bar 可接受的項目；已忽略"
             )),
         }
     }
@@ -834,7 +843,7 @@ pub(super) fn read_chrome(
                 for (key, value) in object(value, &here)? {
                     let at = format!("{here}.{key}");
                     let Some(label) = Label::named(key) else {
-                        notes.push(format!("\"{at}\" isn't a label Yapfast shows; ignored"));
+                        notes.push(format!("\"{at}\" 不是 Yapfast 顯示的標籤；已忽略"));
                         continue;
                     };
                     let text = plain(value, &at, MAX_LABEL)?;
@@ -848,7 +857,7 @@ pub(super) fn read_chrome(
                             .any(|name| text.contains(&format!("{{{name}}}")))
                     {
                         return Err(Error(format!(
-                            "\"{at}\" has to show {}",
+                            "\"{at}\" 必須顯示 {}",
                             label
                                 .placeholders()
                                 .iter()
@@ -875,7 +884,7 @@ pub(super) fn read_chrome(
                         Some(kind) => {
                             chrome.system.insert(kind, plain(value, &at, MAX_MARK)?);
                         }
-                        None => notes.push(format!("\"{at}\" isn't a kind of notice; ignored")),
+                        None => notes.push(format!("\"{at}\" 不是一種通知；已忽略")),
                     }
                 }
             }
@@ -896,17 +905,17 @@ pub(super) fn read_chrome(
                                 Some("above") => true,
                                 Some("below") => false,
                                 _ => {
-                                    return Err(Error(format!("\"{at}\" is above or below")));
+                                    return Err(Error(format!("\"{at}\" 是 above 或 below")));
                                 }
                             }
                         }
                         _ => notes.push(format!(
-                            "\"{at}\" isn't something the status line takes; ignored"
+                            "\"{at}\" 不是 status line 可接受的項目；已忽略"
                         )),
                     }
                 }
                 if line.text.is_empty() {
-                    return Err(Error(format!("\"{here}\" needs its \"text\"")));
+                    return Err(Error(format!("\"{here}\" 需要它的 \"text\"")));
                 }
                 chrome.status_line = Some(line);
             }
@@ -914,7 +923,7 @@ pub(super) fn read_chrome(
                 let pattern = plain(value, &here, 16)?;
                 let Some((before, after)) = pattern.split_once("HH:MM") else {
                     return Err(Error(format!(
-                        "\"{here}\" holds HH:MM where the time goes, such as \"[HH:MM]\""
+                        "\"{here}\" 在時間位置放 HH:MM，例如 \"[HH:MM]\""
                     )));
                 };
                 chrome.time = Some((before.to_owned(), after.to_owned()));
@@ -922,7 +931,7 @@ pub(super) fn read_chrome(
             "hide" => {
                 let items = value
                     .as_array()
-                    .ok_or_else(|| Error(format!("\"{here}\" is a list")))?;
+                    .ok_or_else(|| Error(format!("\"{here}\" 是清單")))?;
                 for (index, item) in items.iter().enumerate() {
                     let at = format!("{here}[{index}]");
                     match item.as_str().and_then(Hide::named) {
@@ -930,7 +939,7 @@ pub(super) fn read_chrome(
                             chrome.hide.insert(hidden);
                         }
                         None => notes.push(format!(
-                            "\"{at}\" isn't something a theme can leave out; ignored"
+                            "\"{at}\" 不是主題可以省略的項目；已忽略"
                         )),
                     }
                 }
@@ -944,7 +953,7 @@ pub(super) fn read_chrome(
                         }
                         "width" => chrome.rail_width = Some(number(value, &at, (96.0, 320.0))?),
                         _ => {
-                            notes.push(format!("\"{at}\" isn't something the rail takes; ignored"));
+                            notes.push(format!("\"{at}\" 不是 rail 可接受的項目；已忽略"));
                         }
                     }
                 }
@@ -959,7 +968,7 @@ pub(super) fn read_chrome(
                 for (key, value) in object(value, &here)? {
                     let at = format!("{here}.{key}");
                     if key != "columns" {
-                        notes.push(format!("\"{at}\" isn't something members takes; ignored"));
+                        notes.push(format!("\"{at}\" 不是 members 可接受的項目；已忽略"));
                         continue;
                     }
                     for (key, value) in object(value, &at)? {
@@ -982,7 +991,7 @@ pub(super) fn read_chrome(
                         "open" => folders.open = plain(value, &at, MAX_PROMPT)?,
                         "closed" => folders.closed = plain(value, &at, MAX_PROMPT)?,
                         "suffix" => folders.suffix = plain(value, &at, MAX_PROMPT)?,
-                        _ => notes.push(format!("\"{at}\" isn't something folders takes; ignored")),
+                        _ => notes.push(format!("\"{at}\" 不是 folders 可接受的項目；已忽略")),
                     }
                 }
             }
@@ -993,14 +1002,14 @@ pub(super) fn read_chrome(
                         "lists" => {
                             let items = value
                                 .as_array()
-                                .ok_or_else(|| Error(format!("\"{at}\" is a list")))?;
+                                .ok_or_else(|| Error(format!("\"{at}\" 是清單")))?;
                             for (index, item) in items.iter().enumerate() {
                                 match item.as_str().and_then(TreeList::named) {
                                     Some(list) => {
                                         chrome.tree.insert(list);
                                     }
                                     None => notes.push(format!(
-                                        "\"{at}[{index}]\" isn't a list Yapfast draws as a tree; ignored"
+                                        "\"{at}[{index}]\" 不是 Yapfast 以樹狀繪製的清單；已忽略"
                                     )),
                                 }
                             }
@@ -1019,7 +1028,7 @@ pub(super) fn read_chrome(
                             let counts = chrome.counts.get_or_insert_with(Counts::default);
                             read_counts(value, &at, counts, notes)?;
                         }
-                        _ => notes.push(format!("\"{at}\" isn't something tree takes; ignored")),
+                        _ => notes.push(format!("\"{at}\" 不是 tree 可接受的項目；已忽略")),
                     }
                 }
             }
@@ -1027,7 +1036,7 @@ pub(super) fn read_chrome(
                 let frame = chrome.box_frame.get_or_insert_with(BoxFrame::default);
                 read_box(value, &here, frame, notes)?;
             }
-            _ => notes.push(format!("\"{here}\" isn't something chrome takes; ignored")),
+            _ => notes.push(format!("\"{here}\" 不是 chrome 可接受的項目；已忽略")),
         }
     }
     Ok(())
@@ -1046,7 +1055,7 @@ fn read_counts(
                 let text = plain(value, &at, MAX_COUNT)?;
                 placeholders(&text, &at, &["n"])?;
                 if !text.is_empty() && !text.contains("{n}") {
-                    return Err(Error(format!("\"{at}\" holds {{n}} where the count goes")));
+                    return Err(Error(format!("\"{at}\" 在計數位置放 {{n}}")));
                 }
                 counts.mentions = text;
             }
@@ -1056,7 +1065,7 @@ fn read_counts(
                 counts.unread = text;
             }
             "colour" => counts.ink = Some(named(value, &at, CountInk::ALL, CountInk::name)?),
-            _ => notes.push(format!("\"{at}\" isn't something counts takes; ignored")),
+            _ => notes.push(format!("\"{at}\" 不是 counts 可接受的項目；已忽略")),
         }
     }
     Ok(())
@@ -1085,7 +1094,7 @@ fn read_box(
                     .filter(|chars: &[char; 6]| chars.iter().all(|c| !c.is_whitespace()))
                     .ok_or_else(|| {
                         Error(format!(
-                            "\"{at}\" is six characters: the corners top left, top right, bottom left and bottom right, then the across and down lines, such as \"┌┐└┘─│\""
+                            "\"{at}\" 是六個字元：左上、右上、左下與右下四個角，接著是橫線與直線，例如 \"┌┐└┘─│\""
                         ))
                     })?;
             }
@@ -1104,7 +1113,7 @@ fn read_box(
             "panes" => {
                 let items = value
                     .as_array()
-                    .ok_or_else(|| Error(format!("\"{at}\" is a list of panes")))?;
+                    .ok_or_else(|| Error(format!("\"{at}\" 是窗格清單")))?;
                 frame.panes.clear();
                 for (index, item) in items.iter().enumerate() {
                     match item.as_str().and_then(Pane::named) {
@@ -1126,7 +1135,7 @@ fn read_box(
                 }
             },
             "size" => frame.size = number(value, &at, (10.0, 24.0))?,
-            _ => notes.push(format!("\"{at}\" isn't something box takes; ignored")),
+            _ => notes.push(format!("\"{at}\" 不是 box 可接受的項目；已忽略")),
         }
     }
     Ok(())
@@ -1194,7 +1203,7 @@ mod tests {
     fn refuses_unknown_placeholders_markup_breaks_and_long_text() {
         let error = theme(r#"{ "labels": { "new": "{n} new" } }"#).unwrap_err();
         assert!(
-            error.0.contains("chrome.labels.new") && error.0.contains("none"),
+            error.0.contains("chrome.labels.new") && error.0.contains("無"),
             "{error}"
         );
         let error = theme(r#"{ "labels": { "composer": "{server}" } }"#).unwrap_err();
@@ -1264,10 +1273,10 @@ mod tests {
         assert_eq!(chrome.prompt.as_deref(), Some("guest@hurt:~$"));
         let summary = chrome.summary().join(", ");
         assert!(
-            summary.contains("code face") && summary.contains("top bar (6 workspaces)"),
+            summary.contains("code 字型") && summary.contains("頂列（6 個工作區）"),
             "{summary}"
         );
-        assert!(summary.contains("console composer"), "{summary}");
+        assert!(summary.contains("主控台輸入框"), "{summary}");
     }
 
     #[test]

@@ -101,7 +101,7 @@ pub(super) fn read_window(
         let flag = |value: &Value| -> Result<bool, Error> {
             value
                 .as_bool()
-                .ok_or_else(|| Error(format!("\"{here}\" is true or false")))
+                .ok_or_else(|| Error(format!("\"{here}\" 是 true 或 false")))
         };
         match key.as_str() {
             "see_through" => {
@@ -112,7 +112,7 @@ pub(super) fn read_window(
             "edges" => read.edges = flag(value)?,
             "grain" => read.grain = flag(value)?,
             "each_pane" => read.each_pane = flag(value)?,
-            _ => notes.push(format!("\"{here}\" isn't something window takes; ignored")),
+            _ => notes.push(format!("\"{here}\" 不是 window 可接受的項目；已忽略")),
         }
     }
     *window = Some(read);
@@ -162,7 +162,7 @@ mod tests {
         assert!(window.edges, "unset keys keep their default");
         assert_eq!(
             notes,
-            ["\"window.glow\" isn't something window takes; ignored"]
+            ["\"window.glow\" 不是 window 可接受的項目；已忽略"]
         );
     }
 

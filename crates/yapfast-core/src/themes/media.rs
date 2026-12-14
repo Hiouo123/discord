@@ -394,10 +394,10 @@ pub fn is_sound(path: &Path) -> bool {
 fn sound_file(value: &Value, place: &str) -> Result<PathBuf, Error> {
     let text = value
         .as_str()
-        .ok_or_else(|| Error(format!("\"{place}\" names a sound file in the theme")))?;
+        .ok_or_else(|| Error(format!("\"{place}\" 指定主題中的音效檔案")))?;
     let path = relative(text, place)?;
     if !is_sound(&path) {
-        bail!("\"{place}\" names \"{text}\": sounds are .wav, .ogg, .opus or .mp3 files");
+        bail!("\"{place}\" 指定 \"{text}\"：音效是 .wav、.ogg、.opus 或 .mp3 檔案");
     }
     Ok(path)
 }
@@ -412,13 +412,13 @@ pub(super) fn read_sounds(
     notes: &mut Vec<String>,
 ) -> Result<(), Error> {
     let Value::Object(slots) = value else {
-        bail!("\"{place}\" has to be an object");
+        bail!("\"{place}\" 必須是物件");
     };
     for (name, written) in slots {
         let at = format!("{place}.{name}");
         let Some(slot) = SoundSlot::named(name) else {
             notes.push(format!(
-                "\"{at}\" isn't a sound or an event Yapfast plays; ignored"
+                "\"{at}\" 不是 Yapfast 播放的音效或事件；已忽略"
             ));
             continue;
         };
@@ -426,7 +426,7 @@ pub(super) fn read_sounds(
             match value {
                 Value::Array(items) => {
                     if items.is_empty() || items.len() > MAX_SOUND_FILES {
-                        bail!("\"{here}\" lists 1 to {MAX_SOUND_FILES} sound files");
+                        bail!("\"{here}\" 列出 1 到 {MAX_SOUND_FILES} 個音效檔案");
                     }
                     items
                         .iter()
@@ -452,19 +452,19 @@ pub(super) fn read_sounds(
                             "file" | "files" => files = Some(files_at(value, &here)?),
                             "volume" => {
                                 let number = value.as_f64().ok_or_else(|| {
-                                    Error(format!("\"{here}\" has to be a number"))
+                                    Error(format!("\"{here}\" 必須是數字"))
                                 })? as f32;
                                 if !(0.0..=1.0).contains(&number) {
-                                    bail!("\"{here}\" is {number}, outside 0 to 1");
+                                    bail!("\"{here}\" 是 {number}，超出 0 到 1");
                                 }
                                 volume = number;
                             }
                             _ => notes
-                                .push(format!("\"{here}\" isn't something a sound takes; ignored")),
+                                .push(format!("\"{here}\" 不是 sound 可接受的項目；已忽略")),
                         }
                     }
                     SoundChoice {
-                        files: files.ok_or_else(|| Error(format!("\"{at}\" needs a \"file\"")))?,
+                        files: files.ok_or_else(|| Error(format!("\"{at}\" 需要 \"file\"")))?,
                         volume,
                     }
                 }
@@ -489,25 +489,25 @@ pub(super) fn read_icons(
     notes: &mut Vec<String>,
 ) -> Result<(), Error> {
     let Value::Object(entries) = value else {
-        bail!("\"{place}\" has to be an object");
+        bail!("\"{place}\" 必須是物件");
     };
     for (name, written) in entries {
         let at = format!("{place}.{name}");
         let Some(icon) = icon_named(name) else {
-            notes.push(format!("\"{at}\" isn't one of Yapfast's icons; ignored"));
+            notes.push(format!("\"{at}\" 不是 Yapfast 的圖示之一；已忽略"));
             continue;
         };
         let file = |value: &Value, here: &str| -> Result<PathBuf, Error> {
             let text = value
                 .as_str()
-                .ok_or_else(|| Error(format!("\"{here}\" names an SVG file in the theme")))?;
+                .ok_or_else(|| Error(format!("\"{here}\" 指定主題中的 SVG 檔案")))?;
             let path = relative(text, here)?;
             let svg = path
                 .extension()
                 .and_then(|extension| extension.to_str())
                 .is_some_and(|extension| extension.eq_ignore_ascii_case("svg"));
             if !svg {
-                bail!("\"{here}\" names \"{text}\": icons are .svg files");
+                bail!("\"{here}\" 指定 \"{text}\"：圖示是 .svg 檔案");
             }
             Ok(path)
         };
@@ -540,7 +540,7 @@ pub(super) fn read_icons(
                                         IconColour::Colour(argb)
                                     } else {
                                         bail!(
-                                            "\"{here}\" is tint, keep, a colour's name such as accent-text, or a colour such as #ff71ce"
+                                            "\"{here}\" 是 tint、keep、顏色名稱（例如 accent-text），或顏色（例如 #ff71ce）"
                                         );
                                     }
                                 }
@@ -548,12 +548,12 @@ pub(super) fn read_icons(
                         }
                         _ => {
                             notes
-                                .push(format!("\"{here}\" isn't something an icon takes; ignored"));
+                                .push(format!("\"{here}\" 不是 icon 可接受的項目；已忽略"));
                         }
                     }
                 }
                 IconChoice {
-                    file: path.ok_or_else(|| Error(format!("\"{at}\" needs a \"file\"")))?,
+                    file: path.ok_or_else(|| Error(format!("\"{at}\" 需要 \"file\"")))?,
                     colour,
                 }
             }
@@ -578,7 +578,7 @@ pub const PEAK: f32 = 0.25;
 /// guard that refuses a file it panics on.
 pub fn decode_sound(path: &Path, bytes: &[u8]) -> Result<Vec<i16>, String> {
     if bytes.len() as u64 > MAX_SOUND_BYTES {
-        return Err("a sound is at most 1 MiB".into());
+        return Err("音效最多 1 MiB".into());
     }
     let extension = path
         .extension()
@@ -589,17 +589,17 @@ pub fn decode_sound(path: &Path, bytes: &[u8]) -> Result<Vec<i16>, String> {
         "wav" => wav(bytes),
         #[cfg(feature = "discord")]
         "ogg" | "opus" | "mp3" => crate::soundboard::decode(bytes)
-            .map_err(|_| "isn't a sound Yapfast can play".to_owned()),
+            .map_err(|_| "不是 Yapfast 能播放的音效".to_owned()),
         #[cfg(not(feature = "discord"))]
-        "ogg" | "opus" | "mp3" => Err("this Yapfast plays only .wav sounds".to_owned()),
-        _ => Err("isn't a sound: use .wav, .ogg, .opus or .mp3".to_owned()),
+        "ogg" | "opus" | "mp3" => Err("此 Yapfast 僅播放 .wav 音效".to_owned()),
+        _ => Err("不是音效：請使用 .wav、.ogg、.opus 或 .mp3".to_owned()),
     });
     let mut samples = match decoded {
         Ok(result) => result?,
-        Err(_) => return Err("isn't a sound Yapfast can play".into()),
+        Err(_) => return Err("不是 Yapfast 能播放的音效".into()),
     };
     if samples.len() > (LONGEST * RATE as f32) as usize * 2 {
-        return Err(format!("lasts longer than {LONGEST} seconds"));
+        return Err(format!("長度超過 {LONGEST} 秒"));
     }
     let peak = samples
         .iter()
@@ -607,7 +607,7 @@ pub fn decode_sound(path: &Path, bytes: &[u8]) -> Result<Vec<i16>, String> {
         .max()
         .unwrap_or(0);
     if peak < 16 {
-        return Err("is silent".into());
+        return Err("是無聲的".into());
     }
     let most = (PEAK * f32::from(i16::MAX)) as u16;
     if peak > most {
@@ -634,7 +634,7 @@ const LONGEST: f32 = 6.0;
 /// mono or stereo, at 8 to 96 kHz, as 48 kHz stereo. Read by hand, bounded
 /// by the file's own length: no chunk is trusted past the bytes there are.
 fn wav(bytes: &[u8]) -> Result<Vec<i16>, String> {
-    let refused = || "isn't a WAV file Yapfast reads".to_owned();
+    let refused = || "不是 Yapfast 能讀取的 WAV 檔案".to_owned();
     if bytes.len() < 12 || &bytes[0..4] != b"RIFF" || &bytes[8..12] != b"WAVE" {
         return Err(refused());
     }
@@ -677,19 +677,19 @@ fn wav(bytes: &[u8]) -> Result<Vec<i16>, String> {
     let (tag, channels, rate, bits) = format.ok_or_else(refused)?;
     let data = data.ok_or_else(refused)?;
     if !(1..=2).contains(&channels) || !(8_000..=96_000).contains(&rate) {
-        return Err("a WAV sound is mono or stereo, at 8 to 96 kHz".into());
+        return Err("WAV 音效是單聲道或立體聲，8 到 96 kHz".into());
     }
     let width = match (tag, bits) {
         (1, 8) => 1,
         (1, 16) => 2,
         (1, 24) => 3,
         (1, 32) | (3, 32) => 4,
-        _ => return Err("a WAV sound is 8, 16, 24 or 32-bit PCM, or 32-bit float".into()),
+        _ => return Err("WAV 音效是 8、16、24 或 32 位元 PCM，或 32 位元浮點".into()),
     };
     let frame = width * usize::from(channels);
     let frames = data.len() / frame;
     if frames > (LONGEST * rate as f32) as usize + rate as usize {
-        return Err(format!("lasts longer than {LONGEST} seconds"));
+        return Err(format!("長度超過 {LONGEST} 秒"));
     }
     let sample = |bytes: &[u8]| -> f32 {
         match (tag, width) {
@@ -736,7 +736,7 @@ fn wav(bytes: &[u8]) -> Result<Vec<i16>, String> {
         }
     }
     if out.is_empty() {
-        return Err("the sound is empty".into());
+        return Err("音效是空的".into());
     }
     Ok(out)
 }

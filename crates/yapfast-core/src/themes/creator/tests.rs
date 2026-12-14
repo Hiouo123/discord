@@ -183,7 +183,7 @@ fn something_that_isnt_a_picture_is_refused_plainly() {
     let refused = prepare_picture(b"not a picture at all")
         .err()
         .expect("refused");
-    assert_eq!(refused, "That file isn't a picture Yapfast can use");
+    assert_eq!(refused, "該檔案不是 Yapfast 可使用的圖片");
 }
 
 #[test]
@@ -423,7 +423,7 @@ fn a_file_that_isnt_a_font_is_refused_plainly() {
     assert!(
         inspect_font(&large)
             .expect_err("refused")
-            .contains("larger than 4 MB")
+            .contains("大於 4 MB")
     );
 }
 
@@ -483,7 +483,7 @@ fn an_imported_font_is_copied_into_the_theme_and_carried_by_it() {
             .contains(&imported.family)
     );
     let licence = std::fs::read_to_string(folder.path().join("LICENSE")).expect("a licence");
-    assert!(licence.contains(&imported.file) && licence.contains("allowed to share"));
+    assert!(licence.contains(&imported.file) && licence.contains("有權分享"));
     // A copy, as an export makes, carries the font too.
     let export = tempfile::tempdir().expect("a temporary folder");
     export_folder(folder.path(), &export.path().join("castle")).expect("copied");
