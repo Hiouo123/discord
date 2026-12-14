@@ -429,17 +429,17 @@ pub fn status(person: &Participant) -> &str {
     if let Some(problem) = &person.problem {
         problem
     } else if !person.connected {
-        "Connection lost"
+        "連線已中斷"
     } else if person.deafened {
-        "Deafened"
+        "已拒聽"
     } else if person.speaking_blocked {
-        "Speaking restricted"
+        "發言受限"
     } else if person.muted {
-        "Muted"
+        "已靜音"
     } else if person.speaking {
-        "Speaking"
+        "說話中"
     } else {
-        "Listening"
+        "聆聽中"
     }
 }
 
@@ -451,9 +451,9 @@ pub fn speaking(person: &Participant) -> bool {
 /// What this account's sharing is doing, in words.
 pub fn share_status(voice: &voice::State) -> &'static str {
     match voice.sharing.as_ref().map(|sharing| sharing.phase) {
-        Some(SharePhase::Choosing) => "Choose what to share",
-        Some(SharePhase::Starting) => "Starting your stream...",
-        Some(SharePhase::Live) => "Live",
+        Some(SharePhase::Choosing) => "選擇要分享的內容",
+        Some(SharePhase::Starting) => "正在開始你的直播…",
+        Some(SharePhase::Live) => "直播中",
         None => "",
     }
 }

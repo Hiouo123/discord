@@ -52,7 +52,7 @@ pub(crate) fn sound_board<'a>(
         top = top.push(text(note).size(13).color(theme.muted));
     }
     if groups.is_empty() {
-        top = top.push(text("Loading sounds...").size(13).color(theme.muted));
+        top = top.push(text("載入音效中…").size(13).color(theme.muted));
     }
     let cell = (SOUNDBOARD_WIDTH - 20.0 - 12.0) / 3.0;
     let mut rows = column![].padding([0, 10]);
@@ -184,10 +184,10 @@ fn sound_button<'a>(
             (
                 Icon::StarFilled,
                 crate::style::hex(crate::style::CROWN),
-                "Remove from Favorites",
+                "從我的最愛移除",
             )
         } else {
-            (Icon::Star, theme.secondary, "Add to Favorites")
+            (Icon::Star, theme.secondary, "加入我的最愛")
         };
         small(
             icon,
@@ -218,7 +218,7 @@ fn sound_button<'a>(
         row![
             small(
                 Icon::Volume,
-                format!("Preview {}", sound.name),
+                format!("預覽 {}", sound.name),
                 theme.text,
                 lit,
                 Message::Call(Event::Preview(sound.id.clone())),
@@ -243,16 +243,16 @@ pub(super) fn soundboard<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
         .iter()
         .any(|person| person.local && person.server_muted);
     let note = if voice.deafened {
-        Some("Soundboard disabled when deafened")
+        Some("拒聽時無法使用音效板")
     } else if server_muted {
-        Some("Soundboard disabled when server muted")
+        Some("被伺服器靜音時無法使用音效板")
     } else if voice.speaking_blocked() {
-        Some("Soundboard disabled when suppressed")
+        Some("發言受限時無法使用音效板")
     } else {
         None
     };
     let groups = voice.soundboard.as_deref().unwrap_or(&[]);
-    sound_board(ctx, "Soundboard", groups, note, true, |sound| {
+    sound_board(ctx, "音效板", groups, note, true, |sound| {
         Message::Call(Event::Play(sound.id.clone()))
     })
 }

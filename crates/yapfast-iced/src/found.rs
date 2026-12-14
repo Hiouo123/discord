@@ -106,7 +106,7 @@ pub fn found_view<'a>(
         .width(Length::Fill)
         .on_press(jump.clone())
         .style(controls::outlined_lit_style(rest, lit, edge, edge, 8.0));
-    let jump_button = container(controls::action(theme, "Jump", Kind::Plain, Some(jump)).small())
+    let jump_button = container(controls::action(theme, "跳至", Kind::Plain, Some(jump)).small())
         .width(Length::Fill)
         .padding(8)
         .align_x(Alignment::End);
@@ -173,7 +173,7 @@ pub fn found_words<'a>(
                     .fit(crate::media::Fit::Contain)
                     .bare(),
             ),
-            None => elide(format!("Sticker: {}", sticker.name))
+            None => elide(format!("貼圖：{}", sticker.name))
                 .size(14)
                 .color(theme.secondary)
                 .into(),

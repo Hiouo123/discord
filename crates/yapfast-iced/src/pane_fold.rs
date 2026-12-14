@@ -486,9 +486,9 @@ pub fn with_pin<'a>(
 ) -> iced::Element<'a, Message> {
     use iced::widget::{container, stack};
     let (icon, words) = if pinned {
-        (crate::icons::Icon::PinOff, "Unpin")
+        (crate::icons::Icon::PinOff, "取消釘選")
     } else {
-        (crate::icons::Icon::Pin, "Pin open")
+        (crate::icons::Icon::Pin, "釘選開啟")
     };
     let pin = ctx
         .look

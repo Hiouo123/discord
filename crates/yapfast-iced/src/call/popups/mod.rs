@@ -235,19 +235,19 @@ fn dm_options(ctx: crate::ctx::Ctx<'_>) -> Option<Element<'_, Message>> {
     Some(
         column![
             toggle(
-                "Show My Own Camera",
+                "顯示我的攝影機",
                 !ctx.call.hide_own_camera,
                 Event::ToggleOwnCamera
             ),
             toggle(
-                "Show Non-Video Participants",
+                "顯示未開啟影片的參與者",
                 !ctx.call.hide_non_video,
                 Event::ToggleNonVideo
             ),
             crate::controls::separator(ctx.look.theme),
             popup_row(
                 ctx,
-                "Voice & Video Settings",
+                "語音與影片設定",
                 None,
                 Some(Icon::Settings),
                 Check::None,

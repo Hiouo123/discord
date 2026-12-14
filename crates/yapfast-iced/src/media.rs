@@ -45,7 +45,7 @@ pub struct Shot<'a> {
     pub radius: f32,
     /// Under a spoiler's cover.
     pub covered: bool,
-    /// What the cover says in place of "SPOILER", when a plugin covers it.
+    /// What the cover says in place of "劇透", when a plugin covers it.
     pub words: Option<&'a str>,
     /// Its ground shows behind it while it comes, and behind a picture
     /// with see-through parts; a sticker has none.
@@ -86,7 +86,7 @@ impl<'a> Shot<'a> {
         self
     }
 
-    /// The words on its cover, when they aren't "SPOILER".
+    /// The words on its cover, when they aren't "劇透".
     pub fn worded(mut self, words: Option<&'a str>) -> Self {
         self.words = words;
         self
@@ -376,12 +376,12 @@ impl<'a> crate::ctx::Ctx<'a> {
         boxed.style(move |_| rounded(raised, radius)).into()
     }
 
-    /// A spoiler's cover over a picture: the picture dimmed, "SPOILER" on a
+    /// A spoiler's cover over a picture: the picture dimmed, "劇透" on a
     /// pill, or the words a plugin's cover gave.
     pub fn spoiler_cover(self, radius: f32, words: Option<&'a str>) -> Element<'a, Message> {
         container(
             container(
-                text(words.unwrap_or("SPOILER"))
+                text(words.unwrap_or("劇透"))
                     .size(self.look.theme.type_size("small", 13.0))
                     .font(self.look.theme.font("small", BOLD))
                     .color(Color::WHITE),

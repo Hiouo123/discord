@@ -71,7 +71,7 @@ pub fn open_person_menu(
     choices.sort_by_key(|choice| discord_rank(*choice));
     let name = state
         .person(user)
-        .map_or_else(|| "them".to_owned(), |person| person.name);
+        .map_or_else(|| "對方".to_owned(), |person| person.name);
     let in_call = state
         .rooms
         .iter()
@@ -84,10 +84,10 @@ pub fn open_person_menu(
         .filter(|choice| developer || *choice != MenuChoice::CopyId)
         .map(|choice| {
             let label: Cow<'static, str> = match choice {
-                MenuChoice::Timeout => format!("Time out {name}").into(),
-                MenuChoice::Kick => format!("Kick {name}").into(),
-                MenuChoice::Ban => format!("Ban {name}").into(),
-                MenuChoice::Call if in_call => "Join call".into(),
+                MenuChoice::Timeout => format!("將 {name} 禁言").into(),
+                MenuChoice::Kick => format!("將 {name} 踢出").into(),
+                MenuChoice::Ban => format!("將 {name} 封禁").into(),
+                MenuChoice::Call if in_call => "加入通話".into(),
                 choice => crate::place_menus::label(choice).into(),
             };
             let starts = crate::place_menus::group_of(choice);
@@ -97,7 +97,7 @@ pub fn open_person_menu(
                 icon: Some(crate::place_menus::icon(choice)),
                 danger: danger(choice),
                 separated,
-                subtitle: (choice == MenuChoice::AddNote).then_some("Only visible to you".into()),
+                subtitle: (choice == MenuChoice::AddNote).then_some("只有你看得到".into()),
                 check: tick.map_or(crate::controls::Check::None, crate::controls::Check::Box),
                 ..MenuRow::plain(MenuAct::Person(choice), label)
             };
@@ -460,7 +460,7 @@ impl<'a> View<'a> {
         }
         let loading = dialog.text.is_none();
         if !prompt.field.is_empty() {
-            let placeholder = if loading { "Loading..." } else { prompt.field };
+            let placeholder = if loading { "載入中..." } else { prompt.field };
             let mut input = field(
                 theme,
                 PERSON_FIELD,
@@ -481,7 +481,7 @@ impl<'a> View<'a> {
         if dialog.ask == PersonAsk::Call {
             body = body.push(self.cx.look.menu_item(
                 Item {
-                    label: "Don't ask again".into(),
+                    label: "不要再詢問".into(),
                     icon: Some(if self.s.ticked {
                         Icon::Check
                     } else {
@@ -509,7 +509,7 @@ impl<'a> View<'a> {
         body = body.push(
             row![
                 Space::new().width(Length::Fill),
-                action(theme, "Cancel", Kind::Ghost, Some(close.clone())),
+                action(theme, "取消", Kind::Ghost, Some(close.clone())),
                 action(theme, prompt.confirm, kind, answer),
             ]
             .spacing(8),
@@ -559,103 +559,103 @@ fn prompt(state: &AppState, dialog: &yapfast_core::application::PersonDialog) ->
     let me = state.relation(&dialog.user) == yapfast_core::application::Relation::Me;
     let (title, text, field, confirm, danger) = match dialog.ask {
         PersonAsk::Note => (
-            format!("Note on {name}"),
-            "Only you see your note, in Discord too.".to_owned(),
-            "Note",
-            "Save",
+            format!("關於 {name} 的備註"),
+            "只有你看得到這則備註，在 Discord 上也一樣。".to_owned(),
+            "備註",
+            "儲存",
             false,
         ),
         PersonAsk::Call => (
-            "Ready to start a call?".to_owned(),
-            "Enjoy this moment. Then jump in when you're ready.".to_owned(),
+            "準備好開始通話了嗎？".to_owned(),
+            "享受這一刻，準備好時再加入。".to_owned(),
             "",
-            "Start Call",
+            "開始通話",
             false,
         ),
         PersonAsk::Nickname => (
-            format!("Nickname for {name}"),
-            "Only you see the nickname you give a friend. Leave it empty to remove it.".to_owned(),
-            "Nickname",
-            "Save",
+            format!("{name} 的暱稱"),
+            "只有你看得到你為好友取的暱稱。留空即可移除。".to_owned(),
+            "暱稱",
+            "儲存",
             false,
         ),
         PersonAsk::Unfriend => (
-            format!("Remove {name} as a friend?"),
-            format!("You'll need to send {name} a friend request to be friends again."),
+            format!("要將 {name} 從好友中移除嗎？"),
+            format!("你需要再向 {name} 傳送好友邀請，才能再次成為好友。"),
             "",
-            "Remove friend",
+            "移除好友",
             true,
         ),
         PersonAsk::Block => (
-            format!("Block {name}?"),
+            format!("要封鎖 {name} 嗎？"),
             format!(
-                "Blocking {name} also removes them as a friend. Their messages show collapsed, and they can't message you."
+                "封鎖 {name} 也會將對方從好友中移除。對方的訊息會以收合方式顯示，而且對方無法傳訊息給你。"
             ),
             "",
-            "Block",
+            "封鎖",
             true,
         ),
         // Make Group Owner's confirmation, in Discord's words.
         PersonAsk::TransferGroupOwnership => (
-            "Transfer Group Ownership".to_owned(),
-            format!("Transfer ownership of this group to {name}?"),
+            "轉移群組擁有權".to_owned(),
+            format!("要將這個群組的擁有權轉移給 {name} 嗎？"),
             "",
-            "Confirm",
+            "確認",
             true,
         ),
         PersonAsk::ServerNickname if me => (
-            "Change your nickname".to_owned(),
-            "Everyone in this server sees it. Leave it empty to go by your name.".to_owned(),
-            "Nickname",
-            "Save",
+            "變更你的暱稱".to_owned(),
+            "這個伺服器中的所有人都看得到。留空則會使用你的名稱。".to_owned(),
+            "暱稱",
+            "儲存",
             false,
         ),
         PersonAsk::ServerNickname => (
-            format!("Change {name}'s nickname"),
-            "Everyone in this server sees it. Leave it empty to reset it to their name.".to_owned(),
-            "Nickname",
-            "Save",
+            format!("變更 {name} 的暱稱"),
+            "這個伺服器中的所有人都看得到。留空則會重設為對方的名稱。".to_owned(),
+            "暱稱",
+            "儲存",
             false,
         ),
         PersonAsk::Timeout => (
-            format!("Time out {name}"),
+            format!("將 {name} 禁言"),
             format!(
-                "Until it ends, {name} can read the server but can't send messages, react, or join voice. The reason goes in the server's audit log."
+                "在禁言結束前，{name} 可以閱讀伺服器內容，但無法傳送訊息、新增反應或加入語音。原因會記錄在伺服器的稽核記錄中。"
             ),
-            "Reason (optional)",
-            "Time out",
+            "原因（選填）",
+            "禁言",
             true,
         ),
         PersonAsk::Kick => (
-            format!("Kick {name}?"),
+            format!("要將 {name} 踢出嗎？"),
             format!(
-                "{name} can join again with a new invite. The reason goes in the server's audit log."
+                "{name} 可以透過新的邀請再次加入。原因會記錄在伺服器的稽核記錄中。"
             ),
-            "Reason (optional)",
-            "Kick",
+            "原因（選填）",
+            "踢出",
             true,
         ),
         PersonAsk::Ban => (
-            format!("Ban {name}?"),
+            format!("要將 {name} 封禁嗎？"),
             format!(
-                "{name} can't join again until unbanned. The reason goes in the server's audit log."
+                "在解除封禁前，{name} 無法再次加入。原因會記錄在伺服器的稽核記錄中。"
             ),
-            "Reason (optional)",
-            "Ban",
+            "原因（選填）",
+            "封禁",
             true,
         ),
     };
     let (heading, options) = match dialog.ask {
-        PersonAsk::Timeout => ("DURATION", TIMEOUT_TIMES.map(span).to_vec()),
+        PersonAsk::Timeout => ("持續時間", TIMEOUT_TIMES.map(span).to_vec()),
         PersonAsk::Ban => (
-            "DELETE THEIR MESSAGES FROM",
+            "刪除對方在以下期間的訊息",
             // As Discord's: hours up to a day, then days.
             BAN_HISTORY
                 .map(|seconds| match seconds / 3600 {
-                    0 => "Don't delete any".to_owned(),
-                    1 => "The last hour".to_owned(),
-                    hours if hours <= 24 => format!("The last {hours} hours"),
-                    hours => format!("The last {} days", hours / 24),
+                    0 => "不要刪除任何訊息".to_owned(),
+                    1 => "過去 1 小時".to_owned(),
+                    hours if hours <= 24 => format!("過去 {hours} 小時"),
+                    hours => format!("過去 {} 天", hours / 24),
                 })
                 .to_vec(),
         ),
@@ -675,14 +675,13 @@ fn prompt(state: &AppState, dialog: &yapfast_core::application::PersonDialog) ->
 /// A timeout's length in words: "60 seconds", "1 hour", "1 week".
 fn span(seconds: u32) -> String {
     let (count, unit) = match seconds {
-        seconds if seconds % (7 * 86400) == 0 => (seconds / (7 * 86400), "week"),
-        seconds if seconds % 86400 == 0 => (seconds / 86400, "day"),
-        seconds if seconds % 3600 == 0 => (seconds / 3600, "hour"),
-        seconds if seconds % 60 == 0 && seconds > 60 => (seconds / 60, "minute"),
-        seconds => (seconds, "second"),
+        seconds if seconds % (7 * 86400) == 0 => (seconds / (7 * 86400), "週"),
+        seconds if seconds % 86400 == 0 => (seconds / 86400, "天"),
+        seconds if seconds % 3600 == 0 => (seconds / 3600, "小時"),
+        seconds if seconds % 60 == 0 && seconds > 60 => (seconds / 60, "分鐘"),
+        seconds => (seconds, "秒"),
     };
-    let plural = if count == 1 { "" } else { "s" };
-    format!("{count} {unit}{plural}")
+    format!("{count} {unit}")
 }
 
 /// A row a voice channel's call offers for someone in it.

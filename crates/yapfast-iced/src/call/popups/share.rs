@@ -68,7 +68,7 @@ const RESOLUTIONS: [(Resolution, &str); 5] = [
     (Resolution::P720, "720p"),
     (Resolution::P1080, "1080p"),
     (Resolution::P1440, "1440p"),
-    (Resolution::Source, "Source"),
+    (Resolution::Source, "原始解析度"),
 ];
 const FRAME_RATES: [u32; 3] = [15, 30, 60];
 
@@ -129,11 +129,11 @@ impl Share {
         {
             let (max_width, max_height) = resolution.bounds();
             let cap = if width > max_width || height > max_height {
-                " (up to 4K)"
+                "（最高 4K）"
             } else {
                 ""
             };
-            return format!("Source · {width} × {height}{cap}").into();
+            return format!("原始解析度 · {width} × {height}{cap}").into();
         }
         RESOLUTIONS
             .iter()
@@ -364,8 +364,8 @@ pub(crate) fn list(
         switching && dialog && screens.is_empty() && windows.is_empty() && cameras.is_empty();
     let mut audio = voice.stream_audio;
     let mut audio_options = vec![
-        (StreamAudio::Off, "No audio".into()),
-        (StreamAudio::All, "All applications".into()),
+        (StreamAudio::Off, "無音訊".into()),
+        (StreamAudio::All, "所有應用程式".into()),
     ];
     if applications {
         audio_options.extend(windows.iter().filter_map(|listed| match listed.source {
@@ -395,7 +395,7 @@ pub(crate) fn list(
         audio = found;
     }
     if !audio_options.iter().any(|(option, _)| *option == audio) {
-        audio_options.push((audio, "Unavailable application".into()));
+        audio_options.push((audio, "無法使用的應用程式".into()));
     }
     let preview_stop = Arc::new(AtomicBool::new(false));
     let share = Share {
@@ -549,8 +549,8 @@ pub(super) fn share_menu<'a>(
     let mut choices = column![].spacing(2);
     let card_width = (width - 16.0) / 2.0;
     for (label, sources, first) in [
-        ("SCREENS", &share.screens, 0),
-        ("WINDOWS", &share.windows, share.screens.len()),
+        ("畫面", &share.screens, 0),
+        ("視窗", &share.windows, share.screens.len()),
     ] {
         if sources.is_empty() {
             continue;
@@ -577,11 +577,11 @@ pub(super) fn share_menu<'a>(
     let dialog_index = share.screens.len() + share.windows.len();
     if share.dialog {
         choices = choices
-            .push(heading(theme, "SCREEN", 4.0))
+            .push(heading(theme, "畫面", 4.0))
             .push(crate::call::popups::popup_row(
                 ctx,
-                "Screen or window",
-                Some("Picked in the system's dialog".into()),
+                "畫面或視窗",
+                Some("在系統對話框中選擇".into()),
                 None,
                 checked(dialog_index),
                 Some(pick(dialog_index)),
@@ -593,7 +593,7 @@ pub(super) fn share_menu<'a>(
         } else {
             4.0
         };
-        choices = choices.push(heading(theme, "CAMERAS", top));
+        choices = choices.push(heading(theme, "攝影機", top));
         let first = dialog_index + usize::from(share.dialog);
         for (index, title) in share.cameras.iter().enumerate() {
             let at = first + index;
@@ -614,9 +614,9 @@ pub(super) fn share_menu<'a>(
     for &setting in share.settings() {
         let item = Item {
             label: match setting {
-                Setting::Audio => "Audio",
-                Setting::Resolution => "Resolution",
-                Setting::FrameRate => "Frame rate",
+                Setting::Audio => "音訊",
+                Setting::Resolution => "解析度",
+                Setting::FrameRate => "影格率",
             }
             .into(),
             icon: None,
@@ -644,16 +644,16 @@ pub(super) fn share_menu<'a>(
     if !share.switching {
         let (hint, quality) = if ctx.layout.voice.gpu_encoding.unwrap_or(true) {
             (
-                "Quality preset for the GPU encoder",
+                "GPU 編碼器的品質預設",
                 share.quality.gpu_high_quality,
             )
         } else {
-            ("Sharper, at twice the CPU", share.quality.high_quality)
+            ("更清晰，但 CPU 使用量加倍", share.quality.high_quality)
         };
         settings = settings.push(
             mouse_area(crate::call::popups::popup_row(
                 ctx,
-                "Higher quality",
+                "更高品質",
                 Some(hint.into()),
                 None,
                 Check::Box(quality),
@@ -662,7 +662,7 @@ pub(super) fn share_menu<'a>(
             .on_enter(event(ShareEvent::Side(None))),
         );
     }
-    let label = if share.switching { "Switch" } else { "Go Live" };
+    let label = if share.switching { "切換" } else { "開始直播" };
     let start: Element<'a, Message> = controls::action(
         theme,
         label,
@@ -726,7 +726,7 @@ pub(super) fn side_list<'a>(
             if share.switching {
                 rows = rows.push(
                     container(
-                        text("Changes apply immediately")
+                        text("變更會立即套用")
                             .size(12)
                             .color(theme.secondary),
                     )
@@ -740,7 +740,7 @@ pub(super) fn side_list<'a>(
             }
             for (audio, title) in &share.audio_options {
                 let subtitle =
-                    (*audio == StreamAudio::All).then_some("Excludes Yapfast's own audio".into());
+                    (*audio == StreamAudio::All).then_some("不包含 Yapfast 本身的音訊".into());
                 rows = rows.push(choice(
                     title.as_str().into(),
                     subtitle,

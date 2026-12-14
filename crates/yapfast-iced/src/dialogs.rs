@@ -162,7 +162,7 @@ pub fn answer_powerful(app: &mut App, allow: bool) -> Task<Message> {
         return Task::none();
     };
     if allow && ask.capability == yapfast_plugin_api::capability::Capability::FsFolder {
-        let title = format!("Choose the folder {} may read", ask.name);
+        let title = format!("選擇 {} 可以讀取的資料夾", ask.name);
         return Task::perform(
             async move {
                 rfd::AsyncFileDialog::new()
@@ -207,21 +207,21 @@ pub fn powerful_view<'a>(cx: Ctx<'a>) -> Option<Element<'a, Message>> {
     let danger = theme.danger;
     let answer = |allow| Some(Message::Dialog(Event::Powerful(allow)));
     let allow_label = if ask.capability == yapfast_plugin_api::capability::Capability::FsFolder {
-        "Choose folder"
+        "選擇資料夾"
     } else {
-        "Allow"
+        "允許"
     };
     // `profile.write` is asked about the same way, and isn't the powerful
     // tier: the title says which this is.
     let title = if ask.capability.is_powerful() {
-        "Allow a powerful permission?"
+        "要允許強大的權限嗎？"
     } else {
-        "Allow this permission?"
+        "要允許這項權限嗎？"
     };
     let body = column![
         text(title).size(18).font(BOLD).color(danger),
         text(format!(
-            "{} ({}) wants to use {} for the first time.",
+            "{}（{}）想首次使用 {}。",
             ask.name, ask.plugin, ask.capability
         ))
         .size(15)
@@ -244,14 +244,14 @@ pub fn powerful_view<'a>(cx: Ctx<'a>) -> Option<Element<'a, Message>> {
                 })
         }),
         text(
-            "Only allow this for a plugin whose code you trust. You can take it back with \
-             one click on the plugin's page in Settings, Plugins.",
+            "只有在你信任該外掛程式碼時才允許。你可以在「設定」>「外掛」中的外掛頁面，\
+             一鍵撤回這項權限。",
         )
         .size(13)
         .color(theme.muted),
         row![
             Space::new().width(Length::Fill),
-            action(theme, "Don't allow", Kind::Ghost, answer(false)),
+            action(theme, "不允許", Kind::Ghost, answer(false)),
             action(theme, allow_label, Kind::Danger, answer(true)),
         ]
         .spacing(8),
@@ -289,14 +289,14 @@ pub fn sign_in_view<'a>(pasted: &'a str, cx: Ctx<'a>) -> Option<Element<'a, Mess
     let theme = cx.look.theme;
     let done = (!pasted.trim().is_empty()).then_some(Message::Dialog(Event::SignInDone));
     let body = column![
-        text(format!("Sign in to {}", ask.provider))
+        text(format!("登入 {}", ask.provider))
             .size(18)
             .font(BOLD)
             .color(theme.text),
         text(format!(
-            "{} ({}) opened {}'s sign-in in your browser. When it's done, it may come back \
-             here by itself; if the page shows a token or some text instead, copy all of it \
-             and paste it here.",
+            "{}（{}）已在你的瀏覽器中開啟 {} 的登入頁面。完成後，它可能會自動\
+             回到這裡；如果頁面顯示的是權杖或一些文字，請將全部內容複製起來，\
+             並貼到這裡。",
             ask.name, ask.plugin, ask.provider
         ))
         .size(15)
@@ -304,25 +304,25 @@ pub fn sign_in_view<'a>(pasted: &'a str, cx: Ctx<'a>) -> Option<Element<'a, Mess
         crate::controls::field(
             theme,
             SIGN_IN_FIELD,
-            "Paste what the page shows",
+            "貼上頁面顯示的內容",
             pasted,
             true,
             true
         )
         .on_input(|text| Message::Dialog(Event::SignInText(text)))
         .on_submit_maybe(done.clone()),
-        text("Only paste what this service's own page gave you.")
+        text("只貼上這個服務自己的頁面提供給你的內容。")
             .size(13)
             .color(theme.muted),
         row![
             Space::new().width(Length::Fill),
             action(
                 theme,
-                "Cancel",
+                "取消",
                 Kind::Ghost,
                 Some(Message::Dialog(Event::SignInClose))
             ),
-            action(theme, "Done", Kind::Primary, done),
+            action(theme, "完成", Kind::Primary, done),
         ]
         .spacing(8),
     ]
@@ -366,12 +366,12 @@ pub fn consent_view<'a>(cx: Ctx<'a>) -> Option<Element<'a, Message>> {
     let since = cx.consent_since;
     let answer = |allow, remember| Some(Message::Dialog(Event::Consent { allow, remember }));
     let body = column![
-        text("Allow a plugin to reach a site?")
+        text("要允許外掛連線到某個網站嗎？")
             .size(18)
             .font(BOLD)
             .color(theme.text),
         text(format!(
-            "{} ({}) wants to connect to a site it didn't list when you installed it:",
+            "{}（{}）想連線到一個在你安裝它時未列出的網站：",
             ask.name, ask.plugin
         ))
         .size(15)
@@ -387,8 +387,8 @@ pub fn consent_view<'a>(cx: Ctx<'a>) -> Option<Element<'a, Message>> {
         .width(Length::Fill)
         .style(move |_| crate::style::rounded(sunken, 6)),
         text(
-            "Anything the plugin can read could be sent there. You can take this \
-             back on the plugin's page in Settings, Plugins.",
+            "外掛能讀取的任何內容都可能被傳送到那裡。你可以在「設定」>「外掛」中的外掛頁面\
+             撤回這項權限。",
         )
         .size(13)
         .color(theme.muted),
@@ -398,7 +398,7 @@ pub fn consent_view<'a>(cx: Ctx<'a>) -> Option<Element<'a, Message>> {
                 CONSENT_WAIT.saturating_sub(since.elapsed())
             });
             format!(
-                "If you don't answer, it's denied in {} s, for this time only.",
+                "如果你沒有回應，將在 {} 秒後拒絕，僅限這一次。",
                 left.as_secs()
             )
         })
@@ -406,9 +406,9 @@ pub fn consent_view<'a>(cx: Ctx<'a>) -> Option<Element<'a, Message>> {
         .color(theme.muted),
         row![
             Space::new().width(Length::Fill),
-            action(theme, "Deny", Kind::Ghost, answer(false, false)),
-            action(theme, "Allow once", Kind::Plain, answer(true, false)),
-            action(theme, "Always allow", Kind::Primary, answer(true, true)),
+            action(theme, "拒絕", Kind::Ghost, answer(false, false)),
+            action(theme, "允許一次", Kind::Plain, answer(true, false)),
+            action(theme, "一律允許", Kind::Primary, answer(true, true)),
         ]
         .spacing(8),
     ]
@@ -484,8 +484,8 @@ impl DeletePreview {
         let cancel = Message::Dialog(Event::CancelDelete);
         let header = container(
             column![
-                cx.look.dialog_head("Delete Message", cancel.clone()),
-                text("Are you sure you want to delete this message?")
+                cx.look.dialog_head("刪除訊息", cancel.clone()),
+                text("你確定要刪除這則訊息嗎？")
                     .size(15)
                     .color(theme.secondary),
             ]
@@ -560,25 +560,25 @@ impl DeletePreview {
         }
         // Discord's protip, word for word, "delete message" in bold.
         let tip: iced::widget::text::Rich<'_, (), Message> = iced::widget::rich_text![
-            iced::widget::span("You can hold down shift when clicking "),
-            iced::widget::span("delete message").font(BOLD),
-            iced::widget::span(" to bypass this confirmation entirely."),
+            iced::widget::span("按住 Shift 再按一下 "),
+            iced::widget::span("刪除訊息").font(BOLD),
+            iced::widget::span("，即可完全略過這次確認。"),
         ]
         .size(14)
         .line_height(iced::Pixels(16.0))
         .color(theme.text);
         let footer = column![
             column![
-                text("Protip:").size(14).font(SEMIBOLD).color(theme.live),
+                text("小提示：").size(14).font(SEMIBOLD).color(theme.live),
                 tip
             ],
             row![
-                action(theme, "Cancel", Kind::Plain, Some(cancel.clone()))
+                action(theme, "取消", Kind::Plain, Some(cancel.clone()))
                     .wide(38.0)
                     .ring(!focus),
                 action(
                     theme,
-                    "Delete",
+                    "刪除",
                     Kind::Danger,
                     Some(Message::Dialog(Event::ConfirmDelete))
                 )
@@ -606,15 +606,15 @@ pub fn leaving_view<'a>(
     let theme = cx.look.theme;
     let sunken = theme.sunken;
     let lead = match from {
-        Some(plugin) => format!("The plugin {plugin} wants to open a link that goes to"),
-        None => "This link goes to".to_owned(),
+        Some(plugin) => format!("外掛 {plugin} 想開啟一個連往以下位置的連結"),
+        None => "這個連結會連往".to_owned(),
     };
     #[cfg(feature = "plugins")]
     let offers = offers_view(link, cx);
     #[cfg(not(feature = "plugins"))]
     let offers: Option<Element<'a, Message>> = None;
     let mut body = column![
-        text("Leaving Yapfast")
+        text("即將離開 Yapfast")
             .size(18)
             .font(BOLD)
             .color(theme.text),
@@ -643,13 +643,13 @@ pub fn leaving_view<'a>(
             Space::new().width(Length::Fill),
             action(
                 theme,
-                "Go back",
+                "返回",
                 Kind::Ghost,
                 Some(Message::Dialog(Event::Leave(false)))
             ),
             action(
                 theme,
-                "Visit site",
+                "前往網站",
                 Kind::Primary,
                 Some(Message::Dialog(Event::Leave(true)))
             ),
@@ -703,7 +703,7 @@ fn offers_view<'a>(link: &str, cx: Ctx<'a>) -> Option<Element<'a, Message>> {
                     Kind::Plain,
                     Some(Message::Dialog(Event::OpenInApp(index))),
                 ),
-                text(format!("Offered by the {} plugin", offer.name))
+                text(format!("由 {} 外掛提供", offer.name))
                     .size(12)
                     .color(theme.secondary),
             ]
@@ -744,19 +744,19 @@ pub fn suppress_view<'a>(item: Option<&'a str>, cx: Ctx<'a>) -> Option<Element<'
     let theme = cx.look.theme;
     let cancel = Message::Dialog(Event::Suppress(false));
     let body = column![
-        text("Are you sure?").size(20).font(BOLD).color(theme.text),
-        text("This will remove all embeds on this message for everyone.")
+        text("你確定嗎？").size(20).font(BOLD).color(theme.text),
+        text("這會移除這則訊息對所有人顯示的所有嵌入內容。")
             .size(16)
             .color(theme.text),
-        text("Hold shift when clearing embeds to skip this modal.")
+        text("清除嵌入內容時按住 Shift，即可略過這個對話框。")
             .size(16)
             .color(theme.secondary),
         row![
             Space::new().width(Length::Fill),
-            action(theme, "Cancel", Kind::Ghost, Some(cancel.clone())),
+            action(theme, "取消", Kind::Ghost, Some(cancel.clone())),
             action(
                 theme,
-                "Remove All Embeds",
+                "移除所有嵌入內容",
                 Kind::Primary,
                 Some(Message::Dialog(Event::Suppress(true)))
             )

@@ -105,7 +105,7 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
                     .size(15)
                     .font(SEMIBOLD)
                     .color(theme.secondary),
-                text("Loading server onboarding...")
+                text("正在載入伺服器新手引導...")
                     .size(18)
                     .font(BOLD)
                     .color(theme.text),
@@ -120,7 +120,7 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
         let error = screen
             .error
             .as_deref()
-            .unwrap_or("Nothing to complete right now.");
+            .unwrap_or("目前沒有需要完成的項目。");
         column![
             text(screen.server_name.as_str())
                 .size(15)
@@ -130,13 +130,13 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
             row![
                 controls::action(
                     theme,
-                    "Retry",
+                    "重試",
                     Kind::Primary,
                     Some(Message::Onboarding(Event::Retry)),
                 ),
                 controls::action(
                     theme,
-                    "Dismiss",
+                    "關閉",
                     Kind::Ghost,
                     Some(Message::Onboarding(Event::Dismiss)),
                 ),
@@ -181,7 +181,7 @@ fn prompt_view<'a>(
 ) -> Element<'a, Message> {
     let theme = ctx.look.theme;
     let total = screen.total_steps();
-    let step_label = format!("Question {} of {}", screen.step + 1, total);
+    let step_label = format!("第 {} 題，共 {} 題", screen.step + 1, total);
     let selected = screen.selected_for(&prompt.id);
 
     let mut option_cards: Vec<Element<'a, Message>> = Vec::with_capacity(prompt.options.len());
@@ -251,23 +251,23 @@ fn prompt_view<'a>(
         .vertical_spacing(10);
 
     let hint = if prompt.required && prompt.single_select {
-        "Required. Choose one."
+        "必填。請選擇一項。"
     } else if prompt.required {
-        "Required. Choose at least one."
+        "必填。請至少選擇一項。"
     } else if prompt.single_select {
-        "Choose one."
+        "請選擇一項。"
     } else {
-        "Choose all that apply."
+        "請選擇所有符合的項目。"
     };
 
     let primary_label = if screen.submitting {
-        "Saving..."
+        "儲存中..."
     } else if screen.is_last_step() {
-        if screen.editing { "Save" } else { "Finish" }
+        if screen.editing { "儲存" } else { "完成" }
     } else if selected.is_empty() && !prompt.required {
-        "Skip"
+        "略過"
     } else {
-        "Next"
+        "下一步"
     };
 
     let mut content = column![
@@ -297,14 +297,14 @@ fn prompt_view<'a>(
     if screen.step > 0 {
         footer = footer.push(controls::action(
             theme,
-            "Back",
+            "返回",
             Kind::Ghost,
             (!screen.submitting).then_some(Message::Onboarding(Event::Back)),
         ));
     } else {
         footer = footer.push(controls::action(
             theme,
-            "Dismiss",
+            "關閉",
             Kind::Ghost,
             (!screen.submitting).then_some(Message::Onboarding(Event::Dismiss)),
         ));
@@ -345,7 +345,7 @@ fn verification_view<'a>(
             .size(13)
             .font(SEMIBOLD)
             .color(theme.secondary),
-        text("Before you can talk here...")
+        text("在這裡發言之前...")
             .size(22)
             .font(BOLD)
             .color(theme.text),
@@ -383,7 +383,7 @@ fn verification_view<'a>(
                 let agree_row = button(
                     row![
                         ctx.look.checkbox(agreed, screen.submitting),
-                        text("I have read and agree to the rules")
+                        text("我已閱讀並同意規則")
                             .size(14)
                             .font(MEDIUM)
                             .color(theme.text),
@@ -413,7 +413,7 @@ fn verification_view<'a>(
                 let input = controls::field(
                     theme,
                     iced::widget::Id::unique(),
-                    "Write your answer...",
+                    "寫下你的回答...",
                     value,
                     false,
                     !screen.submitting,
@@ -487,14 +487,14 @@ fn verification_view<'a>(
     if screen.step > 0 {
         footer = footer.push(controls::action(
             theme,
-            "Back",
+            "返回",
             Kind::Ghost,
             (!screen.submitting).then_some(Message::Onboarding(Event::Back)),
         ));
     } else {
         footer = footer.push(controls::action(
             theme,
-            "Dismiss",
+            "關閉",
             Kind::Ghost,
             (!screen.submitting).then_some(Message::Onboarding(Event::Dismiss)),
         ));
@@ -504,9 +504,9 @@ fn verification_view<'a>(
         .push(controls::action(
             theme,
             if screen.submitting {
-                "Submitting..."
+                "提交中..."
             } else {
-                "Submit"
+                "提交"
             },
             Kind::Primary,
             screen
@@ -547,13 +547,13 @@ pub fn banner<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
     let raised = theme.surface_paint("raised");
     let (words, button_label) = if server.pending_verification {
         (
-            "You must complete a few more steps before you can talk in this server.",
-            "Complete",
+            "你必須先完成幾個步驟，才能在此伺服器中發言。",
+            "完成",
         )
     } else {
         (
-            "Finish this server's onboarding questions to customize your channels and roles.",
-            "Start",
+            "完成此伺服器的新手引導問題，以自訂你的頻道與身分組。",
+            "開始",
         )
     };
     let note = container(

@@ -105,16 +105,16 @@ fn call_invite<'a>(app: &'a App, room: &'a ChatRoom) -> Element<'a, Message> {
     }
     let incoming = room.incoming;
     let note = match (incoming, room.people.is_empty()) {
-        (true, true) => "Incoming call.".to_owned(),
-        (true, false) => format!("{} calling you.", who_is_here(&room.people)),
-        (false, _) => format!("{} in the call.", who_is_here(&room.people)),
+        (true, true) => "來電。".to_owned(),
+        (true, false) => format!("{} 正在打給你。", who_is_here(&room.people)),
+        (false, _) => format!("{} 在通話中。", who_is_here(&room.people)),
     };
     let can_join = app.client.state().can_join_voice(&room.id);
     let mut buttons = row![].spacing(16);
     if incoming {
         buttons = buttons.push(call_button(
             app.look().glyph(Icon::PhoneOff, 22, iced::Color::WHITE),
-            "Decline",
+            "拒絕",
             theme.danger,
             theme,
             Some(Message::Call(Event::Answer(room.id.clone(), false))),
@@ -122,7 +122,7 @@ fn call_invite<'a>(app: &'a App, room: &'a ChatRoom) -> Element<'a, Message> {
     }
     buttons = buttons.push(call_button(
         app.look().glyph(Icon::Phone, 22, iced::Color::WHITE),
-        if incoming { "Accept" } else { "Join the call" },
+        if incoming { "接聽" } else { "加入通話" },
         theme.live,
         theme,
         can_join.then(|| Message::Call(Event::Answer(room.id.clone(), true))),
@@ -152,9 +152,9 @@ pub fn incoming_view(app: &App) -> Option<Element<'_, Message>> {
     let room = ringing(state).find(|room| state.selected.as_ref() != Some(&room.id))?;
     let theme = &app.theme;
     let detail = if room.person.is_some() || room.people.is_empty() {
-        "Incoming call".to_owned()
+        "來電".to_owned()
     } else {
-        format!("{} calling", who_is_here(&room.people))
+        format!("{} 來電中", who_is_here(&room.people))
     };
     // A ring that pulses while it rings.
     let ring = Pulse::new(
@@ -187,14 +187,14 @@ pub fn incoming_view(app: &App) -> Option<Element<'_, Message>> {
             row![
                 call_button(
                     app.look().glyph(Icon::PhoneOff, 22, iced::Color::WHITE),
-                    "Decline",
+                    "拒絕",
                     theme.danger,
                     theme,
                     Some(answer(false)),
                 ),
                 call_button(
                     app.look().glyph(Icon::Phone, 22, iced::Color::WHITE),
-                    "Accept",
+                    "接聽",
                     theme.live,
                     theme,
                     Some(answer(true)),
@@ -238,9 +238,9 @@ fn switch_prompt(app: &App) -> Option<(String, bool)> {
     let id = state.switch_voice.as_ref()?;
     let voice = &state.voice;
     let room = state.rooms.iter().find(|room| &room.id == id);
-    let target = room.map_or("the other channel", |room| room.name.as_str());
+    let target = room.map_or("另一個頻道", |room| room.name.as_str());
     let muted = if crate::call::stage::joins_muted(app) {
-        " You'll join muted."
+        " 你將以靜音狀態加入。"
     } else {
         ""
     };
@@ -250,20 +250,20 @@ fn switch_prompt(app: &App) -> Option<(String, bool)> {
         .filter(|(watched, _)| watched == id)
         .map(|(_, user)| {
             room.and_then(|room| room.people.iter().find(|person| &person.id == user))
-                .map_or("someone", |person| person.name.as_str())
+                .map_or("某人", |person| person.name.as_str())
         });
     Some(match watch {
-        Some(name) if !voice.active() => (format!("Join {target} to watch {name}'s stream?"), true),
+        Some(name) if !voice.active() => (format!("要加入 {target} 觀看 {name} 的直播嗎？"), true),
         Some(name) => (
             format!(
-                "You're already in {}. Leave it and join {target} to watch {name}'s stream?{muted}",
+                "你已在 {} 中。要離開並加入 {target} 觀看 {name} 的直播嗎？{muted}",
                 voice.name
             ),
             false,
         ),
         None => (
             format!(
-                "You're already in {}. Leave it and join {target}?{muted}",
+                "你已在 {} 中。要離開並加入 {target} 嗎？{muted}",
                 voice.name
             ),
             false,
@@ -284,9 +284,9 @@ pub fn switch_view(app: &App) -> Option<Element<'_, Message>> {
             column![badge],
             column![
                 text(if joins {
-                    "Watch stream?"
+                    "要觀看直播嗎？"
                 } else {
-                    "Switch voice channel?"
+                    "要切換語音頻道嗎？"
                 })
                 .size(18)
                 .font(BOLD)
@@ -301,13 +301,13 @@ pub fn switch_view(app: &App) -> Option<Element<'_, Message>> {
             Space::new().width(Length::Fill),
             Element::from(controls::action(
                 theme,
-                "Cancel",
+                "取消",
                 Kind::Ghost,
                 Some(Message::Call(Event::Switch(false))),
             )),
             Element::from(controls::action(
                 theme,
-                if joins { "Join" } else { "Switch channel" },
+                if joins { "加入" } else { "切換頻道" },
                 Kind::Primary,
                 Some(Message::Call(Event::Switch(true))),
             )),

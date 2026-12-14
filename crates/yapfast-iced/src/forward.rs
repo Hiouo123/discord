@@ -124,11 +124,11 @@ impl<'a> View<'a> {
             .style(crate::controls::lit_style(None, theme.hover, 6.0));
         let heading = row![
             column![
-                text("Forward To").size(18).font(BOLD).color(theme.text),
+                text("轉傳至").size(18).font(BOLD).color(theme.text),
                 text(if chosen < FORWARD_LIMIT {
-                    "Select where you want to share this message.".to_owned()
+                    "選擇要分享這則訊息的地方。".to_owned()
                 } else {
-                    format!("Maximum {FORWARD_LIMIT} places at once.")
+                    format!("一次最多 {FORWARD_LIMIT} 個地方。")
                 })
                 .size(14)
                 .color(theme.secondary)
@@ -139,7 +139,7 @@ impl<'a> View<'a> {
             close
         ]
         .align_y(Alignment::Center);
-        let search = field(theme, SEARCH, "Search", &forwarding.query, false, true)
+        let search = field(theme, SEARCH, "搜尋", &forwarding.query, false, true)
             .on_input(|query| Message::Forward(Event::Search(query)));
         let places = state.forward_places();
         let mut list = column![].spacing(2);
@@ -149,12 +149,12 @@ impl<'a> View<'a> {
         if places.is_empty() {
             let discord = Network::of(&forwarding.room) == Network::Discord;
             let empty = if discord {
-                "We searched far and wide. Unfortunately, no results were found."
+                "我們到處都找過了，很可惜，找不到任何結果。"
             } else if !forwarding.query.is_empty() {
-                "No conversations match."
+                "沒有符合的對話。"
             } else {
-                "There's nowhere to forward to yet. Yapfast forwards Matrix messages only \
-                 into encrypted conversations."
+                "目前還沒有可以轉傳的地方。Yapfast 只會將 Matrix 訊息轉傳到\
+                 已加密的對話。"
             };
             list = list.push(container(text(empty).size(14).color(theme.secondary)).padding(8));
         }
@@ -175,7 +175,7 @@ impl<'a> View<'a> {
         let note = field(
             theme,
             NOTE,
-            "Add an optional message...",
+            "新增訊息（選填）...",
             self.s,
             false,
             true,
@@ -197,11 +197,11 @@ impl<'a> View<'a> {
         if !self.s.is_empty() && !slowed.is_empty() {
             let words = match slowed.as_slice() {
                 [one] => {
-                    format!("The message you added will not be sent to slowmode channel: {one}.")
+                    format!("你新增的訊息不會傳送到慢速模式頻道：{one}。")
                 }
                 many => format!(
-                    "The message you added will not be sent to slowmode channels: {}.",
-                    many.join(", ")
+                    "你新增的訊息不會傳送到慢速模式頻道：{}。",
+                    many.join("、")
                 ),
             };
             body = body.push(text(words).size(14).color(theme.secondary));
@@ -211,11 +211,11 @@ impl<'a> View<'a> {
         }
         // Up to FORWARD_LIMIT, as Discord's button counts them.
         let label = match chosen {
-            0 | 1 => "Send",
-            2 => "Send (2)",
-            3 => "Send (3)",
-            4 => "Send (4)",
-            _ => "Send (5)",
+            0 | 1 => "傳送",
+            2 => "傳送 (2)",
+            3 => "傳送 (3)",
+            4 => "傳送 (4)",
+            _ => "傳送 (5)",
         };
         body = body.push(
             row![
@@ -262,9 +262,9 @@ impl<'a> View<'a> {
             }
         };
         let place = match server {
-            _ if room.direct => "Direct message".to_owned(),
+            _ if room.direct => "私訊".to_owned(),
             Some(server) => server.name.clone(),
-            None => "Channel".to_owned(),
+            None => "頻道".to_owned(),
         };
         let (accent, faint) = (theme.accent, theme.faint);
         let tick = container(if ticked {

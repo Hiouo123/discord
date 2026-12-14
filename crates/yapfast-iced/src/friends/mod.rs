@@ -257,10 +257,10 @@ fn around(friend: &Friend) -> bool {
 /// A presence in words, as the friends list says it.
 fn presence_word(presence: Presence) -> &'static str {
     match presence {
-        Presence::DoNotDisturb => "Do Not Disturb",
-        Presence::Idle => "Idle",
-        Presence::Online | Presence::Mobile => "Online",
-        _ => "Offline",
+        Presence::DoNotDisturb => "請勿打擾",
+        Presence::Idle => "閒置",
+        Presence::Online | Presence::Mobile => "線上",
+        _ => "離線",
     }
 }
 
@@ -279,9 +279,9 @@ pub fn add_page(ctx: crate::ctx::Ctx<'_>) -> bool {
 pub fn friends_header<'a>(ctx: crate::ctx::Ctx<'a>, screen: DmScreen) -> Element<'a, Message> {
     let theme = ctx.look.theme;
     let (icon, name) = match screen {
-        DmScreen::Friends => (Icon::Users, "Friends"),
-        DmScreen::Requests => (Icon::Inbox, "Requests"),
-        DmScreen::Discover => (Icon::Community, "Discover"),
+        DmScreen::Friends => (Icon::Users, "好友"),
+        DmScreen::Requests => (Icon::Inbox, "邀請"),
+        DmScreen::Discover => (Icon::Community, "探索"),
     };
     let mut head = row![
         ctx.look.glyph(icon, 22, theme.channel_read),
@@ -301,39 +301,39 @@ pub fn friends_header<'a>(ctx: crate::ctx::Ctx<'a>, screen: DmScreen) -> Element
             .push(crate::header::dot(theme))
             .push(apart(header_tab(
                 ctx,
-                "Online",
+                "線上",
                 tab == Tab::Online && !page,
                 false,
                 Some(Message::Friends(Event::Tab(Tab::Online))),
             )))
             .push(apart(header_tab(
                 ctx,
-                "All",
+                "全部",
                 tab == Tab::All && !page,
                 false,
                 Some(Message::Friends(Event::Tab(Tab::All))),
             )))
             .push(apart(header_tab(
                 ctx,
-                "Pending",
+                "待處理",
                 false,
                 false,
                 Some(Message::Side(crate::sidebar::Event::Requests)),
             )))
             .push(apart(header_tab(
                 ctx,
-                "Blocked",
+                "已封鎖",
                 tab == Tab::Blocked && !page,
                 false,
                 Some(Message::Friends(Event::Tab(Tab::Blocked))),
             )));
         head = if page {
-            head.push(header_tab(ctx, "Add Friend", true, true, None))
+            head.push(header_tab(ctx, "新增好友", true, true, None))
         } else {
             head.push(
                 action(
                     theme,
-                    "Add Friend",
+                    "新增好友",
                     Kind::Primary,
                     Some(Message::Friends(Event::OpenAdd)),
                 )
@@ -350,7 +350,7 @@ pub fn friends_header<'a>(ctx: crate::ctx::Ctx<'a>, screen: DmScreen) -> Element
                     ctx.look
                         .icon_button(
                             Icon::MessageCirclePlus,
-                            "New Group DM",
+                            "新增群組私訊",
                             Message::Switcher(crate::switcher::Event::OpenNewDm),
                         )
                         .size(32.0, 20)
@@ -452,9 +452,9 @@ fn friends_list<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
     if state.friends.is_empty() {
         return ctx.look.empty_screen(
             Icon::Users,
-            "No friends yet",
-            "Add someone with their Discord username.",
-            Some(("Add a friend", Message::Friends(Event::OpenAdd))),
+            "還沒有好友",
+            "使用對方的 Discord 使用者名稱來新增好友。",
+            Some(("新增好友", Message::Friends(Event::OpenAdd))),
         );
     }
     let shown = friends_shown(ctx);
@@ -464,9 +464,9 @@ fn friends_list<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
         text(format!(
             "{} \u{2014} {}",
             if ctx.friends.tab == Tab::All {
-                "All Friends"
+                "所有好友"
             } else {
-                "Online"
+                "線上"
             },
             shown.len()
         ))
@@ -496,9 +496,9 @@ fn friends_list<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
         .height(Length::Fill);
     if shown.is_empty() {
         let words = if ctx.friends.filter.is_empty() {
-            "None of your friends are around right now."
+            "目前沒有好友在線上。"
         } else {
-            "No friend's name matches that."
+            "沒有符合的好友名稱。"
         };
         page = page.push(container(text(words).size(14).color(theme.secondary)).padding([0, 8]));
     }
@@ -536,7 +536,7 @@ fn friends_list<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
 fn blocked_note<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
     let theme = ctx.look.theme;
     let link = button(
-        text("Go to Settings")
+        text("前往設定")
             .size(15)
             .font(SEMIBOLD)
             .color(theme.link),
@@ -548,7 +548,7 @@ fn blocked_note<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
         row![
             ctx.look.glyph(Icon::CircleInfoFilled, 20, theme.secondary),
             row![
-                text("Looking for accounts you've blocked or ignored?")
+                text("正在尋找你已封鎖或忽略的帳號嗎？")
                     .size(15)
                     .font(SEMIBOLD)
                     .color(theme.text),
@@ -557,7 +557,7 @@ fn blocked_note<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
             .spacing(4)
             .width(Length::Fill),
             ctx.look
-                .icon_button(Icon::X, "Dismiss", Message::Friends(Event::DismissNote))
+                .icon_button(Icon::X, "關閉", Message::Friends(Event::DismissNote))
                 .size(28.0, 18)
         ]
         .spacing(12)
@@ -584,7 +584,7 @@ fn add_friend_page<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
     let name = &ctx.friends.add_name;
     let ready = !sending && !name.is_empty();
     let (ink, hint, selection) = (theme.text, theme.muted, theme.selection);
-    let mut input = iced::widget::text_input("Enter a username", name)
+    let mut input = iced::widget::text_input("輸入使用者名稱", name)
         .id(iced::widget::Id::new(ADD_FIELD))
         .size(15)
         .padding(12)
@@ -603,7 +603,7 @@ fn add_friend_page<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
     }
     let send = action(
         theme,
-        "Send Friend Request",
+        "傳送好友邀請",
         Kind::Primary,
         ready.then_some(Message::Friends(Event::Send)),
     )
@@ -626,11 +626,11 @@ fn add_friend_page<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
     .align_y(Alignment::Center)
     .style(move |_| crate::style::outlined(ground, line, 8.0));
     let mut page = column![
-        container(text("Add Friend").size(20).font(BOLD).color(theme.text))
+        container(text("新增好友").size(20).font(BOLD).color(theme.text))
             .height(24)
             .align_y(Alignment::Center),
         container(
-            text("You can add friends with their Discord username.")
+            text("你可以使用對方的 Discord 使用者名稱來新增好友。")
                 .size(15)
                 .font(SEMIBOLD)
                 .color(theme.text)
@@ -648,11 +648,11 @@ fn add_friend_page<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
         bottom: 0.0,
     });
     let (note, ink) = match dialog_state {
-        AddFriend { sending: true, .. } => ("Sending...".to_owned(), theme.muted),
+        AddFriend { sending: true, .. } => ("傳送中...".to_owned(), theme.muted),
         AddFriend {
             outcome: Some(Ok(name)),
             ..
-        } => (format!("Sent {name} a friend request."), theme.live),
+        } => (format!("已向 {name} 傳送好友邀請。"), theme.live),
         AddFriend {
             outcome: Some(Err(error)),
             ..
@@ -772,10 +772,10 @@ fn friend_row<'a>(
         .gap(6)
     };
     let buttons = row![
-        round(Icon::MessageCircle, "Message", message.clone()),
+        round(Icon::MessageCircle, "訊息", message.clone()),
         round(
             Icon::EllipsisVertical,
-            "More",
+            "更多",
             Message::Friends(Event::Menu(friend.id.clone()))
         )
     ]
@@ -845,7 +845,7 @@ pub fn add_friend_view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Messa
         .style(lit_style(None, theme.hover, 6.0));
     let sending = dialog_state.sending;
     let name = &ctx.friends.add_name;
-    let mut input = field(theme, ADD_FIELD, "Username", name, false, true)
+    let mut input = field(theme, ADD_FIELD, "使用者名稱", name, false, true)
         .size(15)
         .padding(10)
         .on_input(|text| Message::Friends(Event::AddName(text)));
@@ -854,13 +854,13 @@ pub fn add_friend_view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Messa
     }
     let send = action(
         theme,
-        "Send request",
+        "傳送邀請",
         Kind::Primary,
         (!sending && !name.is_empty()).then_some(Message::Friends(Event::Send)),
     );
     let mut body = column![
         row![
-            text("Add a friend")
+            text("新增好友")
                 .size(18)
                 .font(BOLD)
                 .color(theme.text)
@@ -868,7 +868,7 @@ pub fn add_friend_view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Messa
             close
         ]
         .align_y(Alignment::Center),
-        text("Send someone a friend request on Discord with their username.")
+        text("使用對方的使用者名稱，在 Discord 上向對方傳送好友邀請。")
             .size(14)
             .color(theme.secondary),
         row![input, send].spacing(8).align_y(Alignment::Center),
@@ -876,11 +876,11 @@ pub fn add_friend_view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Messa
     .spacing(12)
     .padding(20);
     let (note, ink) = match dialog_state {
-        AddFriend { sending: true, .. } => ("Sending...".to_owned(), theme.muted),
+        AddFriend { sending: true, .. } => ("傳送中...".to_owned(), theme.muted),
         AddFriend {
             outcome: Some(Ok(name)),
             ..
-        } => (format!("Sent {name} a friend request."), theme.live),
+        } => (format!("已向 {name} 傳送好友邀請。"), theme.live),
         AddFriend {
             outcome: Some(Err(error)),
             ..
@@ -944,7 +944,7 @@ fn friends_search_box<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
     let theme = ctx.look.theme;
     // Discord's field: a 1 px border, a magnifier, 40 px in all.
     let (ink, hint, selection) = (theme.text, theme.muted, theme.selection);
-    let input = iced::widget::text_input("Search", &ctx.friends.filter)
+    let input = iced::widget::text_input("搜尋", &ctx.friends.filter)
         .id(iced::widget::Id::new(SEARCH))
         .size(15)
         .padding(0)
@@ -980,7 +980,7 @@ fn blocked_list<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
     let theme = ctx.look.theme;
     let shown = blocked_shown(ctx);
     let heading = container(
-        text(format!("Blocked \u{2014} {}", shown.len()))
+        text(format!("已封鎖 \u{2014} {}", shown.len()))
             .size(14)
             .font(SEMIBOLD)
             .color(theme.text),
@@ -1002,9 +1002,9 @@ fn blocked_list<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
     .height(Length::Fill);
     if shown.is_empty() {
         let words = if ctx.friends.filter.is_empty() {
-            "You haven't blocked anyone."
+            "你尚未封鎖任何人。"
         } else {
-            "No blocked account matches that."
+            "沒有符合的已封鎖帳號。"
         };
         page = page.push(container(text(words).size(14).color(theme.secondary)).padding([0, 8]));
     }
@@ -1040,7 +1040,7 @@ fn blocked_row<'a>(ctx: crate::ctx::Ctx<'a>, person: &'a Blocked) -> Element<'a,
         &person.name,
         crate::people::NameInk::new(16.0, 700, theme.text),
     );
-    let sub_text = person.username.as_deref().unwrap_or("Blocked");
+    let sub_text = person.username.as_deref().unwrap_or("已封鎖");
     let sub: Element<'a, Message> = text(sub_text)
         .size(theme.type_size("small", 13.0))
         .font(theme.font("small", crate::fonts::REGULAR))
@@ -1048,7 +1048,7 @@ fn blocked_row<'a>(ctx: crate::ctx::Ctx<'a>, person: &'a Blocked) -> Element<'a,
         .into();
     let unblock = action(
         theme,
-        "Unblock",
+        "解除封鎖",
         Kind::Plain,
         Some(Message::Friends(Event::Unblock(person.id.clone()))),
     )

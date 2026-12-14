@@ -90,9 +90,9 @@ pub fn hover_bar<'a>(ctx: crate::ctx::Ctx<'a>, index: usize) -> Option<Element<'
     let mut buttons = row![].align_y(Alignment::Center);
     if quick && message.can_pin {
         buttons = buttons.push(if message.pinned {
-            button(Icon::PinOff, "Unpin", act(MenuAct::Pin))
+            button(Icon::PinOff, "取消釘選", act(MenuAct::Pin))
         } else {
-            button(Icon::Pin, "Pin", act(MenuAct::Pin))
+            button(Icon::Pin, "釘選", act(MenuAct::Pin))
         });
     }
     // Not in the thread beside, where no thread starts.
@@ -104,7 +104,7 @@ pub fn hover_bar<'a>(ctx: crate::ctx::Ctx<'a>, index: usize) -> Option<Element<'
     {
         buttons = buttons.push(button(
             Icon::Thread,
-            "Create Thread",
+            "建立討論串",
             act(MenuAct::NewThread),
         ));
     }
@@ -115,7 +115,7 @@ pub fn hover_bar<'a>(ctx: crate::ctx::Ctx<'a>, index: usize) -> Option<Element<'
         && writes
         && !hidden(ctx, Hidden::Reply)
     {
-        buttons = buttons.push(button(Icon::Reply, "Reply", act(MenuAct::Reply)));
+        buttons = buttons.push(button(Icon::Reply, "回覆", act(MenuAct::Reply)));
     }
     if message.can_react
         && super::reaction_chips::reacts(ctx, index) == chat::Reacts::Any
@@ -145,18 +145,18 @@ pub fn hover_bar<'a>(ctx: crate::ctx::Ctx<'a>, index: usize) -> Option<Element<'
         }
         buttons = buttons.push(button(
             Icon::SmilePlus,
-            "Add reaction",
+            "新增反應",
             act(MenuAct::AddReaction),
         ));
     }
     if message.own && message.can_edit && writes {
-        buttons = buttons.push(button(Icon::Pencil, "Edit", act(MenuAct::Edit)));
+        buttons = buttons.push(button(Icon::Pencil, "編輯", act(MenuAct::Edit)));
     } else if message.can_reply && writes && !hidden(ctx, Hidden::Reply) {
-        buttons = buttons.push(button(Icon::Reply, "Reply", act(MenuAct::Reply)));
+        buttons = buttons.push(button(Icon::Reply, "回覆", act(MenuAct::Reply)));
     }
     // Beside Reply, as in Discord, whether or not Shift is held.
     if message.can_forward && crate::forward::allowed(ctx.state) {
-        buttons = buttons.push(button(Icon::Forward, "Forward", act(MenuAct::Forward)));
+        buttons = buttons.push(button(Icon::Forward, "轉傳", act(MenuAct::Forward)));
     }
     // The buttons plugins put before More, about this message. Not in the
     // thread beside, which no plugin draws in.
@@ -171,13 +171,13 @@ pub fn hover_bar<'a>(ctx: crate::ctx::Ctx<'a>, index: usize) -> Option<Element<'
         buttons = buttons.push(ctx.look.face_button(
             ctx.look.glyph(Icon::Trash, 20, theme.danger),
             BAR_BUTTON,
-            "Delete",
+            "刪除",
             act(MenuAct::DeleteNow),
         ));
     } else if !hidden(ctx, Hidden::More) {
         buttons = buttons.push(button(
             Icon::Ellipsis,
-            "More",
+            "更多",
             Message::Timeline(crate::timeline::Event::RowMenu(shared.clone(), at)),
         ));
     }

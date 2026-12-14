@@ -1217,9 +1217,9 @@ pub fn notice(message: &ChatMessage, notice: &Notice, text: u32, muted: u32) -> 
         NoticeKind::Pinned(item) => {
             let jump = item.as_ref().map(|item| format!("{JUMP_LINK}{item}"));
             format!(
-                " pinned {} to this channel. See all {}.",
-                strong("a message", text, jump.as_deref()),
-                strong("pinned messages", text, Some(PINS_LINK)),
+                " 已將 {} 釘選到此頻道。查看全部{}。",
+                strong("一則訊息", text, jump.as_deref()),
+                strong("已釘選的訊息", text, Some(PINS_LINK)),
             )
         }
         NoticeKind::RecipientAdd { target, group } => {
@@ -1227,9 +1227,9 @@ pub fn notice(message: &ChatMessage, notice: &Notice, text: u32, muted: u32) -> 
             match target {
                 Some((id, name)) => {
                     let link = format!("{AUTHOR_LINK}{id}");
-                    format!(" added {} to the {place}.", strong(name, text, Some(&link)))
+                    format!(" 已將 {} 加入{place}。", strong(name, text, Some(&link)))
                 }
-                None => format!(" added someone to the {place}."),
+                None => format!(" 已將某人加入{place}。"),
             }
         }
         NoticeKind::RecipientRemove { target, group } => {
@@ -1238,28 +1238,28 @@ pub fn notice(message: &ChatMessage, notice: &Notice, text: u32, muted: u32) -> 
                 Some((id, name)) => {
                     let link = format!("{AUTHOR_LINK}{id}");
                     format!(
-                        " removed {} from the {place}.",
+                        " 已將 {} 從{place}移除。",
                         strong(name, text, Some(&link))
                     )
                 }
-                None => format!(" left the {place}."),
+                None => format!(" 已離開{place}。"),
             }
         }
         // As Discord's client words it: only a group's has a full stop
         // and Edit Group.
         NoticeKind::ChannelNameChange { name, group, post } => match (*group, *post) {
             (true, _) if name.is_empty() => {
-                format!(" removed the custom group name. [Edit Group](<{EDIT_GROUP_LINK}>)")
+                format!(" 已移除自訂群組名稱。[編輯群組](<{EDIT_GROUP_LINK}>)")
             }
             (true, _) => format!(
-                " changed the group name: {}. [Edit Group](<{EDIT_GROUP_LINK}>)",
+                " 已變更群組名稱：{}。[編輯群組](<{EDIT_GROUP_LINK}>)",
                 strong(name, text, None)
             ),
-            (false, true) => format!(" changed the post title: {}", strong(name, text, None)),
-            (false, false) => format!(" changed the channel name: {}", strong(name, text, None)),
+            (false, true) => format!(" 已變更貼文標題：{}", strong(name, text, None)),
+            (false, false) => format!(" 已變更頻道名稱：{}", strong(name, text, None)),
         },
         NoticeKind::ChannelIconChange => {
-            format!(" changed the group icon. [Edit Group](<{EDIT_GROUP_LINK}>)")
+            format!(" 已變更群組圖示。[編輯群組](<{EDIT_GROUP_LINK}>)")
         }
         // A possessive follows the name without a space.
         _ if notice.text.starts_with('\'') => links::escape_markdown(&notice.text),

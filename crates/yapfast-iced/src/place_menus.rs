@@ -104,13 +104,13 @@ fn place_menu(
         .filter(|choice| developer || *choice != MenuChoice::CopyId)
         .map(|choice| {
             let label = match choice {
-                MenuChoice::MarkRead if folder => "Mark folder as read",
-                MenuChoice::Invite if server => "Invite to server",
-                MenuChoice::CreateChannel if server => "Create channel",
-                MenuChoice::CreateChannel if voice => "Create voice channel",
-                MenuChoice::EditChannel if category => "Edit category",
-                MenuChoice::DeleteChannel if category => "Delete category",
-                MenuChoice::Call if in_call => "Join call",
+                MenuChoice::MarkRead if folder => "將資料夾標示為已讀",
+                MenuChoice::Invite if server => "邀請加入伺服器",
+                MenuChoice::CreateChannel if server => "建立頻道",
+                MenuChoice::CreateChannel if voice => "建立語音頻道",
+                MenuChoice::EditChannel if category => "編輯類別",
+                MenuChoice::DeleteChannel if category => "刪除類別",
+                MenuChoice::Call if in_call => "加入通話",
                 choice => label(choice),
             };
             let starts = group_of(choice);
@@ -200,7 +200,7 @@ fn place_menu(
         rows.push(MenuRow {
             icon: Some(Icon::Image),
             separated: true,
-            ..MenuRow::plain(MenuAct::ViewServerIcon, "View Server Icon")
+            ..MenuRow::plain(MenuAct::ViewServerIcon, "查看伺服器圖示")
         });
     }
     if folder && !header {
@@ -277,16 +277,16 @@ fn place_menu(
                 separated: !rows.is_empty(),
                 subtitle: Some(
                     if server {
-                        format!("{on} of {} on in this server", here.len())
+                        format!("此伺服器已啟用 {on}／{} 個", here.len())
                     } else {
-                        format!("{on} of {} on in DMs", here.len())
+                        format!("私訊中已啟用 {on}／{} 個", here.len())
                     }
                     .into(),
                 ),
                 check: Check::Fold(false),
                 ..MenuRow::plain(
                     MenuAct::PluginsHere,
-                    if server { "Plugins" } else { "Plugins in DMs" },
+                    if server { "外掛" } else { "私訊中的外掛" },
                 )
                 .key(place)
             });
@@ -353,7 +353,7 @@ pub fn open_events_menu(app: &mut App, server: &str, at: Point) -> Task<Message>
         .flat_map(|server| &server.events)
         .map(|event| {
             let when = match u64::try_from(event.start) {
-                Ok(_) if event.active => "Happening now".to_owned(),
+                Ok(_) if event.active => "正在進行中".to_owned(),
                 Ok(start) => until(start, twelve),
                 Err(_) => String::new(),
             };
@@ -371,7 +371,7 @@ pub fn open_events_menu(app: &mut App, server: &str, at: Point) -> Task<Message>
     if rows.is_empty() {
         rows.push(MenuRow {
             disabled: true,
-            ..MenuRow::plain(MenuAct::Event, "No upcoming events")
+            ..MenuRow::plain(MenuAct::Event, "沒有即將舉行的活動")
         });
     }
     app.win.menu = Some(Menu {
@@ -593,7 +593,7 @@ struct Notify {
 
 impl Notify {
     fn kind(&self) -> &'static str {
-        if self.category { "category" } else { "channel" }
+        if self.category { "類別" } else { "頻道" }
     }
 
     /// Mute for a time, in a submenu (a click on the row itself mutes
@@ -601,7 +601,7 @@ impl Notify {
     /// when.
     fn mute_row(&self, twelve: bool) -> MenuRow {
         let muted = self.settings.muted;
-        let label = format!("{} {}", if muted { "Unmute" } else { "Mute" }, self.kind());
+        let label = format!("{}{}", if muted { "取消靜音" } else { "靜音" }, self.kind());
         let mut row = MenuRow {
             icon: Some(if muted { Icon::Bell } else { Icon::BellOff }),
             subtitle: self
@@ -632,8 +632,8 @@ impl Notify {
         .into_iter()
         .map(|level| {
             let label = match level {
-                None if self.in_category => "Use category default",
-                None => "Use server default",
+                None if self.in_category => "使用類別預設值",
+                None => "使用伺服器預設值",
                 Some(level) => level_name(level),
             };
             MenuRow {
@@ -681,14 +681,14 @@ fn server_levels(known: &yapfast_core::chat::ServerNotifications) -> Vec<MenuRow
             MenuAct::Notify(NotificationChange::SuppressEveryone(
                 !known.suppress_everyone,
             )),
-            "Suppress @everyone and @here",
+            "抑制 @everyone 和 @here 提及",
         )
     });
     rows.push(MenuRow {
         check: Check::Box(known.suppress_roles),
         ..MenuRow::plain(
             MenuAct::Notify(NotificationChange::SuppressRoles(!known.suppress_roles)),
-            "Suppress all role @mentions",
+            "抑制所有身分組 @提及",
         )
     });
     rows
@@ -732,14 +732,14 @@ fn folder_levels(
         check: Check::Box(everyone),
         ..MenuRow::plain(
             MenuAct::Notify(NotificationChange::SuppressEveryone(!everyone)),
-            "Suppress @everyone and @here",
+            "抑制 @everyone 和 @here 提及",
         )
     });
     rows.push(MenuRow {
         check: Check::Box(roles),
         ..MenuRow::plain(
             MenuAct::Notify(NotificationChange::SuppressRoles(!roles)),
-            "Suppress all role @mentions",
+            "抑制所有身分組 @提及",
         )
     });
     rows
@@ -779,7 +779,7 @@ fn folder_rows(
                     let own = known.own;
                     if own.muted {
                         own.muted_until.map_or_else(
-                            || "Muted".to_owned(),
+                            || "已靜音".to_owned(),
                             |until| muted_until(until / 1000, twelve),
                         )
                     } else {
@@ -807,21 +807,21 @@ fn folder_rows(
             separated: true,
             subtitle: Some(
                 if count == 1 {
-                    "1 server".to_owned()
+                    "1 個伺服器".to_owned()
                 } else {
-                    format!("{count} servers")
+                    format!("{count} 個伺服器")
                 }
                 .into(),
             ),
             submenu: servers,
-            ..MenuRow::plain(MenuAct::Event, "Servers")
+            ..MenuRow::plain(MenuAct::Event, "伺服器")
         });
     }
     if !crate::sidebar::tree::folders_shown(app).is_empty() {
         rows.push(MenuRow {
             icon: Some(Icon::ChevronUp),
             separated: rows.is_empty(),
-            ..MenuRow::plain(MenuAct::CloseFolders, "Close all folders")
+            ..MenuRow::plain(MenuAct::CloseFolders, "關閉所有資料夾")
         });
     }
     rows
@@ -846,7 +846,7 @@ fn server_choices(
                 .map(|until| muted_until(until / 1000, twelve).into()),
             ..MenuRow::plain(
                 MenuAct::NotifyServer(NotificationChange::Mute(Muting::Off)),
-                "Unmute server",
+                "取消伺服器靜音",
             )
         }]
     } else {
@@ -881,14 +881,14 @@ fn server_choices(
             MenuAct::NotifyServer(NotificationChange::SuppressEveryone(
                 !known.suppress_everyone,
             )),
-            "Suppress @everyone and @here",
+            "抑制 @everyone 和 @here 提及",
         )
     });
     rows.push(MenuRow {
         check: Check::Box(known.suppress_roles),
         ..MenuRow::plain(
             MenuAct::NotifyServer(NotificationChange::SuppressRoles(!known.suppress_roles)),
-            "Suppress all role @mentions",
+            "抑制所有身分組 @提及",
         )
     });
     rows.into_iter()
@@ -899,9 +899,9 @@ fn server_choices(
 /// What a level is called, as Discord's client words it.
 fn level_name(level: NotifyLevel) -> &'static str {
     match level {
-        NotifyLevel::All => "All messages",
-        NotifyLevel::Mentions => "Only @mentions",
-        NotifyLevel::Nothing => "Nothing",
+        NotifyLevel::All => "所有訊息",
+        NotifyLevel::Mentions => "僅 @提及",
+        NotifyLevel::Nothing => "無",
     }
 }
 
@@ -912,13 +912,13 @@ pub fn mute_times(act: fn(Muting) -> MenuAct) -> Vec<MenuRow> {
         .into_iter()
         .map(|muting| {
             let label: String = match muting {
-                Muting::Minutes(15) => "For 15 minutes".into(),
-                Muting::Minutes(60) => "For 1 hour".into(),
+                Muting::Minutes(15) => "15 分鐘".into(),
+                Muting::Minutes(60) => "1 小時".into(),
                 Muting::Minutes(minutes) if minutes % 60 == 0 => {
-                    format!("For {} hours", minutes / 60)
+                    format!("{} 小時", minutes / 60)
                 }
-                Muting::Minutes(minutes) => format!("For {minutes} minutes"),
-                Muting::Always | Muting::Off => "Until I turn it back on".into(),
+                Muting::Minutes(minutes) => format!("{minutes} 分鐘"),
+                Muting::Always | Muting::Off => "直到我重新開啟為止".into(),
             };
             MenuRow::plain(act(muting), label)
         })
@@ -927,7 +927,7 @@ pub fn mute_times(act: fn(Muting) -> MenuAct) -> Vec<MenuRow> {
 
 /// When a mute ends, as its Unmute row says it.
 fn muted_until(seconds: u64, twelve_hour: bool) -> String {
-    format!("Muted until {}", until(seconds, twelve_hour))
+    format!("靜音至 {}", until(seconds, twelve_hour))
 }
 
 /// When something ends, a Unix time: the time today, or the day too.
@@ -1073,82 +1073,82 @@ pub fn icon(choice: MenuChoice) -> Icon {
 /// What a menu row says for a choice.
 pub fn label(choice: MenuChoice) -> &'static str {
     match choice {
-        MenuChoice::MarkRead => "Mark as read",
-        MenuChoice::JoinVoice => "Join voice",
-        MenuChoice::OpenChat => "Open chat",
-        MenuChoice::Profile => "Profile",
-        MenuChoice::Message => "Message",
-        MenuChoice::AddFriend => "Add friend",
-        MenuChoice::AcceptFriend => "Accept friend request",
-        MenuChoice::CancelFriendRequest => "Cancel friend request",
-        MenuChoice::Pin => "Pin",
-        MenuChoice::Unpin => "Unpin",
-        MenuChoice::Call => "Start call",
-        MenuChoice::AddNote => "Add note",
-        MenuChoice::AddNickname => "Add friend nickname",
-        MenuChoice::EditNickname => "Change friend nickname",
-        MenuChoice::CloseDm => "Close DM",
-        MenuChoice::LeaveGroup => "Leave group",
-        MenuChoice::EditGroup => "Edit group",
-        MenuChoice::InviteToServer => "Invite to server",
-        MenuChoice::Apps => "Apps",
-        MenuChoice::Unfriend => "Remove friend",
-        MenuChoice::Ignore => "Ignore",
-        MenuChoice::Unignore => "Stop ignoring",
-        MenuChoice::Block => "Block",
-        MenuChoice::Unblock => "Unblock",
-        MenuChoice::Mute => "Mute",
-        MenuChoice::Unmute => "Unmute",
-        MenuChoice::CopyLink => "Copy link",
-        MenuChoice::CopyId => "Copy ID",
-        MenuChoice::Mention => "Mention",
-        MenuChoice::ServerNickname => "Change nickname",
-        MenuChoice::Roles => "Roles",
-        MenuChoice::RemoveTimeout => "Remove timeout",
-        MenuChoice::Timeout => "Time out",
-        MenuChoice::Kick => "Kick",
-        MenuChoice::Ban => "Ban",
-        MenuChoice::TransferOwnership => "Transfer Ownership",
-        MenuChoice::RemoveFromGroup => "Remove From Group",
-        MenuChoice::TransferGroupOwnership => "Make Group Owner",
-        MenuChoice::LocalMute | MenuChoice::SelfMute => "Mute",
-        MenuChoice::StreamMute => "Mute Stream",
-        MenuChoice::SoundboardMute => "Mute Soundboard",
-        MenuChoice::SelfDeafen => "Deafen",
-        MenuChoice::MoveTo => "Move to",
-        MenuChoice::ServerMute => "Server mute",
-        MenuChoice::ServerDeafen => "Server deafen",
-        MenuChoice::Disconnect => "Disconnect",
-        MenuChoice::ChannelMute => "Mute",
-        MenuChoice::ChannelNotifications => "Notification settings",
-        MenuChoice::MuteServer => "Mute server",
-        MenuChoice::UnmuteServer => "Unmute server",
+        MenuChoice::MarkRead => "標示為已讀",
+        MenuChoice::JoinVoice => "加入語音",
+        MenuChoice::OpenChat => "開啟聊天",
+        MenuChoice::Profile => "個人檔案",
+        MenuChoice::Message => "傳送訊息",
+        MenuChoice::AddFriend => "新增好友",
+        MenuChoice::AcceptFriend => "接受好友邀請",
+        MenuChoice::CancelFriendRequest => "取消好友邀請",
+        MenuChoice::Pin => "釘選",
+        MenuChoice::Unpin => "取消釘選",
+        MenuChoice::Call => "開始通話",
+        MenuChoice::AddNote => "新增備註",
+        MenuChoice::AddNickname => "新增好友暱稱",
+        MenuChoice::EditNickname => "變更好友暱稱",
+        MenuChoice::CloseDm => "關閉私訊",
+        MenuChoice::LeaveGroup => "離開群組",
+        MenuChoice::EditGroup => "編輯群組",
+        MenuChoice::InviteToServer => "邀請加入伺服器",
+        MenuChoice::Apps => "應用程式",
+        MenuChoice::Unfriend => "移除好友",
+        MenuChoice::Ignore => "忽略",
+        MenuChoice::Unignore => "停止忽略",
+        MenuChoice::Block => "封鎖",
+        MenuChoice::Unblock => "解除封鎖",
+        MenuChoice::Mute => "靜音",
+        MenuChoice::Unmute => "取消靜音",
+        MenuChoice::CopyLink => "複製連結",
+        MenuChoice::CopyId => "複製 ID",
+        MenuChoice::Mention => "提及",
+        MenuChoice::ServerNickname => "變更暱稱",
+        MenuChoice::Roles => "身分組",
+        MenuChoice::RemoveTimeout => "解除禁言",
+        MenuChoice::Timeout => "禁言",
+        MenuChoice::Kick => "踢出",
+        MenuChoice::Ban => "封禁",
+        MenuChoice::TransferOwnership => "轉移擁有權",
+        MenuChoice::RemoveFromGroup => "從群組中移除",
+        MenuChoice::TransferGroupOwnership => "設為群組擁有者",
+        MenuChoice::LocalMute | MenuChoice::SelfMute => "靜音",
+        MenuChoice::StreamMute => "將直播靜音",
+        MenuChoice::SoundboardMute => "將音效板靜音",
+        MenuChoice::SelfDeafen => "拒聽",
+        MenuChoice::MoveTo => "移動至",
+        MenuChoice::ServerMute => "伺服器靜音",
+        MenuChoice::ServerDeafen => "伺服器拒聽",
+        MenuChoice::Disconnect => "中斷連線",
+        MenuChoice::ChannelMute => "靜音",
+        MenuChoice::ChannelNotifications => "通知設定",
+        MenuChoice::MuteServer => "將伺服器靜音",
+        MenuChoice::UnmuteServer => "取消伺服器靜音",
         MenuChoice::ServerNotifications | MenuChoice::FolderNotifications => {
-            "Notification settings"
+            "通知設定"
         }
-        MenuChoice::ServerPrivacy => "Privacy settings",
-        MenuChoice::MuteFolder => "Mute folder",
-        MenuChoice::UnmuteFolder => "Unmute folder",
-        MenuChoice::ShowAllChannels => "Show all channels",
-        MenuChoice::HideMuted => "Hide muted channels",
-        MenuChoice::Invite => "Invite to channel",
-        MenuChoice::AddFavorite => "Add to Favorites",
-        MenuChoice::RemoveFavorite => "Remove from Favorites",
-        MenuChoice::PinChannel => "Pin channel to top",
-        MenuChoice::UnpinChannel => "Unpin channel",
-        MenuChoice::AddToChannelList => "Add to channel list",
-        MenuChoice::RemoveFromChannelList => "Remove from channel list",
-        MenuChoice::UnfollowCategory => "Unfollow channel category",
-        MenuChoice::CreateChannel => "Create text channel",
-        MenuChoice::CreateCategory => "Create category",
-        MenuChoice::EditChannel => "Edit channel",
-        MenuChoice::DuplicateChannel => "Duplicate channel",
-        MenuChoice::DeleteChannel => "Delete channel",
-        MenuChoice::LeaveServer => "Leave server",
-        MenuChoice::JoinThread => "Join thread",
-        MenuChoice::LeaveThread => "Leave thread",
-        MenuChoice::EditServerProfile => "Edit server profile",
-        MenuChoice::ServerSettings => "Server settings",
-        MenuChoice::ServerBoost => "Server Boost",
+        MenuChoice::ServerPrivacy => "隱私設定",
+        MenuChoice::MuteFolder => "將資料夾靜音",
+        MenuChoice::UnmuteFolder => "取消資料夾靜音",
+        MenuChoice::ShowAllChannels => "顯示所有頻道",
+        MenuChoice::HideMuted => "隱藏已靜音的頻道",
+        MenuChoice::Invite => "邀請加入頻道",
+        MenuChoice::AddFavorite => "加入我的最愛",
+        MenuChoice::RemoveFavorite => "從我的最愛移除",
+        MenuChoice::PinChannel => "將頻道釘選至頂部",
+        MenuChoice::UnpinChannel => "取消釘選頻道",
+        MenuChoice::AddToChannelList => "加入頻道清單",
+        MenuChoice::RemoveFromChannelList => "從頻道清單移除",
+        MenuChoice::UnfollowCategory => "取消追蹤頻道類別",
+        MenuChoice::CreateChannel => "建立文字頻道",
+        MenuChoice::CreateCategory => "建立類別",
+        MenuChoice::EditChannel => "編輯頻道",
+        MenuChoice::DuplicateChannel => "複製頻道",
+        MenuChoice::DeleteChannel => "刪除頻道",
+        MenuChoice::LeaveServer => "離開伺服器",
+        MenuChoice::JoinThread => "加入討論串",
+        MenuChoice::LeaveThread => "離開討論串",
+        MenuChoice::EditServerProfile => "編輯伺服器個人檔案",
+        MenuChoice::ServerSettings => "伺服器設定",
+        MenuChoice::ServerBoost => "伺服器加成",
     }
 }

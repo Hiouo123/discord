@@ -162,7 +162,7 @@ fn cells<'a>(
                 .look
                 .icon_button(
                     Icon::Download,
-                    format!("Save {}", attachment.name),
+                    format!("儲存 {}", attachment.name),
                     Message::Image(crate::image_viewer::Event::Save(message.item.clone(), at)),
                 )
                 .size(SAVE_BUTTON, 20)
@@ -235,10 +235,10 @@ fn favorite_star<'a>(
         (
             Icon::StarFilled,
             crate::style::hex(crate::style::CROWN),
-            "Remove from Favorites",
+            "從我的最愛移除",
         )
     } else {
-        (Icon::Star, theme.secondary, "Add to Favorites")
+        (Icon::Star, theme.secondary, "加入我的最愛")
     };
     let star = ctx
         .look
@@ -425,8 +425,8 @@ pub fn file_row<'a>(
     let theme = ctx.look.theme;
     let size = attachment.size.map(chat::file_size);
     let detail = match (attachment.image, attachment.preview_failed, size) {
-        (true, true, Some(size)) => format!("{size} · Preview unavailable"),
-        (true, true, None) => "Preview unavailable".to_owned(),
+        (true, true, Some(size)) => format!("{size} · 無法預覽"),
+        (true, true, None) => "無法預覽".to_owned(),
         (_, _, Some(size)) => size,
         _ => String::new(),
     };
@@ -451,7 +451,7 @@ pub fn file_row<'a>(
         ctx.look
             .icon_button(
                 Icon::Download,
-                "Save",
+                "儲存",
                 Message::Image(crate::image_viewer::Event::Save(item.to_owned(), index))
             )
             .size(32.0, 20),

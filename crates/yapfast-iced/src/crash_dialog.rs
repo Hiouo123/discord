@@ -1,14 +1,14 @@
 use std::path::Path;
 
-const TITLE: &str = "Yapfast crashed";
+const TITLE: &str = "Yapfast 發生當機";
 const ISSUE: &str = "https://github.com/yapfast/yapfast/issues/new?template=bug_report.yml";
 
 /// The crash reporter starts without the main application or GPU renderer.
 pub fn show_crash_dialog(report: Option<&Path>) {
     let details = report.map_or_else(
-        || "The crash report could not be saved.".to_owned(),
+        || "無法儲存當機報告。".to_owned(),
         |path| format!(
-            "Crash report saved to:\n{}\n\nReview the report for private data before sharing it.",
+            "當機報告已儲存至：\n{}\n\n分享前，請先檢查報告中是否有私人資料。",
             path.display()
         ),
     );
@@ -22,7 +22,7 @@ fn show(details: String) {
     let answer = MessageDialog::new()
         .set_level(MessageLevel::Error)
         .set_title(TITLE)
-        .set_description(format!("{details}\n\nOpen GitHub to create a bug report?"))
+        .set_description(format!("{details}\n\n要開啟 GitHub 建立錯誤回報嗎？"))
         .set_buttons(MessageButtons::YesNo)
         .show();
     if answer == MessageDialogResult::Yes {
@@ -50,8 +50,8 @@ fn show(details: String) {
             text(TITLE).size(24),
             scrollable(text(report.0.as_str())).height(iced::Fill),
             row![
-                button("Open GitHub").on_press(Action::OpenIssue),
-                button("Close").on_press(Action::Close),
+                button("開啟 GitHub").on_press(Action::OpenIssue),
+                button("關閉").on_press(Action::Close),
             ]
             .spacing(8),
         ]

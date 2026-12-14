@@ -492,23 +492,23 @@ fn field_event(app: &mut App, which: Writing, event: field::Event) -> Task<Messa
             if writing(app.ctx(), which).selection().is_some() {
                 rows.push(row(
                     MenuAct::Field(which, MenuEdit::Cut),
-                    "Cut",
+                    "剪下",
                     Icon::Scissors,
                 ));
                 rows.push(row(
                     MenuAct::Field(which, MenuEdit::Copy),
-                    "Copy",
+                    "複製",
                     Icon::Copy,
                 ));
             }
             rows.push(row(
                 MenuAct::Field(which, MenuEdit::Paste),
-                "Paste",
+                "貼上",
                 Icon::Paste,
             ));
             rows.push(row(
                 MenuAct::Field(which, MenuEdit::SelectAll),
-                "Select All",
+                "全選",
                 Icon::TextSelect,
             ));
             // What plugins add to the composer's menu.
@@ -627,7 +627,7 @@ fn plus(app: &mut App) -> Task<Message> {
             disabled: !look.attach,
             subtitle: None,
             check: crate::controls::Check::None,
-            ..MenuRow::new(MenuAct::Upload, "Upload a File", Icon::File)
+            ..MenuRow::new(MenuAct::Upload, "上傳檔案", Icon::File)
         });
     }
     if app.client.app.can_start_threads() {
@@ -635,7 +635,7 @@ fn plus(app: &mut App) -> Task<Message> {
             disabled: false,
             subtitle: None,
             check: crate::controls::Check::None,
-            ..MenuRow::new(MenuAct::NewThread, "Create Thread", Icon::Thread)
+            ..MenuRow::new(MenuAct::NewThread, "建立討論串", Icon::Thread)
         });
     }
     if app.client.app.can_create_polls() {
@@ -643,7 +643,7 @@ fn plus(app: &mut App) -> Task<Message> {
             disabled: false,
             subtitle: None,
             check: crate::controls::Check::None,
-            ..MenuRow::new(MenuAct::NewPoll, "Create Poll", Icon::ChartBar)
+            ..MenuRow::new(MenuAct::NewPoll, "建立投票", Icon::ChartBar)
         });
     }
     // What plugins add to the attach menu.
@@ -835,9 +835,9 @@ pub(crate) fn preview_button(
         ctx,
         if shown { Icon::EyeOff } else { Icon::Eye },
         if shown {
-            "Hide preview"
+            "隱藏預覽"
         } else {
-            "Preview formatting"
+            "預覽格式"
         },
         22,
         if shown { theme.text } else { theme.secondary },
@@ -868,7 +868,7 @@ pub(crate) fn preview_view(ctx: crate::ctx::Ctx<'_>, which: Writing) -> Element<
     .max_height((ctx.look.window.height * 0.25).min(200.0));
     let panel = container(
         column![
-            container(text("Preview").size(12).font(BOLD).color(theme.secondary))
+            container(text("預覽").size(12).font(BOLD).color(theme.secondary))
                 .padding(Padding::ZERO.left(10)),
             content,
         ]
@@ -956,15 +956,15 @@ pub fn composer_look(ctx: crate::ctx::Ctx<'_>) -> Look {
         .filter(|_| discord)
         .map(|until| {
             format!(
-                "You're timed out in this server until {}.",
+                "你在這個伺服器中已被暫時限制發言，至 {} 為止。",
                 crate::place_menus::until(until / 1000, ctx.layout.prefs.twelve_hour())
             )
         });
     let request = room.filter(|room| room.request).map(|room| {
         if room.category == yapfast_core::discord::SPAM {
-            format!("Discord thinks {} may be spam", room.name)
+            format!("Discord 認為 {} 可能是垃圾訊息", room.name)
         } else {
-            format!("{} wants to message you", room.name)
+            format!("{} 想傳訊息給你", room.name)
         }
     });
     let locked = timed_out.is_none()
@@ -975,7 +975,7 @@ pub fn composer_look(ctx: crate::ctx::Ctx<'_>) -> Look {
     // verification and a room's encryption say nothing of a Discord
     // channel.
     let hint = if room.is_none() {
-        "Choose a DM or server channel to write a message."
+        "選擇私訊或伺服器頻道來撰寫訊息。"
     } else if state.preview || request.is_some() || locked {
         ""
     } else if let Some(timed_out) = &timed_out {
@@ -983,13 +983,13 @@ pub fn composer_look(ctx: crate::ctx::Ctx<'_>) -> Look {
     } else if let Some(stopped) = state.discord_stopped.as_ref().filter(|_| discord) {
         stopped.reason.as_str()
     } else if discord && !state.discord_online {
-        "Discord is disconnected. Yapfast is reconnecting."
+        "Discord 已中斷連線。Yapfast 正在重新連線。"
     } else if discord {
         ""
     } else if !state.trusted {
-        "Sending is locked until this device is verified."
+        "在此裝置完成驗證前，傳送功能已鎖定。"
     } else if room.is_some_and(|room| !room.encrypted) {
-        "Unencrypted room. Reading only in this build."
+        "未加密的房間。此版本僅供閱讀。"
     } else {
         ""
     };
@@ -1083,7 +1083,7 @@ pub fn parts<'a>(ctx: crate::ctx::Ctx<'a>) -> (Element<'a, Message>, Element<'a,
             let theme = ctx.look.theme;
             line = line.push(
                 button(
-                    text("Link again")
+                    text("重新連結")
                         .size(crate::typing::SIZE)
                         .font(MEDIUM)
                         .wrapping(text::Wrapping::None),
@@ -1317,15 +1317,15 @@ fn composer_box<'a>(ctx: crate::ctx::Ctx<'a>, look: &Look) -> Element<'a, Messag
     // channel, and a group's or thread's own name as it is.
     let name = &header.name;
     let placeholder = if replying {
-        "Write a reply".to_owned()
+        "撰寫回覆".to_owned()
     } else if header.direct && ctx.privacy.covers(crate::privacy::Detail::DisplayNames) {
         // Streamer mode keeps who a DM is with out of the field too.
-        "Message".to_owned()
+        "傳送訊息".to_owned()
     } else {
         match (header.direct, header.one_to_one, header.thread) {
-            (true, true, _) => format!("Message @{name}"),
-            (false, _, false) => format!("Message #{name}"),
-            _ => format!("Message {name}"),
+            (true, true, _) => format!("傳送訊息給 @{name}"),
+            (false, _, false) => format!("在 #{name} 傳送訊息"),
+            _ => format!("在 {name} 傳送訊息"),
         }
     };
     let placeholder = if replying {
@@ -1392,9 +1392,9 @@ fn composer_box<'a>(ctx: crate::ctx::Ctx<'a>, look: &Look) -> Element<'a, Messag
             KeySlot::Plus,
             Icon::Add,
             if look.plus {
-                "More options"
+                "更多選項"
             } else {
-                "Attach files"
+                "附加檔案"
             },
             27,
             theme.secondary,
@@ -1418,7 +1418,7 @@ fn composer_box<'a>(ctx: crate::ctx::Ctx<'a>, look: &Look) -> Element<'a, Messag
             ctx.look
                 .icon_button(
                     Icon::Mic,
-                    "Record voice message",
+                    "錄製語音訊息",
                     Some(Message::Write(Event::StartVoiceRecording)),
                 )
                 .size(32.0, 22)
@@ -1435,7 +1435,7 @@ fn composer_box<'a>(ctx: crate::ctx::Ctx<'a>, look: &Look) -> Element<'a, Messag
             ctx,
             KeySlot::Gif,
             Icon::Gif,
-            "Open GIF picker",
+            "開啟 GIF 選擇器",
             COMPOSER_GLYPH,
             tint(Tab::Gifs),
             opens(Tab::Gifs).filter(|_| state.can_pick_gifs()),
@@ -1446,7 +1446,7 @@ fn composer_box<'a>(ctx: crate::ctx::Ctx<'a>, look: &Look) -> Element<'a, Messag
             ctx,
             KeySlot::Sticker,
             Icon::Sticker,
-            "Open sticker picker",
+            "開啟貼圖選擇器",
             COMPOSER_GLYPH,
             tint(Tab::Stickers),
             opens(Tab::Stickers).filter(|_| state.can_pick_stickers()),
@@ -1469,7 +1469,7 @@ fn composer_box<'a>(ctx: crate::ctx::Ctx<'a>, look: &Look) -> Element<'a, Messag
             ctx,
             KeySlot::Emoji,
             Icon::Smile,
-            "Add an emoji",
+            "新增表情符號",
             COMPOSER_GLYPH,
             tint(Tab::Emoji),
             opens(Tab::Emoji),
@@ -1506,7 +1506,7 @@ fn composer_box<'a>(ctx: crate::ctx::Ctx<'a>, look: &Look) -> Element<'a, Messag
             );
         }
         let status: Element<'a, Message> = if rec.sending {
-            text("Sending voice message...")
+            text("正在傳送語音訊息...")
                 .size(14)
                 .color(theme.muted)
                 .into()
@@ -1532,14 +1532,14 @@ fn composer_box<'a>(ctx: crate::ctx::Ctx<'a>, look: &Look) -> Element<'a, Messag
             ctx.look
                 .icon_button(
                     Icon::Trash,
-                    "Cancel recording",
+                    "取消錄音",
                     (!rec.sending).then_some(Message::Write(Event::CancelVoiceRecording)),
                 )
                 .size(32.0, 20),
             container(status).width(Length::Fill),
             controls::action(
                 theme,
-                if rec.sending { "Sending..." } else { "Send" },
+                if rec.sending { "傳送中..." } else { "傳送" },
                 controls::Kind::Primary,
                 (!rec.sending).then_some(Message::Write(Event::SendVoiceRecording)),
             ),
@@ -1676,7 +1676,7 @@ pub fn reply_bar_for<'a>(
         theme.muted
     };
     let toggle = button(
-        text(if reply.ping { "@ On" } else { "@ Off" })
+        text(if reply.ping { "@ 開啟" } else { "@ 關閉" })
             .size(13)
             .font(BOLD)
             .color(ink)
@@ -1689,7 +1689,7 @@ pub fn reply_bar_for<'a>(
     .style(lit_style(None, theme.hover, 6.0));
     let toggle = tooltip(
         container(toggle).height(28).align_y(Alignment::Center),
-        controls::tip(theme, "Mention the person you reply to"),
+        controls::tip(theme, "提及你回覆的對象"),
         tooltip::Position::Top,
     )
     .gap(6);
@@ -1703,7 +1703,7 @@ pub fn reply_bar_for<'a>(
         row![
             ctx.look.glyph(icon, 16, theme.muted),
             container(ctx.inline_emoji_line(
-                &["Replying to ", reply.author, separator],
+                &["正在回覆 ", reply.author, separator],
                 reply.body,
                 reply.emoji,
                 crate::markdown::Look {
@@ -1718,7 +1718,7 @@ pub fn reply_bar_for<'a>(
             .clip(true),
             toggle,
             ctx.look
-                .icon_button(Icon::X, "Cancel reply", cancel)
+                .icon_button(Icon::X, "取消回覆", cancel)
                 .size(28.0, 16),
         ]
         .spacing(8)
@@ -1738,7 +1738,7 @@ fn locked_bar<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
     let theme = ctx.look.theme;
     let (ground, edge) = (theme.field, theme.outline_field);
     container(
-        text("You do not have permission to send messages in this channel.")
+        text("你沒有在此頻道傳送訊息的權限。")
             .size(16)
             .color(theme.muted)
             .wrapping(text::Wrapping::None),
@@ -1762,7 +1762,7 @@ fn request_bar<'a>(ctx: crate::ctx::Ctx<'a>, title: &str) -> Element<'a, Message
             .font(BOLD)
             .color(theme.text)
             .wrapping(text::Wrapping::None),
-        text("Accept to reply. Ignoring removes it without telling them.")
+        text("接受後即可回覆。忽略會將其移除，且不會通知對方。")
             .size(14)
             .color(theme.secondary)
             .wrapping(text::Wrapping::None),
@@ -1775,13 +1775,13 @@ fn request_bar<'a>(ctx: crate::ctx::Ctx<'a>, title: &str) -> Element<'a, Message
             words,
             controls::action(
                 theme,
-                "Ignore",
+                "忽略",
                 controls::Kind::Plain,
                 Some(Message::Write(Event::Answer(false)))
             ),
             controls::action(
                 theme,
-                "Accept",
+                "接受",
                 controls::Kind::Primary,
                 Some(Message::Write(Event::Answer(true)))
             ),

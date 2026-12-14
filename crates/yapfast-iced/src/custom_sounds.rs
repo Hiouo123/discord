@@ -43,12 +43,12 @@ fn path(root: &Path, slot: SoundSlot) -> PathBuf {
 
 pub(crate) fn decode(slot: SoundSlot, file: &Path) -> Result<Arc<[i16]>, String> {
     let bytes = read(file, media::MAX_SOUND_BYTES)
-        .map_err(|error| format!("Couldn't read the selected file. {error}"))?;
+        .map_err(|error| format!("無法讀取所選檔案。{error}"))?;
     let samples =
-        media::decode_sound(file, &bytes).map_err(|error| format!("The selected file {error}."))?;
+        media::decode_sound(file, &bytes).map_err(|error| format!("所選檔案{error}。"))?;
     let longest = slot.longest();
     if media::seconds(&samples) > longest {
-        return Err(format!("Use a sound no longer than {longest} seconds."));
+        return Err(format!("請使用不超過 {longest} 秒的音效。"));
     }
     Ok(samples.into())
 }
@@ -105,7 +105,7 @@ fn read(path: &Path, max: u64) -> io::Result<Vec<u8>> {
     if bytes.len() as u64 > max {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
-            "The file is too large.",
+            "檔案太大了。",
         ));
     }
     Ok(bytes)

@@ -287,25 +287,25 @@ pub trait Desktop: Send + Sync {
     }
     /// Decodes and normalizes a chosen image off the window's thread.
     fn prepare_icon(&self, _path: &Path) -> Result<Vec<u8>, String> {
-        Err("Custom icons are unavailable.".into())
+        Err("無法使用自訂圖示。".into())
     }
     /// Saves the prepared image in the data folder.
     fn save_icon(&self, _root: &Path, _target: IconTarget, _png: &[u8]) -> Result<(), String> {
-        Err("Custom icons are unavailable.".into())
+        Err("無法使用自訂圖示。".into())
     }
     /// How Yapfast starts when the person signs in; none where it can't.
     fn autostart(&self) -> Option<Autostart> {
         None
     }
     fn set_autostart(&self, _mode: Autostart) -> Result<(), String> {
-        Err("this build can't start at sign-in".into())
+        Err("此版本無法在登入時啟動".into())
     }
     /// Whether `discord:` links open here; none where they can't.
     fn discord_links(&self, _root: &Path) -> Option<bool> {
         None
     }
     fn set_discord_links(&self, _root: &Path, _on: bool) -> Result<(), String> {
-        Err("this build can't open Discord links".into())
+        Err("此版本無法開啟 Discord 連結".into())
     }
     /// Puts a picture, as it was downloaded, on the clipboard.
     fn copy_picture(&self, _bytes: Vec<u8>) {}

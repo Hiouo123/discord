@@ -74,7 +74,7 @@ pub fn command_file(index: usize) -> Task<Message> {
     Task::perform(
         async {
             rfd::AsyncFileDialog::new()
-                .set_title("Choose a file")
+                .set_title("選擇檔案")
                 .pick_file()
                 .await
                 .map(|file| file.path().to_string_lossy().into_owned())
@@ -382,9 +382,9 @@ pub fn command_pills<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
 pub fn command_placeholder(ctx: crate::ctx::Ctx<'_>) -> Option<String> {
     let command = ctx.state.command_draft()?;
     Some(match command.options.get(command.focused) {
-        None => format!("Press Enter to run /{}", command.name),
+        None => format!("按 Enter 執行 /{}", command.name),
         Some(option) if option.is_attachment() => {
-            format!("Press Enter to choose a file for {}", option.name)
+            format!("按 Enter 為 {} 選擇檔案", option.name)
         }
         Some(option) => option.description.clone(),
     })

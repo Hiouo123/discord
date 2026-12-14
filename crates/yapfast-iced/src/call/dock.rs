@@ -71,12 +71,12 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
         _ => theme.accent,
     };
     let status = match voice.phase {
-        Phase::Disconnected => "Voice disconnected",
-        Phase::Joining => "Joining voice...",
-        Phase::Connected if state.preview => "Preview voice",
-        Phase::Connected => "Voice connected",
-        Phase::Reconnecting => "Reconnecting voice...",
-        Phase::Leaving => "Leaving voice...",
+        Phase::Disconnected => "語音已中斷連線",
+        Phase::Joining => "正在加入語音…",
+        Phase::Connected if state.preview => "語音預覽",
+        Phase::Connected => "語音已連線",
+        Phase::Reconnecting => "正在重新連線語音…",
+        Phase::Leaving => "正在離開語音…",
     };
     let measured = active && voice.link.is_some() && ready;
     let lead: Pic = if measured {
@@ -142,9 +142,9 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
                 Icon::NoiseBarsOff
             },
             if on {
-                "Turn off noise suppression"
+                "關閉噪音抑制"
             } else {
-                "Turn on noise suppression"
+                "開啟噪音抑制"
             },
             if on { theme.secondary } else { theme.danger },
             false,
@@ -158,7 +158,7 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
                 ctx,
                 Icon::PhoneOff,
                 18,
-                "Leave voice",
+                "離開語音",
                 crate::theme_art::GelTone::Danger,
                 (32.0, 32.0),
                 (voice.phase != Phase::Leaving).then_some(Message::Call(Event::Leave)),
@@ -171,7 +171,7 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
         top = top.push(dock_icon(
             ctx,
             Icon::PhoneOff,
-            "Leave voice",
+            "離開語音",
             theme.secondary,
             true,
             (voice.phase != Phase::Leaving).then_some(Message::Call(Event::Leave)),
@@ -220,11 +220,11 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
         if voice.soundboard.is_some() {
             let message = when(Message::Call(Event::Open(Popup::Soundboard)));
             buttons = buttons.push(ctx.popup_on_right_click(
-                gel(Icon::Soundboard, "Open Soundboard", false, message.clone()).unwrap_or_else(
+                gel(Icon::Soundboard, "開啟音效板", false, message.clone()).unwrap_or_else(
                     || {
                         controls::dock_button(
                             face(Icon::Soundboard),
-                            "Open Soundboard",
+                            "開啟音效板",
                             false,
                             theme,
                             message,
@@ -237,11 +237,11 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
         if voice.can_film {
             let on = voice.camera_phase != voice::CameraPhase::Off;
             let label = if voice.camera_phase == voice::CameraPhase::Starting {
-                "Starting camera..."
+                "正在啟動攝影機…"
             } else if on {
-                "Turn off camera"
+                "關閉攝影機"
             } else {
-                "Turn on camera"
+                "開啟攝影機"
             };
             let icon = if on { Icon::Video } else { Icon::VideoOff };
             let message = when(Message::Call(Event::Camera));
@@ -250,7 +250,7 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
                     controls::dock_button(face(icon), label, on, theme, message)
                 }));
         }
-        // Stopping is beside "Your screen"; while the system's dialog
+        // Stopping is beside "你的畫面"; while the system's dialog
         // first picks what to share, there's nothing to switch yet.
         if can_share || sharing {
             let live = voice
@@ -258,9 +258,9 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
                 .as_ref()
                 .is_none_or(|sharing| sharing.phase == voice::SharePhase::Live);
             let label = if sharing {
-                "Switch screen or window"
+                "切換畫面或視窗"
             } else {
-                "Share your screen"
+                "分享你的畫面"
             };
             let message = (ready && live).then_some(Message::Call(Event::Open(Popup::Share)));
             buttons = buttons.push(ctx.spot(
@@ -273,9 +273,9 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
         // itself; lit while it's on, whatever turned it on.
         let private = ctx.privacy.on;
         let label = if private {
-            "Turn off streamer mode"
+            "關閉直播模式"
         } else {
-            "Turn on streamer mode"
+            "開啟直播模式"
         };
         let icon = if private { Icon::EyeOff } else { Icon::Eye };
         let message = Some(Message::Privacy(crate::privacy::Event::Toggle));
@@ -324,7 +324,7 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
         .is_some_and(|sharing| sharing.gpu_encoding_fallback)
     {
         dock = dock.push(indent(
-            text("GPU encoding is unavailable for this stream. Using H.264 on the CPU.")
+            text("此直播無法使用 GPU 編碼，改用 CPU 上的 H.264。")
                 .size(13)
                 .color(theme.accent)
                 .into(),
@@ -334,7 +334,7 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
     if !active {
         let dismiss: Element<'a, Message> = controls::action(
             theme,
-            "Dismiss",
+            "關閉",
             Kind::Ghost,
             Some(Message::Call(Event::DismissError)),
         )
@@ -362,11 +362,11 @@ fn detail_line<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
     let state = ctx.state;
     let voice = &state.voice;
     let detail = if state.preview {
-        format!("{} · Sample", voice.name)
+        format!("{} · 範例", voice.name)
     } else if voice.end_to_end {
-        format!("{} · End-to-end encrypted", voice.name)
+        format!("{} · 端對端加密", voice.name)
     } else {
-        format!("{} · Secure connection", voice.name)
+        format!("{} · 安全連線", voice.name)
     };
     let (muted, lit) = (theme.muted, theme.text);
     let line = button(
@@ -430,14 +430,14 @@ fn sharing_line<'a>(
     let words = if !live {
         super::stage::share_status(voice).to_owned()
     } else if watchers > 0 {
-        format!("Streaming to {} · {watchers} watching", voice.name)
+        format!("正在向 {} 直播 · {watchers} 人觀看中", voice.name)
     } else {
-        format!("Streaming to {}", voice.name)
+        format!("正在向 {} 直播", voice.name)
     };
     row![
         container(lead).width(LEAD).align_y(Alignment::Center),
         column![
-            text("Your screen")
+            text("你的畫面")
                 .size(14)
                 .font(BOLD)
                 .color(theme.text)
@@ -451,7 +451,7 @@ fn sharing_line<'a>(
         dock_icon(
             ctx,
             Icon::ScreenShareOff,
-            "Stop sharing",
+            "停止分享",
             theme.secondary,
             true,
             Some(Message::Call(Event::StopSharing)),
@@ -483,7 +483,7 @@ fn people<'a>(ctx: crate::ctx::Ctx<'a>, voice: &'a voice::State) -> Option<Eleme
     if more > 0 {
         list = list.push(
             container(
-                text(format!("and {more} more"))
+                text(format!("以及另外 {more} 人"))
                     .size(12)
                     .color(ctx.look.theme.muted),
             )

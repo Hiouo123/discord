@@ -21,12 +21,12 @@ use crate::{
 pub const SEARCH_FIELD: &str = "discover-search";
 
 const CATEGORIES: [(u32, &str); 6] = [
-    (0, "All"),
-    (1, "Gaming"),
-    (2, "Music"),
-    (3, "Entertainment"),
-    (5, "Science & Tech"),
-    (6, "Education"),
+    (0, "全部"),
+    (1, "遊戲"),
+    (2, "音樂"),
+    (3, "娛樂"),
+    (5, "科學與科技"),
+    (6, "教育"),
 ];
 
 #[derive(Clone, Debug)]
@@ -54,7 +54,7 @@ pub fn view<'a>(ctx: Ctx<'a>) -> Element<'a, Message> {
     let theme = ctx.look.theme;
     let Some(discover) = ctx.state.discover.as_ref() else {
         return container(
-            text("Loading discoverable servers...")
+            text("正在載入可探索的伺服器…")
                 .size(14)
                 .color(theme.muted),
         )
@@ -67,7 +67,7 @@ pub fn view<'a>(ctx: Ctx<'a>) -> Element<'a, Message> {
     let search_field = controls::field(
         theme,
         SEARCH_FIELD,
-        "Explore communities",
+        "探索社群",
         &discover.query,
         false,
         true,
@@ -81,7 +81,7 @@ pub fn view<'a>(ctx: Ctx<'a>) -> Element<'a, Message> {
         container(search_field).width(Length::Fill),
         action(
             theme,
-            "Search",
+            "搜尋",
             Kind::Primary,
             (!discover.loading).then_some(Message::Discover(Event::Search)),
         ),
@@ -107,7 +107,7 @@ pub fn view<'a>(ctx: Ctx<'a>) -> Element<'a, Message> {
     if discover.loading && discover.guilds.is_empty() {
         list = list.push(
             container(
-                text("Loading public servers...")
+                text("正在載入公開伺服器…")
                     .size(14)
                     .color(theme.muted),
             )
@@ -116,7 +116,7 @@ pub fn view<'a>(ctx: Ctx<'a>) -> Element<'a, Message> {
     } else if !discover.loading && discover.guilds.is_empty() && discover.error.is_none() {
         list = list.push(
             container(
-                text("No servers matched your search.")
+                text("沒有符合搜尋的伺服器。")
                     .size(14)
                     .color(theme.muted),
             )
@@ -146,9 +146,9 @@ pub fn view<'a>(ctx: Ctx<'a>) -> Element<'a, Message> {
                 container(action(
                     theme,
                     if discover.loading {
-                        "Loading..."
+                        "載入中…"
                     } else {
-                        "Load more servers"
+                        "載入更多伺服器"
                     },
                     Kind::Plain,
                     (!discover.loading).then_some(Message::Discover(Event::More)),
@@ -235,13 +235,13 @@ fn server_card<'a>(ctx: Ctx<'a>, guild: &'a DiscoverableServer) -> Element<'a, M
 
     let stats = row![
         container(Space::new().width(8).height(8)).style(move |_| rounded(theme.live, 4)),
-        text(format!("{} Online", guild.online))
+        text(format!("{} 人在線上", guild.online))
             .size(12)
             .font(MEDIUM)
             .color(theme.muted),
         Space::new().width(8),
         container(Space::new().width(8).height(8)).style(move |_| rounded(theme.faint, 4)),
-        text(format!("{} Members", guild.members))
+        text(format!("{} 位成員", guild.members))
             .size(12)
             .font(MEDIUM)
             .color(theme.muted),
@@ -255,7 +255,7 @@ fn server_card<'a>(ctx: Ctx<'a>, guild: &'a DiscoverableServer) -> Element<'a, M
             column![title_row, stats].spacing(4).width(Length::Fill),
             action(
                 theme,
-                if joined { "Open" } else { "Join" },
+                if joined { "開啟" } else { "加入" },
                 if joined { Kind::Plain } else { Kind::Success },
                 Some(Message::Discover(Event::Open(guild.id.clone()))),
             ),

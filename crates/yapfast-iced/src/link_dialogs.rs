@@ -204,9 +204,9 @@ impl<'a> View<'a> {
             action(
                 theme,
                 if confirm.is_empty() {
-                    "Close"
+                    "關閉"
                 } else {
-                    "Cancel"
+                    "取消"
                 },
                 Kind::Ghost,
                 Some(message(close)),
@@ -347,7 +347,7 @@ impl<'a> View<'a> {
             );
         }
         if prompt.guild_picker || !prompt.guild_name.is_empty() {
-            body.push(form::heading(theme, "ADD TO SERVER"));
+            body.push(form::heading(theme, "新增至伺服器"));
         }
         let sunken = theme.sunken;
         let boxed = |content: Element<'static, Message>, right: f32| {
@@ -396,7 +396,7 @@ impl<'a> View<'a> {
             let copied = self.s.copied.as_deref() == Some(prompt.address.as_str());
             let copy = action(
                 theme,
-                if copied { "Copied" } else { "Copy" },
+                if copied { "已複製" } else { "複製" },
                 if copied { Kind::Plain } else { Kind::Primary },
                 Some(message(Event::Copy(prompt.address.clone()))),
             );

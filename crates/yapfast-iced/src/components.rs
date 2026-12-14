@@ -251,7 +251,7 @@ pub fn app_card<'a>(
             CardRow::Unknown => {
                 let accent = theme.accent;
                 container(
-                    text("Yapfast can't show this part of the message yet.")
+                    text("Yapfast 還無法顯示訊息的這一部分。")
                         .size(14)
                         .color(theme.secondary),
                 )
@@ -335,7 +335,7 @@ fn card_button<'a>(
             .map(|url| Message::Link(url, Point::ORIGIN))
     };
     let label = if card_button.style == ButtonStyle::Premium {
-        "Open in Discord"
+        "在 Discord 中開啟"
     } else {
         card_button.label.as_str()
     };

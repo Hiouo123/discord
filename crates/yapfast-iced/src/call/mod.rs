@@ -933,10 +933,10 @@ pub fn ringing(
 pub fn who_is_here(people: &[VoicePerson]) -> String {
     let names: Vec<&str> = people.iter().map(|person| person.name.as_str()).collect();
     match names.as_slice() {
-        [one] => format!("{one} is"),
-        [first, second] => format!("{first} and {second} are"),
-        [first, second, third] => format!("{first}, {second} and {third} are"),
-        [first, second, rest @ ..] => format!("{first}, {second} and {} others are", rest.len()),
+        [one] => format!("{one}"),
+        [first, second] => format!("{first} 和 {second}"),
+        [first, second, third] => format!("{first}、{second} 和 {third}"),
+        [first, second, rest @ ..] => format!("{first}、{second} 和其他 {} 人", rest.len()),
         [] => String::new(),
     }
 }

@@ -171,7 +171,7 @@ impl Picker {
                 } else if let Some(error) = &gifs.error {
                     note.clone_from(error);
                 } else if gifs.results.is_empty() {
-                    note = "No GIFs match your search.".into();
+                    note = "沒有符合搜尋的 GIF。".into();
                 }
                 for gif in gifs.results.iter().filter(|_| !gifs.loading) {
                     tile(
@@ -189,11 +189,11 @@ impl Picker {
                 Some(all) => {
                     let shown = state.shown_favorite_gifs();
                     if all.is_empty() {
-                        note = "Click the star in the corner of a GIF to favorite it. \
-                                Favorites will show up here!"
+                        note = "點選 GIF 角落的星號將它加入我的最愛。\
+                                我的最愛會顯示在這裡！"
                             .into();
                     } else if shown.is_empty() {
-                        note = "No favorite GIFs match your search.".into();
+                        note = "沒有符合搜尋的我的最愛 GIF。".into();
                     }
                     for favorite in shown {
                         tile(
@@ -364,20 +364,20 @@ impl<'a> View<'a> {
             header = header.push(
                 self.cx
                     .look
-                    .icon_button(Icon::ChevronLeft, "Back", Message::Picker(Event::Back))
+                    .icon_button(Icon::ChevronLeft, "返回", Message::Picker(Event::Back))
                     .size(34.0, 20),
             );
         }
         let placeholder = if view == GifView::Favorites {
-            "Search Favorites"
+            "搜尋我的最愛"
         } else {
-            "Search Klipy"
+            "搜尋 Klipy"
         };
         let field = kit::search_field(&picker.field, placeholder, theme);
         if view == GifView::Trending {
             let raised = theme.raised;
             let title = container(
-                text("Trending GIFs")
+                text("熱門 GIF")
                     .size(16)
                     .font(crate::fonts::BOLD)
                     .color(theme.text),
@@ -443,8 +443,8 @@ impl<'a> View<'a> {
         // The home's tiles are labelled over a dimmed picture, dimmer under
         // the pointer.
         let label = match item {
-            Item::Favorites(_) => Some((Some(Icon::StarFilled), "Favorites".to_owned())),
-            Item::Trending(_) => Some((Some(Icon::TrendingUp), "Trending GIFs".to_owned())),
+            Item::Favorites(_) => Some((Some(Icon::StarFilled), "我的最愛".to_owned())),
+            Item::Trending(_) => Some((Some(Icon::TrendingUp), "熱門 GIF".to_owned())),
             Item::Term { name, .. } => Some((None, name.clone())),
             _ => None,
         };
@@ -489,9 +489,9 @@ impl<'a> View<'a> {
             && hovered
         {
             let tip = if *favorite {
-                "Remove from Favorites"
+                "從我的最愛中移除"
             } else {
-                "Add to Favorites"
+                "加入我的最愛"
             };
             let star = kit::star(
                 self.cx.look,
@@ -537,7 +537,7 @@ impl<'a> View<'a> {
             );
         }
         column![
-            text("Your perfect GIF is in another castle. Try the suggested keywords below!")
+            text("你要找的完美 GIF 在另一座城堡裡。試試下面建議的關鍵字！")
                 .size(14)
                 .color(theme.secondary)
                 .align_x(Alignment::Center)

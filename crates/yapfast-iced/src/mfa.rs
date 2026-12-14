@@ -128,24 +128,24 @@ pub fn view<'a>(mfa: &'a Mfa, cx: Ctx<'a>) -> Option<Element<'a, Message>> {
     let warning = prompt.warning();
     let (words, placeholder) = match prompt.method {
         Some(MfaMethod::App) => (
-            "Enter the 6-digit code from your authenticator app.".to_owned(),
-            "6-digit code",
+            "輸入驗證器應用程式中的 6 位數代碼。".to_owned(),
+            "6 位數代碼",
         ),
         Some(MfaMethod::Sms) => (
             match &prompt.phone {
-                Some(phone) => format!("Enter the 6-digit code Discord sent to {phone}."),
-                None => "Discord is sending a code to your phone.".to_owned(),
+                Some(phone) => format!("輸入 Discord 傳送到 {phone} 的 6 位數代碼。"),
+                None => "Discord 正在將代碼傳送到你的手機。".to_owned(),
             },
-            "6-digit code",
+            "6 位數代碼",
         ),
-        Some(MfaMethod::Password) => ("Enter your password.".to_owned(), "Password"),
+        Some(MfaMethod::Password) => ("輸入你的密碼。".to_owned(), "密碼"),
         Some(MfaMethod::Backup) => (
-            "Enter one of your 8-digit backup codes. Each works only once.".to_owned(),
-            "Backup code",
+            "輸入你的其中一組 8 位數備用代碼。每組代碼只能使用一次。".to_owned(),
+            "備用代碼",
         ),
         Some(MfaMethod::Passkey) | None => (
-            "Discord asks for a passkey or security key, which Yapfast can't use. Confirm \
-             in Discord's app, then try again."
+            "Discord 要求使用通行金鑰或安全金鑰，但 Yapfast 無法使用。請在 \
+             Discord 應用程式中確認，然後再試一次。"
                 .to_owned(),
             "",
         ),
@@ -153,10 +153,10 @@ pub fn view<'a>(mfa: &'a Mfa, cx: Ctx<'a>) -> Option<Element<'a, Message>> {
     let note = |words: String| text(words).size(13).color(theme.muted).width(Length::Fill);
     let close = cx
         .look
-        .icon_button(Icon::X, "Cancel", Message::Mfa(Event::Cancel));
+        .icon_button(Icon::X, "取消", Message::Mfa(Event::Cancel));
     let mut body = column![
         row![
-            text("Multi-Factor Authentication")
+            text("多重要素驗證")
                 .size(18)
                 .font(BOLD)
                 .color(theme.text)
@@ -168,14 +168,14 @@ pub fn view<'a>(mfa: &'a Mfa, cx: Ctx<'a>) -> Option<Element<'a, Message>> {
     .spacing(12)
     .padding(20);
     if listing {
-        let mut list = column![note("Choose how to confirm it's you.".into())].spacing(2);
+        let mut list = column![note("選擇確認身分的方式。".into())].spacing(2);
         for method in &choices {
             let label = match method {
-                MfaMethod::App => "Use your authenticator app",
-                MfaMethod::Sms => "Use a code sent to your phone",
-                MfaMethod::Password => "Use your password",
-                MfaMethod::Backup => "Use a backup code",
-                MfaMethod::Passkey => "Use a passkey or security key",
+                MfaMethod::App => "使用你的驗證器應用程式",
+                MfaMethod::Sms => "使用傳送到手機的代碼",
+                MfaMethod::Password => "使用你的密碼",
+                MfaMethod::Backup => "使用備用代碼",
+                MfaMethod::Passkey => "使用通行金鑰或安全金鑰",
             };
             list = list.push(cx.look.menu_item(
                 Item {
@@ -195,38 +195,38 @@ pub fn view<'a>(mfa: &'a Mfa, cx: Ctx<'a>) -> Option<Element<'a, Message>> {
     }
     if warning {
         body = body.push(
-            text("Slow down! Are you sure?")
+            text("慢著！你確定嗎？")
                 .size(16)
                 .font(BOLD)
                 .color(theme.text),
         );
         body = body.push(note(
-            "Backup codes can only be used one time each and are for emergency access to \
-             your account!"
+            "每組備用代碼只能使用一次，是用來在緊急情況下存取\
+             你的帳號！"
                 .into(),
         ));
         if choices.len() > 1 {
             body = body.push(note(
-                "If you have access to any of your other methods, select ‘Verify with \
-                 something else’ to go back."
+                "如果你能使用其他任何驗證方式，請選擇「改用其他方式驗證」\
+                 以返回。"
                     .into(),
             ));
         }
         let left = mfa.wait.left;
         body = body.push(note(if left > 0 {
             format!(
-                "If you do not have access to any other methods, the button below will \
-                 activate in {left} seconds."
+                "如果你無法使用其他任何驗證方式，下方的按鈕將在 \
+                 {left} 秒後啟用。"
             )
         } else {
-            "If you do not have access to any other methods, use the other button below \
-             to proceed."
+            "如果你無法使用其他任何驗證方式，請使用下方的另一個按鈕\
+             繼續。"
                 .to_owned()
         }));
         body = body.push(
             action(
                 theme,
-                "I’m sure, use a backup code",
+                "我確定，使用備用代碼",
                 Kind::Primary,
                 (left == 0).then_some(Message::Mfa(Event::Confirm)),
             )
@@ -264,7 +264,7 @@ pub fn view<'a>(mfa: &'a Mfa, cx: Ctx<'a>) -> Option<Element<'a, Message>> {
     if !listing && choices.len() > 1 {
         buttons = buttons.push(action(
             theme,
-            "Verify with something else",
+            "改用其他方式驗證",
             Kind::Ghost,
             open.then_some(Message::Mfa(Event::Choose(None))),
         ));
@@ -272,7 +272,7 @@ pub fn view<'a>(mfa: &'a Mfa, cx: Ctx<'a>) -> Option<Element<'a, Message>> {
     if !listing && prompt.method == Some(MfaMethod::Sms) && prompt.phone.is_some() {
         buttons = buttons.push(action(
             theme,
-            "Resend Code",
+            "重新傳送代碼",
             Kind::Ghost,
             open.then_some(Message::Mfa(Event::Resend)),
         ));
@@ -280,7 +280,7 @@ pub fn view<'a>(mfa: &'a Mfa, cx: Ctx<'a>) -> Option<Element<'a, Message>> {
     buttons = buttons.push(Space::new().width(Length::Fill));
     buttons = buttons.push(action(
         theme,
-        "Cancel",
+        "取消",
         Kind::Ghost,
         Some(Message::Mfa(Event::Cancel)),
     ));
@@ -288,9 +288,9 @@ pub fn view<'a>(mfa: &'a Mfa, cx: Ctx<'a>) -> Option<Element<'a, Message>> {
         buttons = buttons.push(action(
             theme,
             if prompt.busy {
-                "Confirming..."
+                "確認中..."
             } else {
-                "Confirm"
+                "確認"
             },
             Kind::Primary,
             prompt.ready().then_some(Message::Mfa(Event::Confirm)),

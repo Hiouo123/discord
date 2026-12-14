@@ -173,9 +173,9 @@ pub fn header(state: &AppState, was: &Header, link: u32) -> Header {
         members_n: room.members,
         members: match room.members {
             _ if room.forum => String::new(),
-            0 => "Members".to_owned(),
-            1 => "1 member".to_owned(),
-            count => format!("{count} members"),
+            0 => "成員".to_owned(),
+            1 => "1 位成員".to_owned(),
+            count => format!("{count} 位成員"),
         },
         profile_available: state.one_to_one().is_some(),
         search: state.conversation_that(|can| can.search).map(|_| {
@@ -184,7 +184,7 @@ pub fn header(state: &AppState, was: &Header, link: u32) -> Header {
                 .as_deref()
                 .and_then(|place| state.servers.iter().find(|server| server.id == place))
                 .map_or(room.name.as_str(), |server| server.name.as_str());
-            format!("Search {looks_in}")
+            format!("搜尋 {looks_in}")
         }),
     }
 }
@@ -337,7 +337,7 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
                     crate::server_dialogs::Event::EditGroup(room.clone()),
                 ))
                 .style(controls::lit_style(None, theme.hover, 6.0)),
-            controls::tip(theme, "Edit Group"),
+            controls::tip(theme, "編輯群組"),
             tooltip::Position::Bottom,
         );
         head = head.push(container(edit).width(Length::Fill).clip(true));
@@ -538,14 +538,14 @@ pub fn bar_tools<'a>(ctx: crate::ctx::Ctx<'a>) -> Vec<Element<'a, Message>> {
         header_icon_button(
             ctx,
             Icon::Inbox,
-            "Inbox",
+            "收件匣",
             Message::Bar(crate::window_bar::Event::Inbox),
             inbox_open,
         ),
         header_icon_button(
             ctx,
             Icon::Help,
-            "Help",
+            "說明",
             Message::Bar(crate::window_bar::Event::Help),
             false,
         ),
@@ -558,17 +558,17 @@ fn header_buttons<'a>(ctx: crate::ctx::Ctx<'a>) -> Vec<Element<'a, Message>> {
     let theme = ctx.look.theme;
     let shown = ctx.open.members;
     let members = if shown {
-        "Hide member list"
+        "隱藏成員清單"
     } else {
-        "Show member list"
+        "顯示成員清單"
     };
     let mut buttons: Vec<Element<'a, Message>> = Vec::new();
     // A voice channel's chat, or its call again.
     if let Some(chat) = header.voice_chat {
         let (icon, label) = if chat {
-            (Icon::Volume, "Show voice channel")
+            (Icon::Volume, "顯示語音頻道")
         } else {
-            (Icon::Forum, "Open chat")
+            (Icon::Forum, "開啟聊天")
         };
         buttons.push(
             ctx.look
@@ -584,9 +584,9 @@ fn header_buttons<'a>(ctx: crate::ctx::Ctx<'a>) -> Vec<Element<'a, Message>> {
     }
     if header.can_call {
         let label = if header.call_going {
-            "Join Voice Call"
+            "加入語音通話"
         } else {
-            "Start Voice Call"
+            "開始語音通話"
         };
         let call = |video| {
             header
@@ -604,7 +604,7 @@ fn header_buttons<'a>(ctx: crate::ctx::Ctx<'a>) -> Vec<Element<'a, Message>> {
             buttons.push(header_icon_button(
                 ctx,
                 Icon::Video,
-                "Start Video Call",
+                "開始視訊通話",
                 call(true),
                 false,
             ));
@@ -617,7 +617,7 @@ fn header_buttons<'a>(ctx: crate::ctx::Ctx<'a>) -> Vec<Element<'a, Message>> {
         let open = ctx.state.thread_list().is_some();
         push(
             Icon::Thread,
-            "Threads",
+            "討論串",
             Message::Popover(crate::header_popovers::Event::Threads),
             open,
         );
@@ -626,27 +626,27 @@ fn header_buttons<'a>(ctx: crate::ctx::Ctx<'a>) -> Vec<Element<'a, Message>> {
         if header.muted {
             push(
                 Icon::BellOff,
-                "Notification settings, muted",
+                "通知設定，已靜音",
                 Message::Bell,
                 false,
             );
         } else {
-            push(Icon::Bell, "Notification settings", Message::Bell, false);
+            push(Icon::Bell, "通知設定", Message::Bell, false);
         }
     }
     if header.can_pin {
         push(
             Icon::Pin,
-            "Pinned messages",
+            "已釘選的訊息",
             Message::Popover(crate::header_popovers::Event::Pins),
             false,
         );
     }
     if let Some(one_to_one) = header.add_people {
         let label = if one_to_one {
-            "Add friends to DM"
+            "新增好友至私訊"
         } else {
-            "Add friends to the group"
+            "新增好友至群組"
         };
         push(
             Icon::UserPlus,
@@ -670,14 +670,14 @@ fn header_buttons<'a>(ctx: crate::ctx::Ctx<'a>) -> Vec<Element<'a, Message>> {
     if header.thread {
         push(
             Icon::Ellipsis,
-            "More",
+            "更多",
             Message::Popover(crate::header_popovers::Event::ThreadMore),
             false,
         );
     }
     if header.profile_available {
         let open = ctx.state.profile_panel;
-        let label = if open { "Hide profile" } else { "Show profile" };
+        let label = if open { "隱藏個人檔案" } else { "顯示個人檔案" };
         push(
             Icon::User,
             label,
@@ -692,7 +692,7 @@ fn header_buttons<'a>(ctx: crate::ctx::Ctx<'a>) -> Vec<Element<'a, Message>> {
         // Streamer mode keeps who a DM is with out of the search box too.
         let placeholder =
             if header.direct && ctx.privacy.covers(crate::privacy::Detail::DisplayNames) {
-                "Search"
+                "搜尋"
             } else {
                 placeholder.as_str()
             };

@@ -35,7 +35,7 @@ use crate::{
 /// The popout's width, and its graph's height.
 pub const WIDTH: f32 = 320.0;
 const GRAPH_HEIGHT: f32 = 80.0;
-/// How long "Copied" shows after the code is copied.
+/// How long "已複製" shows after the code is copied.
 const COPIED_FOR: std::time::Duration = std::time::Duration::from_secs(2);
 
 /// The popout's tabs.
@@ -142,16 +142,16 @@ pub(super) fn link_event(app: &mut App, event: LinkEvent) -> Task<Message> {
 
 /// The note under Connection, with the loss's when it's known.
 fn connection_note(loss_known: bool) -> String {
-    let mut note = "You may notice delayed audio at 250 ms or higher. If the problem persists, disconnect and try again.".to_owned();
+    let mut note = "延遲達 250 毫秒以上時，你可能會感覺聲音延遲。如果問題持續，請中斷連線後再試一次。".to_owned();
     if loss_known {
-        note.push_str(" You may sound robotic if your packet loss rate is over 10%.");
+        note.push_str(" 如果封包遺失率超過 10%，你的聲音可能會聽起來像機器人。");
     }
     note
 }
 
-const STREAM_NOTE: &str = "The bitrate follows what Discord estimates your connection carries. Fast motion at a low bitrate looks blocky to viewers.";
-const PRIVACY_NOTE: &str = "A new code is generated when people join or leave this call. Compare it with the others in the call: everyone sees the same numbers.";
-const PRIVATE_NOTE: &str = "Only you and the others in this call can hear you. Nobody else, not even Discord, can listen in.";
+const STREAM_NOTE: &str = "位元率會依 Discord 估計你的連線可負荷的程度調整。位元率低時，快速移動的畫面在觀看者眼中會出現馬賽克。";
+const PRIVACY_NOTE: &str = "有人加入或離開此通話時會產生新的代碼。請與通話中的其他人核對：大家看到的數字都相同。";
+const PRIVATE_NOTE: &str = "只有你和此通話中的其他人能聽到你的聲音。其他任何人，包括 Discord，都無法竊聽。";
 
 /// A line of steps drawn across its box (a graph of the call's pings): each
 /// step's run at its height, joined by risers, in a box of its own units
@@ -311,12 +311,12 @@ pub(super) fn link_card<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
                 Message::Call(Event::Link(LinkEvent::Tab(tab))),
             )
         };
-        let mut tabs = row![tab("Connection", Tab::Connection)].spacing(16);
+        let mut tabs = row![tab("連線", Tab::Connection)].spacing(16);
         if code.is_some() {
-            tabs = tabs.push(tab("Privacy", Tab::Privacy));
+            tabs = tabs.push(tab("隱私", Tab::Privacy));
         }
         if streaming {
-            tabs = tabs.push(tab("Stream", Tab::Stream));
+            tabs = tabs.push(tab("直播", Tab::Stream));
         }
         card = card.push(tabs);
     }
@@ -326,9 +326,9 @@ pub(super) fn link_card<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
         _ => connection_page(ctx, stats),
     });
     let secured = if ctx.state.voice.end_to_end {
-        "End-to-end encrypted"
+        "端對端加密"
     } else {
-        "Secure connection"
+        "安全連線"
     };
     let live = theme.live;
     card = card.push(
@@ -403,16 +403,16 @@ fn connection_page<'a>(ctx: crate::ctx::Ctx<'a>, stats: &LinkStats) -> Element<'
     }
     page = page.push(detail_row(
         ctx,
-        "Average ping:",
-        average.unwrap_or_else(|| "Unknown".to_owned()),
+        "平均 Ping：",
+        average.unwrap_or_else(|| "未知".to_owned()),
     ));
     if let Some(ping) = words::last_ping(stats) {
-        page = page.push(detail_row(ctx, "Last ping:", ping));
+        page = page.push(detail_row(ctx, "上次 Ping：", ping));
     }
     let loss = words::loss(stats);
     let known = loss.is_some();
     if let Some(loss) = loss {
-        page = page.push(detail_row(ctx, "Outbound packet loss rate:", loss));
+        page = page.push(detail_row(ctx, "輸出封包遺失率：", loss));
     }
     page.push(detail_note(connection_note(known), theme.muted))
         .into()
@@ -435,7 +435,7 @@ pub(super) fn region_room(ctx: crate::ctx::Ctx<'_>) -> Option<&ChatRoom> {
 /// someone in the call picks one.
 fn region_name(ctx: crate::ctx::Ctx<'_>, room: &ChatRoom) -> String {
     let Some(region) = room.call_region.as_deref() else {
-        return "Automatic".to_owned();
+        return "自動".to_owned();
     };
     call_regions(ctx)
         .iter()
@@ -486,16 +486,16 @@ pub(super) fn region_picker<'a>(
     .enabled(state.voice.phase == yapfast_core::voice::Phase::Connected)
     .view(ctx.look);
     let mut section = column![
-        row![text("Region:").size(14).color(theme.secondary), picker]
+        row![text("區域：").size(14).color(theme.secondary), picker]
             .spacing(8)
             .align_y(Alignment::Center)
     ]
     .spacing(4);
     if open && regions.is_empty() {
         let status = match &state.call_regions {
-            None => "Loading…",
-            Some(Ok(_)) => "No regions available",
-            Some(Err(_)) => "Couldn’t load regions",
+            None => "載入中…",
+            Some(Ok(_)) => "沒有可用的區域",
+            Some(Err(_)) => "無法載入區域",
         };
         section = section.push(text(status).size(13).color(theme.secondary));
     }
@@ -509,9 +509,9 @@ fn stream_page<'a>(ctx: crate::ctx::Ctx<'a>, stats: &LinkStats) -> Element<'a, M
     let theme = ctx.look.theme;
     let both = stats.stream.is_some() && stats.watching.is_some();
     let sections = [
-        ("Sharing", stats.stream.as_ref().map(words::sharing_rows)),
+        ("分享中", stats.stream.as_ref().map(words::sharing_rows)),
         (
-            "Watching",
+            "觀看中",
             stats.watching.as_ref().map(words::watching_rows),
         ),
     ];
@@ -531,9 +531,9 @@ fn stream_page<'a>(ctx: crate::ctx::Ctx<'a>, stats: &LinkStats) -> Element<'a, M
     let copy = controls::action(
         theme,
         if ctx.call.details.copied {
-            "Copied"
+            "已複製"
         } else {
-            "Copy diagnostics"
+            "複製診斷資訊"
         },
         Kind::Plain,
         Some(Message::Call(Event::Link(LinkEvent::Diagnostics))),
@@ -560,14 +560,14 @@ fn privacy_page<'a>(ctx: crate::ctx::Ctx<'a>, code: Vec<String>) -> Element<'a, 
     let copied = ctx.call.details.copied;
     let copy = controls::action(
         theme,
-        if copied { "Copied" } else { "Copy" },
+        if copied { "已複製" } else { "複製" },
         Kind::Plain,
         Some(Message::Call(Event::Link(LinkEvent::Copy))),
     )
     .small()
     .icon(ctx.look.icon(Icon::Copy, 16, crate::theme::rgb(theme.text)));
     column![
-        text("Voice Privacy Code")
+        text("語音隱私代碼")
             .size(15)
             .font(BOLD)
             .color(theme.text),

@@ -45,10 +45,10 @@ const TOPIC: &str = "channel-topic";
 const ADD_SEARCH: &str = "channel-add-search";
 /// Slowmode's steps as Overview names them, as [`SLOWMODES`] lists them.
 const SLOWMODE_NAMES: [&str; 14] = [
-    "Off", "5s", "10s", "15s", "30s", "1m", "2m", "5m", "10m", "15m", "30m", "1h", "2h", "6h",
+    "關閉", "5 秒", "10 秒", "15 秒", "30 秒", "1 分鐘", "2 分鐘", "5 分鐘", "10 分鐘", "15 分鐘", "30 分鐘", "1 小時", "2 小時", "6 小時",
 ];
 /// Discord's words for a permission this account can't change.
-const NOT_HELD: &str = "You cannot modify this permission because none of your roles have it.";
+const NOT_HELD: &str = "你無法修改此權限，因為你的身分組都沒有這項權限。";
 /// Overview's groups are further apart than a form's.
 const OVERVIEW_GAP: f32 = 20.0;
 const STEP: f32 = 32.0;
@@ -261,8 +261,8 @@ impl<'a> View<'a> {
         let mut nav = vec![Nav::Heading(label.to_uppercase().into())];
         for &section in &screen.sections {
             let (words, icon) = match section {
-                ChannelSection::Overview => ("Overview", Icon::Pencil),
-                ChannelSection::Permissions => ("Permissions", Icon::Shield),
+                ChannelSection::Overview => ("總覽", Icon::Pencil),
+                ChannelSection::Permissions => ("權限", Icon::Shield),
             };
             nav.push(Nav::Page {
                 label: words.into(),
@@ -277,9 +277,9 @@ impl<'a> View<'a> {
             nav.push(Nav::Line);
             nav.push(Nav::Page {
                 label: if core.kind == ChannelKind::Category {
-                    "Delete Category"
+                    "刪除類別"
                 } else {
-                    "Delete Channel"
+                    "刪除頻道"
                 }
                 .into(),
                 icon: Icon::Trash,
@@ -294,7 +294,7 @@ impl<'a> View<'a> {
         let permissions = !loading && core.section == ChannelSection::Permissions;
         let mut page = column![].spacing(form::GAP).width(Length::Fill);
         if loading {
-            page = page.push(form::note(theme, "Loading..."));
+            page = page.push(form::note(theme, "載入中…"));
         } else if permissions {
             page = page.push(self.channel_permissions(core));
         } else {
@@ -319,7 +319,7 @@ impl<'a> View<'a> {
             }
             .view(theme)
         });
-        let frame = sheet(nav, page, input(ChannelInput::Close), "Channel settings")
+        let frame = sheet(nav, page, input(ChannelInput::Close), "頻道設定")
             .bar(bar)
             .fill(permissions)
             .view(self.cx.look);
@@ -343,14 +343,14 @@ impl<'a> View<'a> {
         let ready = !core.saving;
         let category = core.kind == ChannelKind::Category;
         let mut parts = vec![
-            form::title(theme, "Overview"),
+            form::title(theme, "總覽"),
             form::group([
                 form::heading(
                     theme,
                     if category {
-                        "CATEGORY NAME"
+                        "類別名稱"
                     } else {
-                        "CHANNEL NAME"
+                        "頻道名稱"
                     },
                 ),
                 form::entry(theme, NAME, "", &draft.name)
@@ -360,7 +360,7 @@ impl<'a> View<'a> {
         ];
         if core.region_override {
             let regions = draft.voice_regions.clone();
-            let mut names = vec!["Automatic".to_owned()];
+            let mut names = vec!["自動".to_owned()];
             names.extend(regions.iter().map(|region| region.name.clone()));
             let selected = match draft.rtc_region.as_deref() {
                 None => 0,
@@ -377,7 +377,7 @@ impl<'a> View<'a> {
             };
             let current_region = draft.rtc_region.clone();
             parts.push(form::group([
-                form::heading(theme, "REGION OVERRIDE"),
+                form::heading(theme, "地區覆寫"),
                 form::dropdown(
                     names,
                     Some(selected),
@@ -397,11 +397,11 @@ impl<'a> View<'a> {
                 .view(self.cx.look),
                 form::note(
                     theme,
-                    "Anyone in this channel will attempt to connect to the region you set, regardless of where they live. Regions affect voice and video quality. Leave it on Automatic and Discord will figure out what works best.",
+                    "此頻道中的所有人都會嘗試連接到你設定的地區，無論他們住在哪裡。地區會影響語音與視訊品質。保持「自動」，Discord 會找出最適合的設定。",
                 ),
             ]));
             if draft.voice_regions_unavailable {
-                parts.push(form::note(theme, "Couldn’t load available voice regions."));
+                parts.push(form::note(theme, "無法載入可用的語音地區。"));
             }
         }
         if core.kind == ChannelKind::Text {
@@ -412,43 +412,43 @@ impl<'a> View<'a> {
             let to = |index: usize| input(ChannelInput::Slowmode(SLOWMODES[index]));
             parts.extend([
                 form::group([
-                    form::heading(theme, "CHANNEL TOPIC"),
+                    form::heading(theme, "頻道主題"),
                     form::entry(
                         theme,
                         TOPIC,
-                        "Let everyone know how to use this channel!",
+                        "讓大家知道如何使用這個頻道！",
                         &draft.topic,
                     )
                     .on_input_maybe(ready.then_some(|text| input(ChannelInput::Topic(text))))
                     .into(),
                 ]),
                 form::group([
-                    form::heading(theme, "SLOWMODE"),
+                    form::heading(theme, "慢速模式"),
                     row![
-                        self.cx.look.icon_button(Icon::ChevronLeft, "Shorter slowmode", Some(to(step.saturating_sub(1)))).size(STEP, STEP_GLYPH).fill(iced::Color::TRANSPARENT),
+                        self.cx.look.icon_button(Icon::ChevronLeft, "縮短慢速模式", Some(to(step.saturating_sub(1)))).size(STEP, STEP_GLYPH).fill(iced::Color::TRANSPARENT),
                         container(
                             text(SLOWMODE_NAMES[step.min(SLOWMODE_NAMES.len() - 1)])
                                 .size(15)
                                 .color(theme.text)
                         )
                         .center_x(SLOWMODE_SHOWN),
-                        self.cx.look.icon_button(Icon::ChevronRight, "Longer slowmode", Some(to((step + 1).min(SLOWMODES.len() - 1)))).size(STEP, STEP_GLYPH).fill(iced::Color::TRANSPARENT),
+                        self.cx.look.icon_button(Icon::ChevronRight, "延長慢速模式", Some(to((step + 1).min(SLOWMODES.len() - 1)))).size(STEP, STEP_GLYPH).fill(iced::Color::TRANSPARENT),
                     ]
                     .spacing(form::TIGHT)
                     .align_y(Alignment::Center)
                     .into(),
                     form::note(
                         theme,
-                        "Members will be restricted to sending one message and creating one thread per this interval, unless they have Bypass Slowmode, Manage Channel or Manage Messages permissions.",
+                        "成員在每個間隔內只能傳送一則訊息並建立一個討論串，除非他們擁有「繞過慢速模式」、「管理頻道」或「管理訊息」權限。",
                     ),
                 ]),
                 form::switch(
-                    "Age-Restricted Channel",
+                    "年齡限制頻道",
                     draft.nsfw,
                     ready.then(|| input(ChannelInput::Nsfw(!draft.nsfw))),
                 )
                 .description(
-                    "Users will need to confirm they are of over legal age to view the content in this channel. Age-restricted channels are exempt from the explicit content filter.",
+                    "使用者必須確認已達法定年齡，才能查看此頻道的內容。年齡限制頻道不受露骨內容篩選器限制。",
                 )
                 .view(self.cx.look),
             ]);
@@ -477,17 +477,17 @@ impl<'a> View<'a> {
             form::title(
                 theme,
                 if category {
-                    "Category Settings"
+                    "類別設定"
                 } else {
-                    "Channel Permissions"
+                    "頻道權限"
                 }
             ),
             form::note(
                 theme,
                 if category {
-                    "Use permissions to customize who can do what in this category."
+                    "使用權限自訂誰可以在此類別中做什麼。"
                 } else {
-                    "Use permissions to customize who can do what in this channel."
+                    "使用權限自訂誰可以在此頻道中做什麼。"
                 }
             ),
         ]
@@ -499,9 +499,9 @@ impl<'a> View<'a> {
                 text(format!(
                     "{}{name}",
                     if synced {
-                        "Permissions synced with category: "
+                        "權限已與類別同步："
                     } else {
-                        "Permissions not synced with category: "
+                        "權限未與類別同步："
                     }
                 ))
                 .size(14)
@@ -513,7 +513,7 @@ impl<'a> View<'a> {
             if !synced {
                 notice = notice.push(action(
                     theme,
-                    "Sync Now",
+                    "立即同步",
                     Kind::Primary,
                     ready.then(|| input(ChannelInput::Sync)),
                 ));
@@ -541,19 +541,19 @@ impl<'a> View<'a> {
         let locked = (0..64).any(|bit| access & (1u64 << bit) != 0 && rules.locked(bit));
         let mut switch = form::switch(
             if category {
-                "Private Category"
+                "私人類別"
             } else {
-                "Private Channel"
+                "私人頻道"
             },
             private,
             (ready && !locked).then(|| input(ChannelInput::Private(!private))),
         )
         .description(if category {
-            "By making a category private, only select members and roles will be able to view this category. Linked channels in this category will automatically match to this setting."
+            "將類別設為私人後，只有選定的成員與身分組能查看此類別。此類別中連結的頻道會自動套用此設定。"
         } else if voice {
-            "By making a channel private, only select members and roles will have access to view or connect to this channel."
+            "將頻道設為私人後，只有選定的成員與身分組能查看或連接到此頻道。"
         } else {
-            "By making a channel private, only select members and roles will be able to view this channel."
+            "將頻道設為私人後，只有選定的成員與身分組能查看此頻道。"
         });
         if locked {
             switch = switch.locked(NOT_HELD);
@@ -566,7 +566,7 @@ impl<'a> View<'a> {
                     .width(Length::Fill)
                     .style(move |_| rounded(raised, 8)),
             )
-            .push(form::heading(theme, "ADVANCED PERMISSIONS"));
+            .push(form::heading(theme, "進階權限"));
         let shown = page.shown();
         let everyone = page.is_everyone(&shown);
         let set = move |bit: u32| {
@@ -610,7 +610,7 @@ impl<'a> View<'a> {
         if !everyone {
             right = right.push(action(
                 theme,
-                format!("Remove {}", app.overwrite_name(room, &shown)),
+                format!("移除 {}", app.overwrite_name(room, &shown)),
                 Kind::Danger,
                 ready.then(|| input(ChannelInput::Remove)),
             ));
@@ -636,7 +636,7 @@ impl<'a> View<'a> {
         let page = &core.permissions;
         let roles = app.server_roles(&core.room);
         let head = row![
-            text("ROLES/MEMBERS")
+            text("身分組／成員")
                 .size(12)
                 .font(BOLD)
                 .color(theme.muted)
@@ -645,7 +645,7 @@ impl<'a> View<'a> {
                 .look
                 .icon_button(
                     Icon::CirclePlus,
-                    "Add a role or member",
+                    "新增身分組或成員",
                     ready.then(|| input(ChannelInput::Adding(true)))
                 )
                 .size(ADD_BUTTON, ADD_GLYPH)
@@ -744,21 +744,21 @@ impl<'a> View<'a> {
                         ..Default::default()
                     });
                 (
-                    "Delete Permission Settings",
+                    "刪除權限設定",
                     format!(
-                        "Are you sure you want to delete {} permissions? This action cannot be undone.",
+                        "確定要刪除 {} 的權限嗎？此操作無法復原。",
                         app.overwrite_name(&core.room, &overwrite)
                     ),
                 )
             }
             OverwriteConfirm::Sync => (
-                "Sync permissions?",
-                format!("Would you like to sync {channel} permissions with {category}?"),
+                "要同步權限嗎？",
+                format!("要將 {channel} 的權限與 {category} 同步嗎？"),
             ),
             OverwriteConfirm::DenySelf(name) => (
-                "Pretty sure you don't want to do this",
+                "你應該不想這麼做",
                 format!(
-                    "You cannot deny this permission to {name} because it will deny it to you as well. Allow another role or yourself before trying again."
+                    "你無法拒絕 {name} 的此權限，因為這也會讓你失去這項權限。請先允許其他身分組或你自己，再試一次。"
                 ),
             ),
         };
@@ -766,14 +766,14 @@ impl<'a> View<'a> {
         let mut answers = row![Space::new().width(Length::Fill)].spacing(form::TIGHT);
         match confirm {
             OverwriteConfirm::DenySelf(_) => {
-                answers = answers.push(action(theme, "Okay", Kind::Primary, Some(cancel.clone())));
+                answers = answers.push(action(theme, "好", Kind::Primary, Some(cancel.clone())));
             }
             OverwriteConfirm::Remove(_) => {
                 answers = answers
-                    .push(action(theme, "Cancel", Kind::Ghost, Some(cancel.clone())))
+                    .push(action(theme, "取消", Kind::Ghost, Some(cancel.clone())))
                     .push(action(
                         theme,
-                        "Delete",
+                        "刪除",
                         Kind::Danger,
                         Some(input(ChannelInput::Confirm)),
                     ));
@@ -782,13 +782,13 @@ impl<'a> View<'a> {
                 answers = answers
                     .push(action(
                         theme,
-                        "Keep Current Permissions",
+                        "保留目前權限",
                         Kind::Ghost,
                         Some(cancel.clone()),
                     ))
                     .push(action(
                         theme,
-                        "Sync Permissions",
+                        "同步權限",
                         Kind::Primary,
                         Some(input(ChannelInput::Confirm)),
                     ));
@@ -828,7 +828,7 @@ impl<'a> View<'a> {
             .collect();
         let mut list = column![];
         if !roles.is_empty() {
-            list = list.push(form::heading(theme, "ROLES"));
+            list = list.push(form::heading(theme, "身分組"));
         }
         for role in roles {
             list = list.push(
@@ -853,7 +853,7 @@ impl<'a> View<'a> {
             );
         }
         if !members.is_empty() {
-            list = list.push(form::heading(theme, "MEMBERS"));
+            list = list.push(form::heading(theme, "成員"));
         }
         for member in members {
             let mut names = row![
@@ -899,8 +899,8 @@ impl<'a> View<'a> {
         }
         let close = input(ChannelInput::Adding(false));
         let body = column![
-            text("Add:").size(20).font(BOLD).color(theme.text),
-            controls::field(theme, ADD_SEARCH, "Role/Member", &adding.query, false, true)
+            text("新增：").size(20).font(BOLD).color(theme.text),
+            controls::field(theme, ADD_SEARCH, "身分組／成員", &adding.query, false, true)
                 .size(14)
                 .padding([10.9, 12.0])
                 .on_input(|text| input(ChannelInput::FindMembers(text))),
@@ -909,7 +909,7 @@ impl<'a> View<'a> {
                 .height(Length::Fill),
             row![
                 Space::new().width(Length::Fill),
-                action(theme, "Cancel", Kind::Ghost, Some(close.clone()))
+                action(theme, "取消", Kind::Ghost, Some(close.clone()))
             ]
         ]
         .spacing(12)

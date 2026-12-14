@@ -187,8 +187,8 @@ pub fn tabs<'a>(
     )]
     let mut tabs = row![
         own("GIFs", Tab::Gifs),
-        own("Emoji", Tab::Emoji),
-        own("Stickers", Tab::Stickers)
+        own("表情符號", Tab::Emoji),
+        own("貼圖", Tab::Stickers)
     ]
     .spacing(8);
     #[cfg(feature = "plugins")]

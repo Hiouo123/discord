@@ -324,7 +324,7 @@ pub fn conversation(app: &App) -> Element<'_, Message> {
                     crate::members::view(&app.roster, app.ctx()),
                     app.ctx(),
                     yapfast_core::themes::chrome::Pane::Members,
-                    "members",
+                    "成員",
                     Some(app.ctx().header.members_n as usize),
                 ))
                 .width(crate::members::docked_width(app))

@@ -312,7 +312,7 @@ impl<'a> View<'a> {
             return Space::new().into();
         };
         let state = self.cx.state;
-        let field = kit::search(&picker.field, "Find the perfect sticker", theme);
+        let field = kit::search(&picker.field, "尋找完美的貼圖", theme);
         let rail = kit::rail(
             tab.grid
                 .sections
@@ -401,7 +401,7 @@ impl<'a> View<'a> {
                 if state.stickers.query.trim().is_empty() {
                     String::new()
                 } else {
-                    "No stickers match your search.".into()
+                    "沒有符合搜尋的貼圖。".into()
                 }
             });
             kit::note(words, theme)
@@ -421,7 +421,7 @@ impl<'a> View<'a> {
         });
         let foot = match pointed {
             Some(name) => kit::foot_words(name, true, theme),
-            None => kit::foot_words("Click a sticker to send it.".into(), false, theme),
+            None => kit::foot_words("點選貼圖即可傳送。".into(), false, theme),
         };
         column![
             field,

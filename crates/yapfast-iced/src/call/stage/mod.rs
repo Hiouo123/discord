@@ -437,11 +437,11 @@ fn stream_frame<'a>(
 /// in the words of Discord's client.
 pub(super) fn paused_share_preview(content: Element<'_, Message>) -> Element<'_, Message> {
     let note = column![
-        text("Your stream is still running!")
+        text("你的直播仍在進行中！")
             .size(14)
             .color(Color::WHITE)
             .align_x(Alignment::Center),
-        text("We’ve paused this preview to save your resources.")
+        text("我們已暫停此預覽，以節省你的資源。")
             .size(13)
             .color(NOTE)
             .align_x(Alignment::Center),
@@ -586,8 +586,8 @@ pub fn call_panel(app: &App) -> Element<'_, Message> {
 
 /// The line over a DM's call, and a voice channel's, once others are in
 /// it; its close button hides it for good.
-const CALL_HINT: &str = "The call stays connected while you browse other conversations.";
-const VOICE_HINT: &str = "Voice stays connected while you browse other conversations.";
+const CALL_HINT: &str = "通話會在你瀏覽其他對話時保持連線。";
+const VOICE_HINT: &str = "語音會在你瀏覽其他對話時保持連線。";
 
 /// The hint's close button, which hides it for good.
 fn hint_close(app: &App) -> Element<'_, Message> {
@@ -607,7 +607,7 @@ fn hint_close(app: &App) -> Element<'_, Message> {
         });
     iced::widget::tooltip(
         close,
-        controls::tip(theme, "Don't show again"),
+        controls::tip(theme, "不再顯示"),
         iced::widget::tooltip::Position::Top,
     )
     .gap(6)
@@ -621,7 +621,7 @@ pub fn voice_description(app: &App) -> String {
     let room = state.selected_room();
     let present = room.map_or(&[][..], |room| room.people.as_slice());
     if room.is_some_and(|room| room.locked) {
-        return "Your roles on this Discord server don't let you join this channel.".into();
+        return "你在此 Discord 伺服器上的身分組不允許你加入此頻道。".into();
     }
     if let Some(room) = crate::call::dm::dm_call(app).filter(|_| voice_here(app)) {
         let ringing: Vec<&str> = room
@@ -630,29 +630,29 @@ pub fn voice_description(app: &App) -> String {
             .map(|person| person.name.as_str())
             .collect();
         return if !ringing.is_empty() {
-            format!("Calling {}...", ringing.join(", "))
+            format!("正在打給 {}…", ringing.join(", "))
         } else if voice.participants.len() == 1 {
-            "Nobody else is in the call yet.".into()
+            "通話中還沒有其他人。".into()
         } else {
             CALL_HINT.into()
         };
     }
     if voice_here(app) {
         return if voice.participants.len() == 1 {
-            "You're here alone. Stay as long as you like; others can join later.".into()
+            "你一個人在這裡。想待多久都可以，其他人之後也能加入。".into()
         } else {
             VOICE_HINT.into()
         };
     }
     let join = if joins_muted(app) {
-        "Join muted and hang out."
+        "以靜音狀態加入，一起聊聊。"
     } else {
-        "Join and hang out."
+        "加入一起聊聊。"
     };
     if present.is_empty() {
-        format!("{join} The channel stays here when empty.")
+        format!("{join}頻道在沒人時仍會保留在這裡。")
     } else {
-        format!("{} here. {join}", super::who_is_here(present))
+        format!("{} 在這裡。{join}", super::who_is_here(present))
     }
 }
 
@@ -690,16 +690,16 @@ fn join_view(app: &App) -> Element<'_, Message> {
             .is_some_and(|room| room.call_encrypted());
     if !encrypted {
         panel = panel.push(
-            text("This channel is unencrypted. Yapfast only joins encrypted voice channels.")
+            text("此頻道未加密。Yapfast 只會加入已加密的語音頻道。")
                 .size(15)
                 .color(theme.accent)
                 .align_x(Alignment::Center),
         );
     }
     let label = if state.voice.active() {
-        "Switch voice channel"
+        "切換語音頻道"
     } else {
-        "Join voice"
+        "加入語音"
     };
     let can_join = app.client.state().can_join_voice(&id);
     let join: Element<'_, Message> = controls::action(
@@ -738,7 +738,7 @@ fn stage_at(app: &App, size: Size) -> Element<'_, Message> {
     // Discord's client does.
     if slots.is_empty() && !app.call.popouts.is_empty() && !call_stage(app).slots().is_empty() {
         return container(
-            text("All Participants Are Popped Out")
+            text("所有參與者都已彈出為獨立視窗")
                 .size(20)
                 .color(app.theme.text),
         )
@@ -802,9 +802,9 @@ fn has_strip(app: &App) -> bool {
 fn members_toggle(app: &App) -> Element<'_, Message> {
     let theme = &app.theme;
     let (icon, label) = if crate::call::members_hidden(app) {
-        (Icon::ChevronUp, "Show Members")
+        (Icon::ChevronUp, "顯示成員")
     } else {
-        (Icon::ChevronDown, "Hide Members")
+        (Icon::ChevronDown, "隱藏成員")
     };
     let (rest, lit) = if theme.bonfire {
         (hex(0x2c2d32), hex(0x38393b))
@@ -893,7 +893,7 @@ fn stage_tile(
             Tile::new(size, content, Some(Color::BLACK)).chip(tile::chip(
                 app.look(),
                 Vec::new(),
-                "Your screen",
+                "你的畫面",
                 live,
                 note,
             ))
@@ -990,7 +990,7 @@ fn stage_tile(
             let marks_count = marks.len();
             let said = status(person);
             let note =
-                (!matches!(said, "Muted" | "Deafened" | "Speaking" | "Listening")).then_some(said);
+                (!matches!(said, "已靜音" | "已拒聽" | "說話中" | "聆聽中")).then_some(said);
             // A stream with a tile of its own is LIVE there.
             let live = person.streaming && (person.local || person.video.is_none());
             let ring = speaking(person).then_some(theme.live);
@@ -1007,7 +1007,7 @@ fn stage_tile(
                     ring.filter(|_| full_stream),
                 ));
             if person.local && voice.camera_phase == voice::CameraPhase::Starting {
-                tile = tile.top_left(tile::pill("Starting camera...", GLASS, Color::WHITE));
+                tile = tile.top_left(tile::pill("正在啟動攝影機…", GLASS, Color::WHITE));
             }
             if streams_here && !watched && size.height < 200.0 {
                 // A small tile keeps its picture where its neighbours' are:
@@ -1024,7 +1024,7 @@ fn stage_tile(
                     tile::glass_button(
                         app.look(),
                         Icon::Eye,
-                        "Watch stream",
+                        "觀看直播",
                         Message::Call(Event::Watch(person.id.clone())),
                     )
                 };
@@ -1055,15 +1055,15 @@ fn stage_tile(
         tile = tile.top_right(tile::glass_button(
             app.look(),
             Icon::X,
-            "Stop watching",
+            "停止觀看",
             Message::Call(Event::StopWatching(user)),
         ));
     }
     if large && pointed {
         let (icon, label) = if full {
-            (Icon::Minimize, "Exit full screen")
+            (Icon::Minimize, "退出全螢幕")
         } else {
-            (Icon::Maximize, "Full screen")
+            (Icon::Maximize, "全螢幕")
         };
         tile = tile.bottom_right(tile::glass_button(
             app.look(),
@@ -1108,7 +1108,7 @@ pub(crate) fn zoom_controls(
     use crate::media_zoom::{STREAM_MOST, STREAM_STEP};
     let scale = zoom.scale();
     let step = |by: f32| Message::Call(Event::ZoomTo(window, scale + by));
-    let zoom_in = tile::glass_button(app.look(), Icon::ZoomIn, "Zoom in", step(STREAM_STEP));
+    let zoom_in = tile::glass_button(app.look(), Icon::ZoomIn, "放大", step(STREAM_STEP));
     if zoom.zoomed() {
         let theme = &app.theme;
         let (rail, filled, knob) = (theme.field, theme.accent, Color::WHITE);
@@ -1131,7 +1131,7 @@ pub(crate) fn zoom_controls(
             },
         });
         row![
-            tile::glass_button(app.look(), Icon::ZoomOut, "Zoom out", step(-STREAM_STEP)),
+            tile::glass_button(app.look(), Icon::ZoomOut, "縮小", step(-STREAM_STEP)),
             slider,
             zoom_in,
         ]
@@ -1146,7 +1146,7 @@ pub(crate) fn zoom_controls(
 /// The pill on a stream not watched, which a click on its tile watches.
 fn watch_pill(app: &App) -> Element<'_, Message> {
     let theme = &app.theme;
-    tile::pill("Watch stream", theme.danger, theme.on_danger)
+    tile::pill("觀看直播", theme.danger, theme.on_danger)
 }
 
 /// Watch stream, and while another stream is watched, Start watching
@@ -1159,7 +1159,7 @@ fn watch_offer<'a>(app: &'a App, user: &str, pill: Element<'a, Message>) -> Elem
     let alongside = tile::glass_button(
         app.look(),
         Icon::EyePlus,
-        "Start watching multiple streams",
+        "開始同時觀看多個直播",
         Message::Call(Event::WatchAlongside(user.to_owned())),
     );
     row![pill, alongside]
@@ -1176,9 +1176,9 @@ pub fn stream_key(user: &str) -> String {
 /// What a watched stream's tile says until its first picture.
 pub fn watch_status(watching: &voice::Watching) -> String {
     if watching.frames.is_none() {
-        format!("Connecting to {}'s stream...", watching.name)
+        format!("正在連線至 {} 的直播…", watching.name)
     } else {
-        format!("Waiting for {}'s picture...", watching.name)
+        format!("正在等待 {} 的畫面…", watching.name)
     }
 }
 
@@ -1197,7 +1197,7 @@ pub fn stream_viewers<'a>(
         .map(|person| (person.user.as_str(), person.avatar.as_deref()))
         .collect();
     let names: Vec<&str> = people.iter().map(|(name, _)| *name).collect();
-    let names = format!("Watching: {}", names.join(", "));
+    let names = format!("觀看中：{}", names.join(", "));
     viewers(app.ctx(), &people, names)
 }
 
@@ -1210,11 +1210,11 @@ fn call_controls(app: &App) -> Element<'_, Message> {
     let speaking_blocked = voice.speaking_blocked();
     let mic_off = voice.muted || speaking_blocked;
     let mic_label = if speaking_blocked {
-        "Speaking is restricted in this channel"
+        "此頻道限制發言"
     } else if voice.muted {
-        "Unmute"
+        "取消靜音"
     } else {
-        "Mute"
+        "靜音"
     };
     let mic_action = (ready && !speaking_blocked).then_some(Message::Call(Event::Mute));
     let when = |message: Message| ready.then_some(message);
@@ -1246,7 +1246,7 @@ fn call_controls(app: &App) -> Element<'_, Message> {
             } else {
                 Icon::Headphones
             },
-            if voice.deafened { "Undeafen" } else { "Deafen" },
+            if voice.deafened { "取消拒聽" } else { "拒聽" },
             if voice.deafened {
                 GelTone::Danger
             } else {
@@ -1259,7 +1259,7 @@ fn call_controls(app: &App) -> Element<'_, Message> {
         if voice.soundboard.is_some()
             && let Some(button) = gel(
                 Icon::Soundboard,
-                "Open Soundboard",
+                "開啟音效板",
                 GelTone::Plain,
                 when(Message::Call(Event::Open(Popup::Soundboard))),
             )
@@ -1272,11 +1272,11 @@ fn call_controls(app: &App) -> Element<'_, Message> {
             row_of = row_of.extend(gel(
                 if on { Icon::Video } else { Icon::VideoOff },
                 if starting {
-                    "Starting camera..."
+                    "正在啟動攝影機…"
                 } else if on {
-                    "Turn off camera"
+                    "關閉攝影機"
                 } else {
-                    "Turn on camera"
+                    "開啟攝影機"
                 },
                 if on { GelTone::Lit } else { GelTone::Plain },
                 when(Message::Call(Event::Camera)),
@@ -1291,9 +1291,9 @@ fn call_controls(app: &App) -> Element<'_, Message> {
                     Icon::ScreenShare
                 },
                 if sharing {
-                    "Stop sharing"
+                    "停止分享"
                 } else {
-                    "Share your screen"
+                    "分享你的畫面"
                 },
                 if sharing {
                     GelTone::Lit
@@ -1312,7 +1312,7 @@ fn call_controls(app: &App) -> Element<'_, Message> {
         if dm_options
             && let Some(button) = gel(
                 Icon::Ellipsis,
-                "More call options",
+                "更多通話選項",
                 GelTone::Plain,
                 when(more),
             )
@@ -1324,7 +1324,7 @@ fn call_controls(app: &App) -> Element<'_, Message> {
             ctx,
             Icon::PhoneOff,
             ROUND_GLYPH,
-            "Leave voice",
+            "離開語音",
             GelTone::Danger,
             (76.0, ROUND),
             (!leaving).then_some(Message::Call(Event::Leave)),
@@ -1367,7 +1367,7 @@ fn call_controls(app: &App) -> Element<'_, Message> {
                     theme.text,
                     false,
                 ),
-                if voice.deafened { "Undeafen" } else { "Deafen" },
+                if voice.deafened { "取消拒聽" } else { "拒聽" },
                 if voice.deafened { alert } else { theme.raised },
                 theme,
                 when(Message::Call(Event::Deafen)),
@@ -1381,7 +1381,7 @@ fn call_controls(app: &App) -> Element<'_, Message> {
         controls = controls.push(app.ctx().popup_on_right_click(
             controls::round_button(
                 face(Icon::Soundboard),
-                "Open Soundboard",
+                "開啟音效板",
                 theme.raised,
                 theme,
                 when(Message::Call(Event::Open(Popup::Soundboard))),
@@ -1395,11 +1395,11 @@ fn call_controls(app: &App) -> Element<'_, Message> {
         controls = controls.push(controls::round_button(
             face(if on { Icon::Video } else { Icon::VideoOff }),
             if starting {
-                "Starting camera..."
+                "正在啟動攝影機…"
             } else if on {
-                "Turn off camera"
+                "關閉攝影機"
             } else {
-                "Turn on camera"
+                "開啟攝影機"
             },
             if on {
                 faded(theme.live, 0.22)
@@ -1419,9 +1419,9 @@ fn call_controls(app: &App) -> Element<'_, Message> {
                 Icon::ScreenShare
             }),
             if sharing {
-                "Stop sharing"
+                "停止分享"
             } else {
-                "Share your screen"
+                "分享你的畫面"
             },
             if sharing {
                 faded(theme.live, 0.22)
@@ -1440,7 +1440,7 @@ fn call_controls(app: &App) -> Element<'_, Message> {
     if dm_options {
         controls = controls.push(app.ctx().spot(controls::round_button(
             face(Icon::Ellipsis),
-            "More call options",
+            "更多通話選項",
             theme.raised,
             theme,
             when(more),
@@ -1467,7 +1467,7 @@ fn call_controls(app: &App) -> Element<'_, Message> {
     ));
     let leave = iced::widget::tooltip(
         leave,
-        controls::tip(theme, "Leave voice"),
+        controls::tip(theme, "離開語音"),
         iced::widget::tooltip::Position::Top,
     )
     .gap(6);

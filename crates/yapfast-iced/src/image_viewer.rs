@@ -305,7 +305,7 @@ pub fn save(item: String, index: usize, state: &AppState) -> Task<Message> {
     Task::perform(
         async move {
             rfd::AsyncFileDialog::new()
-                .set_title("Save attachment")
+                .set_title("儲存附件")
                 .set_file_name(name)
                 .save_file()
                 .await

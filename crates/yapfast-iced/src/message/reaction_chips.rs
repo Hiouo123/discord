@@ -23,19 +23,19 @@ use super::REACTION_EMOJI;
 pub fn reaction_words(emoji: &str, names: &[String], count: usize) -> String {
     let others = count.saturating_sub(names.len());
     let more = match others {
-        1 => "1 other".to_owned(),
-        others => format!("{others} others"),
+        1 => "另外 1 人".to_owned(),
+        others => format!("另外 {others} 人"),
     };
     let people = match (names, others) {
         ([one], 0) => one.clone(),
-        ([one], _) => format!("{one} and {more}"),
-        ([one, two], 0) => format!("{one} and {two}"),
-        ([one, two], _) => format!("{one}, {two}, and {more}"),
-        ([one, two, three], 0) => format!("{one}, {two}, and {three}"),
-        ([one, two, three, ..], _) => format!("{one}, {two}, {three}, and {more}"),
-        _ => format!("{count} people"),
+        ([one], _) => format!("{one} 和{more}"),
+        ([one, two], 0) => format!("{one} 和 {two}"),
+        ([one, two], _) => format!("{one}、{two} 和{more}"),
+        ([one, two, three], 0) => format!("{one}、{two} 和 {three}"),
+        ([one, two, three, ..], _) => format!("{one}、{two}、{three} 和{more}"),
+        _ => format!("{count} 人"),
     };
-    format!("{emoji} reacted by {people}")
+    format!("{emoji} 由 {people} 做出反應")
 }
 
 /// What reacting this account may do in row `index`'s timeline: the

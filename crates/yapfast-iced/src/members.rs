@@ -1235,10 +1235,10 @@ pub fn activity_cards(
             let activity = member.and_then(|member| doing(member, entry));
             let since = match (entry.hours, entry.tracks) {
                 (Some(hours), _) if entry.kind == Kind::TopGame => {
-                    format!("Most played: {hours}h")
+                    format!("遊玩時間最長：{hours} 小時")
                 }
                 (_, Some(tracks)) if entry.kind == Kind::TopArtist => {
-                    format!("{tracks} tracks this week")
+                    format!("本週播放 {tracks} 首")
                 }
                 _ if live => running_for(
                     activity
@@ -1278,10 +1278,10 @@ pub fn activity_cards(
 fn running_for(started_ms: u64, now_ms: u64) -> String {
     let minutes = now_ms.saturating_sub(started_ms) / 60_000;
     match minutes {
-        0 => "just started".to_owned(),
-        1..=59 => format!("for {minutes} min"),
-        60..=1439 => format!("for {} hr", minutes / 60),
-        _ => format!("for {} d", minutes / 1440),
+        0 => "剛開始".to_owned(),
+        1..=59 => format!("已進行 {minutes} 分鐘"),
+        60..=1439 => format!("已進行 {} 小時", minutes / 60),
+        _ => format!("已進行 {} 天", minutes / 1440),
     }
 }
 
@@ -1293,12 +1293,12 @@ pub fn finished_ago(at_ms: u64, now_ms: u64) -> String {
     const DAY: u64 = 24 * HOUR;
     let seconds = now_ms.saturating_sub(at_ms) / 1000;
     match seconds {
-        0..MINUTE => format!("{seconds}s ago"),
-        MINUTE..HOUR => format!("{}m ago", seconds / MINUTE),
-        _ if seconds < 12 * HOUR => format!("{}h ago", seconds / HOUR),
-        _ if seconds < 9 * DAY => format!("{}d ago", (seconds / DAY).max(1)),
-        _ if seconds < 28 * DAY => format!("{}w ago", seconds / (7 * DAY)),
-        _ => format!("{}mo ago", (seconds / (30 * DAY)).max(1)),
+        0..MINUTE => format!("{seconds} 秒前"),
+        MINUTE..HOUR => format!("{} 分鐘前", seconds / MINUTE),
+        _ if seconds < 12 * HOUR => format!("{} 小時前", seconds / HOUR),
+        _ if seconds < 9 * DAY => format!("{} 天前", (seconds / DAY).max(1)),
+        _ if seconds < 28 * DAY => format!("{} 週前", seconds / (7 * DAY)),
+        _ => format!("{} 個月前", (seconds / (30 * DAY)).max(1)),
     }
 }
 
@@ -1710,9 +1710,9 @@ impl<'a> View<'a> {
         // What the list is waiting for, or why it's empty, in a note over
         // it.
         let note = match &self.cx.state.members {
-            None => Some("Loading members..."),
+            None => Some("正在載入成員..."),
             Some(Err(error)) => Some(*error),
-            Some(Ok(members)) if members.is_empty() => Some("No one else has joined yet."),
+            Some(Ok(members)) if members.is_empty() => Some("還沒有其他人加入。"),
             Some(Ok(_)) => None,
         };
         let note = note.map(|note| {
@@ -1943,9 +1943,9 @@ impl<'a> View<'a> {
         let list = iced::widget::responsive(move |size| self.grid_list(size.width));
 
         let note = match &self.cx.state.members {
-            None => Some("Loading members..."),
+            None => Some("正在載入成員..."),
             Some(Err(error)) => Some(*error),
-            Some(Ok(members)) if members.is_empty() => Some("No one else has joined yet."),
+            Some(Ok(members)) if members.is_empty() => Some("還沒有其他人加入。"),
             Some(Ok(_)) => None,
         }
         .map(|note| {
@@ -2918,11 +2918,11 @@ impl<'a> View<'a> {
             )
         {
             let (index, words) = match presence {
-                Presence::Online => (0, "online"),
-                Presence::Mobile => (0, "mobile"),
-                Presence::Idle => (1, "idle"),
-                Presence::DoNotDisturb => (2, "dnd"),
-                Presence::Offline => (3, "offline"),
+                Presence::Online => (0, "線上"),
+                Presence::Mobile => (0, "手機線上"),
+                Presence::Idle => (1, "閒置"),
+                Presence::DoNotDisturb => (2, "請勿打擾"),
+                Presence::Offline => (3, "離線"),
             };
             let glyph = themed.and_then(|rows| rows.status_glyphs[index].as_ref());
             if status_style == Some(yapfast_core::themes::lists::StatusStyle::Glyph)
@@ -3320,7 +3320,7 @@ impl<'a> View<'a> {
         let hidden = self.cx.state.activity_cards_hidden;
         let opens = self.s.activity_cards.len() > FIRST_CARDS || hidden;
         let mut head = row![
-            text(format!("Activity \u{2014} {}", self.s.activity_cards.len()))
+            text(format!("活動 \u{2014} {}", self.s.activity_cards.len()))
                 .size(14.0)
                 .font(MEDIUM)
                 .color(theme.muted)
@@ -3329,9 +3329,9 @@ impl<'a> View<'a> {
         .spacing(4)
         .align_y(Alignment::Center);
         let (eye, eye_label) = if hidden {
-            (Icon::EyeOff, "Show Activity Cards")
+            (Icon::EyeOff, "顯示活動卡片")
         } else {
-            (Icon::Eye, "Hide Activity Cards")
+            (Icon::Eye, "隱藏活動卡片")
         };
         head = head.push(
             self.cx

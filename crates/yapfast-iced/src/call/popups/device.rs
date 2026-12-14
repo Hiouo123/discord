@@ -90,8 +90,8 @@ pub fn device_rows(
                 .unwrap_or_else(|| {
                     let name = chosen
                         .strip_prefix(voice::NAMED)
-                        .map_or_else(|| "Chosen device".to_owned(), device_label);
-                    rows.push(format!("{name} (not connected)"));
+                        .map_or_else(|| "已選擇的裝置".to_owned(), device_label);
+                    rows.push(format!("{name}（未連接）"));
                     rows.len() - 1
                 }),
         ),
@@ -103,7 +103,7 @@ pub(super) const DEFAULT_DEVICE: &str = "name:default: ";
 
 pub(super) fn device_label(name: &str) -> String {
     match name.strip_prefix("default: ") {
-        Some(device) => format!("Default ({device})"),
+        Some(device) => format!("預設（{device}）"),
         None => name.to_owned(),
     }
 }
@@ -137,19 +137,19 @@ pub(super) fn device_menu<'a>(ctx: crate::ctx::Ctx<'a>, input: bool) -> Element<
         (&voice.speakers, voice.speaker.as_deref())
     };
     let (rows, current) = device_rows(devices, chosen);
-    let kind = if input { "Input" } else { "Output" };
+    let kind = if input { "輸入" } else { "輸出" };
     let subtitle = if devices.is_empty() {
-        "None found".to_owned()
+        "找不到任何裝置".to_owned()
     } else {
         current
             .and_then(|current| rows.get(current).cloned())
-            .unwrap_or_else(|| "System default".to_owned())
+            .unwrap_or_else(|| "系統預設".to_owned())
     };
     let mut menu = column![
         row![
             container(crate::call::popups::popup_row(
                 ctx,
-                format!("{kind} Device"),
+                format!("{kind}裝置"),
                 Some(subtitle.into()),
                 None,
                 Check::None,
@@ -168,9 +168,9 @@ pub(super) fn device_menu<'a>(ctx: crate::ctx::Ctx<'a>, input: bool) -> Element<
     if ctx.call.listing {
         if rows.is_empty() {
             let empty = if input {
-                "No microphones found. Connect one, then reopen this menu."
+                "找不到麥克風。請連接麥克風，然後重新開啟此選單。"
             } else {
-                "No speakers found. Connect one, then reopen this menu."
+                "找不到喇叭。請連接喇叭，然後重新開啟此選單。"
             };
             menu = menu.push(container(text(empty).size(13).color(theme.muted)).padding([0, 8]));
         } else {
@@ -200,7 +200,7 @@ pub(super) fn device_menu<'a>(ctx: crate::ctx::Ctx<'a>, input: bool) -> Element<
     let volume = u32::from(volume);
     menu = menu.push(separator(theme)).push(
         container(
-            crate::call::volume_slider(format!("{kind} Volume"), volume, move |value| {
+            crate::call::volume_slider(format!("{kind}音量"), volume, move |value| {
                 Message::Call(Event::DeviceVolume(input, value, false))
             })
             .on_release(Message::Call(Event::DeviceVolume(input, volume, true)))
@@ -218,10 +218,10 @@ pub(super) fn device_menu<'a>(ctx: crate::ctx::Ctx<'a>, input: bool) -> Element<
             };
             menu = menu.push(separator(theme)).push(
                 column![
-                    heading(theme, "NOISE SUPPRESSION", 0.0),
+                    heading(theme, "噪音抑制", 0.0),
                     controls::choices(
                         theme,
-                        &["DeepFilterNet", "RNNoise", "Off"],
+                        &["DeepFilterNet", "RNNoise", "關閉"],
                         current,
                         |index| Message::Call(Event::Suppressor(match index {
                             0 => Suppressor::DeepFilterNet,
@@ -243,7 +243,7 @@ pub(super) fn device_menu<'a>(ctx: crate::ctx::Ctx<'a>, input: bool) -> Element<
     menu.push(separator(theme))
         .push(crate::call::popups::popup_row(
             ctx,
-            "Voice Settings",
+            "語音設定",
             None,
             Some(Icon::Settings),
             Check::None,
@@ -274,7 +274,7 @@ pub(crate) fn soundboard_slider<'a>(
             .clamp(0.0, 100.0) as u32
     });
     let release = event(value, true);
-    controls::slider("Soundboard volume", value, 100, move |value| {
+    controls::slider("音效板音量", value, 100, move |value| {
         event(value, false)
     })
     .mark(false)
@@ -300,16 +300,16 @@ pub(super) fn input_level<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> 
     })
     .height(10);
     let note = if !yapfast_core::meter::AVAILABLE {
-        Some("The level meter isn't available on this system yet.")
+        Some("此系統尚不支援音量表。")
     } else if ctx.call.meter.as_ref().is_some_and(InputMeter::failed) {
-        Some("Yapfast can't read this microphone. Check that it's connected, or choose another.")
+        Some("Yapfast 無法讀取此麥克風。請確認它已連接，或選擇其他麥克風。")
     } else if muted {
-        Some("Muted. Nothing you say is sent.")
+        Some("已靜音。你說的任何內容都不會傳送出去。")
     } else {
         None
     };
     let mut level = column![
-        text("INPUT LEVEL").size(12).font(BOLD).color(theme.muted),
+        text("輸入音量").size(12).font(BOLD).color(theme.muted),
         segments
     ]
     .spacing(8)

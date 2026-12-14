@@ -18,8 +18,8 @@ use crate::{
 
 fn volume_row(kind: Kind, person: &str) -> MenuRow {
     let label = match kind {
-        Kind::Voice => "User volume",
-        Kind::Stream => "Stream volume",
+        Kind::Voice => "使用者音量",
+        Kind::Stream => "直播音量",
     };
     let value = volume::to_slider(volume::get(kind, person)).round() as u32;
     MenuRow::plain(MenuAct::Volume(kind, value), label)
@@ -138,19 +138,19 @@ pub(in crate::call) fn open_voice_menu(
         Some(Focus::OwnScreen) => {
             rows.push(MenuRow::new(
                 MenuAct::StopSharing,
-                "Stop sharing",
+                "停止分享",
                 Icon::ScreenShareOff,
             ));
         }
         Some(Focus::Stream(id)) => {
             let action = if watching {
-                MenuRow::new(MenuAct::StopWatching, "Stop watching", Icon::EyeOff)
+                MenuRow::new(MenuAct::StopWatching, "停止觀看", Icon::EyeOff)
             } else {
                 MenuRow::new(
                     MenuAct::WatchStream {
                         alongside: window.is_some(),
                     },
-                    "Watch stream",
+                    "觀看直播",
                     Icon::Eye,
                 )
             };
@@ -186,7 +186,7 @@ pub(in crate::call) fn open_voice_menu(
                 Kind::Voice => {
                     let mut mute = choice_row(C::LocalMute);
                     if stream || live {
-                        mute.label = "Mute Voice".into();
+                        mute.label = "靜音語音".into();
                     }
                     rows.push(mute);
                     if choices.contains(&C::SoundboardMute) {

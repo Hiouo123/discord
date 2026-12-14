@@ -410,12 +410,12 @@ impl Picker {
             };
             section(
                 &mut grid,
-                Some(("Favorites".into(), Mark::Star)),
+                Some(("我的最愛".into(), Mark::Star)),
                 listed(&favorites),
             );
             section(
                 &mut grid,
-                Some(("Frequently Used".into(), Mark::Clock)),
+                Some(("經常使用".into(), Mark::Clock)),
                 listed(&frequent),
             );
             for set in &sets {
@@ -633,7 +633,7 @@ impl<'a> View<'a> {
         };
         tab.used.borrow_mut().clear();
         tab.players.begin();
-        let field = kit::search(&picker.field, "Find an emoji", theme);
+        let field = kit::search(&picker.field, "尋找表情符號", theme);
         let searching = !picker.field.text().trim().is_empty();
         let rail = kit::rail(
             tab.grid
@@ -713,7 +713,7 @@ impl<'a> View<'a> {
             });
         let grid: Element<'a, Message> = if tab.grid.tiles.is_empty() {
             kit::note(
-                format!("No emoji match \"{}\".", picker.field.text().trim()),
+                format!("沒有符合 \"{}\" 的表情符號。", picker.field.text().trim()),
                 theme,
             )
         } else {
@@ -747,10 +747,10 @@ impl<'a> View<'a> {
             .into(),
             (None, None) => kit::foot_words(
                 match picker.target {
-                    Target::Composer | Target::Edit => "Pick an emoji for your message.",
-                    Target::React(..) => "Pick an emoji to react with.",
-                    Target::Status(_) => "Pick an emoji for your status.",
-                    Target::Poll(..) => "Pick an emoji for your message.",
+                    Target::Composer | Target::Edit => "為你的訊息挑選一個表情符號。",
+                    Target::React(..) => "挑選要用來反應的表情符號。",
+                    Target::Status(_) => "為你的狀態挑選一個表情符號。",
+                    Target::Poll(..) => "為你的訊息挑選一個表情符號。",
                 }
                 .into(),
                 false,

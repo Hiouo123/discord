@@ -76,10 +76,10 @@ pub(super) fn hidden_card(message: &ChatMessage) -> Option<String> {
         return None;
     }
     Some(if embed.title.is_empty() {
-        "A card, hidden while link previews are off.".to_owned()
+        "一張卡片，因連結預覽關閉而隱藏。".to_owned()
     } else {
         format!(
-            "A card, \"{}\", hidden while link previews are off.",
+            "一張卡片，\"{}\"，因連結預覽關閉而隱藏。",
             embed.title
         )
     })

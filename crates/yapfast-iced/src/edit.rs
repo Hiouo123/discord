@@ -136,7 +136,7 @@ pub fn inline_edit<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
     let emoji = crate::composer::composer_button(
         ctx,
         Icon::Smile,
-        "Add an emoji",
+        "新增表情符號",
         18,
         tint,
         Some(Message::Write(Event::EditEmoji)),
@@ -176,10 +176,10 @@ pub fn inline_edit<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
         .style(ink_style(theme.link, theme.text))
     };
     let hint = row![
-        words("escape to"),
-        link("cancel", Event::CancelEdit),
-        words("\u{2022} enter to"),
-        link("save", Event::SaveEdit),
+        words("按 Esc"),
+        link("取消", Event::CancelEdit),
+        words("\u{2022} 按 Enter"),
+        link("儲存", Event::SaveEdit),
     ]
     .spacing(3);
     column![container(frame).width(Length::Fill), hint]

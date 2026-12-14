@@ -279,7 +279,7 @@ pub fn member_lines(
             timed_out: member.timed_out_until.is_some_and(|until| until > now),
             boosting: member.boosting_since.map(|since| {
                 format!(
-                    "Server boosting since {}",
+                    "自 {} 起加成伺服器",
                     yapfast_core::clock::day(since / 1000)
                 )
             }),
@@ -319,9 +319,9 @@ pub fn member_lines(
                 .filter(|other| other.role == member.role)
                 .count();
             let role = match member.role {
-                Role::Admin => "ADMINS",
-                Role::Moderator => "MODERATORS",
-                Role::Member => "MEMBERS",
+                Role::Admin => "管理員",
+                Role::Moderator => "版主",
+                Role::Member => "成員",
             };
             Some(format!("{role} — {count}"))
         } else {

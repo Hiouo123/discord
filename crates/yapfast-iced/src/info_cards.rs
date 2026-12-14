@@ -477,9 +477,9 @@ impl<'a> View<'a> {
         .spacing(4)
         .padding(12);
         let note = match &role.members {
-            None => Some("Loading..."),
+            None => Some("載入中..."),
             Some(members) if members.is_empty() => {
-                Some("Yapfast hasn't seen anyone with this role yet.")
+                Some("Yapfast 還沒看過擁有此身分組的任何人。")
             }
             Some(_) => None,
         };
@@ -626,7 +626,7 @@ impl<'a> View<'a> {
         if let Some(nick) = &server.nick {
             body = body.push(
                 column![
-                    text("THEIR NICKNAME")
+                    text("對方的暱稱")
                         .size(12)
                         .font(BOLD)
                         .color(theme.muted),
@@ -638,7 +638,7 @@ impl<'a> View<'a> {
         body = body.push(
             controls::action(
                 theme,
-                "Go to server",
+                "前往伺服器",
                 Kind::Primary,
                 Some(Message::Info(Event::GoToServer(server.id.clone()))),
             )

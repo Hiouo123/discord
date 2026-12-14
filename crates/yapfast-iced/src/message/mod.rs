@@ -207,7 +207,7 @@ pub fn message_content<'a>(
         content = content.push(
             row![
                 ctx.look.glyph(Icon::Forward, 16, theme.muted),
-                text("Forwarded")
+                text("已轉傳")
                     .size(theme.type_size("body", 14.0))
                     .font(theme.font("body", ITALIC))
                     .color(theme.muted)
@@ -326,7 +326,7 @@ pub fn message_content<'a>(
     }
     if message.edited && message.notice.is_none() && !editing {
         content = content.push(
-            text("(edited)")
+            text("（已編輯）")
                 .size(theme.type_size("small", 10.0))
                 .font(theme.font("small", REGULAR))
                 .color(theme.muted),
@@ -1013,9 +1013,9 @@ pub fn message_content<'a>(
 /// A collapsed message from a blocked or ignored account.
 fn hidden_row<'a>(ctx: crate::ctx::Ctx<'a>, look: &RowLook, blocked: bool) -> Element<'a, Message> {
     let (author, message, show) = if blocked {
-        ("Blocked user", "Blocked message.", "Show it")
+        ("已封鎖的使用者", "已封鎖的訊息。", "顯示")
     } else {
-        ("Ignored user", "Ignored message.", "Show")
+        ("已忽略的使用者", "已忽略的訊息。", "顯示")
     };
     let theme = ctx.look.theme;
     let avatar = crate::timeline::avatar(theme);
@@ -1079,12 +1079,12 @@ fn thinking<'a>(ctx: crate::ctx::Ctx<'a>, message: &ChatMessage) -> Element<'a, 
     let timed_out = message.timestamp != 0
         && yapfast_core::clock::now_ms() / 1000 >= message.timestamp + THINKING_SECS;
     if timed_out {
-        text("The application did not respond")
+        text("應用程式沒有回應")
             .size(text_size(ctx))
             .color(theme.danger)
             .into()
     } else {
-        text(format!("{} is thinking…", message.author))
+        text(format!("{} 正在思考…", message.author))
             .size(text_size(ctx))
             .font(ITALIC)
             .color(theme.muted)
@@ -1345,7 +1345,7 @@ fn used_line<'a>(
     let mut line = row![
         ctx.face(Face::new(used.avatar.as_deref(), &used.user, HEADER_AVATAR)),
         user,
-        text("used")
+        text("使用了")
             .size(theme.type_size("small", 14.0))
             .font(theme.font("small", REGULAR))
             .color(theme.muted),
@@ -1355,7 +1355,7 @@ fn used_line<'a>(
     .align_y(Alignment::Center);
     if let Some(target) = used.target.as_deref().filter(|target| !target.is_empty()) {
         line = line.push(
-            text(format!("on @{target}"))
+            text(format!("針對 @{target}"))
                 .size(theme.type_size("small", 14.0))
                 .font(theme.font("small", REGULAR))
                 .color(theme.muted),
@@ -1405,7 +1405,7 @@ fn sent_time<'a>(ctx: crate::ctx::Ctx<'a>, index: usize, message: &'a ChatMessag
 
 /// What the timeout clock's tooltip says, as Discord's client words it.
 pub const TIMED_OUT_TIP: &str =
-    "This is only visible to moderators and indicates this user is timed out.";
+    "這僅對管理員可見，表示此使用者已被禁言。";
 
 /// A message's author line with Discord's timeout clock before the name,
 /// while the author is timed out and this account may time them out (the
@@ -1737,17 +1737,17 @@ fn author_name_line<'a>(
             Some(at) => chrono::DateTime::from_timestamp_millis(*at as i64)
                 .map(|at| {
                     format!(
-                        "Deleted at {}",
+                        "刪除於 {}",
                         at.with_timezone(&chrono::Local)
                             .format("%H:%M:%S, %d %b %Y")
                     )
                 })
-                .unwrap_or_else(|| "Deleted".to_owned()),
-            None => "Deleted".to_owned(),
+                .unwrap_or_else(|| "已刪除".to_owned()),
+            None => "已刪除".to_owned(),
         };
         let danger = theme.danger;
         line.push(iced::widget::tooltip(
-            container(text("deleted").size(10).font(SEMIBOLD).color(danger))
+            container(text("已刪除").size(10).font(SEMIBOLD).color(danger))
                 .padding([0, 4])
                 .height(16)
                 .align_y(Alignment::Center)
@@ -1780,7 +1780,7 @@ fn folding<'a>(
     let whole = ctx.lanes.timeline.revealed.contains(&fold_key(&item));
     let theme = ctx.look.theme;
     let more = button(
-        text(if whole { "Show less" } else { "Show more" })
+        text(if whole { "顯示較少" } else { "顯示更多" })
             .size(text_size(ctx) * 0.875)
             .font(SEMIBOLD),
     )
@@ -1818,7 +1818,7 @@ fn invite_card<'a>(
     let (heading, body): (&str, Element<'a, Message>) = match ctx.state.inline_invites.get(code)? {
         InlineInvite::NotAServer => return None,
         InlineInvite::Loading => (
-            "RESOLVING INVITE",
+            "正在解析邀請",
             row![
                 square(Space::new().into()),
                 container(Space::new().width(160).height(16))
@@ -1831,12 +1831,12 @@ fn invite_card<'a>(
         InlineInvite::Invalid => {
             // Discord's client words it by who sent the invite.
             let (heading, ask) = if own {
-                ("YOU SENT AN INVITE, BUT", "Try sending a new invite")
+                ("你傳送了一則邀請，但是", "試著傳送新的邀請")
             } else {
-                ("YOU'VE BEEN INVITED, BUT", "Ask for a new invite")
+                ("你已受邀，但是", "請對方傳送新的邀請")
             };
             let info = column![
-                text("Invalid Invite")
+                text("無效的邀請")
                     .size(15)
                     .font(SEMIBOLD)
                     .color(theme.text),
@@ -1893,10 +1893,10 @@ fn invite_card<'a>(
             let mut detail = row![].spacing(10).align_y(Alignment::Center);
             if online.is_some() || preview.members.is_some_and(|members| members >= 5) {
                 if let Some(online) = online {
-                    detail = detail.push(count(theme.live, format!("{} Online", grouped(online))));
+                    detail = detail.push(count(theme.live, format!("{} 人在線上", grouped(online))));
                 }
                 if let Some(members) = preview.members {
-                    let noun = if members == 1 { "Member" } else { "Members" };
+                    let noun = if members == 1 { "位成員" } else { "位成員" };
                     detail =
                         detail.push(count(theme.faint, format!("{} {noun}", grouped(members))));
                 }
@@ -1920,16 +1920,16 @@ fn invite_card<'a>(
             // Green either way, as Discord's client has it.
             let join = controls::action(
                 theme,
-                if member { "Joined" } else { "Join" },
+                if member { "已加入" } else { "加入" },
                 controls::Kind::Success,
                 Some(Message::Timeline(crate::timeline::Event::AcceptInvite(
                     code.to_owned(),
                 ))),
             );
             let heading = if own {
-                "YOU SENT AN INVITE TO JOIN A SERVER"
+                "你傳送了加入伺服器的邀請"
             } else {
-                "YOU'VE BEEN INVITED TO JOIN A SERVER"
+                "你已受邀加入伺服器"
             };
             (
                 heading,
@@ -2019,19 +2019,19 @@ fn thread_card<'a>(
     match &thread.recent {
         _ if thread.archived => {
             bottom = bottom.push(words(
-                "There are no recent messages in this thread.",
+                "此討論串中沒有最近的訊息。",
                 theme.text,
             ));
         }
         _ if thread.messages.unwrap_or_default() == 0 => {
             bottom = bottom.push(words(
-                "There are no messages in this thread yet.",
+                "此討論串中尚無訊息。",
                 theme.text,
             ));
         }
         None => {
             bottom = bottom.push(words(
-                "There are no recent messages in this thread.",
+                "此討論串中沒有最近的訊息。",
                 theme.text,
             ));
         }
@@ -2132,11 +2132,11 @@ fn thread_card<'a>(
 /// counting.
 fn thread_count(messages: Option<u64>, id: u64) -> String {
     match messages.unwrap_or_default() {
-        0 => "See Thread \u{203a}".into(),
-        50.. if id <= COUNTED_TO_50 => "50+ Messages \u{203a}".into(),
-        100_000.. => "100k+ Messages \u{203a}".into(),
-        1 => "1 Message \u{203a}".into(),
-        count => format!("{count} Messages \u{203a}"),
+        0 => "查看討論串 \u{203a}".into(),
+        50.. if id <= COUNTED_TO_50 => "50+ 則訊息 \u{203a}".into(),
+        100_000.. => "100k+ 則訊息 \u{203a}".into(),
+        1 => "1 則訊息 \u{203a}".into(),
+        count => format!("{count} 則訊息 \u{203a}"),
     }
 }
 
@@ -2148,11 +2148,11 @@ fn thread_ago(at_ms: u64, now_ms: u64) -> String {
     const DAY: u64 = 24 * HOUR;
     let seconds = now_ms.saturating_sub(at_ms) / 1000;
     match seconds {
-        0..MINUTE => "1m ago".into(),
-        MINUTE..HOUR => format!("{}m ago", seconds / MINUTE),
-        HOUR..DAY => format!("{}h ago", seconds / HOUR),
-        _ if seconds < 30 * DAY => format!("{}d ago", seconds / DAY),
-        _ if seconds < 360 * DAY => ">30d ago".into(),
+        0..MINUTE => "1 分鐘前".into(),
+        MINUTE..HOUR => format!("{} 分鐘前", seconds / MINUTE),
+        HOUR..DAY => format!("{} 小時前", seconds / HOUR),
+        _ if seconds < 30 * DAY => format!("{} 天前", seconds / DAY),
+        _ if seconds < 360 * DAY => ">30 天前".into(),
         _ => yapfast_core::clock::day(at_ms / 1000),
     }
 }
@@ -2167,24 +2167,24 @@ fn delivery_line<'a>(
     let (words, retry, cancel): (Cow<'_, str>, _, _) = match message.delivery {
         chat::Delivery::Sent => return None,
         chat::Delivery::Sending if message.attachments.is_empty() => return None,
-        chat::Delivery::Sending => ("Sending...".into(), false, true),
+        chat::Delivery::Sending => ("傳送中...".into(), false, true),
         // Discord's client words a finished upload "Processing..." until the
         // message arrives.
-        chat::Delivery::Uploading(100) => ("Processing...".into(), false, false),
+        chat::Delivery::Uploading(100) => ("處理中...".into(), false, false),
         chat::Delivery::Uploading(percent) => {
-            (format!("Uploading... {percent}%").into(), false, false)
+            (format!("上傳中... {percent}%").into(), false, false)
         }
         chat::Delivery::Waiting => (
-            "Not sent yet. Yapfast sends it when the connection returns.".into(),
+            "尚未傳送。連線恢復後，Yapfast 會傳送這則訊息。".into(),
             false,
             true,
         ),
         // An app's command, whose row says why.
         chat::Delivery::Failed if message.item.starts_with("c:") => {
-            ("Not sent.".into(), true, true)
+            ("尚未傳送。".into(), true, true)
         }
         chat::Delivery::Failed => (
-            "Not sent. The server refused this message.".into(),
+            "尚未傳送。伺服器拒絕了這則訊息。".into(),
             true,
             true,
         ),
@@ -2215,7 +2215,7 @@ fn delivery_line<'a>(
         line = line.push(
             controls::action(
                 theme,
-                "Retry",
+                "重試",
                 controls::Kind::Ghost,
                 Some(Message::Write(Event::Retry(item.clone()))),
             )
@@ -2226,7 +2226,7 @@ fn delivery_line<'a>(
         line = line.push(
             controls::action(
                 theme,
-                "Cancel",
+                "取消",
                 controls::Kind::Ghost,
                 Some(Message::Write(Event::CancelSend(item.clone()))),
             )
@@ -2327,7 +2327,7 @@ fn ephemeral_line<'a>(ctx: crate::ctx::Ctx<'a>, message: &ChatMessage) -> Elemen
     let theme = ctx.look.theme;
     let preview = ctx.state.preview;
     let dismiss = button(
-        text("Dismiss message")
+        text("關閉訊息")
             .size(theme.type_size("small", 12.0))
             .font(theme.font("small", REGULAR)),
     )
@@ -2341,7 +2341,7 @@ fn ephemeral_line<'a>(ctx: crate::ctx::Ctx<'a>, message: &ChatMessage) -> Elemen
     ));
     row![
         ctx.look.glyph(Icon::Eye, 16, theme.muted),
-        text("Only you can see this ·")
+        text("只有你能看到這則訊息 ·")
             .size(theme.type_size("small", 12.0))
             .font(theme.font("small", REGULAR))
             .color(theme.muted),

@@ -246,11 +246,11 @@ impl Popovers {
             rows.extend(found.iter().map(|thread| thread_row(thread, now)));
         } else {
             let headed = [
-                (&sections.joined, "joined thread", "joined threads"),
+                (&sections.joined, "個已加入的討論串", "個已加入的討論串"),
                 (
                     &sections.other,
-                    "other active thread",
-                    "other active threads",
+                    "個其他活躍的討論串",
+                    "個其他活躍的討論串",
                 ),
             ];
             for (threads, one, many) in headed {
@@ -260,7 +260,7 @@ impl Popovers {
                 };
                 section(&mut rows, threads, heading.to_uppercase(), now);
             }
-            section(&mut rows, &sections.older, "OLDER THREADS".into(), now);
+            section(&mut rows, &sections.older, "較舊的討論串".into(), now);
         }
         self.threads = rows;
     }
@@ -557,7 +557,7 @@ impl<'a> View<'a> {
         head = head.push(
             self.cx
                 .look
-                .icon_button(Icon::X, "Close", Message::Popover(Event::Close))
+                .icon_button(Icon::X, "關閉", Message::Popover(Event::Close))
                 .below(),
         );
         let panel_ground = theme.panel;
@@ -649,11 +649,11 @@ impl<'a> View<'a> {
         };
         let tip = container(
             column![
-                text("Protip:")
+                text("小提示：")
                     .size(14)
                     .font(BOLD)
                     .color(crate::style::hex(0x5eb479)),
-                text("Users with the \"Pin Messages\" permission can pin a message from its context menu.")
+                text("擁有「釘選訊息」權限的使用者可以從訊息的右鍵選單釘選訊息。")
                     .size(14)
                     .color(theme.text)
                     .center(),
@@ -682,13 +682,13 @@ impl<'a> View<'a> {
         let state = self.cx.state;
         let pins = state.pins.as_ref().map(|pins| &pins.messages);
         let note = match pins {
-            Some(None) => Some("Loading pinned messages...".to_owned()),
+            Some(None) => Some("正在載入已釘選的訊息...".to_owned()),
             Some(Some(Err(error))) => Some(error.clone()),
             Some(Some(Ok(pinned))) if pinned.is_empty() => Some(
                 if state.selected_room().is_some_and(|room| room.direct) {
-                    "This conversation doesn't have any pinned messages yet."
+                    "這個對話還沒有任何已釘選的訊息。"
                 } else {
-                    "This channel doesn't have any pinned messages yet."
+                    "這個頻道還沒有任何已釘選的訊息。"
                 }
                 .to_owned(),
             ),
@@ -714,7 +714,7 @@ impl<'a> View<'a> {
         self.frame(
             false,
             Icon::Pin,
-            self.heading("Pinned Messages"),
+            self.heading("已釘選的訊息"),
             None,
             None,
             body,
@@ -771,7 +771,7 @@ impl<'a> View<'a> {
         let searchable = app.may(&list.room, Permission::ReadHistory);
         let (public, private) = app.thread_starts(&list.room);
         let can_create = public || private;
-        let mut heading = row![text("Threads").size(16).font(BOLD).color(theme.text)]
+        let mut heading = row![text("討論串").size(16).font(BOLD).color(theme.text)]
             .spacing(10)
             .align_y(Alignment::Center);
         if searchable {
@@ -780,7 +780,7 @@ impl<'a> View<'a> {
                 .push(crate::search::search_field(
                     self.cx,
                     THREADS_SEARCH,
-                    "Search for Thread Name",
+                    "搜尋討論串名稱",
                     &self.s.threads_query,
                     |query| Message::Popover(Event::ThreadsQuery(query)),
                     Message::Popover(Event::SearchThreads),
@@ -790,7 +790,7 @@ impl<'a> View<'a> {
         let create = can_create.then(|| {
             controls::action(
                 theme,
-                "Create",
+                "建立",
                 Kind::Primary,
                 Some(Message::Popover(Event::CreateThread)),
             )
@@ -800,10 +800,10 @@ impl<'a> View<'a> {
         let sections_empty = self.s.threads.is_empty();
         let found = list.search.as_ref().map(|search| &search.found);
         let note = match found {
-            Some(None) => Some("Searching...".to_owned()),
+            Some(None) => Some("搜尋中...".to_owned()),
             Some(Some(Err(error))) => Some(error.clone()),
             Some(Some(Ok(_))) => None,
-            None if sections_empty && list.loading => Some("Loading threads...".into()),
+            None if sections_empty && list.loading => Some("正在載入討論串...".into()),
             None if sections_empty => list.error.clone(),
             None => None,
         };
@@ -812,11 +812,11 @@ impl<'a> View<'a> {
         } else if sections_empty {
             let mut empty = column![
                 self.cx.look.glyph(Icon::Thread, 48, theme.faint),
-                text("There are no threads.")
+                text("沒有討論串。")
                     .size(17)
                     .font(BOLD)
                     .color(theme.text),
-                text("Stay focused on a conversation with a thread - a temporary text channel.")
+                text("使用討論串來專注於對話——一個暫時的文字頻道。")
                     .size(14)
                     .color(theme.muted)
                     .center(),
@@ -827,7 +827,7 @@ impl<'a> View<'a> {
                 empty = empty.push(
                     container(controls::action(
                         theme,
-                        "Create Thread",
+                        "建立討論串",
                         Kind::Primary,
                         Some(Message::Popover(Event::CreateThread)),
                     ))
@@ -858,7 +858,7 @@ impl<'a> View<'a> {
             }
             if list.loading {
                 rows = rows.push(
-                    container(text("Loading...").size(13).color(theme.muted))
+                    container(text("載入中...").size(13).color(theme.muted))
                         .padding(8)
                         .center_x(Length::Fill),
                 );
@@ -1008,14 +1008,14 @@ impl<'a> View<'a> {
         let chosen = picker.chosen.len();
         let left = room.saturating_sub(chosen);
         let detail = match left {
-            0 => "This group has no room for more.".to_owned(),
-            1 => "You can add 1 more friend.".to_owned(),
-            left => format!("You can add {left} more friends."),
+            0 => "這個群組已沒有空間容納更多人。".to_owned(),
+            1 => "你還可以新增 1 位好友。".to_owned(),
+            left => format!("你還可以新增 {left} 位好友。"),
         };
         let field = controls::field(
             theme,
             PEOPLE_FIELD,
-            "Type the name of a friend",
+            "輸入好友名稱",
             &self.s.people_query,
             false,
             true,
@@ -1035,9 +1035,9 @@ impl<'a> View<'a> {
         }
         if self.s.people.is_empty() {
             let words = if self.s.people_query.is_empty() {
-                "All your friends are here already."
+                "你的好友都已經在這裡了。"
             } else {
-                "No friends match."
+                "沒有符合的好友。"
             };
             list = list.push(container(text(words).size(14).color(theme.secondary)).padding(8));
         }
@@ -1053,11 +1053,11 @@ impl<'a> View<'a> {
             body = body.push(crate::form::error(theme, error.as_str()));
         }
         let label = if picker.adding {
-            "Adding..."
+            "新增中..."
         } else if state.one_to_one().is_some() {
-            "Create Group DM"
+            "建立群組私訊"
         } else {
-            "Add to Group"
+            "新增至群組"
         };
         body = body.push(
             controls::action(
@@ -1071,7 +1071,7 @@ impl<'a> View<'a> {
         self.frame(
             true,
             Icon::UserPlus,
-            self.heading("Select Friends"),
+            self.heading("選取好友"),
             Some(detail),
             None,
             body.height(Length::Fill).into(),
@@ -1139,9 +1139,9 @@ fn thread_row(thread: &ListedThread, now: u64) -> ThreadRow {
     let ago = ago(thread.active_ms, now);
     let (person, lead, words, time) = match (&thread.recent, &thread.owner, thread.archived) {
         (Some(recent), _, false) => (Some(&recent.author), "", recent.text.as_str(), ago),
-        (None, _, false) => (None, "", "No recent messages", ago),
-        (_, Some(owner), true) => (Some(owner), "Started by ", "", format!("Last active {ago}")),
-        (_, None, true) => (None, "", "", format!("Last active {ago}")),
+        (None, _, false) => (None, "", "沒有最近的訊息", ago),
+        (_, Some(owner), true) => (Some(owner), "發起者：", "", format!("上次活躍：{ago}")),
+        (_, None, true) => (None, "", "", format!("上次活躍：{ago}")),
     };
     ThreadRow {
         room: thread.room.clone(),
@@ -1162,12 +1162,12 @@ fn thread_row(thread: &ListedThread, now: u64) -> ThreadRow {
 pub fn ago(at_ms: u64, now_ms: u64) -> String {
     let seconds = now_ms.saturating_sub(at_ms) / 1000;
     match seconds {
-        seconds if seconds < 60 => format!("{seconds}s ago"),
-        seconds if seconds < 3600 => format!("{}m ago", seconds / 60),
-        seconds if seconds < 86400 => format!("{}h ago", seconds / 3600),
-        seconds if seconds <= 30 * 86400 => format!("{}d ago", seconds / 86400),
-        seconds if seconds < 365 * 86400 => ">30d ago".into(),
-        _ => ">1y ago".into(),
+        seconds if seconds < 60 => format!("{seconds} 秒前"),
+        seconds if seconds < 3600 => format!("{} 分鐘前", seconds / 60),
+        seconds if seconds < 86400 => format!("{} 小時前", seconds / 3600),
+        seconds if seconds <= 30 * 86400 => format!("{} 天前", seconds / 86400),
+        seconds if seconds < 365 * 86400 => "超過 30 天前".into(),
+        _ => "超過 1 年前".into(),
     }
 }
 
