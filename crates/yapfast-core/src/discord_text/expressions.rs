@@ -220,10 +220,10 @@ async fn emoji(discord: &Discord, guild: &str, action: EmojiAction) -> Result<()
         tracing::info!(error = format!("{error:#}"), "Discord refused an emoji");
         match api::code(&error) {
             Some(code) if TOO_MANY_EMOJI.contains(&code) => {
-                "This server does not have any open emoji slots!".to_owned()
+                "此伺服器沒有可用的表情符號欄位！".to_owned()
             }
             Some(TOO_BIG) => too_big_emoji(),
-            _ => format!("Oh no! Something went wrong. {error}"),
+            _ => format!("糟糕！發生錯誤。{error}"),
         }
     })
 }
@@ -358,24 +358,24 @@ fn read_sound(path: &Path) -> Result<PickedSound, String> {
         .file_name()
         .map(|name| name.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let unreadable = || format!("Yapfast could not read {name}.");
+    let unreadable = || format!("Yapfast 無法讀取 {name}。");
     let size = std::fs::metadata(path)
         .ok()
         .filter(std::fs::Metadata::is_file)
         .ok_or_else(unreadable)?
         .len();
     if size == 0 {
-        return Err("Sound file is empty.".to_owned());
+        return Err("音效檔案是空的。".to_owned());
     }
     if size > SOUND_LIMIT as u64 {
         return Err(format!(
-            "Sound file is too big. Sounds must be under {}.",
+            "音效檔案太大。音效必須小於 {}。",
             file_size(SOUND_LIMIT as u64)
         ));
     }
     let data = std::fs::read(path).map_err(|_| unreadable())?;
     let mime = sound_mime(&data, path)
-        .ok_or_else(|| "Unsupported audio format. Choose an MP3 or OGG file.".to_owned())?;
+        .ok_or_else(|| "不支援的音訊格式。請選擇 MP3 或 OGG 檔案。".to_owned())?;
     let encoded = base64::engine::general_purpose::STANDARD.encode(&data);
     Ok(PickedSound {
         data_uri: format!("data:{mime};base64,{encoded}"),
@@ -452,7 +452,7 @@ fn uploader(user: BannedUser) -> RoleMember {
 
 fn too_big_emoji() -> String {
     format!(
-        "That emoji was too big! Emoji must be under {} KB.",
+        "該表情符號太大了！表情符號必須小於 {} KB。",
         EMOJI_LIMIT / 1024
     )
 }
@@ -460,7 +460,7 @@ fn too_big_emoji() -> String {
 /// The picture at `path` as a new emoji: its middle, square, at most 128
 /// pixels; a GIF goes as it is, so it stays animated.
 pub(crate) fn read_emoji(path: &Path) -> Result<PickedPicture, String> {
-    let picked = read_shaped(path, EMOJI, EMOJI_PREVIEW, "an emoji")?;
+    let picked = read_shaped(path, EMOJI, EMOJI_PREVIEW, "表情符號")?;
     if picked.data.len() > EMOJI_LIMIT {
         return Err(too_big_emoji());
     }
@@ -476,7 +476,7 @@ pub(crate) fn read_sticker(path: &Path) -> Result<PickedPicture, String> {
         .file_name()
         .map(|name| name.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let unreadable = || format!("Yapfast could not read {name}.");
+    let unreadable = || format!("Yapfast 無法讀取 {name}。");
     let size = std::fs::metadata(path)
         .ok()
         .filter(std::fs::Metadata::is_file)
@@ -484,7 +484,7 @@ pub(crate) fn read_sticker(path: &Path) -> Result<PickedPicture, String> {
         .len();
     let too_big = || {
         format!(
-            "That sticker was too big! Stickers must be under {}.",
+            "該貼圖太大了！貼圖必須小於 {}。",
             file_size(STICKER_LIMIT as u64)
         )
     };
@@ -492,7 +492,7 @@ pub(crate) fn read_sticker(path: &Path) -> Result<PickedPicture, String> {
         return Err(too_big());
     }
     let data = std::fs::read(path).map_err(|_| unreadable())?;
-    let unsupported = || "Unsupported file format".to_owned();
+    let unsupported = || "不支援的檔案格式".to_owned();
     let format = image::guess_format(&data)
         .ok()
         .filter(|format| {
@@ -510,7 +510,7 @@ pub(crate) fn read_sticker(path: &Path) -> Result<PickedPicture, String> {
     reader.limits(limits);
     let decoded = reader.decode().map_err(|error| {
         tracing::info!(%error, "could not decode a sticker");
-        "Invalid sticker file".to_owned()
+        "無效的貼圖檔案".to_owned()
     })?;
     let small = decoded
         .thumbnail(STICKER_PREVIEW, STICKER_PREVIEW)
@@ -543,7 +543,7 @@ pub(crate) fn read_sticker(path: &Path) -> Result<PickedPicture, String> {
     let mut file = std::io::Cursor::new(Vec::new());
     fitted
         .write_to(&mut file, ImageFormat::Png)
-        .map_err(|_| "Invalid sticker file".to_owned())?;
+        .map_err(|_| "無效的貼圖檔案".to_owned())?;
     let data = file.into_inner();
     if data.len() > STICKER_LIMIT {
         return Err(too_big());

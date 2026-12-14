@@ -48,7 +48,7 @@ pub(super) fn command(
                             error = format!("{error:#}"),
                             "could not list connected apps"
                         );
-                        format!("Couldn't load your connections: {error}")
+                        format!("無法載入你的連結：{error}")
                     });
                 let _ = events.send(Event::ConnectedAppsLoaded(result));
             });
@@ -69,7 +69,7 @@ pub(super) fn command(
                     .set_connection(&kind, &id, on_profile, show_activity)
                     .await
                     .map(|connection| Some(linked_account(connection)))
-                    .map_err(|error| format!("Couldn't change that connection: {error}"));
+                    .map_err(|error| format!("無法變更該連結：{error}"));
                 let _ = events.send(Event::LinkedAccountChanged { kind, id, result });
             });
         }
@@ -84,7 +84,7 @@ pub(super) fn command(
                     .remove_connection(&kind, &id)
                     .await
                     .map(|()| None)
-                    .map_err(|error| format!("Couldn't remove that connection: {error}"));
+                    .map_err(|error| format!("無法移除該連結：{error}"));
                 let _ = events.send(Event::LinkedAccountChanged { kind, id, result });
             });
         }
@@ -98,7 +98,7 @@ pub(super) fn command(
                 let result = discord
                     .authorize_connection(&kind)
                     .await
-                    .map_err(|error| format!("Couldn't start linking: {error}"));
+                    .map_err(|error| format!("無法開始連結：{error}"));
                 let _ = events.send(Event::LinkAccountAt { kind, result });
             });
         }
@@ -112,7 +112,7 @@ pub(super) fn command(
                 let result = discord
                     .deauthorize(&id)
                     .await
-                    .map_err(|error| format!("Couldn't deauthorise that app: {error}"));
+                    .map_err(|error| format!("無法取消該應用程式的授權：{error}"));
                 let _ = events.send(Event::Deauthorized { id, result });
             });
         }
@@ -122,7 +122,7 @@ pub(super) fn command(
 }
 
 fn why(discord: Result<Discord, &str>) -> String {
-    discord.err().unwrap_or("Discord isn't linked.").to_owned()
+    discord.err().unwrap_or("Discord 尚未連結。").to_owned()
 }
 
 fn linked_account(connection: Connection) -> LinkedAccount {

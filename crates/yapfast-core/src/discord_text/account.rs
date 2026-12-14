@@ -32,9 +32,9 @@ pub(super) fn command(
                 .into_iter()
                 .map(|person| Contact {
                     detail: if person.friend {
-                        "Discord friend".into()
+                        "Discord 好友".into()
                     } else {
-                        "On Discord".into()
+                        "在 Discord 上".into()
                     },
                     id: person.id,
                     name: person.name,
@@ -64,7 +64,7 @@ pub(super) fn command(
                 .open_dm(&id)
                 .await
                 .map(|channel| discord::room_id(yapfast_discord::ready::PRIVATE, &channel))
-                .map_err(|error| format!("Could not start the DM: {error}"));
+                .map_err(|error| format!("無法開始私訊：{error}"));
             let _ = events.send(Event::DmStarted(result));
         });
         return None;
@@ -105,7 +105,7 @@ pub(super) fn command(
                 name: server
                     .and_then(|server| server.role_names.get(&role))
                     .cloned()
-                    .unwrap_or_else(|| "role".into()),
+                    .unwrap_or_else(|| "身分組".into()),
                 color: server
                     .and_then(|server| server.role_colors.get(&role))
                     .map(|(_, color)| *color),
@@ -360,8 +360,8 @@ pub(super) fn command(
                             "could not change a friend request"
                         );
                         let _ = events.send(Event::Error(format!(
-                            "Could not {} the friend request: {error}",
-                            if add { "send or accept" } else { "remove" }
+                            "無法{}好友邀請：{error}",
+                            if add { "傳送或接受" } else { "移除" }
                         )));
                     }
                 });
@@ -588,7 +588,7 @@ pub(super) fn command(
                             .favorite_channel(channel, favorite)
                             .await
                             .map_err(|error| error.to_string()),
-                        None => Err("Invalid Discord channel".into()),
+                        None => Err("無效的 Discord 頻道".into()),
                     };
                     let _ = events.send(Event::ChannelFavorited(result));
                 });
@@ -645,7 +645,7 @@ pub(super) fn command(
                 if let Err(error) = discord.set_call_region(&channel, &region).await {
                     let _ = events.send(Event::RoomError {
                         room,
-                        message: format!("Could not change the call region: {error}"),
+                        message: format!("無法變更通話地區：{error}"),
                     });
                 }
             });
@@ -660,7 +660,7 @@ pub(super) fn command(
                 if let Err(error) = discord.decline(&channel).await {
                     let _ = events.send(Event::RoomError {
                         room,
-                        message: format!("Could not decline the call: {error}"),
+                        message: format!("無法拒絕通話：{error}"),
                     });
                 }
             });
@@ -678,8 +678,8 @@ pub(super) fn command(
                         let _ = events.send(Event::RoomError {
                             room,
                             message: format!(
-                                "Could not {} the message request: {error}",
-                                if accept { "accept" } else { "ignore" }
+                                "無法{}訊息請求：{error}",
+                                if accept { "接受" } else { "忽略" }
                             ),
                         });
                     }
@@ -809,7 +809,7 @@ pub(super) fn command(
                         }
                         Err(error) => {
                             tracing::warn!(error = format!("{error:#}"), "could not list threads");
-                            Err(format!("Couldn't load the threads: {error}"))
+                            Err(format!("無法載入討論串：{error}"))
                         }
                     };
                     let _ = events.send(Event::Threads {
@@ -869,7 +869,7 @@ pub(super) fn command(
                                 error = format!("{error:#}"),
                                 "could not start a thread"
                             );
-                            format!("Couldn't start the thread: {error}")
+                            format!("無法建立討論串：{error}")
                         });
                     let _ = events.send(Event::ThreadStarted { room, result });
                 });
@@ -903,7 +903,7 @@ pub(super) fn command(
                             let name = file.name;
                             let data = tokio::fs::read(&file.path)
                                 .await
-                                .map_err(|_| format!("Yapfast could not read {name}."))?;
+                                .map_err(|_| format!("Yapfast 無法讀取 {name}。"))?;
                             read.push((
                                 super::open_channel::upload_name(&name, file.spoiler),
                                 data,
@@ -918,7 +918,7 @@ pub(super) fn command(
                                     error = format!("{error:#}"),
                                     "could not post in a forum"
                                 );
-                                format!("Couldn't create the post: {error}")
+                                format!("無法建立貼文：{error}")
                             })
                     }
                     .await;
@@ -971,7 +971,7 @@ pub(super) fn command(
                         }
                         Err(error) => {
                             tracing::warn!(error = format!("{error:#}"), "could not load posts");
-                            Err(format!("Couldn't load the posts: {error}"))
+                            Err(format!("無法載入貼文：{error}"))
                         }
                     };
                     let _ = events.send(Event::Posts { room, result });
@@ -1092,9 +1092,9 @@ pub(super) fn command(
             let result = result.map_err(|error| {
                 tracing::warn!(error = format!("{error:#}"), "could not add to a group DM");
                 if room.is_some() {
-                    format!("Could not add them: {error}")
+                    format!("無法新增他們：{error}")
                 } else {
-                    format!("Could not make the group: {error}")
+                    format!("無法建立群組：{error}")
                 }
             });
             let _ = events.send(Event::GroupChanged(result));
@@ -1105,10 +1105,10 @@ pub(super) fn command(
         let events = events.clone();
         tokio::spawn(async move {
             let result = tokio::task::spawn_blocking(move || {
-                super::own_profile::read_shaped(&path, (512, 512), (128, 128), "a group icon")
+                super::own_profile::read_shaped(&path, (512, 512), (128, 128), "群組圖示")
             })
             .await
-            .map_err(|_| "Could not read the group icon.".to_owned())
+            .map_err(|_| "無法讀取群組圖示。".to_owned())
             .and_then(|res| res);
             let _ = events.send(Event::GroupIconRead(result));
         });
@@ -1141,7 +1141,7 @@ pub(super) fn command(
                         .await
                         .map_err(|error| {
                             tracing::warn!(error = format!("{error:#}"), "could not edit group DM");
-                            format!("Could not update the group: {error}")
+                            format!("無法更新群組：{error}")
                         })
                 }
                 None => Err(NOT_DISCORD.to_owned()),
@@ -1197,7 +1197,7 @@ pub(super) fn command(
                         error = format!("{error:#}"),
                         "could not load server discovery"
                     );
-                    format!("Could not load discoverable servers: {error}")
+                    format!("無法載入可探索的伺服器：{error}")
                 });
             let _ = events.send(Event::DiscoverLoaded {
                 category,
@@ -1212,10 +1212,10 @@ pub(super) fn command(
         let events = events.clone();
         tokio::spawn(async move {
             let result = tokio::task::spawn_blocking(move || {
-                super::own_profile::read_shaped(&path, (512, 512), (128, 128), "a server icon")
+                super::own_profile::read_shaped(&path, (512, 512), (128, 128), "伺服器圖示")
             })
             .await
-            .map_err(|_| "Could not read the server icon.".to_owned())
+            .map_err(|_| "無法讀取伺服器圖示。".to_owned())
             .and_then(|res| res);
             let _ = events.send(Event::ServerCreateIconRead(result));
         });
@@ -1241,7 +1241,7 @@ pub(super) fn command(
                 .await
                 .map_err(|error| {
                     tracing::warn!(error = format!("{error:#}"), "could not create server");
-                    format!("Could not create the server: {error}")
+                    format!("無法建立伺服器：{error}")
                 });
             let _ = events.send(Event::ServerCreated(result));
         });
@@ -1254,7 +1254,7 @@ pub(super) fn command(
                 "could not start voice recording"
             );
             let _ = events.send(Event::VoiceRecordingEnded(Err(format!(
-                "Could not start recording: {error}"
+                "無法開始錄音：{error}"
             ))));
         }
         return None;
@@ -1286,8 +1286,8 @@ pub(super) fn command(
                 crate::voice_recorder::finish(&room_for_finish)
             })
             .await
-            .map_err(|_| "Voice recording failed.".to_owned())
-            .and_then(|res| res.map_err(|error| format!("Could not finish recording: {error}")));
+            .map_err(|_| "語音錄製失敗。".to_owned())
+            .and_then(|res| res.map_err(|error| format!("無法完成錄音：{error}")));
             let result = match (parsed, recorded) {
                 (Some((guild, channel)), Ok(recorded)) => {
                     let nonce = yapfast_discord::message::nonce();
@@ -1314,7 +1314,7 @@ pub(super) fn command(
                                 error = format!("{error:#}"),
                                 "could not send voice message"
                             );
-                            format!("Could not send voice message: {error}")
+                            format!("無法傳送語音訊息：{error}")
                         })
                 }
                 (None, _) => Err(NOT_DISCORD.to_owned()),
@@ -1344,7 +1344,7 @@ pub(super) fn command(
                                 error = format!("{error:#}"),
                                 "could not remove member from group DM"
                             );
-                            format!("Could not remove them from the group: {error}")
+                            format!("無法將他們從群組移除：{error}")
                         })
                 }
                 None => Err(NOT_DISCORD.to_owned()),
@@ -1372,7 +1372,7 @@ pub(super) fn command(
                             error = format!("{error:#}"),
                             "could not transfer group DM ownership"
                         );
-                        format!("Could not transfer group ownership: {error}")
+                        format!("無法轉移群組擁有權：{error}")
                     }),
                 None => Err(NOT_DISCORD.to_owned()),
             };
@@ -1399,7 +1399,7 @@ pub(super) fn command(
                                 error = format!("{error:#}"),
                                 "could not make an invite"
                             );
-                            format!("Could not make an invite: {error}")
+                            format!("無法建立邀請：{error}")
                         });
                     let _ = events.send(Event::InviteMade { room, result });
                 });
@@ -1421,7 +1421,7 @@ pub(super) fn command(
                 tokio::spawn(async move {
                     let result = discord.send_invite(&user, &channel).await.map_err(|error| {
                         tracing::warn!(error = format!("{error:#}"), "could not send an invite");
-                        format!("Couldn't send the invite: {error}")
+                        format!("無法傳送邀請：{error}")
                     });
                     let _ = events.send(Event::InviteSent { user, room, result });
                 });
@@ -1505,7 +1505,7 @@ pub(super) fn command(
                         })
                         .map_err(|error| {
                             tracing::warn!(error = format!("{error:#}"), "could not join a server");
-                            format!("Couldn't join the server: {error}")
+                            format!("無法加入伺服器：{error}")
                         });
                     let _ = events.send(Event::ServerJoined { code, result });
                 });
@@ -1536,7 +1536,7 @@ pub(super) fn command(
                             let loaded = discord
                                 .guild_onboarding(&guild)
                                 .await
-                                .map_err(|error| format!("Couldn't load onboarding: {error}"))?;
+                                .map_err(|error| format!("無法載入新手引導：{error}"))?;
                             data.responses = loaded.responses;
                             data.prompts = loaded
                                 .prompts
@@ -1564,7 +1564,7 @@ pub(super) fn command(
                             let form = discord
                                 .member_verification(&guild)
                                 .await
-                                .map_err(|error| format!("Couldn't load server rules: {error}"))?;
+                                .map_err(|error| format!("無法載入伺服器規則：{error}"))?;
                             data.verification = Some(to_chat_verification(form));
                         }
                         Ok(data)
@@ -1607,7 +1607,7 @@ pub(super) fn command(
                                 )
                                 .await
                                 .map_err(|error| {
-                                    format!("Couldn't save onboarding answers: {error}")
+                                    format!("無法儲存新手引導答案：{error}")
                                 })?;
                         }
                         if let Some(form) = verification {
@@ -1624,7 +1624,7 @@ pub(super) fn command(
                                 )
                                 .await
                                 .map_err(|error| {
-                                    format!("Couldn't submit server verification: {error}")
+                                    format!("無法提交伺服器驗證：{error}")
                                 })?;
                         }
                         Ok(())
@@ -1689,7 +1689,7 @@ pub(super) fn command(
                                 error = format!("{error:#}"),
                                 "could not change event interest"
                             );
-                            format!("Couldn't change your interest: {error}")
+                            format!("無法變更你的關注狀態：{error}")
                         });
                     let _ = events.send(Event::EventInterestSet {
                         event,
@@ -1750,7 +1750,7 @@ pub(super) fn command(
                         .await
                         .map_err(|error| {
                             tracing::warn!(error = format!("{error:#}"), "could not redeem a gift");
-                            format!("Couldn't redeem the gift: {error}")
+                            format!("無法兌換禮物：{error}")
                         });
                     let _ = events.send(Event::GiftRedeemed { code, result });
                 });
@@ -1789,7 +1789,7 @@ pub(super) fn command(
                     query,
                     result: Err(discord
                         .err()
-                        .unwrap_or("That isn't an authorization link.")
+                        .unwrap_or("那不是授權連結。")
                         .into()),
                 });
             }
@@ -1810,7 +1810,7 @@ pub(super) fn command(
                                 error = format!("{error:#}"),
                                 "could not authorize an application"
                             );
-                            format!("Couldn't authorize it: {error}")
+                            format!("無法授權：{error}")
                         });
                     let _ = events.send(Event::OAuthAuthorized { query, result });
                 });
@@ -1820,7 +1820,7 @@ pub(super) fn command(
                     query,
                     result: Err(discord
                         .err()
-                        .unwrap_or("That isn't an authorization link.")
+                        .unwrap_or("那不是授權連結。")
                         .into()),
                 });
             }
@@ -1841,7 +1841,7 @@ pub(super) fn command(
                         .await
                         .map_err(|error| {
                             tracing::warn!(error = format!("{error:#}"), "could not open a thread");
-                            format!("Couldn't open the thread: {error}")
+                            format!("無法開啟討論串：{error}")
                         });
                     let _ = events.send(Event::ThreadOpened { room, result });
                 });
@@ -1947,12 +1947,12 @@ fn leave(
     let events = events.clone();
     tokio::spawn(async move {
         let (result, what) = match silent {
-            None => (discord.leave_server(&id).await, "server"),
-            Some(silent) => (discord.leave_group(&id, silent).await, "group"),
+            None => (discord.leave_server(&id).await, "伺服器"),
+            Some(silent) => (discord.leave_group(&id, silent).await, "群組"),
         };
         let result = result.map_err(|error| {
             tracing::warn!(error = format!("{error:#}"), what, "could not leave");
-            format!("Couldn't leave the {what}: {error}")
+            format!("無法離開{what}：{error}")
         });
         let _ = events.send(Event::Left { place, result });
     });
@@ -1994,7 +1994,7 @@ fn set_server_privacy(
                     guild,
                     "could not save server privacy settings"
                 );
-                format!("Couldn't save privacy settings: {error}")
+                format!("無法儲存隱私設定：{error}")
             });
         let _ = events.send(Event::ServerPrivacySaved { server, result });
     });
@@ -2066,7 +2066,7 @@ fn manage_channel(
                         })
                     }
                     .await
-                    .map_err(|error| format!("Couldn't load the channel: {error}")),
+                    .map_err(|error| format!("無法載入頻道：{error}")),
                     None => Err(NOT_DISCORD.into()),
                 };
                 let _ = events.send(Event::ChannelLoaded { room, result });
@@ -2102,7 +2102,7 @@ fn manage_channel(
                     })
                     .await
                     .map(|id| Some(discord::room_id(&guild, &id)));
-                (made, "make the channel")
+                (made, "建立頻道")
             }
             DiscordCommand::EditChannel {
                 room,
@@ -2125,7 +2125,7 @@ fn manage_channel(
                         .map(|()| None),
                     None => Err(anyhow::anyhow!(NOT_DISCORD)),
                 };
-                (result, "save the channel")
+                (result, "儲存頻道")
             }
             DiscordCommand::DeleteChannel { room } => {
                 let result = match channel(&room) {
@@ -2135,13 +2135,13 @@ fn manage_channel(
                         .map(|()| None),
                     None => Err(anyhow::anyhow!(NOT_DISCORD)),
                 };
-                (result, "delete the channel")
+                (result, "刪除頻道")
             }
             _ => return,
         };
         let result = result.map_err(|error| {
             tracing::warn!(error = format!("{error:#}"), "could not {what}");
-            format!("Couldn't {what}: {error}")
+            format!("無法{what}：{error}")
         });
         let _ = events.send(Event::ChannelSaved(result));
     });
@@ -2240,16 +2240,16 @@ fn change_person(
                         discord
                             .stepping_up(|| discord.set_member_nick(guild, &user, &nick))
                             .await,
-                        "change the nickname",
+                        "變更暱稱",
                     ),
                     MemberChange::Role { role, add } => (
                         discord
                             .stepping_up(|| discord.member_role(guild, &user, &role, add))
                             .await,
                         if add {
-                            "give the role"
+                            "給予身分組"
                         } else {
-                            "take the role away"
+                            "移除身分組"
                         },
                     ),
                     MemberChange::Timeout { until_ms, reason } => (
@@ -2257,16 +2257,16 @@ fn change_person(
                             .stepping_up(|| discord.time_out(guild, &user, until_ms, &reason))
                             .await,
                         if until_ms.is_some() {
-                            "time them out"
+                            "將他們禁言"
                         } else {
-                            "remove the timeout"
+                            "解除禁言"
                         },
                     ),
                     MemberChange::Kick { reason } => (
                         discord
                             .stepping_up(|| discord.kick(guild, &user, &reason))
                             .await,
-                        "kick them",
+                        "踢出他們",
                     ),
                     MemberChange::Ban {
                         delete_seconds,
@@ -2275,16 +2275,16 @@ fn change_person(
                         discord
                             .stepping_up(|| discord.ban(guild, &user, delete_seconds, &reason))
                             .await,
-                        "ban them",
+                        "封鎖他們",
                     ),
                     MemberChange::ServerMute(mute) => (
                         discord
                             .stepping_up(|| discord.server_mute(guild, &user, mute))
                             .await,
                         if mute {
-                            "server mute them"
+                            "在伺服器靜音他們"
                         } else {
-                            "unmute them"
+                            "取消靜音他們"
                         },
                     ),
                     MemberChange::ServerDeafen(deaf) => (
@@ -2292,9 +2292,9 @@ fn change_person(
                             .stepping_up(|| discord.server_deafen(guild, &user, deaf))
                             .await,
                         if deaf {
-                            "server deafen them"
+                            "在伺服器拒聽他們"
                         } else {
-                            "undeafen them"
+                            "取消拒聽他們"
                         },
                     ),
                     MemberChange::Move(to) => {
@@ -2307,9 +2307,9 @@ fn change_person(
                                 .stepping_up(|| discord.move_member(guild, &user, channel))
                                 .await,
                             if to.is_some() {
-                                "move them"
+                                "移動他們"
                             } else {
-                                "disconnect them"
+                                "中斷他們的連線"
                             },
                         )
                     }
@@ -2320,7 +2320,7 @@ fn change_person(
                     if let Err(error) = &result {
                         tracing::warn!(error = format!("{error:#}"), "could not {what}");
                     }
-                    let result = result.map_err(|error| format!("Could not {what}: {error}"));
+                    let result = result.map_err(|error| format!("無法{what}：{error}"));
                     let _ = events.send(Event::PersonSaved(result));
                     return;
                 }
@@ -2331,21 +2331,21 @@ fn change_person(
                 location,
             } => match change {
                 RelationshipChange::Unfriend => {
-                    (discord.unfriend(&user, location).await, "remove the friend")
+                    (discord.unfriend(&user, location).await, "移除好友")
                 }
                 RelationshipChange::Block => {
-                    (discord.block(&user, true, location).await, "block them")
+                    (discord.block(&user, true, location).await, "封鎖他們")
                 }
                 RelationshipChange::Unblock => {
-                    (discord.block(&user, false, location).await, "unblock them")
+                    (discord.block(&user, false, location).await, "解除封鎖他們")
                 }
-                RelationshipChange::Ignore => (discord.ignore(&user, true).await, "ignore them"),
+                RelationshipChange::Ignore => (discord.ignore(&user, true).await, "忽略他們"),
                 RelationshipChange::Unignore => {
-                    (discord.ignore(&user, false).await, "stop ignoring them")
+                    (discord.ignore(&user, false).await, "停止忽略他們")
                 }
             },
             DiscordCommand::CloseDm { room } => {
-                (discord.close_dm(&channel(&room)).await, "close the DM")
+                (discord.close_dm(&channel(&room)).await, "關閉私訊")
             }
             DiscordCommand::Notifications { place, change } => {
                 let (guild, channel) = match discord::parse_room(&place) {
@@ -2355,7 +2355,7 @@ fn change_person(
                 let result = discord
                     .change_notifications(guild, channel, notification_change(change))
                     .await;
-                (result, "change the notification settings")
+                (result, "變更通知設定")
             }
             DiscordCommand::FolderNotifications { servers, change } => {
                 let guilds: Vec<&str> = servers
@@ -2365,7 +2365,7 @@ fn change_person(
                 let result = discord
                     .change_servers_notifications(&guilds, notification_change(change))
                     .await;
-                (result, "change the folder's notification settings")
+                (result, "變更資料夾的通知設定")
             }
             DiscordCommand::PinChannel { room, flags } => {
                 let result = match discord::parse_room(&room) {
@@ -2376,9 +2376,9 @@ fn change_person(
                 (
                     result,
                     if pinned {
-                        "pin the channel"
+                        "釘選頻道"
                     } else {
-                        "unpin the channel"
+                        "取消釘選頻道"
                     },
                 )
             }
@@ -2412,7 +2412,7 @@ fn change_person(
                     }
                     None => Err(anyhow::anyhow!(NOT_DISCORD)),
                 };
-                (result, "move the channel")
+                (result, "移動頻道")
             }
             DiscordCommand::FollowChannel { room, flags } => {
                 let result = match discord::parse_room(&room) {
@@ -2427,9 +2427,9 @@ fn change_person(
                 (
                     result,
                     if followed {
-                        "add it to the channel list"
+                        "將它加入頻道清單"
                     } else {
-                        "remove it from the channel list"
+                        "將它從頻道清單移除"
                     },
                 )
             }
@@ -2442,7 +2442,7 @@ fn change_person(
                     Some(guild) => discord.show_all_channels(guild, flags, &follow).await,
                     None => Err(anyhow::anyhow!(NOT_DISCORD)),
                 };
-                (result, "change which channels show")
+                (result, "變更顯示的頻道")
             }
             DiscordCommand::JoinThread {
                 room,
@@ -2451,9 +2451,9 @@ fn change_person(
             } => (
                 discord.join_thread(&channel(&room), join, location).await,
                 if join {
-                    "join the thread"
+                    "加入討論串"
                 } else {
-                    "leave the thread"
+                    "離開討論串"
                 },
             ),
             DiscordCommand::Mute { room, muting } => {
@@ -2462,9 +2462,9 @@ fn change_person(
                 (
                     result,
                     if muted {
-                        "mute the DM"
+                        "靜音私訊"
                     } else {
-                        "unmute the DM"
+                        "取消靜音私訊"
                     },
                 )
             }
@@ -2472,7 +2472,7 @@ fn change_person(
         };
         if let Err(error) = result {
             tracing::warn!(error = format!("{error:#}"), "could not {what}");
-            let _ = events.send(Event::Error(format!("Could not {what}: {error}")));
+            let _ = events.send(Event::Error(format!("無法{what}：{error}")));
         }
     });
 }

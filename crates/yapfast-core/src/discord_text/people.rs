@@ -101,7 +101,7 @@ async fn invites(discord: &Discord, guild: &str, server: String, action: Invites
                 .await
                 .map_err(|error| {
                     tracing::info!(error = format!("{error:#}"), "Discord kept an invite");
-                    format!("Couldn't revoke the invite: {error}")
+                    format!("無法撤銷邀請：{error}")
                 });
             Event::InviteRevoked {
                 server,
@@ -119,7 +119,7 @@ async fn invites(discord: &Discord, guild: &str, server: String, action: Invites
                 .await
                 .map_err(|error| {
                     tracing::info!(error = format!("{error:#}"), "Discord didn't pause");
-                    format!("Couldn't save the security actions: {error}")
+                    format!("無法儲存安全操作：{error}")
                 });
             Event::ServerPaused { server, result }
         }
@@ -134,7 +134,7 @@ pub(super) async fn list(discord: &Discord, guild: &str) -> Result<Vec<ServerInv
         .map(|invites| invites.into_iter().map(invite).collect())
         .map_err(|error| {
             tracing::warn!(error = format!("{error:#}"), "could not fetch invites");
-            format!("Discord didn't send the invites: {error}")
+            format!("Discord 未傳送邀請清單：{error}")
         })
 }
 
@@ -176,7 +176,7 @@ pub(super) async fn members(
             .await
             .map_err(|error| {
                 tracing::warn!(error = format!("{error:#}"), "could not search members");
-                format!("Discord didn't send the members: {error}")
+                format!("Discord 未傳送成員清單：{error}")
             })?;
         match found {
             MembersSearch::Found(found) => {
@@ -200,7 +200,7 @@ pub(super) async fn members(
             MembersSearch::Indexing(_) => break,
         }
     }
-    Err("Discord is still indexing the server's members. Try again in a while.".to_owned())
+    Err("Discord 仍在為伺服器成員建立索引。請稍後再試。".to_owned())
 }
 
 /// Discord's `members-search` body for `query`: names and ids typed,

@@ -39,22 +39,22 @@ pub(super) fn notification(
             .iter()
             .any(|attachment| attachment.shown == Shown::Sticker)
         {
-            "Sent a sticker".into()
+            "傳送了貼圖".into()
         } else if message
             .attachments
             .iter()
             .any(|attachment| attachment.image)
         {
-            "Sent a picture".into()
+            "傳送了圖片".into()
         } else if !message.attachments.is_empty() {
-            "Sent a file".into()
+            "傳送了檔案".into()
         } else if let Some(poll) = &message.poll {
             // As Discord's client says it.
-            format!("[poll] {}", poll.question)
+            format!("[投票] {}", poll.question)
         } else if let Some(title) = message.embeds.iter().find_map(|embed| embed.title.clone()) {
             title
         } else {
-            "Sent a message".into()
+            "傳送了訊息".into()
         };
     }
     // Who the message it replies to is by, by their name where it was sent.
@@ -266,19 +266,19 @@ pub(super) fn chat_notice(
         Notice::PollResult => (NoticeKind::PollResult, message.system.clone()?),
         Notice::RecipientAdd(target) => {
             let target = resolve(target);
-            let place = if group { "group" } else { "thread" };
+            let place = if group { "群組" } else { "討論串" };
             let text = match target.as_ref() {
-                Some((_, name)) => format!("added {name} to the {place}."),
-                None => format!("added someone to the {place}."),
+                Some((_, name)) => format!("將 {name} 加入{place}。"),
+                None => format!("將某人加入{place}。"),
             };
             (NoticeKind::RecipientAdd { target, group }, text)
         }
         Notice::RecipientRemove(target) => {
             let target = resolve(target);
-            let place = if group { "group" } else { "thread" };
+            let place = if group { "群組" } else { "討論串" };
             let text = match target.as_ref() {
-                Some((_, name)) => format!("removed {name} from the {place}."),
-                None => format!("left the {place}."),
+                Some((_, name)) => format!("將 {name} 從{place}移除。"),
+                None => format!("離開了{place}。"),
             };
             (NoticeKind::RecipientRemove { target, group }, text)
         }
@@ -289,10 +289,10 @@ pub(super) fn chat_notice(
                     .and_then(|server| server.parent(server.channel(&message.channel_id)?))
                     .is_some_and(|parent| parent.forum.is_some());
             let text = match (group, post) {
-                (true, _) if name.is_empty() => "removed the custom group name.".to_owned(),
-                (true, _) => format!("changed the group name: {name}."),
-                (false, true) => format!("changed the post title: {name}"),
-                (false, false) => format!("changed the channel name: {name}"),
+                (true, _) if name.is_empty() => "移除了自訂群組名稱。".to_owned(),
+                (true, _) => format!("變更了群組名稱：{name}。"),
+                (false, true) => format!("變更了貼文標題：{name}"),
+                (false, false) => format!("變更了頻道名稱：{name}"),
             };
             (
                 NoticeKind::ChannelNameChange {
@@ -305,7 +305,7 @@ pub(super) fn chat_notice(
         }
         Notice::ChannelIconChange => (
             NoticeKind::ChannelIconChange,
-            "changed the group icon.".to_owned(),
+            "變更了群組圖示。".to_owned(),
         ),
     };
     Some(crate::chat::Notice { kind, text })

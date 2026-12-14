@@ -99,7 +99,7 @@ pub(super) fn command(
             tokio::spawn(async move {
                 let result = act(&discord, &guild, action).await.map_err(|error| {
                     tracing::warn!(error = format!("{error:#}"), "could not change roles");
-                    format!("That didn't work: {error}")
+                    format!("操作失敗：{error}")
                 });
                 let _ = events.send(Event::ServerSettingsSaved { server, result });
             });
@@ -118,7 +118,7 @@ async fn act(
     let open = match action {
         RoleAction::Create => {
             let body = json!({
-                "name": "new role",
+                "name": "新身分組",
                 "color": 0,
                 "colors": {"primary_color": 0, "secondary_color": null, "tertiary_color": null},
                 "permissions": "0",
@@ -301,7 +301,7 @@ async fn holders(discord: &Discord, guild: &str, role: &str) -> Result<Vec<RoleM
             error = format!("{error:#}"),
             "could not list a role's members"
         );
-        format!("Discord didn't send the role's members: {error}")
+        format!("Discord 未傳送該身分組的成員：{error}")
     })?;
     let mut members: Vec<RoleMember> = ids
         .into_iter()
@@ -329,7 +329,7 @@ async fn changed_holders(
         let _ = events.send(Event::RoleHolders {
             server,
             role,
-            result: Err(format!("That didn't work: {error}")),
+            result: Err(format!("操作失敗：{error}")),
         });
         return;
     }

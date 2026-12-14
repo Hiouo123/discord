@@ -320,7 +320,7 @@ pub fn play_recording(path: &std::path::Path, volume: Option<u8>) -> Result<()> 
         .name("yapfast-plugin-listen".into())
         .spawn(move || {
             let played = (|| -> Result<()> {
-                let mut output = Output::<i16>::open(None, "Plugin recording", RATE, 2, None)
+                let mut output = Output::<i16>::open(None, "外掛錄音", RATE, 2, None)
                     .context("no speakers")?;
                 let mut write = |piece: &[i16]| -> bool {
                     if LISTENING.load(Ordering::Relaxed) != turn {

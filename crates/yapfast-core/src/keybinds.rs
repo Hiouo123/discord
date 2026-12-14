@@ -199,14 +199,14 @@ impl Action {
     /// Its name, as Discord's settings give it; the portal shows it.
     pub fn label(self) -> &'static str {
         match self {
-            Action::Unassigned => "Unassigned",
-            Action::PushToTalk => "Push to Talk (Normal)",
-            Action::PushToMute => "Push to Mute",
-            Action::ToggleMute => "Toggle Mute",
-            Action::ToggleDeafen => "Toggle Deafen",
-            Action::ToggleVoiceMode => "Toggle VAD",
-            Action::ToggleStreamerMode => "Toggle Streamer Mode",
-            Action::Plugin | Action::PluginBinding(_) => "Plugin",
+            Action::Unassigned => "未指派",
+            Action::PushToTalk => "按住說話（一般）",
+            Action::PushToMute => "按住靜音",
+            Action::ToggleMute => "切換靜音",
+            Action::ToggleDeafen => "切換拒聽",
+            Action::ToggleVoiceMode => "切換語音活動偵測",
+            Action::ToggleStreamerMode => "切換實況主模式",
+            Action::Plugin | Action::PluginBinding(_) => "外掛",
         }
     }
 
@@ -214,24 +214,24 @@ impl Action {
     pub fn description(self) -> &'static str {
         match self {
             Action::Unassigned => {
-                "This action doesn't do anything! Please choose one from the drop down."
+                "此動作不會做任何事！請從下拉選單中選擇一個。"
             }
             Action::PushToTalk => {
-                "Hold to temporarily enable your microphone while in Push to Talk mode."
+                "在按住說話模式下，按住可暫時啟用麥克風。"
             }
             Action::PushToMute => {
-                "Hold to temporarily disable your microphone while in Voice Activity mode."
+                "在語音活動模式下，按住可暫時停用麥克風。"
             }
-            Action::ToggleMute => "Toggle your microphone's transmission on and off.",
+            Action::ToggleMute => "開啟或關閉麥克風的傳輸。",
             Action::ToggleDeafen => {
-                "Toggle your speaker's playback on and off. Also disables your microphone while deafened."
+                "開啟或關閉喇叭的播放。拒聽時也會停用麥克風。"
             }
             Action::ToggleVoiceMode => {
-                "Toggle to switch between Push To Talk and Voice Activity mode."
+                "在按住說話與語音活動模式之間切換。"
             }
-            Action::ToggleStreamerMode => "Toggle streamer mode on and off.",
+            Action::ToggleStreamerMode => "開啟或關閉實況主模式。",
             Action::Plugin | Action::PluginBinding(_) => {
-                "Runs a plugin's action. The plugin is told the action ran, and never which keys you pressed."
+                "執行外掛的動作。外掛只會得知動作已執行，永遠不會得知你按了哪些鍵。"
             }
         }
     }
@@ -395,17 +395,17 @@ impl Status {
     pub fn talk_note(&self) -> String {
         match &self.reach {
             Reach::Asking => {
-                "Asking your desktop to let Yapfast use the key in every app...".into()
+                "正在向你的桌面環境請求，讓 Yapfast 能在每個應用程式中使用此按鍵...".into()
             }
-            Reach::Everywhere => "Hold the key in any app to talk.".into(),
+            Reach::Everywhere => "在任何應用程式中按住此鍵即可說話。".into(),
             Reach::Desktop => match self.given.get(TALK_SHORTCUT) {
                 Some(shortcut) if !shortcut.is_empty() => format!(
-                    "Your desktop gave push to talk the shortcut {shortcut}. Hold it in any app to talk; change it in your system's global shortcuts settings."
+                    "你的桌面環境將按住說話指派為快速鍵 {shortcut}。在任何應用程式中按住它即可說話；可在系統的全域快速鍵設定中變更。"
                 ),
-                _ => "Your desktop hasn't allowed this shortcut yet. Approve it in your system's global shortcuts settings.".into(),
+                _ => "你的桌面環境尚未允許此快速鍵。請在系統的全域快速鍵設定中核准它。".into(),
             },
             Reach::Focused(why) => format!(
-                "{why}, so push to talk works only while Yapfast's window is in front."
+                "{why}，因此按住說話僅在 Yapfast 視窗位於最前方時可用。"
             ),
         }
     }
@@ -414,12 +414,12 @@ impl Status {
     pub fn page_note(&self) -> String {
         match &self.reach {
             Reach::Asking => {
-                "Asking your desktop to let Yapfast use these keybinds in every app...".into()
+                "正在向你的桌面環境請求，讓 Yapfast 能在每個應用程式中使用這些按鍵綁定...".into()
             }
-            Reach::Everywhere => "Keybinds work in any app.".into(),
-            Reach::Desktop => "Your desktop runs these keybinds in every app: it may ask you to allow each, or give one other keys. Change them in your system's global shortcuts settings.".into(),
+            Reach::Everywhere => "按鍵綁定可在任何應用程式中使用。".into(),
+            Reach::Desktop => "你的桌面環境會在每個應用程式中執行這些按鍵綁定：它可能會要求你逐一允許，或改派其他按鍵。可在系統的全域快速鍵設定中變更。".into(),
             Reach::Focused(why) => {
-                format!("{why}, so keybinds work only while Yapfast's window is in front.")
+                format!("{why}，因此按鍵綁定僅在 Yapfast 視窗位於最前方時可用。")
             }
         }
     }
@@ -431,9 +431,9 @@ impl Status {
         }
         Some(match self.given.get(id) {
             Some(shortcut) if !shortcut.is_empty() => {
-                format!("Your desktop gave it the shortcut {shortcut}.")
+                format!("你的桌面環境將它指派為快速鍵 {shortcut}。")
             }
-            _ => "Your desktop hasn't allowed it yet.".into(),
+            _ => "你的桌面環境尚未允許它。".into(),
         })
     }
 }
@@ -593,16 +593,16 @@ mod tests {
                 ("keybind-2".to_owned(), String::new()),
             ]),
         };
-        assert!(status.talk_note().contains("the shortcut Ctrl+V."));
+        assert!(status.talk_note().contains("快速鍵 Ctrl+V。"));
         assert_eq!(
             status.given_note("keybind-2").as_deref(),
-            Some("Your desktop hasn't allowed it yet.")
+            Some("你的桌面環境尚未允許它。")
         );
-        status.reach = Reach::Focused("Your desktop doesn't offer Yapfast global shortcuts");
+        status.reach = Reach::Focused("你的桌面環境未提供 Yapfast 全域快速鍵");
         assert_eq!(status.given_note("keybind-2"), None);
         assert_eq!(
             status.page_note(),
-            "Your desktop doesn't offer Yapfast global shortcuts, so keybinds work only while Yapfast's window is in front."
+            "你的桌面環境未提供 Yapfast 全域快速鍵，因此按鍵綁定僅在 Yapfast 視窗位於最前方時可用。"
         );
     }
 }

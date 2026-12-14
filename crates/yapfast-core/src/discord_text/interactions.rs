@@ -9,11 +9,11 @@ use crate::chat::{CommandRun, Interaction};
 use yapfast_discord::interactions::{self, CommandUse, Interaction as DiscordInteraction};
 
 /// What a message says under the control that failed, as Discord's client.
-const FAILED: &str = "This interaction failed";
+const FAILED: &str = "此互動失敗";
 
 /// Discord's client says this when a control is clicked faster than
 /// Discord takes.
-const TOO_FAST: &str = "Slow down! You're clicking too fast.";
+const TOO_FAST: &str = "慢一點！你點得太快了。";
 
 /// Why an interaction Discord didn't take failed, as Discord's client says
 /// it: a refusal in its words, anything else in Yapfast's.
@@ -90,7 +90,7 @@ fn interact(
                         let name = path.file_name().unwrap_or_default().to_string_lossy();
                         let _ = events.send(Event::InteractionFailed {
                             nonce,
-                            reason: format!("Yapfast could not read {name}."),
+                            reason: format!("Yapfast 無法讀取 {name}。"),
                         });
                         return;
                     }
@@ -146,7 +146,7 @@ fn run_command(run: CommandRun, discord: Result<&Discord, &str>, events: &Unboun
                     let name = path.file_name().unwrap_or_default().to_string_lossy();
                     let _ = events.send(Event::InteractionFailed {
                         nonce,
-                        reason: format!("Yapfast could not read {name}."),
+                        reason: format!("Yapfast 無法讀取 {name}。"),
                     });
                     return;
                 }
@@ -202,16 +202,16 @@ fn command_use(
         files,
     }: CommandRun,
 ) -> Result<(CommandUse, Vec<PathBuf>), &'static str> {
-    let (guild, channel) = discord::parse_room(&room).ok_or("Open a Discord channel first.")?;
+    let (guild, channel) = discord::parse_room(&room).ok_or("請先開啟 Discord 頻道。")?;
     if files.len() > MAX_COMMAND_FILES {
-        return Err("A command carries up to 25 files.");
+        return Err("一個指令最多可附加 25 個檔案。");
     }
     let names = files
         .iter()
         .map(|path| {
             path.file_name()
                 .map(|name| name.to_string_lossy().into_owned())
-                .ok_or("Choose a file to send.")
+                .ok_or("請選擇要傳送的檔案。")
         })
         .collect::<Result<_, _>>()?;
     Ok((
@@ -297,7 +297,7 @@ pub(super) fn live(live: Live, events: &UnboundedSender<Event>) -> Option<Live> 
         Live::InteractionModal(form) => Event::InteractionModal(form),
         Live::InteractionPage(page) => Event::InteractionFailed {
             nonce: page["nonce"].as_str().unwrap_or_default().to_owned(),
-            reason: "This app opens a page Yapfast can't show. Use it in Discord.".into(),
+            reason: "此應用程式會開啟 Yapfast 無法顯示的頁面。請在 Discord 中使用。".into(),
         },
         // Only the newest autocomplete's, which [`autocomplete`] passes on.
         Live::AutocompleteChoices { .. } => return None,

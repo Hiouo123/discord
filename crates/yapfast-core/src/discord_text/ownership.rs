@@ -37,14 +37,12 @@ pub(super) fn command(
             Work::Delete => discord
                 .stepping_up(|| discord.delete_guild(&guild))
                 .await
-                .map_err(|error| format!("Couldn't delete the server: {error}")),
+                .map_err(|error| format!("無法刪除伺服器：{error}")),
             Work::Transfer { user, code } => discord
                 .stepping_up(|| discord.transfer_guild(&guild, user, code.as_deref()))
                 .await
                 .map_err(|error| match api::code(&error) {
-                    Some(INELIGIBLE_OWNER) => "Server ownership transfer failed. It looks like \
-                                               the new owner is ineligible for Server \
-                                               Monetization."
+                    Some(INELIGIBLE_OWNER) => "伺服器擁有權轉移失敗。新擁有者似乎不符合伺服器營利資格。"
                         .to_owned(),
                     _ => error.to_string(),
                 }),

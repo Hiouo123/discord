@@ -71,7 +71,7 @@ fn a_poll_is_made_in_discords_dialog_where_polls_may_go() {
     );
     assert_eq!(
         draft(&app).problem(),
-        Some("Answers can be at most 55 characters.")
+        Some("答案最多 55 個字元。")
     );
     assert!(!draft(&app).can_post());
     edit(

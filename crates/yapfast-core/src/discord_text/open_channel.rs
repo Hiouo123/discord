@@ -782,7 +782,7 @@ impl OpenChannel {
             return Err(super::too_long(limit));
         }
         if files.len() > yapfast_discord::api::MAX_FILES {
-            return Err("A Discord message carries up to 10 files.");
+            return Err("一則 Discord 訊息最多可附加 10 個檔案。");
         }
         let files = files
             .into_iter()
@@ -793,9 +793,9 @@ impl OpenChannel {
                      spoiler,
                  }| {
                     let metadata =
-                        std::fs::metadata(&path).map_err(|_| "Yapfast could not read a file.")?;
+                        std::fs::metadata(&path).map_err(|_| "Yapfast 無法讀取檔案。")?;
                     if !metadata.is_file() || name.is_empty() {
-                        return Err("Choose a file to send.");
+                        return Err("請選擇要傳送的檔案。");
                     }
                     Ok(PendingFile {
                         path,
@@ -809,7 +809,7 @@ impl OpenChannel {
         let reply = match reply {
             Some(item) => Some(
                 sent_id(&item)
-                    .ok_or("You can reply once that message has been sent.")?
+                    .ok_or("該訊息傳送完成後才能回覆。")?
                     .to_owned(),
             ),
             None => None,
@@ -962,7 +962,7 @@ impl OpenChannel {
             return Err(super::too_long(limit));
         }
         let id = sent_id(&item)
-            .ok_or("Only sent messages can be edited.")?
+            .ok_or("只有已傳送的訊息可以編輯。")?
             .to_owned();
         let (discord, done) = (discord.clone(), done.clone());
         let (room, channel) = (self.room.clone(), self.channel.clone());
@@ -990,7 +990,7 @@ impl OpenChannel {
             let result = discord
                 .delete(&channel, &id)
                 .await
-                .map_err(|error| format!("Could not delete the message: {error}"));
+                .map_err(|error| format!("無法刪除訊息：{error}"));
             let _ = done.send(Done::Deleted { room, id, result });
         });
     }
@@ -1011,8 +1011,8 @@ impl OpenChannel {
         tokio::spawn(async move {
             let result = discord.pin(&channel, &id, pinned).await.map_err(|error| {
                 format!(
-                    "Could not {} the message: {error}",
-                    if pinned { "pin" } else { "unpin" }
+                    "無法{}訊息：{error}",
+                    if pinned { "釘選" } else { "取消釘選" }
                 )
             });
             let _ = done.send(Done::Pinned {
@@ -1040,7 +1040,7 @@ impl OpenChannel {
             let result = discord
                 .suppress_embeds(&channel, &id, flags)
                 .await
-                .map_err(|error| format!("Could not remove the embeds: {error}"));
+                .map_err(|error| format!("無法移除嵌入內容：{error}"));
             let _ = done.send(Done::EmbedsSuppressed { room, result });
         });
     }
@@ -1140,7 +1140,7 @@ impl OpenChannel {
             if let Err(error) = discord.remove_reaction(&channel, &id, &emoji, &user).await {
                 let _ = done.send(Done::Failed {
                     room,
-                    message: format!("Couldn't remove the reaction: {error}"),
+                    message: format!("無法移除反應：{error}"),
                 });
             }
         });
@@ -1174,7 +1174,7 @@ impl OpenChannel {
                 key,
                 after,
                 limit,
-                result: Err("That reaction is gone.".into()),
+                result: Err("該反應已不存在。".into()),
             });
             return;
         };
@@ -1198,7 +1198,7 @@ impl OpenChannel {
                 })
                 .map_err(|error| {
                     tracing::warn!(error = format!("{error:#}"), "could not list reactions");
-                    format!("Couldn't load who reacted: {error}")
+                    format!("無法載入反應者清單：{error}")
                 });
             let _ = events.send(Event::Reactors {
                 room,
@@ -1230,7 +1230,7 @@ impl OpenChannel {
             if let Err(error) = discord.vote(&channel, &id, &answers).await {
                 let _ = done.send(Done::Failed {
                     room,
-                    message: format!("Couldn't vote: {error}"),
+                    message: format!("無法投票：{error}"),
                 });
             }
         });
@@ -1247,7 +1247,7 @@ impl OpenChannel {
             if let Err(error) = discord.end_poll(&channel, &id).await {
                 let _ = done.send(Done::Failed {
                     room,
-                    message: format!("Couldn't end the poll: {error}"),
+                    message: format!("無法結束投票：{error}"),
                 });
             }
         });
@@ -1273,7 +1273,7 @@ impl OpenChannel {
                 key,
                 after,
                 limit,
-                result: Err("That poll is gone.".into()),
+                result: Err("該投票已不存在。".into()),
             });
             return;
         };
@@ -1297,7 +1297,7 @@ impl OpenChannel {
                 })
                 .map_err(|error| {
                     tracing::warn!(error = format!("{error:#}"), "could not list voters");
-                    format!("Couldn't load who voted: {error}")
+                    format!("無法載入投票者清單：{error}")
                 });
             let _ = events.send(Event::Reactors {
                 room,
@@ -1498,7 +1498,7 @@ impl OpenChannel {
             let _ = done.send(Done::Saved {
                 room,
                 name,
-                result: Err("That message has no file to save."),
+                result: Err("該訊息沒有可儲存的檔案。"),
             });
             return;
         };
@@ -1507,8 +1507,8 @@ impl OpenChannel {
             let result = match discord.download_now(&url, MAX_SAVE_BYTES).await {
                 Ok(data) => tokio::fs::write(&path, data)
                     .await
-                    .map_err(|_| "Could not write the file. Choose another folder."),
-                Err(_) => Err("Could not download the file from Discord. Try again."),
+                    .map_err(|_| "無法寫入檔案。請選擇其他資料夾。"),
+                Err(_) => Err("無法從 Discord 下載檔案。請再試一次。"),
             };
             let _ = done.send(Done::Saved { room, name, result });
         });
@@ -1533,7 +1533,7 @@ impl OpenChannel {
         }) else {
             let _ = done.send(Done::Copied {
                 room,
-                picture: Err("This picture is no longer available."),
+                picture: Err("此圖片已無法使用。"),
             });
             return;
         };
@@ -1542,7 +1542,7 @@ impl OpenChannel {
             let picture = discord
                 .download_now(&url, MAX_PREVIEW_DOWNLOAD_BYTES)
                 .await
-                .map_err(|_| "Yapfast couldn't copy this picture. Save it instead.");
+                .map_err(|_| "Yapfast 無法複製此圖片。請改為儲存它。");
             let _ = done.send(Done::Copied { room, picture });
         });
     }
@@ -1567,7 +1567,7 @@ impl OpenChannel {
                 room,
                 item,
                 index,
-                picture: Err("This image is no longer available."),
+                picture: Err("此圖片已無法使用。"),
             });
             return;
         };
@@ -1588,7 +1588,7 @@ impl OpenChannel {
                 .ok()
                 .flatten()
                 .map(Arc::new)
-                .ok_or("Yapfast can't show this image. Save it to open it elsewhere."),
+                .ok_or("Yapfast 無法顯示此圖片。請儲存後在其他地方開啟。"),
                 Err(error) => {
                     // The address stays out of the log: it names the attachment.
                     let status = error
@@ -1597,9 +1597,9 @@ impl OpenChannel {
                     let stalled = error.is::<Stalled>();
                     tracing::warn!(?status, stalled, "could not download an image to view");
                     Err(if stalled {
-                        "Discord stopped sending this image. Try again."
+                        "Discord 停止傳送此圖片。請再試一次。"
                     } else {
-                        "Yapfast couldn't download this image from Discord. Try again."
+                        "Yapfast 無法從 Discord 下載此圖片。請再試一次。"
                     })
                 }
             };
@@ -1715,7 +1715,7 @@ impl OpenChannel {
             self.rendered.insert(*order, Arc::clone(&row));
             rows.push(row);
         }
-        let me_name = name(&me, "You");
+        let me_name = name(&me, "你");
         let me_avatar = discord.avatar(Some(&self.guild), &me);
         let me_color = server.and_then(|server| discord.color(server, &me));
         // Dressed as the sent message will be, so nothing pops in on send.
@@ -1916,14 +1916,14 @@ impl OpenChannel {
                 }
             }
             DiscordReply::Deleted => Reply {
-                body: "The original message was deleted.".into(),
+                body: "原始訊息已被刪除。".into(),
                 ..Default::default()
             },
             DiscordReply::Unknown { id } => Reply {
                 body: if id.is_empty() || self.originals.get(id) == Some(&true) {
-                    "The original message couldn't be loaded."
+                    "無法載入原始訊息。"
                 } else {
-                    "Loading the original message..."
+                    "正在載入原始訊息…"
                 }
                 .into(),
                 item: (!id.is_empty()).then(|| format!("d:{id}")),

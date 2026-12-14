@@ -812,7 +812,7 @@ fn the_sticker_picker_opens_sends_and_lists_the_servers_stickers() {
         .collect();
     assert_eq!(
         frequent.first().map(String::as_str),
-        Some("Frequently Used"),
+        Some("常用"),
         "the sticker sent lists under Frequently Used first"
     );
     assert_eq!(app.sticker_uses().len(), 1);
@@ -840,7 +840,7 @@ fn the_sticker_picker_opens_sends_and_lists_the_servers_stickers() {
     // A search lists the matches alone, in one list.
     assert_eq!(
         found,
-        [("Search results".to_string(), vec!["Party".to_string()])]
+        [("搜尋結果".to_string(), vec!["Party".to_string()])]
     );
     app.dispatch(Action::SearchStickers(String::new()));
     assert_eq!(

@@ -72,51 +72,44 @@ fn sent_in<Tz: TimeZone>(
 /// `time` in a moment.js `pattern`.
 pub fn format<Tz: TimeZone>(time: &DateTime<Tz>, pattern: &str) -> String {
     const MONTHS: [&str; 12] = [
-        "January",
-        "February",
-        "March",
-        "April",
-        "May",
-        "June",
-        "July",
-        "August",
-        "September",
-        "October",
-        "November",
-        "December",
+        "一月",
+        "二月",
+        "三月",
+        "四月",
+        "五月",
+        "六月",
+        "七月",
+        "八月",
+        "九月",
+        "十月",
+        "十一月",
+        "十二月",
     ];
     const DAYS: [&str; 7] = [
-        "Monday",
-        "Tuesday",
-        "Wednesday",
-        "Thursday",
-        "Friday",
-        "Saturday",
-        "Sunday",
+        "星期一",
+        "星期二",
+        "星期三",
+        "星期四",
+        "星期五",
+        "星期六",
+        "星期日",
     ];
+    const DAYS_SHORT: [&str; 7] = ["週一", "週二", "週三", "週四", "週五", "週六", "週日"];
     let month = MONTHS[time.month0() as usize];
     let weekday = DAYS[time.weekday().num_days_from_monday() as usize];
+    let weekday_short = DAYS_SHORT[time.weekday().num_days_from_monday() as usize];
     let hour12 = match time.hour() % 12 {
         0 => 12,
         hour => hour,
     };
-    let ordinal = |day: u32| {
-        let suffix = match (day % 10, day % 100) {
-            (_, 11..=13) => "th",
-            (1, _) => "st",
-            (2, _) => "nd",
-            (3, _) => "rd",
-            _ => "th",
-        };
-        format!("{day}{suffix}")
-    };
+    let ordinal = |day: u32| format!("{day}日");
     // The longest tokens first, so `MMMM` isn't read as two `MM`s.
     let tokens: [(&str, String); 21] = [
         ("YYYY", format!("{:04}", time.year())),
         ("MMMM", month.to_owned()),
         ("dddd", weekday.to_owned()),
-        ("MMM", month[..3].to_owned()),
-        ("ddd", weekday[..3].to_owned()),
+        ("MMM", month.to_owned()),
+        ("ddd", weekday_short.to_owned()),
         ("YY", format!("{:02}", time.year().rem_euclid(100))),
         ("MM", format!("{:02}", time.month())),
         ("DD", format!("{:02}", time.day())),
@@ -131,8 +124,8 @@ pub fn format<Tz: TimeZone>(time: &DateTime<Tz>, pattern: &str) -> String {
         ("h", hour12.to_string()),
         ("m", time.minute().to_string()),
         ("s", time.second().to_string()),
-        ("A", if time.hour() < 12 { "AM" } else { "PM" }.to_owned()),
-        ("a", if time.hour() < 12 { "am" } else { "pm" }.to_owned()),
+        ("A", if time.hour() < 12 { "上午" } else { "下午" }.to_owned()),
+        ("a", if time.hour() < 12 { "上午" } else { "下午" }.to_owned()),
     ];
     let mut out = String::with_capacity(pattern.len() + 8);
     let mut rest = pattern;
@@ -172,9 +165,9 @@ mod tests {
         assert_eq!(format(&time, "YYYY-MM-DD HH:mm:ss"), "2026-03-01 21:05:09");
         assert_eq!(
             format(&time, "dddd, MMMM Do [at] h:mm A"),
-            "Sunday, March 1st at 9:05 PM"
+            "星期日, 三月 1日 at 9:05 下午"
         );
-        assert_eq!(format(&time, "ddd D MMM YY"), "Sun 1 Mar 26");
+        assert_eq!(format(&time, "ddd D MMM YY"), "週日 1 三月 26");
     }
 
     #[test]
@@ -201,7 +194,7 @@ mod tests {
         );
         assert_eq!(
             sent_in(&zone, &formats, now - 3 * 86_400, now).as_deref(),
-            Some("Tuesday")
+            Some("星期二")
         );
     }
 }

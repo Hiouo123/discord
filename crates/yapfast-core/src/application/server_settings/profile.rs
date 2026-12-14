@@ -78,12 +78,12 @@ impl ProfilePage {
         let name = self.name.trim().chars().count();
         if !(NAME_LEAST..=NAME_LIMIT).contains(&name) {
             return Some(format!(
-                "The server name must be between {NAME_LEAST} and {NAME_LIMIT} characters."
+                "伺服器名稱必須介於 {NAME_LEAST} 到 {NAME_LIMIT} 個字元之間。"
             ));
         }
         let description = self.description.trim().chars().count();
         (description > DESCRIPTION_LIMIT)
-            .then(|| format!("The description can be up to {DESCRIPTION_LIMIT} characters."))
+            .then(|| format!("簡介最多 {DESCRIPTION_LIMIT} 個字元。"))
     }
 
     /// What saving would change; none when nothing does.

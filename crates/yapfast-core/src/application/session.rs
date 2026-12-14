@@ -15,7 +15,7 @@ impl Application {
         let homeserver = homeserver.trim().to_owned();
         let username = username.trim().to_owned();
         if homeserver.is_empty() || username.is_empty() || password.is_empty() {
-            self.state.notice = Some("Enter your homeserver, Matrix ID, and password.".into());
+            self.state.notice = Some("請輸入你的主伺服器、Matrix ID 與密碼。".into());
             return vec![];
         }
         self.start(chat::Start::Login {
@@ -30,16 +30,16 @@ impl Application {
             return vec![];
         }
         if self.state.voice.active() {
-            self.state.notice = Some("Leave voice before recovering this device.".into());
+            self.state.notice = Some("復原此裝置前請先離開語音。".into());
             return vec![];
         }
         let key = key.trim().to_owned();
         if key.is_empty() {
-            self.state.notice = Some("Enter your Matrix recovery key.".into());
+            self.state.notice = Some("請輸入你的 Matrix 復原金鑰。".into());
             return vec![];
         }
         self.state.busy = true;
-        self.state.notice = Some("Recovering encryption keys...".into());
+        self.state.notice = Some("正在復原加密金鑰…".into());
         vec![Effect::Backend(Command::Recover(key))]
     }
 
@@ -52,7 +52,7 @@ impl Application {
             vec![]
         } else if self.state.account.is_some() {
             self.state.busy = true;
-            self.state.notice = Some("Signing out...".into());
+            self.state.notice = Some("登出中…".into());
             vec![Effect::Backend(Command::Logout)]
         } else {
             vec![]
@@ -67,7 +67,7 @@ impl Application {
                 return;
             }
             Command::Voice(_) => {
-                self.state.voice.error = Some("Voice is unavailable. Reconnect and retry.".into());
+                self.state.voice.error = Some("語音無法使用。請重新連線後再試。".into());
                 return;
             }
             Command::Send { room, .. } | Command::Edit { room, .. } => {
@@ -126,7 +126,7 @@ impl Application {
             .map(Arc::make_mut)
         {
             view.loading = false;
-            view.note = Some("Discord didn't share the rest of this profile.".into());
+            view.note = Some("Discord 未分享此個人檔案的其餘內容。".into());
         }
     }
 

@@ -96,7 +96,7 @@ fn typing_a_slash_offers_commands_that_fit_the_channel() {
     assert_eq!(fetches(&app.dispatch(Action::SetDraft("/".into()))), 1);
     assert_eq!(
         app.command_heading(&app.command_rows()),
-        "Loading commands…"
+        "正在載入指令…"
     );
     app.apply(Event::CommandIndex {
         room: room.clone(),
@@ -144,7 +144,7 @@ fn typing_a_slash_offers_commands_that_fit_the_channel() {
     assert_eq!(app.state.draft(), "");
     // A boolean offers True and False.
     let values: Vec<String> = app.command_rows().into_iter().map(|row| row.name).collect();
-    assert_eq!(values, ["True", "False"]);
+    assert_eq!(values, ["是", "否"]);
     app.dispatch(Action::PickCommand(1));
     let Some(Effect::Backend(Command::Discord(DiscordCommand::RunCommand(run)))) =
         app.dispatch(Action::Send).into_iter().next()
@@ -191,7 +191,7 @@ fn a_command_with_missing_required_options_does_not_send() {
     // Nothing is wrong before Enter; then the empty required option says so.
     assert_eq!(errors(&app), [None, None]);
     assert_eq!(runs(app.dispatch(Action::Send)), 0);
-    assert_eq!(errors(&app), [Some("Required".into()), None]);
+    assert_eq!(errors(&app), [Some("必填".into()), None]);
     // The composer writes the focused option; Tab moves on.
     app.dispatch(Action::SetDraft("hi".into()));
     app.dispatch(Action::FocusCommandOption(1));
@@ -200,7 +200,7 @@ fn a_command_with_missing_required_options_does_not_send() {
     assert_eq!(errors(&app), [None, Some("Must be at most 5".into())]);
     assert_eq!(runs(app.dispatch(Action::Send)), 0);
     app.dispatch(Action::SetDraft("two".into()));
-    assert_eq!(errors(&app), [None, Some("Must be a whole number".into())]);
+    assert_eq!(errors(&app), [None, Some("必須是整數".into())]);
     // Back on the first option, its text is there to change.
     app.dispatch(Action::FocusCommandOption(0));
     assert_eq!(app.state.draft(), "hi");
@@ -257,7 +257,7 @@ fn a_sent_command_shows_until_its_answer_and_a_failed_one_retries() {
     let nonce = send(effects);
     assert_eq!(
         rows(&app),
-        [("Sending command…".into(), chat::Delivery::Sent)]
+        [("正在傳送指令…".into(), chat::Delivery::Sent)]
     );
     assert_eq!(app.state.messages.last().unwrap().author, "Status Bot");
     // A timeline that comes keeps it; the answer, naming the interaction,

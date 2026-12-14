@@ -41,7 +41,7 @@ pub(super) fn command(
                     error = format!("{error:#}"),
                     "could not fetch apps' commands"
                 );
-                format!("Couldn't load apps' commands: {error}")
+                format!("無法載入應用程式指令：{error}")
             });
         let _ = events.send(Event::CommandIndex { room, index });
     });

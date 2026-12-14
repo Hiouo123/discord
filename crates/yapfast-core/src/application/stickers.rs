@@ -256,7 +256,7 @@ impl StickerPicker {
             } else {
                 vec![ListedCollection {
                     id: SEARCH_RESULTS,
-                    name: "Search results",
+                    name: "搜尋結果",
                     cover: "",
                     stickers,
                 }]
@@ -265,7 +265,7 @@ impl StickerPicker {
         let mut listed = vec![];
         if let Some(collection) = ListedCollection::of(
             "favorites",
-            "Favorites",
+            "我的最愛",
             "",
             self.favorite_stickers(&known).into_iter(),
             usable,
@@ -274,7 +274,7 @@ impl StickerPicker {
         }
         if let Some(collection) = ListedCollection::of(
             "frequent",
-            "Frequently Used",
+            "常用",
             "",
             self.frequent_stickers(&known).into_iter(),
             usable,
@@ -770,7 +770,7 @@ impl Application {
                 let most = yapfast_discord::frecency::MOST_FAVORITE_STICKERS;
                 if self.state.stickers.discord_favorites.len() >= most {
                     self.state.notice =
-                        Some(format!("You can have up to {most} favourite stickers."));
+                        Some(format!("你最多可以有 {most} 張最愛貼圖。"));
                     return vec![];
                 }
                 self.state.stickers.discord_favorites.push(id);

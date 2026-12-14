@@ -321,15 +321,15 @@ pub fn discord_keys<'a>(
 /// shown by on the picker's rail.
 pub fn category(group: emojis::Group) -> (&'static str, &'static str) {
     match group {
-        emojis::Group::SmileysAndEmotion => ("😀", "Smileys & emotion"),
-        emojis::Group::PeopleAndBody => ("👋", "People & body"),
-        emojis::Group::AnimalsAndNature => ("🐻", "Animals & nature"),
-        emojis::Group::FoodAndDrink => ("🍔", "Food & drink"),
-        emojis::Group::TravelAndPlaces => ("✈️", "Travel & places"),
-        emojis::Group::Activities => ("⚽", "Activities"),
-        emojis::Group::Objects => ("💡", "Objects"),
-        emojis::Group::Symbols => ("🔣", "Symbols"),
-        emojis::Group::Flags => ("🏁", "Flags"),
+        emojis::Group::SmileysAndEmotion => ("😀", "笑臉與情感"),
+        emojis::Group::PeopleAndBody => ("👋", "人物與身體"),
+        emojis::Group::AnimalsAndNature => ("🐻", "動物與自然"),
+        emojis::Group::FoodAndDrink => ("🍔", "食物與飲品"),
+        emojis::Group::TravelAndPlaces => ("✈️", "旅行與地點"),
+        emojis::Group::Activities => ("⚽", "活動"),
+        emojis::Group::Objects => ("💡", "物品"),
+        emojis::Group::Symbols => ("🔣", "符號"),
+        emojis::Group::Flags => ("🏁", "旗幟"),
     }
 }
 

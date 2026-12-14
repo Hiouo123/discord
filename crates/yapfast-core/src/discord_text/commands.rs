@@ -9,7 +9,7 @@ use crate::chat::ForwardFailure;
 use yapfast_discord::server_settings::GuildSettings as DiscordSettings;
 
 /// Why a Discord command fails for a room that isn't Discord's.
-pub(super) const NOT_DISCORD: &str = "That isn't a Discord room.";
+pub(super) const NOT_DISCORD: &str = "那不是 Discord 聊天室。";
 
 /// Carries out a command [`Command::route`] sends to Discord. Opening any
 /// room closes the open Discord channel. Without Discord, the error says
@@ -262,7 +262,7 @@ pub fn command(
             None => {
                 let _ = events.send(Event::RoomError {
                     room,
-                    message: "Could not open this Discord channel.".into(),
+                    message: "無法開啟此 Discord 頻道。".into(),
                 });
             }
         }
@@ -273,7 +273,7 @@ pub fn command(
         channels.typed = None;
     }
     let Some(channel) = channels.shown_mut(&room) else {
-        let again = "Open this conversation again, then retry.";
+        let again = "請重新開啟此對話，然後再試一次。";
         let _ = match command {
             Command::Send { room, body, .. } => events.send(Event::SendResult {
                 room,
@@ -356,7 +356,7 @@ pub fn command(
             } else {
                 let _ = events.send(Event::RoomError {
                     room,
-                    message: "That message is still sending, so it can't be cancelled.".into(),
+                    message: "該訊息仍在傳送中，無法取消。".into(),
                 });
             }
         }
@@ -405,7 +405,7 @@ pub fn command(
             None => {
                 let _ = events.send(Event::RoomError {
                     room: room.clone(),
-                    message: "Yapfast couldn't find that message.".into(),
+                    message: "Yapfast 找不到該訊息。".into(),
                 });
                 let _ = events.send(Event::HistoryLoaded {
                     room,
@@ -460,7 +460,7 @@ fn aside(
     let Some(mut channel) = channel else {
         let _ = events.send(Event::RoomError {
             room,
-            message: "Could not open this Discord thread.".into(),
+            message: "無法開啟此 Discord 討論串。".into(),
         });
         return;
     };
@@ -507,7 +507,7 @@ pub fn finished(
             if channels.is_open(room) {
                 let _ = events.send(Event::Members {
                     room: room.clone(),
-                    members: Err("Discord didn't send this channel's member list."),
+                    members: Err("Discord 未傳送此頻道的成員清單。"),
                 });
             }
             return;
@@ -959,7 +959,7 @@ fn send_poll(
         let result = discord
             .send_poll(&guild, &channel, &poll)
             .await
-            .map_err(|error| format!("Couldn't post the poll: {error}"));
+            .map_err(|error| format!("無法發布投票：{error}"));
         let _ = events.send(Event::PollPosted { room, result });
     });
 }
@@ -987,10 +987,10 @@ fn forward(
     let (Some((guild, channel)), Some((target_guild, target_channel))) =
         (discord::parse_room(room), discord::parse_room(target))
     else {
-        return fail("Forwarding doesn't cross between Discord and Matrix.".into());
+        return fail("無法在 Discord 與 Matrix 之間轉傳。".into());
     };
     let Some(id) = sent_id(item) else {
-        return fail("You can forward that message once it has been sent.".into());
+        return fail("該訊息傳送完成後才能轉傳。".into());
     };
     // Checked first, so a message too long to add isn't forwarded without it.
     let limit = super::max_chars(discord);
@@ -999,7 +999,7 @@ fn forward(
         .is_some_and(|note| note.chars().count() > limit)
     {
         return fail(format!(
-            "The message you added is over {} characters.",
+            "你附加的訊息超過 {} 個字元。",
             if limit > MAX_CHARS { "4,000" } else { "2,000" }
         ));
     }

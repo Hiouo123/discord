@@ -87,7 +87,7 @@ fn a_folder_changes_its_servers_notifications_in_one_command() {
             change,
         })
     };
-    assert!(ask(&mut app).is_empty(), "Discord isn't connected");
+    assert!(ask(&mut app).is_empty(), "Discord 尚未連線");
     // Without each server's settings, the menu leaves the folder's out.
     assert!(
         !app.menu_choices("discord-folder:7")

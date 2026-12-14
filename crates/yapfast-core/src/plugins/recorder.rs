@@ -151,7 +151,7 @@ fn record(
 ) -> Result<Made> {
     let mut input = Input::<f32>::open(
         microphone,
-        "Plugin recording",
+        "外掛錄音",
         RATE,
         1,
         std::time::Duration::from_millis(20),

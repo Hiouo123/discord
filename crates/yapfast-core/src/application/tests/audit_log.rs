@@ -174,18 +174,18 @@ fn entries_read_as_discords_sentences_and_lines() {
     assert_eq!(
         titles(&app),
         [
-            "**alice** kicked **mallory**",
-            "**alice** updated the role **Helpers**",
-            "**alice** updated **mallory**",
-            "**alice** created channel overrides for **#general**",
-            "**alice** removed **#old-chat**",
-            "**alice** made changes to **#old-chat**",
-            "**alice** moved **mallory** to **Lounge** (**3 actions**)",
-            "**Unknown User** made changes",
+            "**alice** 踢出了 **mallory**",
+            "**alice** 更新了身分組 **Helpers**",
+            "**alice** 更新了 **mallory**",
+            "**alice** 為以下對象建立了頻道覆寫： **#general**",
+            "**alice** 移除了 **#old-chat**",
+            "**alice** 變更了 **#old-chat**",
+            "**alice** 移動了 **mallory** 至 **Lounge** (**3 個動作**)",
+            "**未知使用者** 做了變更",
         ]
     );
     let rows = &page(&app).rows;
-    assert_eq!(lines(&rows[0]), ["With reason **spam**"]);
+    assert_eq!(lines(&rows[0]), ["原因：**spam**"]);
     assert_eq!(rows[0].kind, AuditKind::Delete);
     let actor = rows[0]
         .actor
@@ -194,11 +194,11 @@ fn entries_read_as_discords_sentences_and_lines() {
     assert_eq!(
         lines(&rows[1]),
         [
-            "Changed the name from **Helpers** to **Helpers+**",
-            "**Granted** permissions",
+            "已變更名稱，來自 **Helpers** 至 **Helpers+**",
+            "**已授予** 權限",
         ]
     );
-    assert_eq!(rows[1].lines[1].items, ["Kick Members", "View Channels"]);
+    assert_eq!(rows[1].lines[1].items, ["踢出成員", "檢視頻道"]);
     // Grouped: the oldest's id, both times, every change in order.
     assert_eq!(
         (rows[2].id.to_string(), rows[2].start < rows[2].end),
@@ -207,19 +207,19 @@ fn entries_read_as_discords_sentences_and_lines() {
     assert_eq!(
         lines(&rows[2]),
         [
-            "Set their nickname to **Mal**",
-            "Changed their nickname from **Mal** to **Mallory**",
-            "Set timeout for user until **<1792599600>**",
+            "已將其暱稱設定為 **Mal**",
+            "已變更其暱稱，來自 **Mal** 至 **Mallory**",
+            "已將使用者逾時設定至 **<1792599600>**",
         ]
     );
     assert_eq!(
         lines(&rows[3]),
-        ["**Granted** a permission for **Helpers**"]
+        ["**已授予** 一項權限，適用於 **Helpers**"]
     );
-    assert_eq!(rows[3].lines[0].items, ["Manage Channel"]);
+    assert_eq!(rows[3].lines[0].items, ["管理頻道"]);
     // A deletion shows only its reason.
     assert!(rows[4].lines.is_empty());
-    assert_eq!(lines(&rows[5]), ["Set the topic to **cats**"]);
+    assert_eq!(lines(&rows[5]), ["已將主題設定為 **cats**"]);
 }
 
 #[test]

@@ -333,7 +333,7 @@ fn the_main_profile_is_edited_as_discords_profile_editor_does() {
     let editor = app.state.profile_editor.as_ref().unwrap();
     assert_eq!(
         editor.error.as_deref(),
-        Some("An animated avatar takes Nitro.")
+        Some("動態頭像需要 Nitro。")
     );
     assert_eq!(editor.picture(ProfilePicture::Avatar).0, Some("alice.png"));
     // Remove Avatar goes back to Discord's default.

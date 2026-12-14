@@ -670,7 +670,7 @@ fn a_thread_starts_from_discords_new_thread_form() {
     app.dispatch(Action::CreateThread);
     assert_eq!(
         app.state.new_thread().unwrap().error.as_deref(),
-        Some("Thread Name is required")
+        Some("必須填寫討論串名稱")
     );
     app.dispatch(Action::WriteNewThread {
         name: Some(format!("Snacks\n{}", "a".repeat(150))),
@@ -683,7 +683,7 @@ fn a_thread_starts_from_discords_new_thread_form() {
     app.dispatch(Action::CreateThread);
     assert_eq!(
         app.state.new_thread().unwrap().error.as_deref(),
-        Some("Starter Message is required")
+        Some("必須填寫起始訊息")
     );
     app.dispatch(Action::SetThreadPrivate(true));
     app.dispatch(Action::WriteNewThread {
@@ -806,7 +806,7 @@ fn a_threads_default_name_is_discords() {
         })
     };
     assert_eq!(named("- # Short\nmore"), "Short");
-    assert_eq!(named(""), "Thread");
+    assert_eq!(named(""), "討論串");
     assert_eq!(named(&"x".repeat(50)), format!("{}...", "x".repeat(40)));
 }
 
@@ -1080,7 +1080,7 @@ fn a_forum_post_needs_a_title_a_message_and_a_tag_the_forum_requires() {
     app.dispatch(Action::NewPost);
     let error = |app: &Application| app.state.new_post().and_then(|post| post.error.clone());
     assert!(backend(app.dispatch(Action::CreatePost)).is_empty());
-    assert_eq!(error(&app).as_deref(), Some("A title is required"));
+    assert_eq!(error(&app).as_deref(), Some("必須填寫標題"));
 
     // A title is one line of at most 100 characters.
     app.dispatch(Action::WriteNewPost {
@@ -1094,14 +1094,14 @@ fn a_forum_post_needs_a_title_a_message_and_a_tag_the_forum_requires() {
         body: None,
     });
     assert!(backend(app.dispatch(Action::CreatePost)).is_empty());
-    assert_eq!(error(&app).as_deref(), Some("A message is required"));
+    assert_eq!(error(&app).as_deref(), Some("必須填寫訊息"));
 
     // A file is a message too, and the forum requires a tag.
     app.dispatch(Action::Stage(vec![crash.clone()]));
     assert!(backend(app.dispatch(Action::CreatePost)).is_empty());
     assert_eq!(
         error(&app).as_deref(),
-        Some("A tag is required to create a post in this channel")
+        Some("在此頻道建立貼文必須加上標籤")
     );
     for tag in ["9", "8", "7", "8"] {
         app.dispatch(Action::TogglePostTag(tag.into()));

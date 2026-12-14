@@ -220,7 +220,7 @@ fn an_emoji_is_uploaded_from_a_file_and_named_after_it() {
     app.apply(Event::EmojisChanged {
         server: SERVER.into(),
         upload: true,
-        result: Err("This server does not have any open emoji slots!".into()),
+        result: Err("此伺服器沒有任何可用的表情符號欄位！".into()),
         emojis: Some(vec![emoji("1", false, "2")]),
     });
     let upload = emojis(&app).upload.as_ref().unwrap();
@@ -262,7 +262,7 @@ fn emoji_without_slots_isnt_sent() {
     let upload = emojis(&app).upload.as_ref().unwrap();
     assert_eq!(
         upload.error.as_deref(),
-        Some("This server does not have any open emoji slots!")
+        Some("此伺服器沒有任何可用的表情符號欄位！")
     );
     app.dispatch(Action::Emoji(EmojiInput::Cancel));
     assert!(emojis(&app).upload.is_none());

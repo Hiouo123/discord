@@ -418,8 +418,8 @@ fn a_drop_is_refused_whole_as_discords_client_refuses_it() {
     assert_eq!(
         (refusal.title(), refusal.help()),
         (
-            "Your files are too powerful",
-            "Max file size is 50.00 MB please.".into()
+            "你的檔案太強大了",
+            "檔案大小上限為 50.00 MB。".into()
         )
     );
     let refusal = app
@@ -435,8 +435,8 @@ fn a_drop_is_refused_whole_as_discords_client_refuses_it() {
     assert_eq!(
         (refusal.title(), refusal.help()),
         (
-            "Too many uploads!",
-            "You can only upload 10 files at a time!".into()
+            "上傳檔案太多！",
+            "一次只能上傳 10 個檔案！".into()
         )
     );
 }

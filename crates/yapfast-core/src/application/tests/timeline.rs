@@ -36,13 +36,13 @@ fn typing_shows_for_the_open_conversation() {
         typing(&mut app, "dm", &["A", "B", "C", "D"]),
         "[Several people] are typing..."
     );
-    // Too long for the strip, Discord's says "Multiple people" for one to
-    // three, and never for "Several people".
+    // Too long for the strip, Discord's says "多人" for one to
+    // three, and never for "數人".
     assert!(app.state.typing_line_short().is_none());
     typing(&mut app, "dm", &["A", "B", "C"]);
     assert_eq!(
         app.state.typing_line_short(),
-        Some([("Multiple people", true), (" are typing...", false)])
+        Some([("多人", true), (" 正在輸入…", false)])
     );
     typing(&mut app, "dm", &["A", "B", "C", "D"]);
     // Typing elsewhere doesn't show here.

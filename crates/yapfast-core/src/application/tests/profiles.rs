@@ -121,7 +121,7 @@ fn matrix_profiles_show_what_the_member_list_knows() {
     let view = app.state.profile.as_ref().unwrap();
     assert!(!view.large && !view.loading);
     assert_eq!(view.profile.handle, "@bob:test");
-    assert_eq!(view.profile.roles[0].name, "Moderator");
+    assert_eq!(view.profile.roles[0].name, "版主");
     app.dispatch(Action::EnlargeProfile);
     assert!(app.state.profile.as_ref().unwrap().large);
     app.dispatch(Action::SelectRoom("games".into()));
@@ -765,13 +765,13 @@ fn a_server_tags_card_asks_for_its_servers_profile_and_keeps_the_answer() {
         asked(&app.dispatch(Action::OpenServerTag("discord:10".into()))),
         ["discord:10"]
     );
-    app.apply(answer("discord:10", Err("Discord is out of reach".into())));
+    app.apply(answer("discord:10", Err("無法連線至 Discord".into())));
     assert_eq!(app.state.tag_server, kept);
     // Only the last server's answer is kept: a private one, then one that
     // failed, which opening its card again forgets while it asks anew.
     app.apply(answer("discord:11", Ok(None)));
     assert_eq!(app.state.tag_server, Some(("discord:11".into(), Ok(None))));
-    app.apply(answer("discord:12", Err("Discord is out of reach".into())));
+    app.apply(answer("discord:12", Err("無法連線至 Discord".into())));
     assert_eq!(
         asked(&app.dispatch(Action::OpenServerTag("discord:12".into()))),
         ["discord:12"]

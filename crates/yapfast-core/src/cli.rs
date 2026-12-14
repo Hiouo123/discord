@@ -14,21 +14,21 @@ use anyhow::{Context, bail};
 /// List native audio devices without creating or publishing a microphone track.
 pub fn audio_devices() -> Result<()> {
     let audio = livekit::PlatformAudio::new().map_err(|_| {
-        anyhow::anyhow!("audio devices unavailable; check audio service and permissions")
+        anyhow::anyhow!("音訊裝置無法使用；請檢查音訊服務與權限")
     })?;
-    println!("Microphones:");
+    println!("麥克風：");
     for device in audio.recording_devices() {
         println!("{}", device.name);
     }
-    println!("Speakers:");
+    println!("喇叭：");
     for device in audio.playout_devices() {
         println!("{}", device.name);
     }
-    println!("Cameras:");
+    println!("相機：");
     for device in crate::camera::list() {
         println!("{}", device.name);
     }
-    println!("No microphone track was created or published, and no camera filmed.");
+    println!("未建立或發布任何麥克風音軌，也未使用相機拍攝。");
     Ok(())
 }
 
@@ -38,7 +38,7 @@ pub const NO_PLUGINS: &str = "--no-plugins";
 
 /// What `--help` says about [`NO_PLUGINS`], in the manner of the other flags.
 #[cfg(feature = "plugins")]
-pub const NO_PLUGINS_HELP: &str = "--no-plugins starts without the plugin system for this run, keeping which plugins are enabled for the next.";
+pub const NO_PLUGINS_HELP: &str = "--no-plugins 本次啟動時不載入外掛系統，但保留外掛的啟用狀態供下次使用。";
 
 /// Whether this run asked for no plugins, from [`parse_no_plugins`].
 #[cfg(feature = "plugins")]
@@ -70,7 +70,7 @@ pub fn plugins_allowed() -> bool {
 pub async fn session(arguments: &[String]) -> Result<()> {
     let (command, arguments) = arguments
         .split_first()
-        .context("choose a session command; run yapfast --help")?;
+        .context("請選擇工作階段指令；執行 yapfast --help 查看說明")?;
     let mut options = BTreeMap::new();
     let mut flags = Vec::new();
     let mut arguments = arguments.iter();
@@ -78,21 +78,21 @@ pub async fn session(arguments: &[String]) -> Result<()> {
         match option.as_str() {
             "--password-stdin" | "--key-stdin" => {
                 if flags.contains(option) {
-                    bail!("duplicate session option")
+                    bail!("工作階段選項重複")
                 }
                 flags.push(option.clone());
             }
             "--data-dir" | "--homeserver" | "--user" => {
                 let value = arguments
                     .next()
-                    .context("session option is missing its value")?;
+                    .context("工作階段選項缺少值")?;
                 if value.starts_with("--")
                     || options.insert(option.clone(), value.clone()).is_some()
                 {
-                    bail!("invalid or duplicate session option")
+                    bail!("工作階段選項無效或重複")
                 }
             }
-            _ => bail!("unknown session option; run yapfast --help"),
+            _ => bail!("未知的工作階段選項；執行 yapfast --help 查看說明"),
         }
     }
     let root = match options.remove("--data-dir") {
@@ -103,10 +103,10 @@ pub async fn session(arguments: &[String]) -> Result<()> {
         "login" => {
             let homeserver = options
                 .remove("--homeserver")
-                .context("sign-in needs --homeserver")?;
-            let user = options.remove("--user").context("sign-in needs --user")?;
+                .context("登入需要 --homeserver")?;
+            let user = options.remove("--user").context("登入需要 --user")?;
             if !options.is_empty() || flags != ["--password-stdin"] {
-                bail!("sign-in needs --password-stdin; run yapfast --help")
+                bail!("登入需要 --password-stdin；執行 yapfast --help 查看說明")
             }
             let password = read_secret()?;
             let session = Session::login(root, &homeserver, &user, &password).await?;
@@ -120,13 +120,13 @@ pub async fn session(arguments: &[String]) -> Result<()> {
                 vec![]
             };
             if !options.is_empty() || flags != expected {
-                bail!("invalid options for this session command; run yapfast --help")
+                bail!("此工作階段指令的選項無效；執行 yapfast --help 查看說明")
             }
             let session = Session::restore(root).await?;
             match command.as_str() {
                 "logout" => {
                     session.logout().await?;
-                    println!("Signed out. Encrypted SDK stores were retained.");
+                    println!("已登出。加密的 SDK 儲存區已保留。");
                     Ok(())
                 }
                 "recover" => {
@@ -139,7 +139,7 @@ pub async fn session(arguments: &[String]) -> Result<()> {
                 }
             }
         }
-        _ => bail!("unknown session command; run yapfast --help"),
+        _ => bail!("未知的工作階段指令；執行 yapfast --help 查看說明"),
     }
 }
 
@@ -147,19 +147,19 @@ pub async fn session(arguments: &[String]) -> Result<()> {
 fn read_secret() -> Result<String> {
     if io::stdin().is_terminal() {
         bail!(
-            "provide the secret through stdin from a hidden prompt or password manager; do not put it in command arguments"
+            "請透過 stdin 從隱藏式提示或密碼管理器提供密鑰；不要把它放在指令參數中"
         )
     }
     let mut secret = String::new();
     io::stdin()
         .lock()
         .read_line(&mut secret)
-        .context("could not read the secret from stdin")?;
+        .context("無法從 stdin 讀取密鑰")?;
     while secret.ends_with(['\r', '\n']) {
         secret.pop();
     }
     if secret.is_empty() {
-        bail!("stdin contained no secret")
+        bail!("stdin 中沒有密鑰")
     }
     Ok(secret)
 }
@@ -167,19 +167,19 @@ fn read_secret() -> Result<String> {
 #[cfg(feature = "matrix")]
 async fn status(session: &Session) -> Result<()> {
     println!(
-        "Account: {}",
-        session.client.user_id().context("not signed in")?
+        "帳號：{}",
+        session.client.user_id().context("尚未登入")?
     );
     println!(
-        "Device: {}",
-        session.client.device_id().context("not signed in")?
+        "裝置：{}",
+        session.client.device_id().context("尚未登入")?
     );
     println!(
-        "Device trust: {}",
+        "裝置信任狀態：{}",
         if session.device_is_trusted().await? {
-            "cross-signed and verified"
+            "已交叉簽署並驗證"
         } else {
-            "recovery or device verification required"
+            "需要復原或裝置驗證"
         }
     );
     Ok(())

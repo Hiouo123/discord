@@ -346,7 +346,7 @@ pub fn default_thread_name(message: &ChatMessage) -> String {
         .lines()
         .map(|line| line.trim_start_matches([' ', '#', '-']).trim())
         .find(|line| !line.is_empty());
-    line.map_or_else(|| "Thread".to_owned(), cut)
+    line.map_or_else(|| "討論串".to_owned(), cut)
 }
 
 impl Application {
@@ -647,7 +647,7 @@ impl Application {
             name => name.to_owned(),
         };
         if name.is_empty() {
-            form.error = Some("Thread Name is required".into());
+            form.error = Some("必須填寫討論串名稱".into());
             return vec![];
         }
         // Files alone make a message, as in Discord's form.
@@ -658,11 +658,11 @@ impl Application {
                 .iter()
                 .any(|room| room.id == form.room && room.can_attach)
         {
-            form.error = Some("You don't have permission to attach files here.".into());
+            form.error = Some("你沒有在此附加檔案的權限。".into());
             return vec![];
         }
         if form.body.trim().is_empty() && form.files.is_empty() {
-            form.error = Some("Starter Message is required".into());
+            form.error = Some("必須填寫起始訊息".into());
             return vec![];
         }
         form.starting = true;

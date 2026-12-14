@@ -2,7 +2,7 @@
 
 use std::sync::atomic::{AtomicU8, Ordering};
 
-use chrono::{DateTime, Local, TimeZone};
+use chrono::{DateTime, Datelike, Local, TimeZone};
 
 /// How a date's day, month and year are ordered.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -32,8 +32,8 @@ impl DateFormat {
 
     fn long(self) -> &'static str {
         match self {
-            Self::DayMonthYear => "%-d %B %Y",
-            Self::MonthDayYear => "%B %-d, %Y",
+            Self::DayMonthYear => "%Y年%-m月%-d日",
+            Self::MonthDayYear => "%Y年%-m月%-d日",
             Self::YearMonthDay => "%Y-%m-%d",
         }
     }
@@ -139,14 +139,14 @@ fn month_in<Tz: TimeZone>(zone: &Tz, seconds: u64) -> String
 where
     Tz::Offset: std::fmt::Display,
 {
-    at(zone, seconds).format("%b %Y").to_string()
+    at(zone, seconds).format("%Y年%-m月").to_string()
 }
 
 fn profile_day_in<Tz: TimeZone>(zone: &Tz, seconds: u64) -> String
 where
     Tz::Offset: std::fmt::Display,
 {
-    at(zone, seconds).format("%b %-d, %Y").to_string()
+    at(zone, seconds).format("%Y年%-m月%-d日").to_string()
 }
 
 #[cfg(feature = "plugins")]
@@ -164,7 +164,11 @@ where
         (false, false) => "%H:%M",
         (false, true) => "%H:%M:%S",
     };
-    at(zone, seconds).format(format).to_string()
+    at(zone, seconds)
+        .format(format)
+        .to_string()
+        .replace("AM", "上午")
+        .replace("PM", "下午")
 }
 
 /// When a Unix time is from `now`, as Discord's client words an audit log
@@ -197,11 +201,11 @@ where
     let days = (then.date_naive() - at(zone, now).date_naive()).num_days();
     let time = time_in(zone, seconds, twelve_hour, false);
     Some(match days {
-        0 => format!("Today at {time}"),
-        -1 => format!("Yesterday at {time}"),
-        1 => format!("Tomorrow at {time}"),
-        -6..=-2 => format!("Last {} at {time}", then.format("%A")),
-        2..=6 => format!("{} at {time}", then.format("%A")),
+        0 => format!("今天 {time}"),
+        -1 => format!("昨天 {time}"),
+        1 => format!("明天 {time}"),
+        -6..=-2 => format!("上{} {time}", weekday(&then)),
+        2..=6 => format!("{} {time}", weekday(&then)),
         _ => return None,
     })
 }
@@ -235,7 +239,7 @@ where
     let when = |seconds: u64| {
         near_in(zone, seconds, now, twelve_hour).unwrap_or_else(|| {
             let time = time_in(zone, seconds, twelve_hour, false);
-            format!("{} at {time}", day_in(zone, seconds, dates))
+            format!("{} {time}", day_in(zone, seconds, dates))
         })
     };
     let start = when(starts);
@@ -284,8 +288,8 @@ where
     let time = time_in(zone, seconds, twelve_hour, with_seconds);
     match days {
         0 => time,
-        -1 => format!("Yesterday at {time}"),
-        1 => format!("Tomorrow at {time}"),
+        -1 => format!("昨天 {time}"),
+        1 => format!("明天 {time}"),
         _ => format!("{} {time}", then.format(dates.numeric())),
     }
 }
@@ -312,8 +316,8 @@ where
     let time = time_in(zone, seconds, twelve_hour, false);
     match days {
         0 => time,
-        -1 => format!("Yesterday at {time}"),
-        days if days > -7 => then.format("%A").to_string(),
+        -1 => format!("昨天 {time}"),
+        days if days > -7 => weekday(&then).to_owned(),
         _ => then.format(dates.numeric()).to_string(),
     }
 }
@@ -326,16 +330,29 @@ pub fn lasted(started: u64, now: u64) -> String {
     let minutes = now.saturating_sub(started) / 60;
     let (days, hours, minutes) = (minutes / (24 * 60), minutes / 60 % 24, minutes % 60);
     match (days, hours, minutes) {
-        (0, 0, 0) => "<1m".to_owned(),
-        (0, 0, minutes) => format!("{minutes}m"),
-        (0, hours, minutes) => format!("{hours}h {minutes:02}m"),
-        (days, hours, _) => format!("{days}d {hours}h"),
+        (0, 0, 0) => "<1分".to_owned(),
+        (0, 0, minutes) => format!("{minutes}分"),
+        (0, hours, minutes) => format!("{hours}小時{minutes:02}分"),
+        (days, hours, _) => format!("{days}天{hours}小時"),
     }
 }
 
 /// The local calendar date of a Unix time, which [`day`] names; none when unknown.
 pub fn date(seconds: u64) -> Option<chrono::NaiveDate> {
     (seconds != 0).then(|| at(&Local, seconds).date_naive())
+}
+
+/// The weekday of `then` in Chinese, such as `星期一`.
+fn weekday<Tz: TimeZone>(then: &DateTime<Tz>) -> &'static str {
+    [
+        "星期一",
+        "星期二",
+        "星期三",
+        "星期四",
+        "星期五",
+        "星期六",
+        "星期日",
+    ][then.weekday().num_days_from_monday() as usize]
 }
 
 fn day_in<Tz: TimeZone>(zone: &Tz, seconds: u64, dates: DateFormat) -> String
@@ -360,26 +377,26 @@ mod tests {
     #[test]
     fn says_how_long_a_voice_session_has_gone_on() {
         let start = 1_767_225_600;
-        assert_eq!(lasted(start, start), "<1m");
-        assert_eq!(lasted(start, start + 59), "<1m");
-        assert_eq!(lasted(start, start + 60), "1m");
-        assert_eq!(lasted(start, start + 42 * 60 + 30), "42m");
-        assert_eq!(lasted(start, start + 3600 + 5 * 60), "1h 05m");
-        assert_eq!(lasted(start, start + 23 * 3600 + 59 * 60 + 59), "23h 59m");
+        assert_eq!(lasted(start, start), "<1分");
+        assert_eq!(lasted(start, start + 59), "<1分");
+        assert_eq!(lasted(start, start + 60), "1分");
+        assert_eq!(lasted(start, start + 42 * 60 + 30), "42分");
+        assert_eq!(lasted(start, start + 3600 + 5 * 60), "1小時05分");
+        assert_eq!(lasted(start, start + 23 * 3600 + 59 * 60 + 59), "23小時59分");
         assert_eq!(
             lasted(start, start + 2 * 86_400 + 3 * 3600 + 7 * 60),
-            "2d 3h"
+            "2天3小時"
         );
-        assert_eq!(lasted(start, start - 5), "<1m", "a clock behind Discord's");
+        assert_eq!(lasted(start, start - 5), "<1分", "a clock behind Discord's");
     }
 
     #[test]
     fn a_profiles_dates_read_as_discords() {
         // 2026-11-05 12:00 UTC.
         let utc = FixedOffset::east_opt(0).unwrap();
-        assert_eq!(profile_day_in(&utc, 1_793_880_000), "Nov 5, 2026");
+        assert_eq!(profile_day_in(&utc, 1_793_880_000), "2026年11月5日");
         assert_eq!(profile_day(0), "");
-        assert_eq!(month_in(&utc, 1_793_880_000), "Nov 2026");
+        assert_eq!(month_in(&utc, 1_793_880_000), "2026年11月");
         assert_eq!(month(0), "");
     }
 
@@ -390,18 +407,18 @@ mod tests {
         let utc = FixedOffset::east_opt(0).unwrap();
         let plus_two = FixedOffset::east_opt(2 * 3600).unwrap();
         assert_eq!(time_in(&utc, seconds, false, false), "23:30");
-        assert_eq!(time_in(&utc, seconds, true, false), "11:30 PM");
+        assert_eq!(time_in(&utc, seconds, true, false), "11:30 下午");
         assert_eq!(time_in(&utc, seconds + 5, false, true), "23:30:05");
-        assert_eq!(time_in(&utc, seconds + 5, true, true), "11:30:05 PM");
+        assert_eq!(time_in(&utc, seconds + 5, true, true), "11:30:05 下午");
         assert_eq!(
             day_in(&utc, seconds, DateFormat::DayMonthYear),
-            "6 October 2026"
+            "2026年10月6日"
         );
         assert_eq!(time_in(&plus_two, seconds, false, false), "01:30");
-        assert_eq!(time_in(&plus_two, seconds, true, false), "1:30 AM");
+        assert_eq!(time_in(&plus_two, seconds, true, false), "1:30 上午");
         assert_eq!(
             day_in(&plus_two, seconds, DateFormat::DayMonthYear),
-            "7 October 2026"
+            "2026年10月7日"
         );
         assert_eq!(day(0), "");
     }
@@ -414,27 +431,27 @@ mod tests {
         let day = 86_400;
         assert_eq!(
             calendar_in(&utc, now - 60, now, false, DateFormat::DayMonthYear),
-            "Today at 23:29"
+            "今天 23:29"
         );
         assert_eq!(
             calendar_in(&utc, now - day, now, true, DateFormat::DayMonthYear),
-            "Yesterday at 11:30 PM"
+            "昨天 11:30 下午"
         );
         assert_eq!(
             calendar_in(&utc, now - 6 * day, now, false, DateFormat::DayMonthYear),
-            "Last Wednesday at 23:30"
+            "上星期三 23:30"
         );
         assert_eq!(
             calendar_in(&utc, now - 7 * day, now, false, DateFormat::DayMonthYear),
-            "29 September 2026"
+            "2026年9月29日"
         );
         assert_eq!(
             calendar_in(&utc, now + day, now, false, DateFormat::DayMonthYear),
-            "Tomorrow at 23:30"
+            "明天 23:30"
         );
         assert_eq!(
             calendar_in(&utc, now + 4 * day, now, false, DateFormat::DayMonthYear),
-            "Saturday at 23:30"
+            "星期六 23:30"
         );
     }
 
@@ -446,7 +463,7 @@ mod tests {
         let (hour, day) = (3_600, 86_400);
         assert_eq!(
             event_in(&utc, now + day, None, now, false, DateFormat::DayMonthYear),
-            "Tomorrow at 23:30"
+            "明天 23:30"
         );
         assert_eq!(
             event_in(
@@ -457,7 +474,7 @@ mod tests {
                 true,
                 DateFormat::DayMonthYear
             ),
-            "16 October 2026 at 11:30 PM",
+            "2026年10月16日 11:30 下午",
             "a week away or more still says when"
         );
         let starts = now + 10 * day - 2 * hour;
@@ -470,7 +487,7 @@ mod tests {
                 false,
                 DateFormat::DayMonthYear
             ),
-            "16 October 2026 at 21:30 – 22:30"
+            "2026年10月16日 21:30 – 22:30"
         );
         assert_eq!(
             event_in(
@@ -481,7 +498,7 @@ mod tests {
                 false,
                 DateFormat::DayMonthYear
             ),
-            "Tomorrow at 23:30 – Thursday at 00:30",
+            "明天 23:30 – 星期四 00:30",
             "an end on another day says which"
         );
         assert_eq!(
@@ -493,7 +510,7 @@ mod tests {
                 false,
                 DateFormat::DayMonthYear
             ),
-            "Tomorrow at 23:30"
+            "明天 23:30"
         );
     }
 
@@ -509,11 +526,11 @@ mod tests {
         );
         assert_eq!(
             sent_in(&utc, now - 55, now, true, true, DateFormat::MonthDayYear),
-            "11:29:05 PM"
+            "11:29:05 下午"
         );
         assert_eq!(
             sent_in(&utc, now - day, now, true, false, DateFormat::MonthDayYear),
-            "Yesterday at 11:30 PM"
+            "昨天 11:30 下午"
         );
         assert_eq!(
             sent_in(
@@ -535,11 +552,11 @@ mod tests {
                 false,
                 DateFormat::MonthDayYear
             ),
-            "10/04/2026 11:30 PM"
+            "10/04/2026 11:30 下午"
         );
         assert_eq!(
             sent_in(&utc, now + day, now, false, false, DateFormat::DayMonthYear),
-            "Tomorrow at 23:30"
+            "明天 23:30"
         );
         // Days turn at local midnight: two hours east, two hours ago was yesterday.
         let plus_two = FixedOffset::east_opt(2 * 3600).unwrap();
@@ -563,7 +580,7 @@ mod tests {
                 false,
                 DateFormat::DayMonthYear
             ),
-            "Yesterday at 23:30"
+            "昨天 23:30"
         );
     }
 
@@ -577,12 +594,12 @@ mod tests {
         assert_eq!(at(now - 60, false, DateFormat::DayMonthYear), "23:29");
         assert_eq!(
             at(now - day, true, DateFormat::MonthDayYear),
-            "Yesterday at 11:30 PM"
+            "昨天 11:30 下午"
         );
-        assert_eq!(at(now - 2 * day, false, DateFormat::DayMonthYear), "Sunday");
+        assert_eq!(at(now - 2 * day, false, DateFormat::DayMonthYear), "星期日");
         assert_eq!(
             at(now - 6 * day, false, DateFormat::DayMonthYear),
-            "Wednesday"
+            "星期三"
         );
         assert_eq!(
             at(now - 7 * day, false, DateFormat::DayMonthYear),
@@ -606,7 +623,7 @@ mod tests {
         assert_eq!(sent(DateFormat::YearMonthDay), "2026-10-04 23:30");
         assert_eq!(
             day_in(&utc, then, DateFormat::MonthDayYear),
-            "October 4, 2026"
+            "2026年10月4日"
         );
         assert_eq!(day_in(&utc, then, DateFormat::YearMonthDay), "2026-10-04");
         assert_eq!(

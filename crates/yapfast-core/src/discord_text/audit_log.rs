@@ -58,7 +58,7 @@ pub(super) async fn page(
                 error = format!("{error:#}"),
                 "could not fetch the audit log"
             );
-            format!("Discord didn't send the audit log: {error}")
+            format!("Discord 未傳送稽核日誌：{error}")
         })
 }
 

@@ -287,8 +287,8 @@ fn an_account_row_is_never_blank() {
     assert_eq!(row("1", "bea", "Bea").label(), "bea");
     assert_eq!(row("1", "", "Bea").label(), "Bea");
     assert_eq!(row("14", "", "").label(), "14");
-    assert_eq!(row("login-00ff", "", "").label(), "Account");
-    assert_eq!(row("", "", "").label(), "Account");
+    assert_eq!(row("login-00ff", "", "").label(), "帳號");
+    assert_eq!(row("", "", "").label(), "帳號");
 }
 
 #[test]
@@ -482,7 +482,7 @@ fn adds_friends_by_username_and_sets_the_custom_status() {
             .status_editor
             .as_ref()
             .and_then(|editor| editor.error.as_deref()),
-        Some("A custom emoji in a status needs Discord Nitro.")
+        Some("狀態中使用自訂表情符號需要 Discord Nitro。")
     );
     let effects = app.dispatch(Action::SetCustomStatus {
         emoji: Some("🔧".into()),

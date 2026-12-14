@@ -148,7 +148,7 @@ fn mix(voices: &mut VecDeque<Voice>, out: &mut [f32]) -> bool {
 /// [`LINGER`].
 fn run() {
     crate::audio_io::raise_thread_priority("plugin sounds");
-    let mut output = match Output::<f32>::open(None, "Plugin sounds", RATE, 2, Some(QUEUE)) {
+    let mut output = match Output::<f32>::open(None, "外掛音效", RATE, 2, Some(QUEUE)) {
         Ok(output) => output,
         Err(error) => {
             tracing::warn!(

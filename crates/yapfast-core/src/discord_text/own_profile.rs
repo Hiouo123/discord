@@ -72,7 +72,7 @@ pub(super) fn command(
                             error = format!("{error:#}"),
                             "could not fetch this account's profile"
                         );
-                        Err(format!("Discord didn't send your profile: {error}"))
+                        Err(format!("Discord 未傳送你的個人檔案：{error}"))
                     }
                 };
                 let _ = events.send(Event::OwnProfile { server, result });
@@ -232,9 +232,9 @@ pub(super) fn command(
                     );
                     match guild {
                         Some(_) => {
-                            format!("There was a problem updating your server profile: {error}")
+                            format!("更新你的伺服器個人檔案時發生問題：{error}")
                         }
-                        None => format!("There was a problem updating your profile: {error}"),
+                        None => format!("更新你的個人檔案時發生問題：{error}"),
                     }
                 });
                 let _ = events.send(Event::ProfileSaved { server, result });
@@ -444,7 +444,7 @@ pub(super) fn read_picture(path: &Path, kind: ProfilePicture) -> Result<PickedPi
         ProfilePicture::Avatar => (AVATAR, AVATAR_PREVIEW),
         ProfilePicture::Banner => (BANNER, BANNER_PREVIEW),
     };
-    read_shaped(path, largest, preview, "a profile picture")
+    read_shaped(path, largest, preview, "個人檔案圖片")
 }
 
 /// The picture at `path` as Discord's client sends it: cropped from its
@@ -464,17 +464,17 @@ pub(super) fn read_shaped(
     let size = std::fs::metadata(path)
         .ok()
         .filter(std::fs::Metadata::is_file)
-        .ok_or_else(|| format!("Yapfast could not read {name}."))?
+        .ok_or_else(|| format!("Yapfast 無法讀取 {name}。"))?
         .len();
     if size > PICTURE_LIMIT {
         return Err(format!(
-            "{name} is {}; {what} can be up to {}.",
+            "{name} 大小為 {}；{what}上限為 {}。",
             file_size(size),
             file_size(PICTURE_LIMIT)
         ));
     }
-    let data = std::fs::read(path).map_err(|_| format!("Yapfast could not read {name}."))?;
-    let not_a_picture = || format!("{name} isn't a PNG, JPG, GIF or WebP picture.");
+    let data = std::fs::read(path).map_err(|_| format!("Yapfast 無法讀取 {name}。"))?;
+    let not_a_picture = || format!("{name} 不是 PNG、JPG、GIF 或 WebP 圖片。");
     let format = image::guess_format(&data)
         .ok()
         .filter(|format| {
@@ -628,7 +628,7 @@ mod tests {
         std::fs::write(&path, "hello").unwrap();
         assert_eq!(
             read_picture(&path, ProfilePicture::Avatar).unwrap_err(),
-            "notes.txt isn't a PNG, JPG, GIF or WebP picture."
+            "notes.txt 不是 PNG、JPG、GIF 或 WebP 圖片。"
         );
         assert!(read_picture(&dir.path().join("gone.png"), ProfilePicture::Avatar).is_err());
     }

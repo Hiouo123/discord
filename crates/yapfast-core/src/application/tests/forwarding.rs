@@ -29,7 +29,7 @@ fn forwarding_sends_a_message_to_the_conversations_chosen() {
     assert_eq!(origin.item, item);
     assert_eq!(note.body, "for you");
     assert!(note.forward_origin.is_none());
-    assert_eq!(app.state.notice.as_deref(), Some("Message forwarded."));
+    assert_eq!(app.state.notice.as_deref(), Some("訊息已轉寄。"));
     // Jumping from the forwarded message opens the original room and seeks to it.
     let origin = origin.clone();
     app.dispatch(Action::JumpInRoom {

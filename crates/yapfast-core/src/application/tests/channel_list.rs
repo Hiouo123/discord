@@ -493,7 +493,7 @@ fn discord_channels_and_categories_are_made_changed_and_deleted_from_their_menus
     );
     assert_eq!(
         app.state.channel_dialog.as_ref().unwrap().error.as_deref(),
-        Some("Give it a name.")
+        Some("請為它命名。")
     );
     assert!(matches!(
         app.dispatch(Action::SaveChannel { kind: ChannelKind::Text, settings: named(" Plans  For Later ") }).as_slice(),

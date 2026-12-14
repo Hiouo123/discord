@@ -307,10 +307,10 @@ impl RolesPage {
         let draft = self.open.as_ref()?;
         let name = draft.name.trim().chars().count();
         if name == 0 {
-            Some("Give the role a name.".to_owned())
+            Some("請為身分組命名。".to_owned())
         } else if name > ROLE_NAME_LIMIT {
             Some(format!(
-                "Role names can be up to {ROLE_NAME_LIMIT} characters."
+                "身分組名稱最多 {ROLE_NAME_LIMIT} 個字元。"
             ))
         } else {
             None
@@ -397,9 +397,9 @@ impl RolesPage {
     /// The name Discord gives a copy of a role: " copy" added until no
     /// role has it.
     pub fn copy_name(&self, name: &str) -> String {
-        let mut copy = format!("{name} copy");
+        let mut copy = format!("{name} 複製");
         while self.original.roles.iter().any(|role| role.name == copy) {
-            copy.push_str(" copy");
+            copy.push_str(" 複製");
         }
         copy
     }

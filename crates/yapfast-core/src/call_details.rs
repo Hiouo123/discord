@@ -89,13 +89,13 @@ pub fn encoder(engine: &str) -> String {
         .next()
         .filter(|driver| !driver.is_empty());
     match name.rsplit_once('_') {
-        Some((_, "nvenc")) => "NVENC on the GPU".to_owned(),
-        Some((_, "amf")) => "AMF on the GPU".to_owned(),
+        Some((_, "nvenc")) => "NVENC（GPU）".to_owned(),
+        Some((_, "amf")) => "AMF（GPU）".to_owned(),
         Some((_, "vaapi")) => match driver {
-            Some(driver) => format!("VA-API on the GPU ({driver})"),
-            None => "VA-API on the GPU".to_owned(),
+            Some(driver) => format!("VA-API（GPU，{driver}）"),
+            None => "VA-API（GPU）".to_owned(),
         },
-        _ => format!("{name} on the CPU"),
+        _ => format!("{name}（CPU）"),
     }
 }
 
@@ -110,7 +110,7 @@ pub fn rate(kbps: u32) -> String {
 
 /// The stream's size and frame rate: "1920×1080 at 60 fps".
 pub fn picture(stream: &StreamStats) -> String {
-    format!("{}×{} at {} fps", stream.width, stream.height, stream.fps)
+    format!("{}×{}，{} fps", stream.width, stream.height, stream.fps)
 }
 
 /// A count, and what share of `of` it is when there's any: "12 (0.4%)".
@@ -125,22 +125,22 @@ fn share(count: u64, of: u64) -> String {
 /// The Stream tab's rows for the screen this account shares.
 pub fn sharing_rows(stream: &StreamStats) -> Vec<(&'static str, String)> {
     let mut rows = vec![
-        ("Encoder:", encoder(&stream.engine)),
-        ("Codec:", stream.codec.clone()),
+        ("編碼器：", encoder(&stream.engine)),
+        ("編解碼器：", stream.codec.clone()),
     ];
     if !stream.captured.is_empty() {
-        rows.push(("Captured:", stream.captured.clone()));
+        rows.push(("擷取來源：", stream.captured.clone()));
     }
     rows.extend([
-        ("Resolution:", picture(stream)),
-        ("Sending:", rate(stream.sent_kbps)),
-        ("Aiming for:", rate(stream.target_kbps)),
+        ("解析度：", picture(stream)),
+        ("傳送中：", rate(stream.sent_kbps)),
+        ("目標位元率：", rate(stream.target_kbps)),
         (
-            "Keyframes viewers asked for:",
+            "觀眾要求的關鍵影格：",
             stream.keyframe_requests.to_string(),
         ),
-        ("Packets sent:", stream.packets.to_string()),
-        ("Packets resent:", share(stream.resent, stream.packets)),
+        ("已傳送封包：", stream.packets.to_string()),
+        ("已重傳封包：", share(stream.resent, stream.packets)),
     ]);
     rows
 }
@@ -148,29 +148,29 @@ pub fn sharing_rows(stream: &StreamStats) -> Vec<(&'static str, String)> {
 /// The Stream tab's rows for the stream this account watches.
 pub fn watching_rows(watching: &WatchStats) -> Vec<(&'static str, String)> {
     let decoder = if watching.decoder.is_empty() {
-        "Starting".to_owned()
+        "啟動中".to_owned()
     } else {
-        format!("{} on the CPU", watching.decoder)
+        format!("{}（CPU）", watching.decoder)
     };
     vec![
-        ("Decoder:", decoder),
-        ("Codec:", watching.codec.clone()),
+        ("解碼器：", decoder),
+        ("編解碼器：", watching.codec.clone()),
         (
-            "Resolution:",
+            "解析度：",
             format!(
-                "{}×{} at {} fps",
+                "{}×{}，{} fps",
                 watching.width, watching.height, watching.fps
             ),
         ),
-        ("Receiving:", rate(watching.received_kbps)),
-        ("Packets received:", watching.packets.to_string()),
-        ("Packets lost:", share(watching.lost, watching.packets)),
-        ("Packets resent to you:", watching.repaired.to_string()),
+        ("接收中：", rate(watching.received_kbps)),
+        ("已接收封包：", watching.packets.to_string()),
+        ("遺失封包：", share(watching.lost, watching.packets)),
+        ("重傳給你的封包：", watching.repaired.to_string()),
         (
-            "Keyframes asked for:",
+            "已要求的關鍵影格：",
             watching.keyframe_requests.to_string(),
         ),
-        ("Frames dropped:", watching.dropped.to_string()),
+        ("掉幀：", watching.dropped.to_string()),
     ]
 }
 
@@ -181,21 +181,21 @@ pub fn diagnostics(build: &str, stats: &LinkStats, region: Option<&str>) -> Stri
     use std::fmt::Write as _;
     // Writing to a String can't fail.
     let mut text = String::new();
-    let _ = writeln!(text, "{build}\n{}\n\nConnection", std::env::consts::OS);
-    let average = average(&stats.pings).map_or_else(|| "Unknown".to_owned(), milliseconds);
-    let _ = writeln!(text, "Average ping: {average}");
+    let _ = writeln!(text, "{build}\n{}\n\n連線", std::env::consts::OS);
+    let average = average(&stats.pings).map_or_else(|| "未知".to_owned(), milliseconds);
+    let _ = writeln!(text, "平均 Ping：{average}");
     if let Some(ping) = last_ping(stats) {
-        let _ = writeln!(text, "Last ping: {ping}");
+        let _ = writeln!(text, "上次 Ping：{ping}");
     }
     if let Some(loss) = loss(stats) {
-        let _ = writeln!(text, "Outbound packet loss rate: {loss}");
+        let _ = writeln!(text, "輸出封包遺失率：{loss}");
     }
     if let Some(region) = region {
-        let _ = writeln!(text, "Region: {region}");
+        let _ = writeln!(text, "地區：{region}");
     }
     let sections = [
-        ("Sharing", stats.stream.as_ref().map(sharing_rows)),
-        ("Watching", stats.watching.as_ref().map(watching_rows)),
+        ("分享中", stats.stream.as_ref().map(sharing_rows)),
+        ("觀看中", stats.watching.as_ref().map(watching_rows)),
     ];
     for (title, rows) in sections {
         let Some(rows) = rows else { continue };
@@ -251,33 +251,33 @@ mod tests {
         let text = diagnostics("Yapfast 0.5.0 (abc1234)", &stats, Some("Bucharest"));
         assert!(text.starts_with("Yapfast 0.5.0 (abc1234)\n"), "{text}");
         for line in [
-            "Average ping: 60 ms",
-            "Last ping: 80 ms",
-            "Outbound packet loss rate: 1.5%",
-            "Region: Bucharest",
-            "Watching",
-            "Decoder: FFmpeg on the CPU",
-            "Resolution: 1920×1080 at 30 fps",
-            "Receiving: 5.2 Mbit/s",
-            "Packets lost: 0",
-            "Packets resent to you: 4",
-            "Frames dropped: 2",
+            "平均 Ping：60 ms",
+            "上次 Ping：80 ms",
+            "輸出封包遺失率：1.5%",
+            "地區：Bucharest",
+            "觀看中",
+            "解碼器：FFmpeg（CPU）",
+            "解析度：1920×1080，30 fps",
+            "接收中：5.2 Mbit/s",
+            "遺失封包：0",
+            "重傳給你的封包：4",
+            "掉幀：2",
         ] {
             assert!(text.contains(line), "{line} in {text}");
         }
-        assert!(!text.contains("Sharing"), "nothing shared");
+        assert!(!text.contains("分享中"), "nothing shared");
         assert!(!text.contains("12345"), "never the privacy code");
     }
 
     #[test]
     fn says_where_the_stream_is_encoded() {
-        assert_eq!(encoder("h264_nvenc"), "NVENC on the GPU");
-        assert_eq!(encoder("av1_amf"), "AMF on the GPU");
+        assert_eq!(encoder("h264_nvenc"), "NVENC（GPU）");
+        assert_eq!(encoder("av1_amf"), "AMF（GPU）");
         assert_eq!(
             encoder("hevc_vaapi (renderD128, radeonsi)"),
-            "VA-API on the GPU (radeonsi)"
+            "VA-API（GPU，radeonsi）"
         );
-        assert_eq!(encoder("x264"), "x264 on the CPU");
+        assert_eq!(encoder("x264"), "x264（CPU）");
         assert_eq!(rate(3812), "3.8 Mbit/s");
         assert_eq!(rate(800), "800 kbit/s");
     }

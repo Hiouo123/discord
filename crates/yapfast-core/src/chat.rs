@@ -375,10 +375,10 @@ impl Staged {
         let metadata = std::fs::metadata(&path)
             .ok()
             .filter(std::fs::Metadata::is_file)
-            .ok_or_else(|| format!("Yapfast could not read {name}."))?;
+            .ok_or_else(|| format!("Yapfast 無法讀取 {name}。"))?;
         if metadata.len() > limit {
             return Err(format!(
-                "{name} is {}; files here can be up to {}.",
+                "{name} 大小為 {}；這裡的檔案上限為 {}。",
                 file_size(metadata.len()),
                 file_size(limit)
             ));
@@ -429,19 +429,19 @@ impl Refusal {
 
     pub fn title(&self) -> &'static str {
         match self {
-            Self::Invalid => "Invalid file type",
-            Self::TooMany => "Too many uploads!",
-            Self::TooLarge(_) => "Your files are too powerful",
+            Self::Invalid => "無效的檔案類型",
+            Self::TooMany => "上傳檔案太多！",
+            Self::TooLarge(_) => "你的檔案太強大了",
         }
     }
 
     pub fn help(&self) -> String {
         match self {
-            Self::Invalid => "That file type is not supported.".into(),
-            Self::TooMany => format!("You can only upload {MAX_FILES} files at a time!"),
+            Self::Invalid => "不支援該檔案類型。".into(),
+            Self::TooMany => format!("一次只能上傳 {MAX_FILES} 個檔案！"),
             // As Discord's client writes sizes here, to two places.
             Self::TooLarge(limit) => format!(
-                "Max file size is {:.2} MB please.",
+                "檔案大小上限為 {:.2} MB。",
                 *limit as f64 / 1_048_576.
             ),
         }
@@ -6420,7 +6420,7 @@ impl DiscordAccount {
                 Some(self.id.as_str())
                     .filter(|id| !id.is_empty() && id.bytes().all(|byte| byte.is_ascii_digit()))
             })
-            .unwrap_or("Account")
+            .unwrap_or("帳號")
     }
 }
 
@@ -6533,15 +6533,15 @@ pub async fn run(
     #[cfg(not(feature = "matrix"))]
     {
         let refused = match start {
-            Start::Login { .. } => Some("This build of Yapfast has no Matrix sign-in."),
+            Start::Login { .. } => Some("此版本的 Yapfast 沒有 Matrix 登入功能。"),
             #[cfg(feature = "discord")]
             Start::Restore if discord.is_none() => Some(
                 discord_error
                     .as_deref()
-                    .unwrap_or("Link your Discord account to sign in."),
+                    .unwrap_or("連結你的 Discord 帳號以登入。"),
             ),
             #[cfg(not(feature = "discord"))]
-            Start::Restore => Some("This build of Yapfast has no networks."),
+            Start::Restore => Some("此版本的 Yapfast 沒有任何網路功能。"),
             #[allow(
                 unreachable_patterns,
                 reason = "reached in builds without one of the networks"
@@ -6561,7 +6561,7 @@ pub async fn run(
     };
     let Ok(mut voice) = voice::Controller::start_remembering(calls, Some(remembered)) else {
         let _ = events.send(Event::Error(
-            "Could not start the voice worker. Restart Yapfast and retry.".into(),
+            "無法啟動語音工作程序。請重新啟動 Yapfast 後再試一次。".into(),
         ));
         return;
     };
@@ -6650,7 +6650,7 @@ pub async fn run(
                             Err(error) => {
                                 tracing::warn!(%error, "could not switch the Discord account");
                                 let _ = events.send(Event::Error(
-                                    "Could not switch to that Discord account.".into(),
+                                    "無法切換到該 Discord 帳號。".into(),
                                 ));
                             }
                         }
@@ -6686,7 +6686,7 @@ pub async fn run(
                                 Err(error) => {
                                     tracing::warn!(%error, "could not forget the Discord login");
                                     let _ = events.send(Event::Error(
-                                        "Could not log out of that Discord account.".into(),
+                                        "無法登出該 Discord 帳號。".into(),
                                     ));
                                 }
                             }
@@ -6695,7 +6695,7 @@ pub async fn run(
                             if let Err(error) = yapfast_discord::token::forget_account(&id) {
                                 tracing::warn!(%error, "could not forget the Discord login");
                                 let _ = events.send(Event::Error(
-                                    "Could not log out of that Discord account.".into(),
+                                    "無法登出該 Discord 帳號。".into(),
                                 ));
                             }
                         }
@@ -6795,7 +6795,7 @@ pub async fn run(
 #[cfg(feature = "discord")]
 fn discord_failed(error: &anyhow::Error) -> String {
     tracing::warn!(error = format!("{error:#}"), "could not start Discord");
-    format!("Discord couldn't start: {error}")
+    format!("Discord 無法啟動：{error}")
 }
 
 /// Connects the active Discord account in place of the one running, which
@@ -6811,7 +6811,7 @@ fn connect_discord(
 ) {
     stop_discord(discord, linked, voice, false);
     let started = crate::discord_text::Chat::start()
-        .and_then(|started| started.ok_or_else(|| anyhow::anyhow!("its login wasn't saved")));
+        .and_then(|started| started.ok_or_else(|| anyhow::anyhow!("登入資訊未儲存")));
     match started {
         Ok(started) => {
             *discord = Some(started);

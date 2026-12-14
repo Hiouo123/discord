@@ -38,7 +38,7 @@ pub(super) fn command(
                     .await
                     .map_err(|error| {
                         tracing::warn!(error = format!("{error:#}"), "could not change overwrites");
-                        format!("That didn't work: {error}")
+                        format!("操作失敗：{error}")
                     });
                 let _ = events.send(Event::OverwritesChanged { room, result });
             });

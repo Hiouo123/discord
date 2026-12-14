@@ -274,7 +274,7 @@ impl AppState {
             return command.suggested.clone();
         }
         match option.kind {
-            BOOLEAN => [("True", true), ("False", false)]
+            BOOLEAN => [("是", true), ("否", false)]
                 .into_iter()
                 .filter(|(name, _)| name.to_lowercase().starts_with(&typed))
                 .map(|(name, value)| Suggestion {
@@ -340,15 +340,15 @@ impl AppState {
                 .find(|choice| text(choice, "name").eq_ignore_ascii_case(typed))
                 .and_then(|choice| choice.get("value").cloned())
                 .map(Some)
-                .ok_or_else(|| "Pick one of the choices".into());
+                .ok_or_else(|| "請選擇其中一個選項".into());
         }
         let bound = |field: &str| option.spec.get(field).and_then(Value::as_f64);
         let in_range = |value: f64| -> Result<(), String> {
             if let Some(min) = bound("min_value").filter(|min| value < *min) {
-                return Err(format!("Must be at least {}", number(&json!(min))));
+                return Err(format!("至少需要 {}", number(&json!(min))));
             }
             if let Some(max) = bound("max_value").filter(|max| value > *max) {
-                return Err(format!("Must be at most {}", number(&json!(max))));
+                return Err(format!("最多 {}", number(&json!(max))));
             }
             Ok(())
         };
@@ -356,17 +356,17 @@ impl AppState {
             STRING => {
                 let length = typed.chars().count() as f64;
                 if let Some(min) = bound("min_length").filter(|min| length < *min) {
-                    return Err(format!("Must be at least {min} characters"));
+                    return Err(format!("至少需要 {min} 個字元"));
                 }
                 if let Some(max) = bound("max_length").filter(|max| length > *max) {
-                    return Err(format!("Must be at most {max} characters"));
+                    return Err(format!("最多 {max} 個字元"));
                 }
                 Ok(Some(Value::String(typed.to_owned())))
             }
             INTEGER => {
                 let value: i64 = typed
                     .parse()
-                    .map_err(|_| "Must be a whole number".to_owned())?;
+                    .map_err(|_| "必須是整數".to_owned())?;
                 in_range(value as f64)?;
                 Ok(Some(json!(value)))
             }
@@ -375,14 +375,14 @@ impl AppState {
                     .parse()
                     .ok()
                     .filter(|value: &f64| value.is_finite())
-                    .ok_or_else(|| "Must be a number".to_owned())?;
+                    .ok_or_else(|| "必須是數字".to_owned())?;
                 in_range(parsed)?;
                 Ok(Some(json!(parsed)))
             }
             BOOLEAN => match typed.to_lowercase().as_str() {
                 "true" => Ok(Some(Value::Bool(true))),
                 "false" => Ok(Some(Value::Bool(false))),
-                _ => Err("Pick True or False".into()),
+                _ => Err("請選擇是或否".into()),
             },
             USER | ROLE | MENTIONABLE | CHANNEL => {
                 // A mention or an id pasted in names one Yapfast may not
@@ -408,15 +408,15 @@ impl AppState {
                     .map(|id| Some(Value::String(id)))
                     .ok_or_else(|| {
                         match option.kind {
-                            USER => "Pick a member",
-                            ROLE => "Pick a role",
-                            CHANNEL => "Pick a channel",
-                            _ => "Pick a member or a role",
+                            USER => "選擇成員",
+                            ROLE => "選擇身分組",
+                            CHANNEL => "選擇頻道",
+                            _ => "選擇成員或身分組",
                         }
                         .into()
                     })
             }
-            _ => Err("Yapfast can't fill this option yet".into()),
+            _ => Err("Yapfast 尚無法填寫此選項".into()),
         }
     }
 
@@ -430,7 +430,7 @@ impl AppState {
             .iter()
             .map(|option| match self.option_value_among(option, &known) {
                 Err(error) => Some(error),
-                Ok(None) if option.required && command.tried => Some("Required".into()),
+                Ok(None) if option.required && command.tried => Some("必填".into()),
                 Ok(_) => None,
             })
             .collect()
@@ -474,13 +474,13 @@ impl Application {
             return String::new();
         };
         if state.app_commands.loading(room) {
-            return "Loading commands…".into();
+            return "正在載入指令…".into();
         }
         if let Some(error) = &state.app_commands.error {
             return error.clone();
         }
         if rows.is_empty() {
-            "No commands match".into()
+            "沒有符合的指令".into()
         } else {
             "COMMANDS".into()
         }
@@ -1142,7 +1142,7 @@ impl Application {
             Some(reason) => sent.failed = Some(reason),
             None if settled => {
                 sent.failed = Some(
-                    "Discord didn't confirm this command was sent. Check for the app's answer before sending it again."
+                    "Discord 未確認此指令已傳送。再次傳送前，請先查看應用程式的回應。"
                         .into(),
                 );
             }
@@ -1192,7 +1192,7 @@ impl Application {
                     body: sent
                         .failed
                         .clone()
-                        .unwrap_or_else(|| "Sending command…".into()),
+                        .unwrap_or_else(|| "正在傳送指令…".into()),
                     delivery: if sent.failed.is_some() {
                         chat::Delivery::Failed
                     } else {

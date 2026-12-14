@@ -119,7 +119,7 @@ pub(super) fn command(
                     }
                     Err(error) => {
                         let _ = events.send(Event::GifCategories(Err(format!(
-                            "Couldn't load GIFs: {error}"
+                            "無法載入 GIF：{error}"
                         ))));
                     }
                 }
@@ -133,7 +133,7 @@ pub(super) fn command(
                 };
                 let result = found
                     .map(|gifs| gifs.into_iter().map(gif).collect())
-                    .map_err(|error| format!("Couldn't load GIFs: {error}"));
+                    .map_err(|error| format!("無法載入 GIF：{error}"));
                 let _ = events.send(Event::Gifs { query, result });
             });
         }
@@ -166,7 +166,7 @@ pub(super) fn command(
                         let _ = events.send(Event::DiscordEmojis(super::account::emojis(emojis)));
                         Ok(favorites.into_iter().map(favorite).collect())
                     }
-                    Err(error) => Err(format!("Couldn't load your favourite GIFs: {error}")),
+                    Err(error) => Err(format!("無法載入你的最愛 GIF：{error}")),
                 };
                 let _ = events.send(Event::FavoriteGifs(result));
             });
@@ -186,7 +186,7 @@ pub(super) fn command(
                     .collect();
                 if let Err(error) = discord.set_favorite_gifs(&kept).await {
                     let _ = events.send(Event::Error(format!(
-                        "Couldn't save your favourite GIFs: {error}"
+                        "無法儲存你的最愛 GIF：{error}"
                     )));
                 }
             });
@@ -195,7 +195,7 @@ pub(super) fn command(
             tokio::spawn(async move {
                 if let Err(error) = discord.set_favorite_stickers(&favorites).await {
                     let _ = events.send(Event::Error(format!(
-                        "Couldn't save your favourite stickers: {error}"
+                        "無法儲存你的最愛貼圖：{error}"
                     )));
                 }
             });
@@ -204,7 +204,7 @@ pub(super) fn command(
             tokio::spawn(async move {
                 if let Err(error) = discord.set_favorite_emojis(&favorites).await {
                     let _ = events.send(Event::Error(format!(
-                        "Couldn't save your favourite emoji: {error}"
+                        "無法儲存你的最愛表情符號：{error}"
                     )));
                 }
             });

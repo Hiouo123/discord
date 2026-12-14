@@ -93,15 +93,15 @@ impl SafetyPage {
     /// if it can't: a Discoverable server keeps it on.
     pub fn mfa_lock(&self, rule: MfaRule) -> Option<&'static str> {
         if self.settings.mfa_level == 1 && self.settings.has("DISCOVERABLE") {
-            return Some("2FA is required while this server is in Server Discovery");
+            return Some("此伺服器在伺服器探索中時，必須啟用雙重驗證");
         }
         match rule {
             MfaRule::May => None,
             MfaRule::OwnerWithoutMfa => {
-                Some("To change this setting, first enable 2FA on your account.")
+                Some("若要變更此設定，請先在你的帳號啟用雙重驗證。")
             }
             MfaRule::NotOwner => Some(
-                "This setting can only be changed by a server owner with 2FA enabled on their account.",
+                "此設定只能由帳號已啟用雙重驗證的伺服器擁有者變更。",
             ),
         }
     }
@@ -188,7 +188,7 @@ mod tests {
         page.settings.features = vec!["DISCOVERABLE".into()];
         assert_eq!(
             page.mfa_lock(MfaRule::May),
-            Some("2FA is required while this server is in Server Discovery")
+            Some("此伺服器在伺服器探索中時，必須啟用雙重驗證")
         );
     }
 }

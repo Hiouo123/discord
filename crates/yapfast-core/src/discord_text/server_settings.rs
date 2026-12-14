@@ -87,7 +87,7 @@ pub(super) fn command(
                 let result = discord
                     .send_mfa_sms(id)
                     .await
-                    .map_err(|error| format!("Discord didn't send a code: {error}"));
+                    .map_err(|error| format!("Discord 未傳送驗證碼：{error}"));
                 let _ = events.send(Event::MfaTexted { id, result });
             });
         }
@@ -204,7 +204,7 @@ pub(super) fn command(
                         error = format!("{error:#}"),
                         "could not fetch server settings"
                     );
-                    format!("Discord didn't send the server's settings: {error}")
+                    format!("Discord 未傳送伺服器設定：{error}")
                 });
                 let _ = events.send(Event::ServerSettingsLoaded {
                     server,
@@ -216,18 +216,18 @@ pub(super) fn command(
         DiscordCommand::ServerPicture { kind, path } => {
             tokio::task::spawn_blocking(move || {
                 let result = match kind {
-                    ServerPicture::Icon => read_shaped(&path, ICON, ICON_PREVIEW, "a server icon"),
+                    ServerPicture::Icon => read_shaped(&path, ICON, ICON_PREVIEW, "伺服器圖示"),
                     ServerPicture::Banner => {
-                        read_shaped(&path, BACKGROUND, BACKGROUND_PREVIEW, "a server banner")
+                        read_shaped(&path, BACKGROUND, BACKGROUND_PREVIEW, "伺服器橫幅")
                     }
                     ServerPicture::Splash => read_shaped(
                         &path,
                         BACKGROUND,
                         BACKGROUND_PREVIEW,
-                        "an invite background",
+                        "邀請背景",
                     ),
                     ServerPicture::RoleIcon => {
-                        read_shaped(&path, ROLE_ICON, ROLE_ICON_PREVIEW, "a role icon")
+                        read_shaped(&path, ROLE_ICON, ROLE_ICON_PREVIEW, "身分組圖示")
                     }
                     ServerPicture::Emoji => super::expressions::read_emoji(&path),
                     ServerPicture::Sticker => super::expressions::read_sticker(&path),
@@ -276,7 +276,7 @@ pub(super) fn command(
                         error = format!("{error:#}"),
                         "could not save server settings"
                     );
-                    format!("Couldn't save the changes: {error}")
+                    format!("無法儲存變更：{error}")
                 });
                 let _ = events.send(Event::ServerSettingsSaved { server, result });
             });
@@ -325,7 +325,7 @@ pub(super) fn command(
                             error = format!("{error:#}"),
                             "could not fetch server settings"
                         );
-                        format!("Discord didn't send the server's settings: {error}")
+                        format!("Discord 未傳送伺服器設定：{error}")
                     });
                 let _ = events.send(Event::ServerSettingsLoaded {
                     server,
@@ -368,7 +368,7 @@ async fn bans(
                 .await
                 .map_err(|error| {
                     tracing::info!(error = format!("{error:#}"), "Discord kept a ban");
-                    format!("Couldn't revoke the ban: {error}")
+                    format!("無法撤銷封鎖：{error}")
                 });
             let _ = events.send(Event::Unbanned {
                 server,
@@ -384,7 +384,7 @@ async fn bans(
         .map(|bans| bans.into_iter().map(ban).collect())
         .map_err(|error| {
             tracing::warn!(error = format!("{error:#}"), "could not fetch bans");
-            format!("Discord didn't send the bans: {error}")
+            format!("Discord 未傳送封鎖清單：{error}")
         });
     let _ = events.send(Event::BansLoaded {
         server,
@@ -602,7 +602,7 @@ async fn extra(
             error = format!("{error:#}"),
             "server settings action failed"
         );
-        format!("Discord refused the change: {error}")
+        format!("Discord 拒絕了此變更：{error}")
     });
     let _ = events.send(Event::ServerSettingsExtraDone { server, result });
 }
