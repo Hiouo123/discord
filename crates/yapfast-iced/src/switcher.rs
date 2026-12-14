@@ -34,7 +34,7 @@ const PITCH: f32 = 40.0;
 const LIST: &str = "switcher-list";
 /// What a poll may last, as the dialog offers it.
 const DURATIONS: [&str; 7] = [
-    "1 hour", "4 hours", "8 hours", "1 day", "3 days", "1 week", "2 weeks",
+    "1 小時", "4 小時", "8 小時", "1 天", "3 天", "1 週", "2 週",
 ];
 
 #[derive(Clone, Debug)]
@@ -91,7 +91,7 @@ pub struct Quick {
 pub struct Found {
     pub id: String,
     pub name: String,
-    /// Where it is: its server, "Direct message", "Channel" or "Server".
+    /// Where it is: its server, "私訊", "頻道" or "伺服器".
     pub place: String,
     pub unread: bool,
     pub mentions: u64,
@@ -240,11 +240,11 @@ impl Quick {
             id: room.id.clone(),
             name: room.name.clone(),
             place: if room.direct {
-                "Direct message".to_owned()
+                "私訊".to_owned()
             } else {
                 servers
                     .get(room.id.as_str())
-                    .map_or_else(|| "Channel".to_owned(), |name| (*name).to_owned())
+                    .map_or_else(|| "頻道".to_owned(), |name| (*name).to_owned())
             },
             unread: room.unread > 0 && !room.muted,
             mentions: room.mentions,
@@ -265,7 +265,7 @@ impl Quick {
                 Place::Server(server) => Found {
                     id: server.id.clone(),
                     name: server.name.clone(),
-                    place: "Server".to_owned(),
+                    place: "伺服器".to_owned(),
                     unread: false,
                     mentions: 0,
                     face: Face::Server(server.icon.clone()),
@@ -359,7 +359,7 @@ impl<'a> View<'a> {
         let theme = self.cx.look.theme;
         let places = &self.s.places;
         let current = self.s.chosen.min(places.len().saturating_sub(1));
-        let field = form::field(theme, SWITCHER, "Where would you like to go?", query)
+        let field = form::field(theme, SWITCHER, "你想前往哪裡？", query)
             .size(20)
             .padding(14)
             .on_input(|query| message(Event::Search(query)))
@@ -367,7 +367,7 @@ impl<'a> View<'a> {
         let mut body = column![field].spacing(12).padding(16);
         if query.is_empty() && !places.is_empty() && self.s.mentions_at != Some(0) {
             body = body.push(
-                text("PREVIOUS CHANNELS")
+                text("先前的頻道")
                     .size(12)
                     .font(BOLD)
                     .color(theme.muted),
@@ -377,7 +377,7 @@ impl<'a> View<'a> {
         for (index, place) in places.iter().enumerate() {
             if self.s.mentions_at == Some(index) {
                 list = list.push(
-                    container(text("MENTIONS").size(12).font(BOLD).color(theme.muted))
+                    container(text("提及").size(12).font(BOLD).color(theme.muted))
                         .height(PITCH)
                         .align_y(Alignment::End)
                         .padding(Padding::ZERO.bottom(8)),
@@ -388,7 +388,7 @@ impl<'a> View<'a> {
         if places.is_empty() && !query.is_empty() {
             list = list.push(
                 container(
-                    text("Nothing goes by that name.")
+                    text("沒有符合這個名稱的結果。")
                         .size(14)
                         .color(theme.secondary),
                 )
@@ -403,14 +403,14 @@ impl<'a> View<'a> {
                 .style(scrollbar(theme)),
         );
         body = body.push(
-            text("Start a search with @ for people, # for text channels, ! for voice channels or * for servers.")
+            text("在搜尋開頭輸入 @ 找人、# 找文字頻道、! 找語音頻道，或 * 找伺服器。")
                 .size(12)
                 .color(theme.muted),
         );
         // A plugin's order is named, so a list that reads oddly says why.
         if let Some(name) = &self.s.ranked_by {
             body = body.push(
-                text(format!("Sorted by the {name} plugin"))
+                text(format!("由 {name} 外掛排序"))
                     .size(12)
                     .font(MEDIUM)
                     .color(theme.secondary),
@@ -504,11 +504,11 @@ impl<'a> View<'a> {
         let head = self
             .cx
             .look
-            .dialog_head("New message", message(Event::CloseNewDm));
+            .dialog_head("新訊息", message(Event::CloseNewDm));
         let placeholder = if cfg!(feature = "matrix") {
-            "Find a friend, or type a Matrix id"
+            "尋找好友，或輸入 Matrix ID"
         } else {
-            "Find a friend"
+            "尋找好友"
         };
         let field = form::field(theme, NEW_DM, placeholder, &new_dm.query)
             .padding(10)
@@ -522,18 +522,18 @@ impl<'a> View<'a> {
         let note = if let Some(error) = &new_dm.error {
             error.as_str()
         } else if new_dm.starting {
-            "Starting the conversation..."
+            "正在開始對話…"
         } else if found == 0 && new_dm.query.trim().is_empty() {
             if cfg!(feature = "matrix") {
-                "Type a name to find people you know on Discord, or a full Matrix id such as @name:example.org."
+                "輸入名稱，尋找你在 Discord 上認識的人，或輸入完整的 Matrix ID，例如 @name:example.org。"
             } else {
-                "Type a name to find people you know on Discord."
+                "輸入名稱，尋找你在 Discord 上認識的人。"
             }
         } else if found == 0 {
             if cfg!(feature = "matrix") {
-                "No one found. For Matrix, type a full id such as @name:example.org."
+                "找不到任何人。如為 Matrix，請輸入完整的 ID，例如 @name:example.org。"
             } else {
-                "No one found."
+                "找不到任何人。"
             }
         } else {
             ""
@@ -600,7 +600,7 @@ impl<'a> View<'a> {
             ]
             .width(Length::Fill)
             .clip(true),
-            action(theme, "Message", Kind::Plain, start.clone()).small(),
+            action(theme, "傳訊息", Kind::Plain, start.clone()).small(),
         ]
         .spacing(12)
         .align_y(Alignment::Center);
@@ -629,10 +629,10 @@ impl<'a> View<'a> {
         let head = self
             .cx
             .look
-            .dialog_head("Create a Poll", message(Event::ClosePoll));
+            .dialog_head("建立投票", message(Event::ClosePoll));
         let mut form = column![
             row![
-                caps("QUESTION").width(Length::Fill),
+                caps("問題").width(Length::Fill),
                 text(format!(
                     "{} / {QUESTION_LIMIT}",
                     draft.question.chars().count()
@@ -643,12 +643,12 @@ impl<'a> View<'a> {
             form::field(
                 theme,
                 QUESTION,
-                "What question do you want to ask?",
+                "你想問什麼問題？",
                 &draft.question
             )
             .padding(10)
             .on_input(move |text| edit(PollEdit::Question(text))),
-            caps("ANSWERS"),
+            caps("答案"),
         ]
         .spacing(8);
         let several = draft.answers.len() > 1;
@@ -659,7 +659,7 @@ impl<'a> View<'a> {
             form = form.push(
                 action(
                     theme,
-                    "Add another answer",
+                    "新增另一個答案",
                     Kind::Ghost,
                     Some(edit(PollEdit::AddAnswer)),
                 )
@@ -671,7 +671,7 @@ impl<'a> View<'a> {
                 .small(),
             );
         }
-        form = form.push(caps("DURATION")).push(controls::choices_within(
+        form = form.push(caps("持續時間")).push(controls::choices_within(
             theme,
             &DURATIONS,
             draft.duration.min(POLL_HOURS.len() - 1),
@@ -699,7 +699,7 @@ impl<'a> View<'a> {
             button(
                 row![
                     tick,
-                    text("Allow Multiple Answers").size(15).color(theme.text)
+                    text("允許選擇多個答案").size(15).color(theme.text)
                 ]
                 .spacing(10)
                 .align_y(Alignment::Center),
@@ -723,13 +723,13 @@ impl<'a> View<'a> {
                 Space::new().width(Length::Fill),
                 action(
                     theme,
-                    "Cancel",
+                    "取消",
                     Kind::Ghost,
                     Some(message(Event::ClosePoll))
                 ),
                 action(
                     theme,
-                    if draft.posting { "Posting..." } else { "Post" },
+                    if draft.posting { "發布中…" } else { "發布" },
                     Kind::Primary,
                     draft.can_post().then(|| message(Event::Post)),
                 ),
@@ -772,7 +772,7 @@ impl<'a> View<'a> {
         let field = controls::field(
             theme,
             "poll-answer",
-            "Type your answer",
+            "輸入你的答案",
             &answer.text,
             false,
             true,
@@ -788,7 +788,7 @@ impl<'a> View<'a> {
                     .look
                     .icon_button(
                         Icon::Trash,
-                        "Remove answer",
+                        "移除答案",
                         message(Event::Poll(PollEdit::RemoveAnswer(index))),
                     )
                     .size(32.0, 18)

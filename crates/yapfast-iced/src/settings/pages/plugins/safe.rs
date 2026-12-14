@@ -37,32 +37,32 @@ pub(super) fn all_off_row<'a>(theme: &Theme, view: &page::View) -> Option<Elemen
     let (title, note, button) = if !back.is_empty() {
         let names: Vec<&str> = back.iter().map(|plugin| plugin.name.as_str()).collect();
         let note = match names.as_slice() {
-            [one] => format!("{one} was on."),
-            [first, second] => format!("{first} and {second} were on."),
+            [one] => format!("{one} 原本是開啟的。"),
+            [first, second] => format!("{first} 和 {second} 原本是開啟的。"),
             [first, second, rest @ ..] => {
-                format!("{first}, {second} and {} more were on.", rest.len())
+                format!("{first}、{second} 和其他 {} 個原本是開啟的。", rest.len())
             }
             [] => String::new(),
         };
         (
-            "All plugins were turned off".to_owned(),
-            format!("{note} Turning them back on restores exactly that set."),
+            "所有外掛都已關閉".to_owned(),
+            format!("{note} 重新開啟會完全還原那一組。"),
             controls::action(
                 theme,
-                "Turn them back on",
+                "重新開啟它們",
                 ActionKind::Primary,
                 Some(plugin_message(PluginEvent::TurnBackOn)),
             ),
         )
     } else if on > 0 {
         (
-            "Something not working right?".to_owned(),
-            "Turn every plugin off, then back on one at a time. Yapfast remembers \
-             the set."
+            "有東西運作不正常嗎？".to_owned(),
+            "把所有外掛都關閉，再逐一重新開啟。Yapfast 會記住\
+             原本那一組。"
                 .to_owned(),
             controls::action(
                 theme,
-                "Turn all plugins off",
+                "關閉所有外掛",
                 ActionKind::Plain,
                 Some(plugin_message(PluginEvent::TurnAllOff)),
             ),

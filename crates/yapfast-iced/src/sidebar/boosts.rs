@@ -43,40 +43,40 @@ struct Level {
 
 const LEVELS: [Level; 3] = [
     Level {
-        name: "Level 1",
+        name: "等級 1",
         needs: 2,
         perks: &[
-            "+50 emoji slots (100 total)",
-            "+10 sticker slots (15 total)",
-            "128 Kbps audio quality",
-            "Animated server icon",
-            "Custom server invite background",
-            "720p 60 fps streams",
+            "+50 個表情符號欄位（共 100 個）",
+            "+10 個貼圖欄位（共 15 個）",
+            "128 Kbps 音訊品質",
+            "動態伺服器圖示",
+            "自訂伺服器邀請背景",
+            "720p 60 fps 串流",
         ],
     },
     Level {
-        name: "Level 2",
+        name: "等級 2",
         needs: 7,
         perks: &[
-            "+50 emoji slots (150 total)",
-            "+15 sticker slots (30 total)",
-            "256 Kbps audio quality",
-            "Server banner",
-            "50 MB upload limit for all members",
-            "1080p 60 fps streams",
-            "Custom role icons",
+            "+50 個表情符號欄位（共 150 個）",
+            "+15 個貼圖欄位（共 30 個）",
+            "256 Kbps 音訊品質",
+            "伺服器橫幅",
+            "所有成員的上傳上限 50 MB",
+            "1080p 60 fps 串流",
+            "自訂身分組圖示",
         ],
     },
     Level {
-        name: "Level 3",
+        name: "等級 3",
         needs: 14,
         perks: &[
-            "+100 emoji slots (250 total)",
-            "+30 sticker slots (60 total)",
-            "384 Kbps audio quality",
-            "Animated server banner",
-            "100 MB upload limit for all members",
-            "Custom invite link",
+            "+100 個表情符號欄位（共 250 個）",
+            "+30 個貼圖欄位（共 60 個）",
+            "384 Kbps 音訊品質",
+            "動態伺服器橫幅",
+            "所有成員的上傳上限 100 MB",
+            "自訂邀請連結",
         ],
     },
 ];
@@ -93,11 +93,11 @@ fn reached(boosts: u32) -> u8 {
 /// Level 3.
 fn still_needed(boosts: u32) -> String {
     let Some(next) = LEVELS.iter().find(|level| level.needs > boosts) else {
-        return "This server has every boost perk.".to_owned();
+        return "此伺服器已解鎖所有加成特權。".to_owned();
     };
     match next.needs - boosts {
-        1 => format!("1 more Boost to reach {}.", next.name),
-        more => format!("{more} more Boosts to reach {}.", next.name),
+        1 => format!("再 1 次加成即可達到{}。", next.name),
+        more => format!("再 {more} 次加成即可達到{}。", next.name),
     }
 }
 
@@ -116,30 +116,30 @@ pub fn view<'a>(sidebar: &'a Sidebar, cx: crate::ctx::Ctx<'a>) -> Option<Element
     let close = Message::Side(Event::Boosts(false));
     let title = row![
         cx.look.glyph(Icon::Gem, 22, BOOST_PINK),
-        text("Server Boost")
+        text("伺服器加成")
             .size(theme.title_size(18.0))
             .font(theme.font("headings", BOLD))
             .color(theme.text)
             .wrapping(text::Wrapping::None)
             .width(Length::Fill),
-        cx.look.icon_button(Icon::X, "Close", close.clone()).below(),
+        cx.look.icon_button(Icon::X, "關閉", close.clone()).below(),
     ]
     .spacing(8)
     .align_y(Alignment::Center);
     let standing = row![
         text(if level == 0 {
-            "No Level".to_owned()
+            "無等級".to_owned()
         } else {
-            format!("Level {level}")
+            format!("等級 {level}")
         })
         .size(16)
         .font(BOLD)
         .color(theme.text)
         .width(Length::Fill),
         text(if boosts == 1 {
-            "1 Boost".to_owned()
+            "1 次加成".to_owned()
         } else {
-            format!("{boosts} Boosts")
+            format!("{boosts} 次加成")
         })
         .size(14)
         .font(SEMIBOLD)
@@ -246,9 +246,9 @@ fn level_card<'a>(
                 .color(theme.text)
                 .width(Length::Fill),
             text(if unlocked {
-                "Unlocked".to_owned()
+                "已解鎖".to_owned()
             } else {
-                format!("{} Boosts", level.needs)
+                format!("{} 次加成", level.needs)
             })
             .size(13)
             .font(SEMIBOLD)

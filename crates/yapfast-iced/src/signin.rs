@@ -317,19 +317,19 @@ pub fn view<'a>(cx: Ctx<'a>) -> Element<'a, Message> {
         });
     let preview = column![
         mark,
-        text("Just looking?")
+        text("只是看看？")
             .size(20)
             .font(BOLD)
             .color(theme.text)
             .align_x(Alignment::Center),
-        text("Try the layout with sample conversations. Nothing leaves this computer.")
+        text("用範例對話試試版面配置。所有內容都不會離開這台電腦。")
             .size(15)
             .color(theme.secondary)
             .align_x(Alignment::Center)
             .width(Length::Fill),
         action(
             theme,
-            "Explore local preview",
+            "探索本機預覽",
             Kind::Plain,
             (!state.busy).then_some(Message::SignIn(Event::Preview)),
         )
@@ -394,8 +394,8 @@ fn discord_form<'a>(cx: Ctx<'a>) -> Element<'a, Message> {
     let theme = cx.look.theme;
     let state = cx.state;
     let mut form = column![
-        title(theme, "Sign in to Yapfast"),
-        text("Link your Discord account with your phone.")
+        title(theme, "登入 Yapfast"),
+        text("用你的手機連結 Discord 帳號。")
             .color(theme.secondary)
             .align_x(Alignment::Center)
             .width(Length::Fill),
@@ -434,13 +434,13 @@ pub(crate) fn link_panel<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
         // No keyring to keep the login in: a file is offered first, and
         // the guide to setting one up beside it.
         Some(DiscordLink::NoKeyring) => column![
-            text("No keyring is running")
+            text("沒有正在執行的金鑰圈")
                 .size(17)
                 .font(BOLD)
                 .color(theme.text),
             text(
-                "Yapfast keeps your login in the system keyring, and none is running. \
-                 It can keep it in a file that only your user can read instead."
+                "Yapfast 會把你的登入資訊保存在系統金鑰圈中，但目前沒有金鑰圈在執行。\
+                 它可以改保存在只有你的使用者帳號能讀取的檔案中。"
             )
             .size(14)
             .color(theme.secondary)
@@ -449,13 +449,13 @@ pub(crate) fn link_panel<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
                 row![
                     action(
                         theme,
-                        "Keep it in a file",
+                        "保存在檔案中",
                         Kind::Primary,
                         Some(Message::SignIn(Event::KeepInFile)),
                     ),
                     action(
                         theme,
-                        "Set up a keyring",
+                        "設定金鑰圈",
                         Kind::Plain,
                         Some(Message::SignIn(Event::KeyringGuide)),
                     ),
@@ -474,8 +474,8 @@ pub(crate) fn link_panel<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
                 row![
                     ctx.look.glyph(Icon::TriangleAlert, 18, theme.danger),
                     text(
-                        "Discord doesn't allow apps like Yapfast on personal accounts. \
-                         Linking puts your account at some risk of being suspended."
+                        "Discord 不允許個人帳號使用 Yapfast 這類應用程式。\
+                         連結帳號可能會讓你的帳號面臨停權風險。"
                     )
                     .size(14)
                     .color(theme.text)
@@ -499,8 +499,8 @@ pub(crate) fn link_panel<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
             if ctx.state.discord_session_kept {
                 panel = panel.push(
                     text(
-                        "Yapfast forgot your login on this computer. If you pasted a \
-                         token, the app or browser you copied it from is still signed in.",
+                        "Yapfast 已忘記你在這台電腦上的登入資訊。如果你曾貼上\
+                         權杖，你複製權杖的應用程式或瀏覽器仍保持登入狀態。",
                     )
                     .size(14)
                     .color(theme.secondary)
@@ -514,7 +514,7 @@ pub(crate) fn link_panel<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
             let again = link.is_some() && !form.token_open;
             let mut buttons = row![action(
                 theme,
-                if again { "Try again" } else { "Show the code" },
+                if again { "再試一次" } else { "顯示代碼" },
                 if form.token_open {
                     Kind::Plain
                 } else {
@@ -526,15 +526,15 @@ pub(crate) fn link_panel<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
             if !form.token_open {
                 buttons = buttons.push(action(
                     theme,
-                    "Use a token",
+                    "使用權杖",
                     Kind::Plain,
                     Some(Message::SignIn(Event::OpenToken)),
                 ));
             }
             panel = panel.push(buttons).push(
                 text(
-                    "Pasting a token from another app can make Discord sign that app \
-                     out. The QR code is the safe way to link.",
+                    "貼上其他應用程式的權杖可能會讓 Discord 登出該應用程式。\
+                     使用 QR Code 是安全的連結方式。",
                 )
                 .size(13)
                 .color(theme.secondary)
@@ -543,14 +543,14 @@ pub(crate) fn link_panel<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
             if form.token_open {
                 panel = panel.push(
                     column![
-                        label(theme, "TOKEN"),
+                        label(theme, "權杖"),
                         row![
-                            field(theme, TOKEN, "Discord token", &form.token, true, true)
+                            field(theme, TOKEN, "Discord 權杖", &form.token, true, true)
                                 .on_input(|text| Message::SignIn(Event::Token(text)))
                                 .on_submit(Message::SignIn(Event::LinkToken)),
                             action(
                                 theme,
-                                "Link",
+                                "連結",
                                 Kind::Primary,
                                 (!form.token.is_empty())
                                     .then_some(Message::SignIn(Event::LinkToken)),
@@ -559,8 +559,8 @@ pub(crate) fn link_panel<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
                         .spacing(8)
                         .align_y(Alignment::Center),
                         text(
-                            "Anyone with your token can use your account. Paste it only \
-                             here, and never share it."
+                            "任何取得你權杖的人都能使用你的帳號。只在這裡貼上，\
+                             絕對不要分享給任何人。"
                         )
                         .size(13)
                         .color(theme.secondary)
@@ -571,26 +571,26 @@ pub(crate) fn link_panel<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
             }
             panel.into()
         }
-        Some(DiscordLink::Checking) => text("Checking the token...")
+        Some(DiscordLink::Checking) => text("正在確認權杖...")
             .size(15)
             .color(theme.secondary)
             .into(),
         Some(DiscordLink::Captcha(_)) => column![
-            text("Solve the captcha in your browser")
+            text("在瀏覽器中完成人機驗證")
                 .size(17)
                 .font(BOLD)
                 .color(theme.text),
             text(
-                "Discord wants to check you're a person before it links your account. \
-                 Yapfast opened the check in your browser; linking finishes once it's \
-                 solved."
+                "Discord 在連結你的帳號前，想先確認你是真人。\
+                 Yapfast 已在你的瀏覽器中開啟驗證，完成驗證後就會\
+                 完成連結。"
             )
             .size(14)
             .color(theme.secondary)
             .width(Length::Fill),
             container(action(
                 theme,
-                "Open it again",
+                "再次開啟",
                 Kind::Plain,
                 Some(Message::SignIn(Event::OpenCaptcha)),
             ))
@@ -611,12 +611,12 @@ pub(crate) fn link_panel<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
                 (Some((_, code, side)), _) => Pic::square(code.clone(), *side).into(),
                 (None, Some(_)) => column![
                     ctx.look.glyph(Icon::Check, 40, theme.live),
-                    text("Scanned").size(15).font(BOLD).color(theme.text),
+                    text("已掃描").size(15).font(BOLD).color(theme.text),
                 ]
                 .spacing(8)
                 .align_x(Alignment::Center)
                 .into(),
-                (None, None) => text("Getting a code...").size(14).color(theme.muted).into(),
+                (None, None) => text("正在取得代碼...").size(14).color(theme.muted).into(),
             };
             let ground = if code.is_some() {
                 Color::WHITE
@@ -628,14 +628,14 @@ pub(crate) fn link_panel<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
                 .style(move |_| rounded(ground, 12));
             let (heading, words) = match scanned {
                 Some(name) => (
-                    "Confirm on your phone".to_owned(),
-                    format!("Linking {name}. Tap Log in on your phone to finish."),
+                    "在手機上確認".to_owned(),
+                    format!("正在連結 {name}。在手機上點選「登入」以完成。"),
                 ),
                 None => (
-                    "Scan it with the Discord app".to_owned(),
-                    "On your phone, open Discord, go to Settings, tap Scan QR Code, and \
-                     point the camera here. A new code replaces this one after a couple of \
-                     minutes."
+                    "用 Discord 應用程式掃描".to_owned(),
+                    "在手機上開啟 Discord，前往「設定」，點選「掃描 QR Code」，\
+                     然後將相機對準這裡。幾分鐘後，新的代碼會取代這個\
+                     代碼。"
                         .to_owned(),
                 ),
             };
@@ -676,27 +676,27 @@ fn matrix_form<'a>(cx: Ctx<'a>) -> Element<'a, Message> {
             .on_submit(Message::SignIn(Event::Login));
     }
     let mut form = column![
-        title(theme, "Sign in to Yapfast"),
-        text("Use your existing Matrix account.")
+        title(theme, "登入 Yapfast"),
+        text("使用你現有的 Matrix 帳號。")
             .color(theme.secondary)
             .align_x(Alignment::Center)
             .width(Length::Fill),
         Space::new().height(12),
-        label(theme, "HOMESERVER"),
+        label(theme, "主伺服器"),
         homeserver,
         Space::new().height(4),
         label(theme, "MATRIX ID"),
         username,
         Space::new().height(4),
-        label(theme, "PASSWORD"),
+        label(theme, "密碼"),
         password,
         Space::new().height(12),
         action(
             theme,
             if state.busy {
-                "Connecting..."
+                "連線中..."
             } else {
-                "Sign in"
+                "登入"
             },
             Kind::Primary,
             open.then_some(Message::SignIn(Event::Login)),
@@ -717,7 +717,7 @@ fn matrix_form<'a>(cx: Ctx<'a>) -> Element<'a, Message> {
         form = form.push(
             action(
                 theme,
-                "Retry saved session",
+                "重試已儲存的工作階段",
                 Kind::Plain,
                 Some(Message::SignIn(Event::Restore)),
             )
@@ -725,7 +725,7 @@ fn matrix_form<'a>(cx: Ctx<'a>) -> Element<'a, Message> {
         );
     }
     form.push(
-        text("Sign in with your Matrix password. Single sign-on isn't available yet.")
+        text("使用你的 Matrix 密碼登入。目前尚不支援單一登入。")
             .size(13)
             .color(theme.muted)
             .width(Length::Fill),
@@ -746,7 +746,7 @@ pub fn verify_banner<'a>(cx: Ctx<'a>) -> Option<Element<'a, Message>> {
     let mut key = field(
         theme,
         RECOVERY,
-        "Recovery key",
+        "復原金鑰",
         &cx.sign_in.recovery,
         true,
         open,
@@ -770,12 +770,12 @@ pub fn verify_banner<'a>(cx: Ctx<'a>) -> Option<Element<'a, Message>> {
             row![
                 lock,
                 column![
-                    text("Verify this device to send messages")
+                    text("驗證此裝置以傳送訊息")
                         .font(BOLD)
                         .color(theme.text),
                     text(
-                        "Use your Matrix recovery key, or verify Yapfast in another client \
-                         and check again."
+                        "使用你的 Matrix 復原金鑰，或在其他用戶端驗證 Yapfast，\
+                         然後重新檢查。"
                     )
                     .size(14)
                     .color(theme.secondary),
@@ -783,13 +783,13 @@ pub fn verify_banner<'a>(cx: Ctx<'a>) -> Option<Element<'a, Message>> {
                         key,
                         action(
                             theme,
-                            "Recover",
+                            "復原",
                             Kind::Primary,
                             open.then_some(Message::SignIn(Event::Recover)),
                         ),
                         action(
                             theme,
-                            "Check again",
+                            "重新檢查",
                             Kind::Plain,
                             open.then_some(Message::SignIn(Event::RefreshTrust)),
                         ),

@@ -34,9 +34,9 @@ const MENU: f32 = 208.0;
 
 pub(super) fn modes_text(modes: &[Mode]) -> &'static str {
     match modes {
-        [Mode::Dark, Mode::Light] => "Dark and light",
-        [Mode::Light] => "Light",
-        _ => "Dark",
+        [Mode::Dark, Mode::Light] => "深色與淺色",
+        [Mode::Light] => "淺色",
+        _ => "深色",
     }
 }
 
@@ -70,7 +70,7 @@ impl<'a> Page<'a> {
         let mut parts = vec![
             form::note(
                 theme,
-                "Themes restyle Yapfast: its colours, fonts, shapes, art and sounds. A theme is data, never code, and you see what one changes before it's installed.",
+                "主題會改變 Yapfast 的外觀：顏色、字型、形狀、美術與音效。主題是資料，絕不是程式碼；安裝前你會先看到它改變了什麼。",
             ),
             self.theme_tabs(),
         ];
@@ -107,10 +107,10 @@ impl<'a> Page<'a> {
             self.s.marketplace.tab
         };
         let tabs = [
-            ("Installed", Tab::Installed),
-            ("Marketplace", Tab::Marketplace),
-            ("Add from URL", Tab::AddFromUrl),
-            ("Create", Tab::Create),
+            ("已安裝", Tab::Installed),
+            ("市集", Tab::Marketplace),
+            ("從 URL 新增", Tab::AddFromUrl),
+            ("建立", Tab::Create),
         ];
         let focused = tabs
             .iter()
@@ -168,26 +168,26 @@ impl<'a> Page<'a> {
                 self.cx.look,
                 Icon::Brush,
                 theme.muted,
-                "No themes yet",
-                Some("Find one in the Marketplace, add one from its GitHub repository, or make your own in Create.".into()),
+                "尚無主題",
+                Some("在市集找一個、從 GitHub 儲存庫新增，或在「建立」製作你自己的。".into()),
                 vec![
                     action(
                         theme,
-                        "Browse the Marketplace",
+                        "瀏覽市集",
                         Kind::Primary,
                         Some(theme_message(Event::Tab(Tab::Marketplace))),
                     )
                     .into(),
                     action(
                         theme,
-                        "Add from URL",
+                        "從 URL 新增",
                         Kind::Plain,
                         Some(theme_message(Event::Tab(Tab::AddFromUrl))),
                     )
                     .into(),
                     action(
                         theme,
-                        "Create",
+                        "建立",
                         Kind::Plain,
                         Some(theme_message(Event::Tab(Tab::Create))),
                     )
@@ -214,7 +214,7 @@ impl<'a> Page<'a> {
     fn installed_themes(self) -> Element<'a, Message> {
         let theme = self.cx.look.theme;
         let cards = self.s.marketplace.gallery;
-        let mut header = row![container(form::heading(theme, "INSTALLED")).width(Length::Fill)]
+        let mut header = row![container(form::heading(theme, "已安裝")).width(Length::Fill)]
             .spacing(8)
             .height(28)
             .align_y(Alignment::Center);
@@ -224,7 +224,7 @@ impl<'a> Page<'a> {
                     Spot::Back,
                     action(
                         theme,
-                        format!("Back to {name}"),
+                        format!("回到 {name}"),
                         Kind::Ghost,
                         Some(theme_message(Event::Revert)),
                     )
@@ -287,9 +287,9 @@ impl<'a> Page<'a> {
     /// The applied theme's tag: "Applied", or "On trial" while it's tried.
     fn applied_tag(self, installed: &Installed) -> &'static str {
         if self.on_trial(installed) {
-            "On trial"
+            "試用中"
         } else {
-            "Applied"
+            "已套用"
         }
     }
 
@@ -297,8 +297,8 @@ impl<'a> Page<'a> {
     fn byline(installed: &Installed) -> String {
         let authors = installed.authors.join(", ");
         match (authors.is_empty(), installed.version.is_empty()) {
-            (false, false) => format!("by {authors} · v{}", installed.version),
-            (false, true) => format!("by {authors}"),
+            (false, false) => format!("作者 {authors} · v{}", installed.version),
+            (false, true) => format!("作者 {authors}"),
             (true, false) => format!("v{}", installed.version),
             (true, true) => String::new(),
         }
@@ -391,7 +391,7 @@ impl<'a> Page<'a> {
         }
         if let Some(based_on) = &installed.based_on {
             body = body.push(
-                text(format!("Remixes {based_on}"))
+                text(format!("混搭自 {based_on}"))
                     .size(12)
                     .color(theme.muted)
                     .wrapping(text::Wrapping::None),
@@ -509,7 +509,7 @@ impl<'a> Page<'a> {
         if self.on_trial(installed) {
             return action(
                 theme,
-                "Keep",
+                "保留",
                 Kind::Primary,
                 Some(Message::ThemeTrial(true)),
             )
@@ -519,7 +519,7 @@ impl<'a> Page<'a> {
         if self.applied(installed) {
             action(
                 theme,
-                "Turn off theme",
+                "關閉主題",
                 Kind::Plain,
                 Some(theme_message(Event::TurnOff)),
             )
@@ -528,7 +528,7 @@ impl<'a> Page<'a> {
         } else {
             action(
                 theme,
-                "Apply",
+                "套用",
                 Kind::Primary,
                 Some(theme_message(Event::Choose(installed.id.clone()))),
             )
@@ -550,7 +550,7 @@ impl<'a> Page<'a> {
                 if open {
                     String::new()
                 } else {
-                    format!("More for {}", installed.name)
+                    format!("{} 的更多選項", installed.name)
                 },
                 marketplace_message(theme_marketplace::Event::Menu(
                     (!open).then(|| installed.id.clone()),
@@ -578,7 +578,7 @@ impl<'a> Page<'a> {
                 items = items.push(self.ring(
                     Spot::Try(installed.id.clone()),
                     look.menu_item(
-                        item("Try for 30 seconds".into(), Icon::Clock, false),
+                        item("試用 30 秒".into(), Icon::Clock, false),
                         Light::Pointer,
                         marketplace_message(theme_marketplace::Event::TryInstalled(
                             installed.id.clone(),
@@ -590,7 +590,7 @@ impl<'a> Page<'a> {
                 items = items.push(self.ring(
                     Spot::RollBack(package_id.clone()),
                     look.menu_item(
-                        item(format!("Roll back to {previous}"), Icon::History, false),
+                        item(format!("回復到 {previous}"), Icon::History, false),
                         Light::Pointer,
                         marketplace_message(theme_marketplace::Event::RollBack(package_id.clone())),
                     ),
@@ -605,9 +605,9 @@ impl<'a> Page<'a> {
                 look.menu_item(
                     item(
                         if asked {
-                            "Click again to remove".to_owned()
+                            "再點一次以移除".to_owned()
                         } else {
-                            "Remove…".to_owned()
+                            "移除…".to_owned()
                         },
                         Icon::Trash,
                         true,
@@ -651,10 +651,10 @@ impl<'a> Page<'a> {
             );
         }
         form::group([
-            form::heading(theme, "THEMES THAT COULDN'T BE OPENED"),
+            form::heading(theme, "無法開啟的主題"),
             form::note(
                 theme,
-                "They stay installed, but Yapfast won't use files it can't check.",
+                "它們仍保持安裝，但 Yapfast 不會使用無法檢查的檔案。",
             ),
             rows.into(),
         ])
@@ -670,7 +670,7 @@ impl<'a> Page<'a> {
             .custom
             .iter()
             .any(|custom| self.cx.themes.chosen_id() == custom.id);
-        let mut header = row![container(form::heading(theme, "YOUR THEMES")).width(Length::Fill)]
+        let mut header = row![container(form::heading(theme, "你的主題")).width(Length::Fill)]
             .spacing(8)
             .height(28)
             .align_y(Alignment::Center);
@@ -678,7 +678,7 @@ impl<'a> Page<'a> {
             header = header.push(
                 action(
                     theme,
-                    "Turn off theme",
+                    "關閉主題",
                     Kind::Plain,
                     Some(theme_message(Event::TurnOff)),
                 )
@@ -688,7 +688,7 @@ impl<'a> Page<'a> {
         header = header.push(
             action(
                 theme,
-                "New theme",
+                "新增主題",
                 Kind::Ghost,
                 Some(theme_message(Event::Creator(theme_creator::Event::Open))),
             )
@@ -710,13 +710,13 @@ impl<'a> Page<'a> {
             self.cx.look,
             Icon::Palette,
             theme.accent_text(),
-            "Make a theme of your own",
-            Some("Pick a colour or a picture and Yapfast works out the rest, keeping text readable. Then shape it: message style, corners, fonts, glass. It's saved with your themes, and Export makes it a package you can share.".into()),
+            "製作你自己的主題",
+            Some("挑一個顏色或一張圖片，Yapfast 會處理其餘部分，並保持文字易讀。接著塑形它：訊息樣式、圓角、字型、玻璃效果。它會與你的主題一起儲存，「匯出」則能做成可分享的套件。".into()),
             vec![self.ring(
                 Spot::NewTheme,
                 action(
                     theme,
-                    "New theme",
+                    "新增主題",
                     Kind::Primary,
                     Some(theme_message(Event::Creator(theme_creator::Event::Open))),
                 )
@@ -729,8 +729,8 @@ impl<'a> Page<'a> {
         )];
         if !self.cx.themes.custom.is_empty() {
             parts.push(form::group([
-                form::heading(theme, "YOUR THEMES"),
-                form::note(theme, "Click one to show it, or its pencil to edit it."),
+                form::heading(theme, "你的主題"),
+                form::note(theme, "點一下顯示它，或點鉛筆圖示編輯它。"),
                 self.theme_tiles(false),
             ]));
         }
@@ -750,7 +750,7 @@ impl<'a> Page<'a> {
         if let Some(installed) = installed {
             card = card.extend(self.theme_option_rows(installed));
         }
-        let name = installed.map_or("The applied theme", |installed| installed.name.as_str());
+        let name = installed.map_or("已套用的主題", |installed| installed.name.as_str());
         if let Some(phrase) = themes.content_phrase(id) {
             let on = self.cx.layout.theme_content.contains(id);
             card = card.push(
@@ -760,7 +760,7 @@ impl<'a> Page<'a> {
                     Some(theme_message(Event::ThemeContent(id.to_owned(), !on))),
                 )
                 .more(
-                    format!("{name} can draw {phrase}."),
+                    format!("{name} 可以繪製{phrase}。"),
                     self.s.more == Some(Key::ThemeContent),
                     crate::app::settings(SettingsEvent::More(Key::ThemeContent)),
                 )
@@ -798,7 +798,7 @@ impl<'a> Page<'a> {
                 if prefs.interface {
                     let owned = id.to_owned();
                     let volume = slider(
-                        "Interface sound volume",
+                        "介面音效音量",
                         u32::from(prefs.volume),
                         100,
                         move |volume| {
@@ -907,11 +907,11 @@ impl<'a> Page<'a> {
         let layout = self.cx.layout;
         let performance = layout.theme_performance.index() as usize;
         let said = match performance {
-            0 => "Everything an installed theme has: every animation, at the rate it asks for.",
+            0 => "已安裝主題的所有內容：每個動畫都以它要求的速率播放。",
             1 => {
-                "Heavy animations stay still, the rest run at up to 30 frames a second and pause while Yapfast isn't focused."
+                "繁重的動畫保持靜止，其餘以最高每秒 30 影格播放，Yapfast 未聚焦時暫停。"
             }
-            _ => "Colours, fonts, shapes and spacing only: no theme animation, effect or motion.",
+            _ => "只有顏色、字型、形狀與間距：沒有主題動畫、特效或動態效果。",
         };
         let reduced = layout.reduced_motion();
         self.card(Card::ThemeMotion)
@@ -957,7 +957,7 @@ pub fn trial_banner(cx: crate::ctx::Ctx<'_>) -> Option<Element<'_, Message>> {
     let pill = container(
         row![
             text(format!(
-                "Trying {} · back in {} s",
+                "試用中 {} · {} 秒後返回",
                 trial.name, trial.seconds
             ))
             .size(14)
@@ -966,14 +966,14 @@ pub fn trial_banner(cx: crate::ctx::Ctx<'_>) -> Option<Element<'_, Message>> {
             .wrapping(text::Wrapping::None),
             action(
                 theme,
-                "Revert",
+                "還原",
                 Kind::Plain,
                 Some(Message::ThemeTrial(false))
             )
             .small(),
             action(
                 theme,
-                "Keep",
+                "保留",
                 Kind::Primary,
                 Some(Message::ThemeTrial(true))
             )

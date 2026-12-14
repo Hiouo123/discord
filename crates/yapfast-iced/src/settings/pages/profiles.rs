@@ -153,8 +153,8 @@ impl<'a> Page<'a> {
         let state = self.cx.state;
         let tab = shown(state, self.s.profiles.tab);
         let tabs = row![
-            self.tab_head("Main Profile", Tab::Main, tab),
-            self.tab_head("Per-server Profiles", Tab::Servers, tab),
+            self.tab_head("主要個人資料", Tab::Main, tab),
+            self.tab_head("各伺服器個人資料", Tab::Servers, tab),
         ]
         .spacing(24);
         let mut parts: Vec<Element<'a, Message>> = vec![tabs.into(), form::rule(theme)];
@@ -166,7 +166,7 @@ impl<'a> Page<'a> {
         match (form_, preview) {
             (Some(form_), Some(preview)) => {
                 let preview =
-                    column![form::heading(theme, "PREVIEW"), preview].spacing(form::TIGHT);
+                    column![form::heading(theme, "預覽"), preview].spacing(form::TIGHT);
                 if self.room_for_preview() {
                     parts.push(
                         row![
@@ -184,10 +184,10 @@ impl<'a> Page<'a> {
             _ if tab == Tab::Servers && editor(state).is_none() => {
                 parts.push(form::note(
                     theme,
-                    "Choose a server to change your nickname, avatar, banner and About Me there. What you leave alone stays as your main profile has it.",
+                    "選擇一個伺服器，在那裡更改你的暱稱、頭像、橫幅和「關於我」。沒有更改的項目會維持主要個人資料的內容。",
                 ));
             }
-            _ => parts.push(form::note(theme, "Loading your profile...")),
+            _ => parts.push(form::note(theme, "正在載入你的個人資料⋯⋯")),
         }
         form::page(parts)
     }
@@ -240,9 +240,9 @@ impl<'a> Page<'a> {
             crate::app::settings(Event::Drop(Drop::ProfileServer)),
             move |index| message(ProfilesEvent::Server(ids[index].clone())),
         )
-        .placeholder("Choose a server")
+        .placeholder("選擇伺服器")
         .view(self.cx.look);
-        container(form::group([form::heading(theme, "SERVER"), dropdown]))
+        container(form::group([form::heading(theme, "伺服器"), dropdown]))
             .max_width(form::COLUMN / 2.0)
             .align_y(Alignment::Start)
             .into()

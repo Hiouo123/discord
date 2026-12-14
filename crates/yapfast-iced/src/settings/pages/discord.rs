@@ -24,7 +24,7 @@ impl<'a> Page<'a> {
             return form::sections([
                 form::note(
                     theme,
-                    "Link your Discord account to see its servers and DMs in Yapfast, and join its calls. The login stays on this computer.",
+                    "連結你的 Discord 帳號，即可在 Yapfast 中查看其伺服器與私訊，並加入其通話。登入資訊只會保留在此電腦上。",
                 ),
                 crate::signin::link_panel(self.cx),
             ]);
@@ -33,12 +33,12 @@ impl<'a> Page<'a> {
         let prefs = &self.cx.layout.prefs;
         let mut parts: Vec<Element<'a, Message>> = Vec::new();
         if cfg!(feature = "matrix") {
-            let unlink = form::setting("Unlink Discord")
-                .hint("Signs Yapfast out of Discord on this computer.")
+            let unlink = form::setting("取消連結 Discord")
+                .hint("將 Yapfast 在此電腦上登出 Discord。")
                 .end(
                     action(
                         theme,
-                        "Unlink Discord",
+                        "取消連結 Discord",
                         Kind::Danger,
                         Some(account_message(AccountEvent::Unlink)),
                     )
@@ -49,7 +49,7 @@ impl<'a> Page<'a> {
                     )),
                 )
                 .view(look);
-            parts.extend(form::section("Account").push(unlink).view(look));
+            parts.extend(form::section("帳號").push(unlink).view(look));
         }
         let sync = self
             .card(Card::DiscordSync)
@@ -77,10 +77,10 @@ impl<'a> Page<'a> {
         if !state.discord_blocked.is_empty() {
             parts.push(self.account_list(
                 Icon::Ban,
-                "Blocked accounts",
+                "已封鎖的帳號",
                 &state.discord_blocked,
                 settings.blocked_shown,
-                "Unblock",
+                "解除封鎖",
                 AccountEvent::Unblock,
                 AccountEvent::MoreBlocked,
             ));
@@ -88,10 +88,10 @@ impl<'a> Page<'a> {
         if !state.discord_ignored_list.is_empty() {
             parts.push(self.account_list(
                 Icon::EyeOff,
-                "Ignored accounts",
+                "已忽略的帳號",
                 &state.discord_ignored_list,
                 settings.ignored_shown,
-                "Unignore",
+                "取消忽略",
                 AccountEvent::Unignore,
                 AccountEvent::MoreIgnored,
             ));
@@ -130,7 +130,7 @@ impl<'a> Page<'a> {
                         .color(theme.text),
                     text(format!(
                         "{count} {}",
-                        if count == 1 { "account" } else { "accounts" }
+                        if count == 1 { "個帳號" } else { "個帳號" }
                     ))
                     .size(14)
                     .color(theme.secondary)
@@ -184,7 +184,7 @@ impl<'a> Page<'a> {
         list = list.push(people);
         if count > shown {
             // Discord's client counts the next step, not all that are left.
-            let more = format!("See {} more", (count - shown).min(BLOCKED_STEP));
+            let more = format!("再顯示 {} 個", (count - shown).min(BLOCKED_STEP));
             list = list.push(Element::from(
                 action(theme, more, Kind::Ghost, Some(account_message(on_more))).small(),
             ));

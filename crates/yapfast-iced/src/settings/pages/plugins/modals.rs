@@ -93,7 +93,7 @@ impl<'a> Page<'a> {
         let mut who = column![name].spacing(2).width(Length::Fill);
         if !review.authors.is_empty() {
             who = who.push(
-                text(format!("by {}", review.authors.join(", ")))
+                text(format!("作者：{}", review.authors.join("、")))
                     .size(13)
                     .color(theme.muted),
             );
@@ -105,7 +105,7 @@ impl<'a> Page<'a> {
         let mut body: Vec<Element<'a, Message>> = Vec::new();
         if let Some(replaces) = &review.replaces {
             body.push(
-                text(format!("Update from {replaces} to {}", review.version))
+                text(format!("從 {replaces} 更新到 {}", review.version))
                     .size(14)
                     .font(BOLD)
                     .color(theme.accent)
@@ -113,7 +113,7 @@ impl<'a> Page<'a> {
             );
             if !review.changes.is_empty() {
                 body.push(
-                    text(format!("What changed: {}", review.changes))
+                    text(format!("變更內容：{}", review.changes))
                         .size(14)
                         .color(theme.secondary)
                         .width(Length::Fill)
@@ -130,7 +130,7 @@ impl<'a> Page<'a> {
                     .into(),
             );
         }
-        body.push(form::heading(theme, "WHAT IT CAN DO"));
+        body.push(form::heading(theme, "它能做什麼"));
         body.extend(permission_rows(look, &review.capabilities, &review.network));
         // How much memory it may hold, and that it holds messages back when it
         // can't check them: the review's old lines, small under the rest.
@@ -154,12 +154,12 @@ impl<'a> Page<'a> {
                         if dependency.installed {
                             ""
                         } else {
-                            " (not installed)"
+                            "（尚未安裝）"
                         }
                     )
                 })
                 .collect();
-            notes.push((format!("Needs {}.", needs.join(", ")), Tone::Normal));
+            notes.push((format!("需要 {}。", needs.join("、")), Tone::Normal));
         }
         for (line, tone) in notes {
             body.push(text(line).size(12).color(tone_colour(theme, tone)).into());
@@ -169,32 +169,32 @@ impl<'a> Page<'a> {
             body.push(powerful_warning(
                 theme,
                 &[(review.name.clone(), review.powerful.clone())],
-                "This plugin asks for powerful permissions",
-                "I understand what this plugin will be able to do",
+                "這個外掛要求強力權限",
+                "我了解這個外掛將能夠做什麼",
                 confirmed,
             ));
         }
         // Where it comes from, small and muted at the end of what is said.
-        let mut about = vec![format!("Version {}", review.version)];
+        let mut about = vec![format!("版本 {}", review.version)];
         if let Some(replaces) = &review.replaces {
-            about.push(format!("replacing {replaces}"));
+            about.push(format!("取代 {replaces}"));
         }
         if !review.commit.is_empty() {
             let short: String = review.commit.chars().take(12).collect();
             about.push(format!("commit {short}"));
         }
         if !review.path.is_empty() {
-            about.push(format!("folder {}", review.path));
+            about.push(format!("資料夾 {}", review.path));
         }
         let from = if review.reviewed {
             format!(
-                "From {}, reviewed by its maintainers. {}.",
+                "來自 {}，已由其維護者審查。{}。",
                 review.source,
                 about.join(", ")
             )
         } else {
             format!(
-                "From {}, an unreviewed source. {}.",
+                "來自 {}，未經審查的來源。{}。",
                 review.source,
                 about.join(", ")
             )
@@ -211,14 +211,14 @@ impl<'a> Page<'a> {
                 .into(),
         );
         let verb = if review.replaces.is_some() {
-            "Update"
+            "更新"
         } else {
-            "Install"
+            "安裝"
         };
         let foot = crate::dialog::buttons([
             controls::action(
                 theme,
-                "Cancel",
+                "取消",
                 ActionKind::Ghost,
                 Some(plugin_message(PluginEvent::Cancel)),
             )
@@ -247,11 +247,11 @@ impl<'a> Page<'a> {
         let Catalog::Ready(listings) = &view.catalog else {
             return self.modal(
                 theme,
-                text("Install plugins").size(20).font(BOLD).into(),
-                vec![form::note(theme, "The marketplace isn't read.")],
+                text("安裝外掛").size(20).font(BOLD).into(),
+                vec![form::note(theme, "尚未讀取市集。")],
                 crate::dialog::buttons([controls::action(
                     theme,
-                    "Close",
+                    "關閉",
                     ActionKind::Ghost,
                     Some(plugin_message(PluginEvent::BulkReview(false))),
                 )
@@ -269,16 +269,16 @@ impl<'a> Page<'a> {
         let count = tiles.len();
         let head = column![
             text(if count == 1 {
-                "Install 1 plugin".to_owned()
+                "安裝 1 個外掛".to_owned()
             } else {
-                format!("Install {count} plugins")
+                format!("安裝 {count} 個外掛")
             })
             .size(20)
             .font(BOLD)
             .color(theme.text),
             form::note(
                 theme,
-                "Read what each one asks for. Nothing is installed until you press Install all.",
+                "請閱讀每個外掛的要求。在你按下「全部安裝」之前，不會安裝任何東西。",
             ),
         ]
         .spacing(4)
@@ -319,11 +319,11 @@ impl<'a> Page<'a> {
                 theme,
                 &asking,
                 if asking.len() == 1 {
-                    "1 of these asks for powerful permissions"
+                    "其中 1 個要求強力權限"
                 } else {
-                    "Some of these ask for powerful permissions"
+                    "其中一些要求強力權限"
                 },
-                "I understand what these plugins will be able to do",
+                "我了解這些外掛將能夠做什麼",
                 confirmed,
             ));
         }
@@ -332,7 +332,7 @@ impl<'a> Page<'a> {
             button(
                 row![
                     look.checkbox(turn_on, false),
-                    text("Turn them on after installing")
+                    text("安裝後開啟它們")
                         .size(14)
                         .color(theme.text),
                 ]
@@ -348,14 +348,14 @@ impl<'a> Page<'a> {
         let foot = crate::dialog::buttons([
             controls::action(
                 theme,
-                "Cancel",
+                "取消",
                 ActionKind::Ghost,
                 Some(plugin_message(PluginEvent::BulkReview(false))),
             )
             .into(),
             controls::action(
                 theme,
-                format!("Install all ({count})"),
+                format!("全部安裝（{count}）"),
                 if risky {
                     ActionKind::Danger
                 } else {
@@ -378,22 +378,22 @@ impl<'a> Page<'a> {
         let total = bulk.rows.len();
         let done = installed + skipped + failed;
         let title = if finished {
-            "Done".to_owned()
+            "完成".to_owned()
         } else {
-            format!("Installing {} of {total}", (done + 1).min(total))
+            format!("正在安裝第 {} 個，共 {total} 個", (done + 1).min(total))
         };
         let mut sums: Vec<String> = Vec::new();
         for (count, word) in [
-            (installed, "installed"),
-            (skipped, "skipped"),
-            (failed, "failed"),
+            (installed, "個已安裝"),
+            (skipped, "個已略過"),
+            (failed, "個失敗"),
         ] {
             if count > 0 {
                 sums.push(format!("{count} {word}"));
             }
         }
         let summary = if sums.is_empty() {
-            "Nothing has been installed yet.".to_owned()
+            "尚未安裝任何東西。".to_owned()
         } else {
             sums.join(" \u{b7} ")
         };
@@ -406,19 +406,19 @@ impl<'a> Page<'a> {
         let mut body: Vec<Element<'a, Message>> = Vec::new();
         for each in &bulk.rows {
             let (words, ink): (String, Color) = match &each.state {
-                BulkState::Waiting => ("Waiting".into(), theme.muted),
-                BulkState::Fetching => ("Fetching\u{2026}".into(), theme.secondary),
-                BulkState::Installing => ("Installing\u{2026}".into(), theme.secondary),
+                BulkState::Waiting => ("等待中".into(), theme.muted),
+                BulkState::Fetching => ("抓取中\u{2026}".into(), theme.secondary),
+                BulkState::Installing => ("安裝中\u{2026}".into(), theme.secondary),
                 BulkState::Installed => (
                     if bulk.turn_on {
-                        "Installed and on".into()
+                        "已安裝並開啟".into()
                     } else {
-                        "Installed".into()
+                        "已安裝".into()
                     },
                     theme.live,
                 ),
-                BulkState::Skipped(why) => (format!("Skipped: {why}"), theme.muted),
-                BulkState::Failed(why) => (format!("Failed: {why}"), theme.danger),
+                BulkState::Skipped(why) => (format!("已略過：{why}"), theme.muted),
+                BulkState::Failed(why) => (format!("失敗：{why}"), theme.danger),
             };
             body.push(
                 column![
@@ -434,7 +434,7 @@ impl<'a> Page<'a> {
         }
         let foot = crate::dialog::buttons([controls::action(
             theme,
-            if finished { "Done" } else { "Stop" },
+            if finished { "完成" } else { "停止" },
             if finished {
                 ActionKind::Primary
             } else {
@@ -456,37 +456,37 @@ impl<'a> Page<'a> {
             .map(|plugin| plugin.name.clone())
             .collect();
         let head = text(if names.len() == 1 {
-            "Uninstall 1 plugin?".to_owned()
+            "要解除安裝 1 個外掛嗎？".to_owned()
         } else {
-            format!("Uninstall {} plugins?", names.len())
+            format!("要解除安裝 {} 個外掛嗎？", names.len())
         })
         .size(20)
         .font(BOLD)
         .color(theme.text)
         .into();
         let body = vec![
-            text(names.join(", "))
+            text(names.join("、"))
                 .size(14)
                 .color(theme.secondary)
                 .width(Length::Fill)
                 .into(),
             form::note(
                 theme,
-                "Their data is kept unless you choose to delete it with them: an uninstalled \
-                 plugin installed again finds its settings where they were.",
+                "除非你選擇一併刪除，否則會保留它們的資料：重新安裝已解除安裝的\
+                 外掛時，設定會維持原樣。",
             ),
         ];
         let foot = crate::dialog::buttons([
             controls::action(
                 theme,
-                "Cancel",
+                "取消",
                 ActionKind::Ghost,
                 Some(plugin_message(PluginEvent::AskBulkUninstall(false))),
             )
             .into(),
             controls::action(
                 theme,
-                "Uninstall and delete data",
+                "解除安裝並刪除資料",
                 ActionKind::Danger,
                 Some(plugin_message(PluginEvent::BulkUninstall {
                     delete_data: true,
@@ -495,7 +495,7 @@ impl<'a> Page<'a> {
             .into(),
             controls::action(
                 theme,
-                "Uninstall",
+                "解除安裝",
                 ActionKind::Danger,
                 Some(plugin_message(PluginEvent::BulkUninstall {
                     delete_data: false,
@@ -528,13 +528,13 @@ impl<'a> Page<'a> {
         let view = plugins.view(self.cx.app);
         let count = plugins.picked.len();
         let mut buttons: Vec<Element<'a, Message>> = Vec::new();
-        let counted = format!("{count} selected");
+        let counted = format!("已選取 {count} 個");
         match plugins.tab {
             Tab::Marketplace => {
                 buttons.push(
                     controls::action(
                         theme,
-                        format!("Install {count}"),
+                        format!("安裝 {count} 個"),
                         ActionKind::Primary,
                         Some(plugin_message(PluginEvent::BulkReview(true))),
                     )
@@ -551,7 +551,7 @@ impl<'a> Page<'a> {
                 buttons.push(
                     controls::action(
                         theme,
-                        "Turn on",
+                        "開啟",
                         ActionKind::Plain,
                         Some(plugin_message(PluginEvent::BulkSet(true))),
                     )
@@ -560,7 +560,7 @@ impl<'a> Page<'a> {
                 buttons.push(
                     controls::action(
                         theme,
-                        "Turn off",
+                        "關閉",
                         ActionKind::Plain,
                         Some(plugin_message(PluginEvent::BulkSet(false))),
                     )
@@ -570,7 +570,7 @@ impl<'a> Page<'a> {
                     buttons.push(
                         controls::action(
                             theme,
-                            format!("Update {updates}"),
+                            format!("更新 {updates} 個"),
                             ActionKind::Primary,
                             Some(plugin_message(PluginEvent::BulkUpdate)),
                         )
@@ -580,7 +580,7 @@ impl<'a> Page<'a> {
                 buttons.push(
                     controls::action(
                         theme,
-                        "Uninstall",
+                        "解除安裝",
                         ActionKind::Danger,
                         Some(plugin_message(PluginEvent::AskBulkUninstall(true))),
                     )
@@ -592,7 +592,7 @@ impl<'a> Page<'a> {
         buttons.push(
             controls::action(
                 theme,
-                "Cancel",
+                "取消",
                 ActionKind::Ghost,
                 Some(plugin_message(PluginEvent::Select(false))),
             )
@@ -704,7 +704,7 @@ fn permission_rows<'a>(
     }
     if rows.is_empty() {
         rows.push(
-            text("Nothing that reaches your messages, the network or your files.")
+            text("不會接觸你的訊息、網路或檔案。")
                 .size(13)
                 .color(theme.muted)
                 .into(),
@@ -732,9 +732,9 @@ fn powerful_warning<'a>(
     }
     warning = warning.push(
         text(
-            "They reach past the sandbox every other plugin runs in. They work only while \
-             powerful plugins are on in Advanced, and each asks you again the first time it \
-             is used. Install only what you trust whoever wrote.",
+            "它們能突破其他外掛所在的沙盒。只有在「進階」中開啟強力外掛時才會運作，\
+             而且每個外掛第一次使用時都會再問你一次。\
+             只安裝你信任作者的東西。",
         )
         .size(12)
         .color(theme.secondary),

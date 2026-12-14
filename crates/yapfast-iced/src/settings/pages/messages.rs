@@ -14,22 +14,22 @@ impl<'a> Page<'a> {
         let layout = self.cx.layout;
         let prefs = &layout.prefs;
         let preview = self.sample(vec![
-            text("Thinking co-op after nine, if people are up for it.")
+            text("九點後想打合作模式，有人想一起嗎？")
                 .size(message_size(prefs))
                 .color(theme.text)
                 .into(),
         ]);
         let networks = if cfg!(feature = "matrix") && self.linked() {
-            "Discord and Matrix show"
+            "Discord 和 Matrix 會顯示"
         } else if cfg!(feature = "matrix") {
-            "Matrix shows"
+            "Matrix 會顯示"
         } else {
-            "Discord shows"
+            "Discord 會顯示"
         };
         let typing = self
             .row(Key::ShareTyping)
             .hint(format!(
-                "{networks} \"typing...\" while you write. Others still show here when they type."
+                "{networks}你輸入時顯示「正在輸入⋯⋯」。其他人輸入時，你這邊還是看得到。"
             ))
             .switch(
                 theme,
@@ -45,7 +45,7 @@ impl<'a> Page<'a> {
         let avatars = self
             .row(Key::CompactAvatars)
             .off((!compact).then_some(
-                "To hide avatars, go to Accessibility and select Compact under Chat Message Display.",
+                "若要隱藏頭像，請到「協助工具」，在「聊天訊息顯示方式」下選擇「精簡」。",
             ))
             .switch(
                 theme,

@@ -136,7 +136,7 @@ pub fn pick_files(
     Task::perform(
         async {
             rfd::AsyncFileDialog::new()
-                .set_title("Attach files")
+                .set_title("附加檔案")
                 .pick_files()
                 .await
                 .map(|files| files.iter().map(|file| file.path().to_owned()).collect())
@@ -585,9 +585,9 @@ fn staged_tile<'a>(
                 Icon::Eye
             },
             if file.spoiler {
-                format!("Stop covering {}", file.name)
+                format!("取消遮蓋 {}", file.name)
             } else {
-                format!("Mark {} as a spoiler", file.name)
+                format!("將 {} 標記為劇透", file.name)
             },
             Message::Write(Write::Uploads(match place {
                 Place::Channel => Event::Spoiler(index),
@@ -599,7 +599,7 @@ fn staged_tile<'a>(
     buttons = buttons.push(disc_button(
         ctx,
         Icon::X,
-        format!("Remove {}", file.name),
+        format!("移除 {}", file.name),
         Message::Write(Write::Uploads(match place {
             Place::Channel => Event::Unstage(index),
             Place::Aside => Event::UnstageAside(index),
@@ -669,7 +669,7 @@ pub fn drop_view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
         lines = lines
             .push(
                 row![
-                    text("Upload to ").size(20).color(ink),
+                    text("上傳至 ").size(20).color(ink),
                     // The form's files are its channel's until the thread
                     // starts, as Discord keeps them.
                     text(match place {
@@ -687,7 +687,7 @@ pub fn drop_view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
                 .width(Length::Shrink),
             )
             .push(
-                text("You can add comments before uploading.")
+                text("上傳前可以新增留言。")
                     .size(15)
                     .color(ink)
                     .align_x(Alignment::Center),
@@ -710,7 +710,7 @@ pub fn drop_view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
             .push(
                 container(controls::action(
                     theme,
-                    "Got It",
+                    "知道了",
                     controls::Kind::Plain,
                     Some(Message::Write(Write::Uploads(Event::Understood))),
                 ))

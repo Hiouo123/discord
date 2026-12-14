@@ -13,11 +13,11 @@ impl<'a> Page<'a> {
         let prefs = &self.cx.layout.prefs;
         let on = prefs.notifications.unwrap_or(true);
         let rules = if cfg!(feature = "matrix") && self.linked() {
-            "Each Discord server's notification settings and your Matrix notification rules decide"
+            "由每個 Discord 伺服器的通知設定和你的 Matrix 通知規則決定"
         } else if cfg!(feature = "matrix") {
-            "Your Matrix notification rules decide"
+            "由你的 Matrix 通知規則決定"
         } else {
-            "Each Discord server's notification settings decide"
+            "由每個 Discord 伺服器的通知設定決定"
         };
         let words = prefs.notification_text.unwrap_or(true);
         let more = crate::app::settings(crate::settings::Event::More(Key::Notifications));
@@ -26,7 +26,7 @@ impl<'a> Page<'a> {
             .push(
                 self.row(Key::Notifications)
                     .more(
-                        format!("{rules} which messages notify: usually DMs and mentions."),
+                        format!("{rules}哪些訊息會通知：通常是私訊和提及。"),
                         self.s.more == Some(Key::Notifications),
                         more,
                     )
@@ -39,7 +39,7 @@ impl<'a> Page<'a> {
                     words,
                     on.then(|| pref(Pref::NotificationText(!words))),
                 )
-                .off((!on).then_some("Desktop notifications are off."))
+                .off((!on).then_some("桌面通知已關閉。"))
                 .view(look),
             );
         // Only on Windows, as Discord's client offers it: on Linux an

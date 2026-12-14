@@ -539,7 +539,7 @@ fn audit_log_shows_rows_that_open_their_numbered_lines() {
                     ..
                 } = candidate
                     && at.is_none()
-                    && (content.starts_with("Today at ") || content.starts_with("Yesterday at "))
+                    && (content.starts_with("今天 ") || content.starts_with("昨天 "))
                 {
                     at = Some(bounds.center());
                 }

@@ -641,7 +641,7 @@ impl<'a> Page<'a> {
             "{}{}{}",
             if twelve { "9:41" } else { "21:41" },
             if prefs.clock_seconds { ":05" } else { "" },
-            if twelve { " PM" } else { "" }
+            if twelve { " 下午" } else { "" }
         );
         let edge = theme.line;
         let framed = move |inside: Element<'a, Message>| -> Element<'a, Message> {

@@ -15,9 +15,9 @@ use yapfast_core::{
     },
 };
 
-const STOPPED: &str = "Fetching the theme stopped partway; try again.";
+const STOPPED: &str = "擷取主題時中斷，請再試一次。";
 const NO_REPOSITORY: &str =
-    "GitHub has no such repository, branch or folder; a theme's repository has to be public";
+    "GitHub 上沒有該儲存庫、分支或資料夾；主題的儲存庫必須是公開的";
 const THUMBNAIL: (u32, u32) = (672, 378);
 
 /// Decoded preview pixels and the iced handle that draws them.
@@ -96,7 +96,7 @@ async fn get(
     let mut response = request
         .send()
         .await
-        .map_err(|error| format!("GitHub couldn't be reached: {}", error.without_url()))?;
+        .map_err(|error| format!("無法連上 GitHub：{}", error.without_url()))?;
     let status = response.status();
     if status == reqwest::StatusCode::NOT_FOUND
         || status == reqwest::StatusCode::UNPROCESSABLE_ENTITY
@@ -104,9 +104,9 @@ async fn get(
         return Err(missing.to_owned());
     }
     if !status.is_success() {
-        return Err(format!("GitHub answered {status}; try again later"));
+        return Err(format!("GitHub 回應 {status}，請稍後再試"));
     }
-    let too_large = || format!("{url} is larger than a theme's {limit} bytes, so it wasn't read");
+    let too_large = || format!("{url} 大於主題上限 {limit} 位元組，因此未讀取");
     if response
         .content_length()
         .is_some_and(|length| length > limit)
@@ -117,7 +117,7 @@ async fn get(
     while let Some(chunk) = response
         .chunk()
         .await
-        .map_err(|error| format!("The download stopped: {}", error.without_url()))?
+        .map_err(|error| format!("下載已中斷：{}", error.without_url()))?
     {
         if (bytes.len() + chunk.len()) as u64 > limit {
             return Err(too_large());
@@ -186,7 +186,7 @@ pub async fn fetch(
             if let Some(listing) = listing {
                 if fetched.package().id != listing.id {
                     return Err(format!(
-                        "The marketplace lists {} there, but the repository holds {}",
+                        "市集在該處列出 {}，但儲存庫中是 {}",
                         listing.id,
                         fetched.package().id
                     ));
@@ -216,14 +216,14 @@ pub async fn catalog(runtime: Arc<BackgroundRuntime>) -> Result<Catalog, String>
                 remote::CATALOG_URL,
                 remote::MAX_CATALOG_BYTES,
                 None,
-                "The theme catalog isn't published yet",
+                "主題目錄尚未發布",
             )
             .await
-            .map_err(|error| format!("The marketplace couldn't be loaded. {error}."))?;
+            .map_err(|error| format!("無法載入市集。{error}。"))?;
             remote::read_catalog(&bytes)
         })
         .await
-        .map_err(|_| "Loading the marketplace stopped partway; try again.".to_owned())?
+        .map_err(|_| "載入市集時中斷，請再試一次。".to_owned())?
 }
 
 /// Downloads and decodes one marketplace card preview, a few at a time. A

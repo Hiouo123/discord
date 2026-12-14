@@ -118,16 +118,16 @@ fn suggested_name(executable: &str) -> String {
 /// `GameEvent::Picked` with it, or nothing if it's closed.
 fn browse(field: GameField) -> Task<Message> {
     let title = match field {
-        GameField::Custom => "Choose a game",
-        GameField::Blocked => "Choose a program never shown as a game",
+        GameField::Custom => "選擇遊戲",
+        GameField::Blocked => "選擇永不顯示為遊戲的程式",
     };
     Task::perform(
         async move {
             let mut dialog = rfd::AsyncFileDialog::new().set_title(title);
             if cfg!(target_os = "windows") {
                 dialog = dialog
-                    .add_filter("Programs", &["exe"])
-                    .add_filter("All files", &["*"]);
+                    .add_filter("程式", &["exe"])
+                    .add_filter("所有檔案", &["*"]);
             }
             let file = dialog.pick_file().await?;
             let path = file.path();
@@ -261,7 +261,7 @@ pub fn open_detected_games_menu(app: &mut App, at: iced::Point) -> iced::Task<Me
     let rows = if names.is_empty() {
         vec![MenuRow {
             disabled: true,
-            ..MenuRow::plain(MenuAct::BlockGame, "No game detected right now")
+            ..MenuRow::plain(MenuAct::BlockGame, "目前未偵測到遊戲")
         }]
     } else {
         names
@@ -302,13 +302,13 @@ impl<'a> Page<'a> {
                 shown,
                 linked.then(|| crate::app::settings(Event::Game(GameEvent::Show(!shown)))),
             )
-            .off((!linked).then_some("Link a Discord account first."))
+            .off((!linked).then_some("請先連結 Discord 帳號。"))
             .view(look),
         );
         // The custom games, then from `never` on the programs never shown.
         let mut parts = vec![form::note(
             theme,
-            "Name a game by its executable, a file name or a full path (Browse finds one), and what to show after Playing. These come before the games Yapfast knows, but a game's Rich Presence comes first.",
+            "以執行檔（檔案名稱或完整路徑，「瀏覽」可協助尋找）為遊戲命名，並設定顯示在「正在玩」後面的文字。這些會優先於 Yapfast 已知的遊戲，但遊戲的 Rich Presence 優先權更高。",
         )];
         for (index, (executable, name)) in self.cx.layout.prefs.game_executables.iter().enumerate()
         {
@@ -322,14 +322,14 @@ impl<'a> Page<'a> {
                             .wrapping(text::Wrapping::None),
                         action(
                             theme,
-                            "Edit",
+                            "編輯",
                             Kind::Plain,
                             Some(game_message(GameEvent::Edit(index)))
                         )
                         .small(),
                         action(
                             theme,
-                            "Remove",
+                            "移除",
                             Kind::Plain,
                             Some(game_message(GameEvent::Remove(index)))
                         )
@@ -348,13 +348,13 @@ impl<'a> Page<'a> {
                 form::field(
                     theme,
                     "settings-game-executable",
-                    "Executable name or full path",
+                    "執行檔名稱或完整路徑",
                     &draft.executable,
                 )
                 .on_input(|text| game_message(GameEvent::Executable(text))),
                 action(
                     theme,
-                    "Browse",
+                    "瀏覽",
                     Kind::Plain,
                     Some(game_message(GameEvent::Browse(GameField::Custom)))
                 ),
@@ -367,7 +367,7 @@ impl<'a> Page<'a> {
             form::field(
                 theme,
                 "settings-game-name",
-                "Text after Playing (up to 128 characters)",
+                "「正在玩」後面的文字（最多 128 個字元）",
                 &draft.name,
             )
             .on_input(|text| game_message(GameEvent::Name(text)))
@@ -376,7 +376,7 @@ impl<'a> Page<'a> {
         if draft.invalid {
             parts.push(form::note(
                 theme,
-                "Enter an executable and a name of up to 128 characters, without line breaks.",
+                "請輸入執行檔，以及不含換行、最多 128 個字元的名稱。",
             ));
         }
         let ready = !draft.executable.is_empty() && !draft.name.is_empty();
@@ -384,9 +384,9 @@ impl<'a> Page<'a> {
             action(
                 theme,
                 if draft.editing.is_some() {
-                    "Save game"
+                    "儲存遊戲"
                 } else {
-                    "Add game"
+                    "新增遊戲"
                 },
                 Kind::Plain,
                 ready.then(|| game_message(GameEvent::Save)),
@@ -397,7 +397,7 @@ impl<'a> Page<'a> {
             buttons.push(
                 action(
                     theme,
-                    "Cancel",
+                    "取消",
                     Kind::Plain,
                     Some(game_message(GameEvent::Cancel)),
                 )
@@ -408,7 +408,7 @@ impl<'a> Page<'a> {
         let never = parts.len();
         parts.push(form::note(
             theme,
-            "Some programs Yapfast takes for games aren't. Name one by its executable, a file name or a full path (Browse finds one), or by the name shown after Playing, and it isn't shown as the game you play.",
+            "有些被 Yapfast 誤認為遊戲的程式其實不是遊戲。以執行檔（檔案名稱或完整路徑，「瀏覽」可協助尋找）或顯示在「正在玩」後面的名稱來指定它，它就不會被顯示為你正在玩的遊戲。",
         ));
         for (index, entry) in self.cx.layout.prefs.blocked_games.iter().enumerate() {
             // On, it's hidden; off, it's allowed to show as a game again,
@@ -421,9 +421,9 @@ impl<'a> Page<'a> {
                             .color(if entry.on { theme.text } else { theme.muted })
                             .wrapping(text::Wrapping::None),
                         text(if entry.on {
-                            "Hidden: never shown as a game"
+                            "已隱藏：永不顯示為遊戲"
                         } else {
-                            "Allowed: shown as a game while it runs"
+                            "已允許：執行時顯示為遊戲"
                         })
                         .size(12)
                         .color(theme.muted)
@@ -437,7 +437,7 @@ impl<'a> Page<'a> {
                     ),
                     action(
                         theme,
-                        "Remove",
+                        "移除",
                         Kind::Plain,
                         Some(game_message(GameEvent::Unblock(index)))
                     )
@@ -453,13 +453,13 @@ impl<'a> Page<'a> {
                 form::field(
                     theme,
                     "settings-game-blocked",
-                    "Executable, full path or name shown after Playing",
+                    "執行檔、完整路徑，或顯示在「正在玩」後面的名稱",
                     &draft.blocked,
                 )
                 .on_input(|text| game_message(GameEvent::Blocked(text))),
                 action(
                     theme,
-                    "Browse",
+                    "瀏覽",
                     Kind::Plain,
                     Some(game_message(GameEvent::Browse(GameField::Blocked)))
                 ),
@@ -471,7 +471,7 @@ impl<'a> Page<'a> {
         if draft.blocked_invalid {
             parts.push(form::note(
                 theme,
-                "Enter an executable or a name, without line breaks.",
+                "請輸入執行檔或名稱，且不含換行。",
             ));
         }
         // The games found among the running programs are only found while the
@@ -480,14 +480,14 @@ impl<'a> Page<'a> {
         parts.push(form::buttons(vec![
             action(
                 theme,
-                "Choose from detected games",
+                "從偵測到的遊戲中選擇",
                 Kind::Plain,
                 scanning.then(|| game_message(GameEvent::Detected)),
             )
             .into(),
             action(
                 theme,
-                "Never show",
+                "永不顯示",
                 Kind::Plain,
                 (!draft.blocked.trim().is_empty()).then(|| game_message(GameEvent::Block)),
             )
@@ -496,7 +496,7 @@ impl<'a> Page<'a> {
         if !scanning {
             parts.push(form::note(
                 theme,
-                "Choose from detected games lists the programs Yapfast takes for games while Share the game you play is on.",
+                "「從偵測到的遊戲中選擇」會列出「分享你正在玩的遊戲」開啟時，Yapfast 誤認為遊戲的程式。",
             ));
         }
         let hidden = parts.split_off(never);
@@ -509,8 +509,8 @@ impl<'a> Page<'a> {
             sharing
                 .view(look)
                 .into_iter()
-                .chain(listed("Custom games", parts))
-                .chain(listed("Never show as a game", hidden)),
+                .chain(listed("自訂遊戲", parts))
+                .chain(listed("永不顯示為遊戲", hidden)),
         )
     }
 }

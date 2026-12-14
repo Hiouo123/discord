@@ -48,7 +48,7 @@ pub enum Event {
         text: String,
         badge: Option<String>,
     },
-    /// "Unable to load server profile" clicked: Discord is asked again.
+    /// "無法載入伺服器個人檔案" clicked: Discord is asked again.
     Retry,
     /// Go to Server, or the server's name.
     Go,
@@ -114,8 +114,8 @@ pub fn card(shown: &Shown, state: &AppState) -> Card {
     let known = joined.map(|server| server.name.as_str());
     let name = match (profile, limited, failed) {
         (Some(profile), ..) => profile.name.as_str(),
-        (None, true, _) => known.unwrap_or("Private Server"),
-        (None, _, true) => known.unwrap_or("Unknown Server"),
+        (None, true, _) => known.unwrap_or("私人伺服器"),
+        (None, _, true) => known.unwrap_or("未知伺服器"),
         _ => known.unwrap_or_default(),
     };
     let icon = profile
@@ -142,22 +142,22 @@ pub fn card(shown: &Shown, state: &AppState) -> Card {
         icon,
         online: count(
             profile.and_then(|profile| profile.online),
-            "Online",
-            "Online",
+            "上線中",
+            "上線中",
         ),
         members: count(
             profile.and_then(|profile| profile.members),
-            "Member",
-            "Members",
+            "成員",
+            "成員",
         ),
         established: profile
             .map(|profile| yapfast_core::clock::month(profile.created_ms / 1000))
             .filter(|month| !month.is_empty())
-            .map(|month| format!("Est. {month}")),
+            .map(|month| format!("成立於 {month}")),
         description: profile.map_or_else(String::new, |profile| profile.description.clone()),
         note: match (limited, failed) {
-            (true, _) => "The server has limited who can see this profile.",
-            (_, true) => "Unable to load server profile",
+            (true, _) => "此伺服器已限制誰能查看此個人檔案。",
+            (_, true) => "無法載入伺服器個人檔案",
             _ => "",
         },
         loading: answer.is_none(),
@@ -441,7 +441,7 @@ fn view<'a>(shown: &'a Shown, cx: Ctx<'a>) -> Element<'a, Message> {
         body = body.push(
             controls::action(
                 theme,
-                "Go to Server",
+                "前往伺服器",
                 Kind::Primary,
                 Some(Message::TagCard(Event::Go)),
             )

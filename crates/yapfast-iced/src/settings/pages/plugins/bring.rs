@@ -129,25 +129,25 @@ pub const BUILT_INS: &[BuiltIn] = &[
             (E, "SilentTyping"),
             (B, "InvisibleTyping"),
         ],
-        what: "Let others see when you're typing, turned off",
-        place: "Settings > Messages",
-        partly: "one switch for everywhere, without a per channel list",
+        what: "讓其他人看到你正在輸入，已關閉",
+        place: "設定 > 訊息",
+        partly: "一個開關適用所有地方，沒有逐頻道清單",
         turn: Some(|| vec![Event::Pref(Pref::ShareTyping(false))]),
         on: |layout| layout.prefs.share_typing == Some(false),
     },
     BuiltIn {
         names: &[(V, "NoReplyMention"), (E, "NoReplyMention")],
-        what: "Mention people you reply to, turned off",
-        place: "Settings > Messages",
-        partly: "one default, without lists of people who are always mentioned",
+        what: "提及你回覆的人，已關閉",
+        place: "設定 > 訊息",
+        partly: "一個預設值，沒有永遠提及的名單",
         turn: Some(|| vec![Event::Pref(Pref::ReplyPing(false))]),
         on: |layout| layout.prefs.reply_ping == Some(false),
     },
     BuiltIn {
         names: &[(V, "ClearURLs"), (E, "ClearURLs")],
-        what: "Remove tracking from links you send",
-        place: "Settings > Messages",
-        partly: "Yapfast's own list of trackers, not ClearURLs' rules",
+        what: "移除你傳送的連結中的追蹤參數",
+        place: "設定 > 訊息",
+        partly: "Yapfast 自己的追蹤器清單，不是 ClearURLs 的規則",
         turn: Some(|| vec![Event::Pref(Pref::StripTracking(true))]),
         on: |layout| layout.prefs.strip_tracking.unwrap_or(true),
     },
@@ -157,9 +157,9 @@ pub const BUILT_INS: &[BuiltIn] = &[
             (E, "ShowHiddenChannels"),
             (B, "ShowHiddenChannels"),
         ],
-        what: "Show channels you can't access",
-        place: "Settings > Discord",
-        partly: "they show locked, without reading them",
+        what: "顯示你無法存取的頻道",
+        place: "設定 > Discord",
+        partly: "會顯示為鎖定，無法閱讀內容",
         turn: Some(|| vec![Event::Pref(Pref::ShowHiddenChannels(true))]),
         on: |layout| layout.prefs.show_hidden_channels,
     },
@@ -169,24 +169,24 @@ pub const BUILT_INS: &[BuiltIn] = &[
             (E, "NoBlockedMessages"),
             (B, "RemoveBlockedUsers"),
         ],
-        what: "Hide messages from people you blocked",
-        place: "Settings > Discord",
+        what: "隱藏你封鎖的人的訊息",
+        place: "設定 > Discord",
         partly: "",
         turn: Some(|| vec![Event::Pref(Pref::HideBlocked(true))]),
         on: |layout| layout.hide_blocked,
     },
     BuiltIn {
         names: &[(V, "AlwaysAnimate"), (E, "AlwaysAnimate")],
-        what: "Play GIFs, emoji and stickers: Always",
-        place: "Settings > Accessibility",
+        what: "播放 GIF、表情符號和貼圖：永遠",
+        place: "設定 > 協助工具",
         partly: "",
         turn: Some(|| vec![Event::Pref(Pref::Animate(1))]),
         on: |layout| layout.prefs.animate == crate::layout::Animate::Always,
     },
     BuiltIn {
         names: &[(E, "Declutter")],
-        what: "Profile decorations, nameplates, effects, frames, server tags and name styles, turned off",
-        place: "Settings > Appearance",
+        what: "個人資料裝飾、名牌、特效、相框、伺服器標籤和名稱樣式，已關閉",
+        place: "設定 > 外觀",
         partly: "",
         turn: Some(cosmetics_off),
         on: |layout| {
@@ -205,8 +205,8 @@ pub const BUILT_INS: &[BuiltIn] = &[
     },
     BuiltIn {
         names: &[(B, "ChannelsPreview")],
-        what: "Peek at channels (hold Alt over a channel)",
-        place: "Settings > Messages",
+        what: "偷看頻道（在頻道上按住 Alt）",
+        place: "設定 > 訊息",
         partly: "",
         turn: Some(|| vec![Event::Pref(Pref::PeekChannels(true))]),
         on: |layout| layout.peek_channels,
@@ -217,8 +217,8 @@ pub const BUILT_INS: &[BuiltIn] = &[
             (E, "ShowConnections"),
             (B, "ShowConnections"),
         ],
-        what: "Show connections on profile cards",
-        place: "Settings > Appearance",
+        what: "在個人資料卡上顯示連結帳號",
+        place: "設定 > 外觀",
         partly: "",
         turn: Some(|| {
             vec![Event::Theme(
@@ -229,9 +229,9 @@ pub const BUILT_INS: &[BuiltIn] = &[
     },
     BuiltIn {
         names: &[(V, "PinDMs"), (E, "PinDMs"), (B, "PinDMs")],
-        what: "Pin a DM from its menu",
-        place: "the DM list",
-        partly: "pins keep their order, without categories",
+        what: "從選單釘選私訊",
+        place: "私訊清單",
+        partly: "釘選保持順序，沒有分類",
         turn: None,
         on: always,
     },
@@ -241,17 +241,17 @@ pub const BUILT_INS: &[BuiltIn] = &[
             (E, "VolumeBooster"),
             (B, "BetterVolume"),
         ],
-        what: "Person and stream volume up to 400%",
-        place: "a call",
+        what: "個人和直播音量最高 400%",
+        place: "通話中",
         partly: "",
         turn: None,
         on: always,
     },
     BuiltIn {
         names: &[(V, "WhoReacted"), (E, "WhoReacted")],
-        what: "Who reacted, on hover and in View Reactions",
-        place: "messages",
-        partly: "names, not a row of avatars",
+        what: "誰做出了反應，懸停時和在「查看反應」中",
+        place: "訊息",
+        partly: "顯示名稱，不是一排頭像",
         turn: None,
         on: always,
     },
@@ -261,33 +261,33 @@ pub const BUILT_INS: &[BuiltIn] = &[
             (E, "PlatformIndicators"),
             (B, "PlatformIndicators"),
         ],
-        what: "A phone on the status of someone only on their phone",
-        place: "the member list, DMs and profiles",
-        partly: "phones only",
+        what: "只用手機的人狀態上顯示手機圖示",
+        place: "成員清單、私訊和個人資料",
+        partly: "只顯示手機",
         turn: None,
         on: always,
     },
     BuiltIn {
         names: &[(V, "AlwaysTrust"), (E, "AlwaysTrust")],
-        what: "Links open without the untrusted site question",
-        place: "links",
-        partly: "a link whose words aren't its address still asks",
+        what: "開啟連結時不詢問不受信任的網站",
+        place: "連結",
+        partly: "文字不是網址本身的連結仍會詢問",
         turn: None,
         on: always,
     },
     BuiltIn {
         names: &[(V, "GifPaste"), (E, "GifPaste")],
-        what: "Shift and click a GIF to put its link in your message",
-        place: "the GIF picker",
+        what: "按住 Shift 點擊 GIF，把它的連結放進訊息",
+        place: "GIF 選擇器",
         partly: "",
         turn: None,
         on: always,
     },
     BuiltIn {
         names: &[(V, "SilentMessageToggle"), (E, "SilentMessageToggle")],
-        what: "@silent at the start of a message sends it without a ping",
-        place: "the message box",
-        partly: "typed, without a button",
+        what: "訊息開頭加上 @silent 就不會通知對方",
+        place: "訊息輸入框",
+        partly: "用打字的，沒有按鈕",
         turn: None,
         on: always,
     },
@@ -297,41 +297,41 @@ pub const BUILT_INS: &[BuiltIn] = &[
             (E, "TypingIndicator"),
             (B, "ChannelTypingIndicator"),
         ],
-        what: "Typing dots on a DM in the DM list",
-        place: "the DM list",
-        partly: "DMs, not server channels",
+        what: "私訊清單中私訊的輸入中圓點",
+        place: "私訊清單",
+        partly: "只限私訊，不含伺服器頻道",
         turn: None,
         on: always,
     },
     BuiltIn {
         names: &[(E, "MediaPlaybackSpeed")],
-        what: "A speed button on voice messages",
-        place: "voice messages",
-        partly: "voice messages, not videos",
+        what: "語音訊息上的速度按鈕",
+        place: "語音訊息",
+        partly: "只限語音訊息，不含影片",
         turn: None,
         on: always,
     },
     BuiltIn {
         names: &[(E, "MicLoopbackTester")],
-        what: "Mic test with your noise suppression",
-        place: "Settings > Voice & video",
+        what: "含噪音抑制的麥克風測試",
+        place: "設定 > 語音與視訊",
         partly: "",
         turn: None,
         on: always,
     },
     BuiltIn {
         names: &[(B, "DoNotTrack")],
-        what: "No analytics or crash reports are sent",
-        place: "all of Yapfast",
+        what: "不傳送分析資料或當機報告",
+        place: "整個 Yapfast",
         partly: "",
         turn: None,
         on: always,
     },
     BuiltIn {
         names: &[(V, "FriendsSince")],
-        what: "Friends since, on the full profile",
-        place: "profiles",
-        partly: "the full profile, not the small card",
+        what: "完整個人資料上的成為好友日期",
+        place: "個人資料",
+        partly: "只在完整個人資料，不在小卡片上",
         turn: None,
         on: always,
     },
@@ -591,13 +591,13 @@ impl<'a> Page<'a> {
         }
         let look = self.cx.look;
         let words = column![
-            text("Coming from Vencord, Equicord or BetterDiscord?")
+            text("從 Vencord、Equicord 或 BetterDiscord 過來的嗎？")
                 .size(15)
                 .font(BOLD)
                 .color(theme.text),
             form::note(
                 theme,
-                "Bring your plugins over. Nothing is read until you say so.",
+                "把你的外掛帶過來。在你同意之前不會讀取任何東西。",
             ),
         ]
         .spacing(4)
@@ -607,14 +607,14 @@ impl<'a> Page<'a> {
             words,
             controls::action(
                 theme,
-                "Bring them over",
+                "帶過來",
                 ActionKind::Primary,
                 Some(plugin_message(PluginEvent::Tab(Tab::FromClient))),
             )
             .small(),
             look.icon_button(
                 crate::pictures::Icon::X,
-                "Close",
+                "關閉",
                 bring_message(BringEvent::CloseHint),
             )
             .size(28.0, 16),
@@ -629,15 +629,15 @@ impl<'a> Page<'a> {
         let shown = !self.cx.layout.plugin_bring_hidden;
         section(
             self.cx.look.theme,
-            "OTHER CLIENTS",
+            "其他用戶端",
             [form::switch(
-                "Offer to bring plugins from another client",
+                "提供從其他用戶端帶入外掛",
                 shown,
                 Some(bring_message(BringEvent::SetHidden(shown))),
             )
             .description(
-                "The From another client tab and its hint on Installed. Yapfast never looks at \
-                 another client's folders on its own: only when you press Look for clients there.",
+                "「從其他用戶端」分頁和它在「已安裝」上的提示。Yapfast 絕不會自行查看\
+                 其他用戶端的資料夾：只有當你在那裡按下「尋找用戶端」時才會。",
             )
             .view(self.cx.look)],
         )
@@ -652,11 +652,11 @@ impl<'a> Page<'a> {
             return vec![form::card(
                 theme,
                 form::group([
-                    form::heading(theme, "BRINGING YOUR PLUGINS OVER"),
-                    form::note(theme, format!("{name} ({} of {total})...", done + 1)),
+                    form::heading(theme, "正在帶入你的外掛"),
+                    form::note(theme, format!("{name}（第 {} 個，共 {total} 個）⋯⋯", done + 1)),
                     form::note(
                         theme,
-                        "Each comes from the marketplace at the version its maintainers reviewed.",
+                        "每個都來自市集，使用其維護者審查過的版本。",
                     ),
                 ]),
             )];
@@ -683,7 +683,7 @@ impl<'a> Page<'a> {
         let open = self.s.plugins.bring.open(key, false);
         let mut list = column![fold_head(
             look,
-            "Which folders it reads",
+            "它會讀取哪些資料夾",
             folders.len().to_string(),
             open,
             key,
@@ -709,33 +709,33 @@ impl<'a> Page<'a> {
         let mut parts = vec![form::card(
             theme,
             form::group([
-                form::heading(theme, "BRING PLUGINS FROM ANOTHER CLIENT"),
+                form::heading(theme, "從其他用戶端帶入外掛"),
                 text(
-                    "Yapfast can read which plugins you use in Vencord, Equicord, Vesktop, Equibop \
-                     or BetterDiscord, and turn on its own versions of them, with their settings \
-                     where they mean the same thing.",
+                    "Yapfast 可以讀取你在 Vencord、Equicord、Vesktop、Equibop\
+                     或 BetterDiscord 使用哪些外掛，並開啟它自己的對應版本，設定也會在\
+                     意思相同時一併帶過來。",
                 )
                 .size(14)
                 .color(theme.secondary)
                 .into(),
                 form::note(
                     theme,
-                    "When you press Look for clients, Yapfast reads those clients' plugin \
-                     lists and plugin settings, and only those. It only reads: nothing in their \
-                     folders is changed, nothing leaves this computer, and nothing it read is \
-                     kept once you leave this tab.",
+                    "當你按下「尋找用戶端」，Yapfast 只會讀取那些用戶端的外掛\
+                     清單和外掛設定。它只會讀取：不會更改它們資料夾中的任何東西，\
+                     沒有任何資料離開這台電腦，離開這個分頁後，讀到的內容也\
+                     不會被保留。",
                 ),
                 list.into(),
                 row![
                     controls::action(
                         theme,
-                        "Look for clients",
+                        "尋找用戶端",
                         ActionKind::Primary,
                         Some(bring_message(BringEvent::Look)),
                     ),
                     controls::action(
                         theme,
-                        "Choose a folder myself",
+                        "我自己選擇資料夾",
                         ActionKind::Plain,
                         Some(bring_message(BringEvent::ChooseFolder)),
                     ),
@@ -766,14 +766,14 @@ impl<'a> Page<'a> {
         let again = row![
             controls::action(
                 theme,
-                "Look again",
+                "再次尋找",
                 ActionKind::Plain,
                 Some(bring_message(BringEvent::Look)),
             )
             .small(),
             controls::action(
                 theme,
-                "Choose a folder myself",
+                "我自己選擇資料夾",
                 ActionKind::Plain,
                 Some(bring_message(BringEvent::ChooseFolder)),
             )
@@ -784,11 +784,11 @@ impl<'a> Page<'a> {
             parts.push(form::card(
                 theme,
                 form::group([
-                    form::heading(theme, "NO CLIENT FOUND"),
+                    form::heading(theme, "找不到用戶端"),
                     form::note(
                         theme,
-                        "None of those folders holds Vencord, Equicord or BetterDiscord plugins. \
-                         A portable or moved install can be chosen by its folder.",
+                        "那些資料夾裡都沒有 Vencord、Equicord 或 BetterDiscord 外掛。\
+                         可攜版或搬移過的安裝可以手動選擇它的資料夾。",
                     ),
                     again.into(),
                 ]),
@@ -797,7 +797,7 @@ impl<'a> Page<'a> {
         }
         parts.push(form::heading(
             theme,
-            format!("CLIENTS FOUND \u{b7} {}", found.len()),
+            format!("找到的用戶端 \u{b7} {}", found.len()),
         ));
         let rows = found
             .iter()
@@ -809,7 +809,7 @@ impl<'a> Page<'a> {
                         .font(BOLD)
                         .color(theme.text),
                     text(format!(
-                        "{} on, {} off",
+                        "{} 個開啟，{} 個關閉",
                         client.enabled(),
                         client.plugins.len() - client.enabled()
                     ))
@@ -826,7 +826,7 @@ impl<'a> Page<'a> {
                     Some(
                         controls::action(
                             theme,
-                            "Choose",
+                            "選擇",
                             ActionKind::Primary,
                             Some(bring_message(BringEvent::Choose(index))),
                         )
@@ -855,7 +855,7 @@ impl<'a> Page<'a> {
         let state = &self.s.plugins.bring;
         let back = controls::action(
             theme,
-            "Clients",
+            "用戶端",
             ActionKind::Ghost,
             Some(bring_message(BringEvent::Clients)),
         )
@@ -869,7 +869,7 @@ impl<'a> Page<'a> {
             column![
                 back,
                 row![
-                    text(format!("From {}", client.client))
+                    text(format!("來自 {}", client.client))
                         .size(24)
                         .font(BOLD)
                         .color(theme.text),
@@ -890,12 +890,12 @@ impl<'a> Page<'a> {
             Catalog::Failed(error) => {
                 parts.push(form::note(
                     theme,
-                    format!("The marketplace couldn't be read, so nothing can be matched: {error}"),
+                    format!("無法讀取市集，所以無法配對任何東西：{error}"),
                 ));
                 return parts;
             }
             Catalog::Unloaded | Catalog::Loading => {
-                parts.push(form::note(theme, "Reading the marketplace..."));
+                parts.push(form::note(theme, "正在讀取市集⋯⋯"));
                 return parts;
             }
         };
@@ -923,8 +923,8 @@ impl<'a> Page<'a> {
         parts.push(form::note(
             theme,
             format!(
-                "Of the {} plugins on in {}: {} are in the marketplace, {} are built into Yapfast \
-                 and {} aren't available yet. Ticked ones come over.",
+                "{} 個在 {} 中開啟的外掛裡：{} 個在市集中，{} 個已內建於 Yapfast，\
+                 {} 個尚無法使用。勾選的會被帶過來。",
                 ports_on.len() + built_ins.len() + missing_on.len(),
                 client.client,
                 ports_on.len(),
@@ -940,10 +940,10 @@ impl<'a> Page<'a> {
             let key = key_port(&listing.id);
             let ticked = state.ticked(&key, starts_ticked(row, layout));
             let installed = view.plugin(&listing.id);
-            let mut sub = format!("{} in {}", row.their.name, client.client);
+            let mut sub = format!("{} 中的 {}", client.client, row.their.name);
             match installed {
-                Some(plugin) if plugin.enabled => sub.push_str(" \u{b7} on in Yapfast already"),
-                Some(_) => sub.push_str(" \u{b7} installed, off"),
+                Some(plugin) if plugin.enabled => sub.push_str(" \u{b7} 在 Yapfast 中已開啟"),
+                Some(_) => sub.push_str(" \u{b7} 已安裝，關閉中"),
                 None => {}
             }
             let mut words = column![
@@ -957,7 +957,7 @@ impl<'a> Page<'a> {
             .width(Length::Fill);
             if page::has_powerful(&listing.capabilities) {
                 words = words.push(
-                    text("Asks for a powerful permission")
+                    text("要求強力權限")
                         .size(12)
                         .color(theme.danger),
                 );
@@ -973,8 +973,8 @@ impl<'a> Page<'a> {
                 .filter(|brought| !brought.values.is_empty());
             let end: Element<'a, Message> = match brought {
                 Some(brought) => text(match brought.values.len() {
-                    1 => "1 setting".to_owned(),
-                    n => format!("{n} settings"),
+                    1 => "1 項設定".to_owned(),
+                    n => format!("{n} 項設定"),
                 })
                 .size(12)
                 .color(theme.muted)
@@ -1004,7 +1004,7 @@ impl<'a> Page<'a> {
                             .font(BOLD)
                             .color(theme.text),
                         text(format!(
-                            "Yapfast has this built in: {} ({})",
+                            "Yapfast 已內建此功能：{}（{}）",
                             built_in.what, built_in.place
                         ))
                         .size(12)
@@ -1014,16 +1014,16 @@ impl<'a> Page<'a> {
                     .width(Length::Fill);
                     if !built_in.partly.is_empty() {
                         words = words.push(
-                            text(format!("Not all of it: {}.", built_in.partly))
+                            text(format!("不完全相同：{}。", built_in.partly))
                                 .size(12)
                                 .color(theme.muted),
                         );
                     }
                     if built_in.turn.is_none() || on {
                         let said = if built_in.turn.is_none() {
-                            "Always on"
+                            "永遠開啟"
                         } else {
-                            "On already"
+                            "已開啟"
                         };
                         // Lined up with the rows that have a box.
                         return row![
@@ -1041,14 +1041,14 @@ impl<'a> Page<'a> {
                         look,
                         ticked,
                         words.into(),
-                        text("Turn it on").size(12).color(theme.muted).into(),
+                        text("開啟它").size(12).color(theme.muted).into(),
                         bring_message(BringEvent::Tick(key)),
                     )
                 })
                 .collect();
             parts.push(section(
                 theme,
-                "BUILT INTO YAPFAST",
+                "已內建於 YAPFAST",
                 [list_card(theme, rows)],
             ));
         }
@@ -1074,7 +1074,7 @@ impl<'a> Page<'a> {
             let mut body = vec![fold_head(
                 look,
                 &category.to_uppercase(),
-                format!("{ticked} of {}", group.len()),
+                format!("{ticked} / {}", group.len()),
                 open,
                 &key,
             )];
@@ -1091,7 +1091,7 @@ impl<'a> Page<'a> {
             let open = state.open(key, false);
             let mut body = vec![fold_head(
                 look,
-                &format!("OFF IN {}", client.client.to_uppercase()),
+                &format!("在 {} 中關閉", client.client),
                 ports_off.len().to_string(),
                 open,
                 key,
@@ -1109,7 +1109,7 @@ impl<'a> Page<'a> {
             let open = state.open(key, false);
             let mut body = vec![fold_head(
                 look,
-                "NOT AVAILABLE YET",
+                "尚無法使用",
                 missing_on.len().to_string(),
                 open,
                 key,
@@ -1120,7 +1120,7 @@ impl<'a> Page<'a> {
                     .map(|row| {
                         let words = column![
                             text(row.their.name.clone()).size(15).color(theme.muted),
-                            text("Not available yet").size(12).color(theme.muted),
+                            text("尚無法使用").size(12).color(theme.muted),
                         ]
                         .spacing(2);
                         list_row(
@@ -1128,7 +1128,7 @@ impl<'a> Page<'a> {
                             Some(
                                 controls::action(
                                     theme,
-                                    "Ask for it",
+                                    "請求支援",
                                     ActionKind::Ghost,
                                     Some(bring_message(BringEvent::Ask(row.their.name.clone()))),
                                 )
@@ -1141,7 +1141,7 @@ impl<'a> Page<'a> {
                 if missing_off > 0 {
                     rows.push(form::note(
                         theme,
-                        format!("And {missing_off} more that were off in {}.", client.client),
+                        format!("另外還有 {missing_off} 個在 {} 中是關閉的。", client.client),
                     ));
                 }
                 body.push(list_card(theme, rows));
@@ -1151,13 +1151,13 @@ impl<'a> Page<'a> {
         parts.push(form::card(
             theme,
             form::switch(
-                "Also bring their settings",
+                "也帶入它們的設定",
                 settings_too,
                 Some(bring_message(BringEvent::Settings(!settings_too))),
             )
             .description(
-                "Settings that mean the same thing in Yapfast come over. Anything that \
-                 doesn't is listed after, and the rest keep Yapfast's defaults.",
+                "在 Yapfast 中意思相同的設定會被帶過來。不相同的會在之後列出，\
+                 其餘的則維持 Yapfast 的預設值。",
             )
             .view(look),
         ));
@@ -1194,14 +1194,14 @@ impl<'a> Page<'a> {
             let danger = theme.danger;
             let confirmed = state.powerful;
             let box_body = column![
-                text(format!("Powerful permissions: {}", powerful.join(", ")))
+                text(format!("強力權限：{}", powerful.join("、")))
                     .size(14)
                     .font(BOLD)
                     .color(danger),
                 text(
-                    "They reach past the sandbox every other plugin runs in. They work only \
-                     while powerful plugins are on in Advanced, and each asks you again the \
-                     first time it is used.",
+                    "它們能突破其他外掛所在的沙盒。只有在「進階」中開啟強力外掛時\
+                     才會運作，而且每個外掛第一次使用時都會再問你一次。\
+                     ",
                 )
                 .size(12)
                 .color(theme.secondary),
@@ -1211,7 +1211,7 @@ impl<'a> Page<'a> {
                         confirmed,
                         Some(bring_message(BringEvent::Powerful(!confirmed)))
                     ),
-                    text("I understand what these plugins will be able to do")
+                    text("我了解這些外掛將能夠做什麼")
                         .size(13)
                         .color(theme.text),
                 ]
@@ -1242,17 +1242,17 @@ impl<'a> Page<'a> {
                 controls::action(
                     theme,
                     match count {
-                        0 => "Bring them over".to_owned(),
-                        1 => "Bring 1 over".to_owned(),
-                        n => format!("Bring {n} over"),
+                        0 => "帶過來".to_owned(),
+                        1 => "帶入 1 個".to_owned(),
+                        n => format!("帶入 {n} 個"),
                     },
                     ActionKind::Primary,
                     ready.then(|| bring_message(BringEvent::Start)),
                 ),
                 form::note(
                     theme,
-                    "Each plugin is installed from the marketplace at the version its maintainers \
-                     reviewed, and turned on.",
+                    "每個外掛都會從市集安裝其維護者審查過的版本，並開啟。\
+                     ",
                 ),
             ]
             .spacing(12)
@@ -1278,9 +1278,9 @@ impl<'a> Page<'a> {
             .as_deref()
             .zip(state.client)
             .and_then(|(found, index)| found.get(index));
-        let name = client.map_or("the other client", |client| client.client.as_str());
+        let name = client.map_or("其他用戶端", |client| client.client.as_str());
         let mut parts: Vec<Element<'a, Message>> = vec![
-            text(format!("Brought over from {name}"))
+            text(format!("已從 {name} 帶入"))
                 .size(24)
                 .font(BOLD)
                 .color(theme.text)
@@ -1300,14 +1300,14 @@ impl<'a> Page<'a> {
                 let key = format!("done:{}", brought.id);
                 let open = state.open(&key, false);
                 let first = if brought.already {
-                    "Was installed, and is on now".to_owned()
+                    "原本已安裝，現在已開啟".to_owned()
                 } else {
-                    "Installed and turned on".to_owned()
+                    "已安裝並開啟".to_owned()
                 };
                 let settings = match brought.applied.len() {
-                    0 => "its settings are Yapfast's defaults".to_owned(),
-                    1 => "1 setting came over".to_owned(),
-                    n => format!("{n} settings came over"),
+                    0 => "其設定為 Yapfast 的預設值".to_owned(),
+                    1 => "帶入了 1 項設定".to_owned(),
+                    n => format!("帶入了 {n} 項設定"),
                 };
                 let left = brought.unknown.len() + brought.refused.len();
                 let mut words = column![
@@ -1315,7 +1315,7 @@ impl<'a> Page<'a> {
                         .size(15)
                         .font(BOLD)
                         .color(theme.text),
-                    text(format!("{first}, {settings}"))
+                    text(format!("{first}，{settings}"))
                         .size(12)
                         .color(theme.secondary),
                 ]
@@ -1324,7 +1324,7 @@ impl<'a> Page<'a> {
                 if left > 0 {
                     words = words.push(fold_head(
                         look,
-                        "What didn't come over",
+                        "沒有帶過來的項目",
                         left.to_string(),
                         open,
                         &key,
@@ -1332,7 +1332,7 @@ impl<'a> Page<'a> {
                     if open {
                         if !brought.unknown.is_empty() {
                             words = words.push(
-                                text(format!("No match here: {}", brought.unknown.join(", ")))
+                                text(format!("這裡沒有對應項目：{}", brought.unknown.join("、")))
                                     .size(12)
                                     .color(theme.muted)
                                     .wrapping(text::Wrapping::WordOrGlyph),
@@ -1340,7 +1340,7 @@ impl<'a> Page<'a> {
                         }
                         for (key, why) in &brought.refused {
                             words = words.push(
-                                text(format!("{key}: {why}"))
+                                text(format!("{key}：{why}"))
                                     .size(12)
                                     .color(theme.muted)
                                     .wrapping(text::Wrapping::WordOrGlyph),
@@ -1353,7 +1353,7 @@ impl<'a> Page<'a> {
                     Some(
                         controls::action(
                             theme,
-                            "Open",
+                            "開啟",
                             ActionKind::Plain,
                             Some(plugin_message(PluginEvent::Open(brought.id.clone()))),
                         )
@@ -1365,11 +1365,11 @@ impl<'a> Page<'a> {
             .collect();
         rows.extend(state.built_ins_done.iter().map(|what| {
             column![
-                text("Built into Yapfast")
+                text("已內建於 Yapfast")
                     .size(15)
                     .font(BOLD)
                     .color(theme.text),
-                text(format!("Turned on: {what}"))
+                text(format!("已開啟：{what}"))
                     .size(12)
                     .color(theme.secondary),
             ]
@@ -1379,9 +1379,9 @@ impl<'a> Page<'a> {
         if !rows.is_empty() {
             parts.push(section(
                 theme,
-                "CAME OVER",
+                "已帶入",
                 [
-                    form::heading(theme, format!("{} \u{b7} turned on", rows.len())),
+                    form::heading(theme, format!("{} \u{b7} 已開啟", rows.len())),
                     list_card(theme, rows),
                 ],
             ));
@@ -1395,7 +1395,7 @@ impl<'a> Page<'a> {
                         .size(15)
                         .font(BOLD)
                         .color(theme.text),
-                    text(format!("Not installed: {why}"))
+                    text(format!("未安裝：{why}"))
                         .size(12)
                         .color(theme.danger)
                         .wrapping(text::Wrapping::WordOrGlyph),
@@ -1413,7 +1413,7 @@ impl<'a> Page<'a> {
             if !names.is_empty() {
                 missing.push(
                     column![
-                        text("Not available yet")
+                        text("尚無法使用")
                             .size(15)
                             .font(BOLD)
                             .color(theme.text),
@@ -1430,18 +1430,18 @@ impl<'a> Page<'a> {
         if !missing.is_empty() {
             parts.push(section(
                 theme,
-                "DIDN'T COME OVER",
+                "未帶入",
                 [list_card(theme, missing)],
             ));
         }
         parts.push(form::note(
             theme,
-            format!("Nothing in {name}'s folder was changed, and nothing read from it is kept after Done."),
+            format!("{name} 資料夾中的任何東西都沒有被更改，按下「完成」後，從中讀取的內容也不會被保留。"),
         ));
         parts.push(
             controls::action(
                 theme,
-                "Done",
+                "完成",
                 ActionKind::Primary,
                 Some(bring_message(BringEvent::Finish)),
             )
@@ -1509,7 +1509,7 @@ fn fold_head<'a>(
 // Every selected plugin needs a visible row, even without a category.
 fn group_name(listing: &Listing) -> &str {
     match listing.category.trim() {
-        "" => "Other",
+        "" => "其他",
         name => name,
     }
 }

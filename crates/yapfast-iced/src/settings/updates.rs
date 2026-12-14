@@ -44,25 +44,25 @@ impl<'a> Page<'a> {
             parts.push(form::note(
                 theme,
                 format!(
-                    "You installed Yapfast with {}, so update it there.",
+                    "你是透過 {} 安裝 Yapfast 的，請在那裡更新。",
                     shown.manager
                 ),
             ));
         }
         let status = match shown.status {
-            UpdateStatus::Checking => "Checking for updates…".to_owned(),
-            UpdateStatus::Current => "You're up to date.".to_owned(),
-            UpdateStatus::Available => format!("Yapfast {} is available.", shown.latest),
+            UpdateStatus::Checking => "正在檢查更新…".to_owned(),
+            UpdateStatus::Current => "已是最新版本。".to_owned(),
+            UpdateStatus::Available => format!("有新版本 Yapfast {}。", shown.latest),
             UpdateStatus::Skipped => format!(
-                "You skipped {}. We'll tell you about the next one.",
+                "你已略過 {}。下一個版本推出時我們會通知你。",
                 shown.latest
             ),
-            UpdateStatus::Failed => format!("Couldn't check for updates: {}", shown.error),
+            UpdateStatus::Failed => format!("無法檢查更新：{}", shown.error),
             UpdateStatus::Source => {
-                "You're running a build from source, so there's nothing to update.".to_owned()
+                "你正在執行從原始碼建置的版本，因此沒有可更新的內容。".to_owned()
             }
             UpdateStatus::Idle if prefs.check_for_updates => String::new(),
-            UpdateStatus::Idle => "Update checks are turned off.".to_owned(),
+            UpdateStatus::Idle => "更新檢查已關閉。".to_owned(),
         };
         if !status.is_empty() {
             let ink = match shown.status {
@@ -97,7 +97,7 @@ impl<'a> Page<'a> {
             if shown.can_cancel {
                 install = install.push(action(
                     theme,
-                    "Cancel",
+                    "取消",
                     Kind::Plain,
                     Some(update_message(Event::Cancel)),
                 ));
@@ -106,7 +106,7 @@ impl<'a> Page<'a> {
         } else {
             if !shown.install_error.is_empty() {
                 parts.push(
-                    text(format!("Couldn't update: {}", shown.install_error))
+                    text(format!("無法更新：{}", shown.install_error))
                         .size(14)
                         .color(theme.danger_text)
                         .into(),
@@ -126,7 +126,7 @@ impl<'a> Page<'a> {
                 column![
                     form::heading(
                         theme,
-                        format!("WHAT'S NEW IN {}", shown.latest.to_uppercase())
+                        format!("{} 的更新內容", shown.latest.to_uppercase())
                     ),
                     container(
                         scroll_view(
@@ -152,7 +152,7 @@ impl<'a> Page<'a> {
                 buttons.push(
                     action(
                         theme,
-                        "Update and restart",
+                        "更新並重新啟動",
                         Kind::Primary,
                         Some(update_message(Event::Install)),
                     )
@@ -165,7 +165,7 @@ impl<'a> Page<'a> {
                 buttons.push(
                     action(
                         theme,
-                        "View release",
+                        "查看版本資訊",
                         if primary { Kind::Primary } else { Kind::Plain },
                         Some(update_message(Event::View)),
                     )
@@ -181,7 +181,7 @@ impl<'a> Page<'a> {
                 buttons.push(
                     action(
                         theme,
-                        "Skip this version",
+                        "略過此版本",
                         Kind::Plain,
                         Some(update_message(Event::Skip)),
                     )
@@ -191,7 +191,7 @@ impl<'a> Page<'a> {
             buttons.push(
                 action(
                     theme,
-                    "Check now",
+                    "立即檢查",
                     Kind::Plain,
                     (shown.status != UpdateStatus::Checking)
                         .then(|| update_message(Event::CheckNow)),
@@ -213,7 +213,7 @@ fn notice<'a>(accent: iced::Color, latest: &str) -> Element<'a, Message> {
         iced::Color { a: 0.22, ..accent },
     );
     let face = iced::widget::button(
-        text(format!("Update available · {latest}"))
+        text(format!("有可用更新 · {latest}"))
             .size(13)
             .font(crate::fonts::BOLD)
             .color(accent)

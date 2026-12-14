@@ -266,7 +266,7 @@ pub fn side_header(app: &Application) -> SideHeader {
             }),
         Navigation::Favorites => SideHeader {
             server: Some("@favorites".into()),
-            name: "Favorites".into(),
+            name: "我的最愛".into(),
             ..Default::default()
         },
         Navigation::DirectMessages => SideHeader::default(),
@@ -539,10 +539,10 @@ pub fn sidebar_in(
                 })
             } else if room.voice && !listed_voice {
                 listed_voice = true;
-                Some(("VOICE CHANNELS".to_owned(), "VOICE CHANNELS".to_owned()))
+                Some(("語音頻道".to_owned(), "VOICE CHANNELS".to_owned()))
             } else if !room.voice && !listed_text {
                 listed_text = true;
-                Some(("TEXT CHANNELS".to_owned(), "TEXT CHANNELS".to_owned()))
+                Some(("文字頻道".to_owned(), "TEXT CHANNELS".to_owned()))
             } else {
                 None
             };
@@ -681,11 +681,11 @@ pub fn sidebar_in(
         )
     }) {
         let empty = if state.rooms_in(navigation).next().is_some() {
-            "No matching conversations."
+            "沒有符合的對話。"
         } else if direct {
-            "No direct messages yet. Existing DMs appear here after syncing."
+            "尚無私訊。同步後，現有的私訊會顯示在這裡。"
         } else {
-            "No channels in this server that you can see."
+            "此伺服器中沒有你能查看的頻道。"
         };
         rows.push(SideRow::Empty(empty));
     }
@@ -709,7 +709,7 @@ fn room_row(
             .map_or(0, |&(_, mentions)| mentions);
     let status = if room.direct && room.network == Network::Discord {
         if room.person.is_none() {
-            Status::words(format!("{} members", room.members))
+            Status::words(format!("{} 位成員", room.members))
         } else {
             Status::activity(&room.activities, room.activity.as_deref())
         }
@@ -850,9 +850,9 @@ fn room_row(
         chat: !room.direct && room.voice_chat(),
         close: (room.direct && room.network == Network::Discord).then_some(
             if room.person.is_some() {
-                "Close DM"
+                "關閉私訊"
             } else {
-                "Leave Group"
+                "離開群組"
             },
         ),
     }
@@ -970,7 +970,7 @@ fn favorite_rows(
     }
     if rows.is_empty() {
         rows.push(SideRow::Empty(
-            "No Favorites yet. Right-click a Discord channel or DM to add one.",
+            "尚無我的最愛。在 Discord 頻道或私訊上按右鍵即可新增。",
         ));
     }
     rows

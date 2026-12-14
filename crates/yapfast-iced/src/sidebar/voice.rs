@@ -79,7 +79,7 @@ impl<'a> super::View<'a> {
         let more = people.len().saturating_sub(VOICE_CARD_PEOPLE);
         if more > 0 {
             card = card.push(
-                text(format!("and {more} more"))
+                text(format!("還有 {more} 人"))
                     .size(theme.type_size("small", 12.0))
                     .font(theme.font("small", crate::fonts::REGULAR))
                     .color(theme.muted),
@@ -224,7 +224,7 @@ impl<'a> super::View<'a> {
                 face = face.push(
                     tooltip(
                         self.cx.look.glyph(Icon::MicOff, 16, theme.danger),
-                        controls::tip(theme, "Speaking is restricted in this channel"),
+                        controls::tip(theme, "此頻道已限制發言"),
                         tooltip::Position::Top,
                     )
                     .gap(4),
@@ -300,7 +300,7 @@ impl<'a> super::View<'a> {
                 Some(joined) => {
                     let now = yapfast_core::clock::now_ms() / 1000;
                     let words =
-                        format!("In voice for {}", yapfast_core::clock::lasted(joined, now));
+                        format!("已在語音頻道 {}", yapfast_core::clock::lasted(joined, now));
                     tooltip(drags, controls::tip(theme, words), tooltip::Position::Top)
                         .gap(4)
                         .into()
@@ -311,7 +311,7 @@ impl<'a> super::View<'a> {
         // This account, in the call from another client.
         tooltip(
             drags,
-            controls::tip(theme, "Connected on another client"),
+            controls::tip(theme, "已在其他用戶端連線"),
             tooltip::Position::Top,
         )
         .gap(4)

@@ -175,7 +175,7 @@ fn block(
         Some(server) if room.category.is_empty() => server.name.clone(),
         Some(server) => format!("{} \u{203A} {}", server.name, room.category),
         None if room.direct && room.person.is_none() => {
-            format!("{} Members", room.members.max(1))
+            format!("{} 位成員", room.members.max(1))
         }
         None => String::new(),
     };
@@ -287,14 +287,14 @@ pub fn list<'a>(app: &'a App, inbox: &'a crate::window_bar::Inbox) -> Element<'a
     for (index, block) in visible(&inbox.blocks, &inbox.shown, &inbox.folded) {
         if block.order == Order::NoNotifications && !divided {
             divided = true;
-            list = list.push(divider(app, "Notifications disabled"));
+            list = list.push(divider(app, "已停用通知"));
         }
         list = list.push(room_view(app, inbox, index, block));
     }
     let loading = inbox.asked < inbox.blocks.len() || inbox.waiting > 0;
     if loading {
         list = list.push(
-            container(text("Loading more unreads...").size(12).color(theme.muted))
+            container(text("正在載入更多未讀訊息...").size(12).color(theme.muted))
                 .width(Length::Fill)
                 .center_x(Length::Fill)
                 .padding(16),
@@ -415,7 +415,7 @@ fn header<'a>(app: &'a App, block: &'a Block, folded: bool, focused: bool) -> El
         buttons = buttons.push(
             look.icon_button(
                 Icon::Bell,
-                "Notification Settings",
+                "通知設定",
                 Message::Bar(Event::InboxBell(block.room.clone())),
             )
             .size(BUTTON, 18),
@@ -425,7 +425,7 @@ fn header<'a>(app: &'a App, block: &'a Block, folded: bool, focused: bool) -> El
         .push(
             look.icon_button(
                 Icon::Check,
-                "Mark As Read",
+                "標示為已讀",
                 Message::Bar(Event::InboxMarkRead(block.room.clone())),
             )
             .size(BUTTON, 18),
@@ -437,7 +437,7 @@ fn header<'a>(app: &'a App, block: &'a Block, folded: bool, focused: bool) -> El
                 } else {
                     Icon::ChevronDown
                 },
-                if folded { "Expand" } else { "Collapse" },
+                if folded { "展開" } else { "收合" },
                 Message::Bar(Event::InboxFold(block.room.clone())),
             )
             .size(BUTTON, 16),
@@ -486,7 +486,7 @@ fn messages<'a>(app: &'a App, block: &'a Block, shown: &'a Shown) -> Element<'a,
     }
     if shown.lines.is_empty() {
         return container(
-            text("Its unread messages aren't here anymore.")
+            text("它的未讀訊息已不在這裡。")
                 .size(14)
                 .color(theme.muted),
         )
@@ -514,7 +514,7 @@ fn messages<'a>(app: &'a App, block: &'a Block, shown: &'a Shown) -> Element<'a,
         });
         lines = lines.push(
             container(
-                controls::action(theme, "View all unreads \u{203A}", Kind::Ghost, Some(all))
+                controls::action(theme, "查看所有未讀訊息 \u{203A}", Kind::Ghost, Some(all))
                     .small(),
             )
             .padding(Padding {
@@ -610,7 +610,7 @@ fn message_line<'a>(app: &'a App, block: &'a Block, line: &'a Line) -> Element<'
         .width(Length::Fill)
         .on_press(jump.clone())
         .style(lit_style(None, theme.hover, 0.0));
-    let jump = container(controls::action(theme, "Jump", Kind::Plain, Some(jump)).small())
+    let jump = container(controls::action(theme, "跳至", Kind::Plain, Some(jump)).small())
         .width(Length::Fill)
         .padding(Padding {
             top: 4.0,
@@ -628,12 +628,12 @@ pub fn caught_up<'a>(app: &'a App) -> Element<'a, Message> {
     let theme = &app.theme;
     let ctx = app.ctx();
     let tip = if cfg!(target_os = "macos") {
-        "Open the Inbox by pressing CMD+I, and mark your top message as read with CMD+Shift+E."
+        "按 CMD+I 開啟收件匣，按 CMD+Shift+E 將最上方訊息標示為已讀。"
     } else {
-        "Open the Inbox by pressing CTRL+I, and mark your top message as read with CTRL+Shift+E."
+        "按 CTRL+I 開啟收件匣，按 CTRL+Shift+E 將最上方訊息標示為已讀。"
     };
     let tip: iced::widget::text::Rich<'_, (), Message> = iced::widget::rich_text![
-        iced::widget::span("Protip: ")
+        iced::widget::span("小提示：")
             .font(theme.font("small", BOLD))
             .color(theme.live),
         iced::widget::span(tip).color(theme.secondary),
@@ -642,7 +642,7 @@ pub fn caught_up<'a>(app: &'a App) -> Element<'a, Message> {
     .align_x(Alignment::Center);
     column![
         ctx.look.glyph(Icon::Inbox, 36, theme.secondary),
-        text("You're all caught up!")
+        text("你已全部看完了！")
             .size(20)
             .font(theme.font("headings", SEMIBOLD))
             .color(theme.text),
@@ -665,12 +665,12 @@ pub fn caught_up<'a>(app: &'a App) -> Element<'a, Message> {
 pub fn confirm_all<'a>(app: &'a App) -> Element<'a, Message> {
     let theme = &app.theme;
     let body = column![
-        text("Mark all as read?")
+        text("要將全部標示為已讀嗎？")
             .size(20)
             .font(BOLD)
             .color(theme.text),
         text(
-            "This will mark all your unmuted channels as read. Are you sure you want to continue?"
+            "這會將你所有未靜音頻道標示為已讀。確定要繼續嗎？"
         )
         .size(14)
         .color(theme.secondary),
@@ -678,13 +678,13 @@ pub fn confirm_all<'a>(app: &'a App) -> Element<'a, Message> {
             Space::new().width(Length::Fill),
             controls::action(
                 theme,
-                "Cancel",
+                "取消",
                 Kind::Ghost,
                 Some(Message::Bar(Event::InboxMarkAll(Some(false))))
             ),
             controls::action(
                 theme,
-                "Mark As Read",
+                "標示為已讀",
                 Kind::Primary,
                 Some(Message::Bar(Event::InboxMarkAll(Some(true))))
             )
@@ -703,4 +703,4 @@ pub fn confirm_all<'a>(app: &'a App) -> Element<'a, Message> {
 }
 
 /// Words Mark All as Read's tooltip and Discord's own menu name it by.
-pub const MARK_ALL: &str = "Mark All as Read";
+pub const MARK_ALL: &str = "全部標示為已讀";

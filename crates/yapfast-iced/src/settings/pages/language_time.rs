@@ -9,7 +9,7 @@ use crate::{
     settings::{Card, Drop, Event, Key},
 };
 
-const DATE_FORMATS: [&str; 3] = ["Day/Month/Year", "Month/Day/Year", "Year-Month-Day"];
+const DATE_FORMATS: [&str; 3] = ["日/月/年", "月/日/年", "年-月-日"];
 /// Auto, 12-hour and 24-hour, as `twelve_hour_clock` keeps them.
 const TIME_FORMATS: [Option<bool>; 3] = [None, Some(true), Some(false)];
 
@@ -40,7 +40,7 @@ impl<'a> Page<'a> {
                     .end(
                         container(controls::choices_within(
                             look.theme,
-                            &["Auto", "12-hour", "24-hour"],
+                            &["自動", "12 小時制", "24 小時制"],
                             time,
                             form::ROW_END,
                             |index| pref(Pref::TimeFormat(TIME_FORMATS[index])),

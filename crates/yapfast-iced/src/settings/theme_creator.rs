@@ -65,11 +65,11 @@ impl Step {
 
     fn name(self) -> &'static str {
         match self {
-            Self::Start => "Start",
-            Self::Colours => "Colours",
-            Self::Shape => "Shape",
-            Self::Fonts => "Fonts",
-            Self::Advanced => "Advanced",
+            Self::Start => "開始",
+            Self::Colours => "顏色",
+            Self::Shape => "形狀",
+            Self::Fonts => "字型",
+            Self::Advanced => "進階",
         }
     }
 }
@@ -337,8 +337,8 @@ fn pick_picture(generation: u64) -> Task<Message> {
     Task::perform(
         async {
             rfd::AsyncFileDialog::new()
-                .set_title("Choose a picture for your theme")
-                .add_filter("Pictures", &["jpg", "jpeg", "png", "webp", "bmp", "gif"])
+                .set_title("為你的主題選擇圖片")
+                .add_filter("圖片", &["jpg", "jpeg", "png", "webp", "bmp", "gif"])
                 .pick_file()
                 .await
                 .map(|file| file.path().to_owned())
@@ -352,11 +352,11 @@ fn prepare_picture(generation: u64, path: PathBuf) -> Task<Message> {
         async move {
             tokio::task::spawn_blocking(move || {
                 let bytes = std::fs::read(path)
-                    .map_err(|_| "That file isn't a picture Yapfast can use".to_owned())?;
+                    .map_err(|_| "該檔案不是 Yapfast 能使用的圖片".to_owned())?;
                 PictureArrival::prepare(&bytes)
             })
             .await
-            .unwrap_or_else(|_| Err("That picture couldn't be read".to_owned()))
+            .unwrap_or_else(|_| Err("無法讀取該圖片".to_owned()))
         },
         move |arrival| message(Event::PictureReady(generation, arrival)),
     )
@@ -434,8 +434,8 @@ fn pick_font(generation: u64, headings: bool) -> Task<Message> {
                 generation,
                 headings,
                 rfd::AsyncFileDialog::new()
-                    .set_title("Import a font for your theme")
-                    .add_filter("Fonts", &["ttf", "otf"])
+                    .set_title("為你的主題匯入字型")
+                    .add_filter("字型", &["ttf", "otf"])
                     .pick_file()
                     .await
                     .map(|file| file.path().to_owned()),
@@ -721,7 +721,7 @@ impl Settings {
                     creator.restore(before);
                     if let Err(error) = Self::sync_draft(cx.client.root(), creator) {
                         creator.note =
-                            Some((format!("The draft couldn't be restored: {error}"), true));
+                            Some((format!("無法還原草稿：{error}"), true));
                     }
                     self.show_creator(cx);
                 }
@@ -733,7 +733,7 @@ impl Settings {
                     creator.restore(initial);
                     if let Err(error) = Self::sync_draft(cx.client.root(), creator) {
                         creator.note =
-                            Some((format!("The draft couldn't be restored: {error}"), true));
+                            Some((format!("無法還原草稿：{error}"), true));
                     }
                     self.show_creator(cx);
                 }
@@ -751,7 +751,7 @@ impl Settings {
                 return Task::perform(
                     async {
                         rfd::AsyncFileDialog::new()
-                            .set_title("Export the theme as a package")
+                            .set_title("將主題匯出為套件")
                             .pick_folder()
                             .await
                             .map(|folder| folder.path().to_owned())
@@ -777,14 +777,14 @@ impl Settings {
             (
                 built_in.id,
                 built_in.theme,
-                format!("{} copy", built_in.name),
+                format!("{} 副本", built_in.name),
                 None,
             )
         } else if let Some(custom) = cx.themes.custom.iter().find(|custom| custom.id == chosen) {
             (
                 custom.base,
                 custom.theme,
-                format!("{} copy", custom.name),
+                format!("{} 副本", custom.name),
                 custom.folder.clone(),
             )
         } else {
@@ -792,7 +792,7 @@ impl Settings {
             (
                 built_in.id,
                 built_in.theme,
-                format!("{} copy", built_in.name),
+                format!("{} 副本", built_in.name),
                 None,
             )
         };
@@ -812,7 +812,7 @@ impl Settings {
         if let Some(creator) = self.creator.as_mut()
             && let Err(error) = Self::sync_draft(cx.client.root(), creator)
         {
-            creator.note = Some((format!("The draft couldn't be opened: {error}"), true));
+            creator.note = Some((format!("無法開啟草稿：{error}"), true));
         }
         self.section = Some(Section::Themes);
         self.show_creator(cx);
@@ -842,7 +842,7 @@ impl Settings {
         if let Some(creator) = self.creator.as_mut()
             && let Err(error) = Self::sync_draft(cx.client.root(), creator)
         {
-            creator.note = Some((format!("The draft couldn't be opened: {error}"), true));
+            creator.note = Some((format!("無法開啟草稿：{error}"), true));
         }
         self.section = Some(Section::Themes);
         self.show_creator(cx);
@@ -859,7 +859,7 @@ impl Settings {
             .unwrap_or_else(|| spec_from(start.theme, start.base));
         let source = custom.and_then(|custom| custom.folder.as_deref());
         let assets = Self::source_assets(cx.client.root(), source, &mut spec);
-        let (name, theme, base) = (format!("{} copy", start.name), start.theme, start.base);
+        let (name, theme, base) = (format!("{} 副本", start.name), start.theme, start.base);
         if let Some(creator) = self.creator.as_mut() {
             creator.remember();
             creator.start = Some(index);
@@ -870,7 +870,7 @@ impl Settings {
             creator.assets = assets;
             creator.fill();
             if let Err(error) = Self::sync_draft(cx.client.root(), creator) {
-                creator.note = Some((format!("The draft couldn't be opened: {error}"), true));
+                creator.note = Some((format!("無法開啟草稿：{error}"), true));
             }
         }
         self.show_creator(cx);
@@ -914,7 +914,7 @@ impl Settings {
         let fallback = themes::theme(themes::CREATOR_PREVIEW_ID, &creator.theme);
         let folder = Self::draft_folder(cx);
         let name = if creator.name.trim().is_empty() {
-            "My theme"
+            "我的主題"
         } else {
             creator.name.trim()
         };
@@ -939,7 +939,7 @@ impl Settings {
                     cx.themes.clear_creator_preview();
                     if let Some(creator) = self.creator.as_mut() {
                         creator.note =
-                            Some((format!("The preview couldn't be shown: {error}"), true));
+                            Some((format!("無法顯示預覽：{error}"), true));
                     }
                     fallback
                 }
@@ -1055,9 +1055,9 @@ impl Settings {
             creator.spec.glass = true;
         }
         creator.refresh(true);
-        creator.note = Some(("Added the picture and used its colours.".to_owned(), false));
+        creator.note = Some(("已加入圖片並使用它的顏色。".to_owned(), false));
         if let Err(error) = Self::sync_draft(cx.client.root(), creator) {
-            creator.note = Some((format!("The picture couldn't be kept: {error}"), true));
+            creator.note = Some((format!("無法保留圖片：{error}"), true));
         }
         self.show_creator(cx);
     }
@@ -1081,11 +1081,11 @@ impl Settings {
                 return;
             }
         };
-        let mut note = format!("Added {}.", imported.family);
+        let mut note = format!("已加入 {}。", imported.family);
         if imported.partial {
-            note.push_str(" Some characters will use the default font.");
+            note.push_str(" 有些字元會使用預設字型。");
         }
-        note.push_str(" Only share themes with fonts you're allowed to share.");
+        note.push_str(" 只分享你有權分享其字型的主題。");
         let Some(creator) = self.creator.as_mut() else {
             return;
         };
@@ -1105,7 +1105,7 @@ impl Settings {
         creator.refresh(false);
         creator.note = Some((note, false));
         if let Err(error) = Self::sync_draft(cx.client.root(), creator) {
-            creator.note = Some((format!("The font couldn't be kept: {error}"), true));
+            creator.note = Some((format!("無法保留字型：{error}"), true));
         }
         self.show_creator(cx);
     }
@@ -1127,7 +1127,7 @@ impl Settings {
         let relative = creator_relative(&id);
         let folder = cx.client.root().join(&relative);
         let name = if creator.name.trim().is_empty() {
-            "My theme".to_owned()
+            "我的主題".to_owned()
         } else {
             creator.name.trim().to_owned()
         };
@@ -1137,7 +1137,7 @@ impl Settings {
         let draft = Self::draft_folder(cx);
         if let Err(error) = Self::sync_draft(cx.client.root(), creator) {
             if let Some(creator) = self.creator.as_mut() {
-                creator.note = Some((format!("The theme couldn't be saved: {error}"), true));
+                creator.note = Some((format!("無法儲存主題：{error}"), true));
             }
             return;
         }
@@ -1145,7 +1145,7 @@ impl Settings {
             .and_then(|()| core::copy_folder(&draft, &folder));
         if let Err(error) = written {
             if let Some(creator) = self.creator.as_mut() {
-                creator.note = Some((format!("The theme couldn't be saved: {error}"), true));
+                creator.note = Some((format!("無法儲存主題：{error}"), true));
             }
             return;
         }
@@ -1197,7 +1197,7 @@ impl Settings {
         if let Some(folder) = folder
             && let Err(error) = Self::remove_creator_folder(cx.client.root(), folder)
         {
-            creator.note = Some((format!("The theme couldn't be deleted: {error}"), true));
+            creator.note = Some((format!("無法刪除主題：{error}"), true));
             creator.confirming = false;
             return;
         }
@@ -1222,7 +1222,7 @@ impl Settings {
         if target == owned || target.strip_prefix(&owned).is_err() {
             return Err(std::io::Error::new(
                 std::io::ErrorKind::PermissionDenied,
-                "its folder is not owned by the theme creator",
+                "它的資料夾不屬於主題建立工具",
             ));
         }
         std::fs::remove_dir_all(target)
@@ -1240,7 +1240,7 @@ impl Settings {
         let derived = creator.derived();
         if let Err(error) = Self::sync_draft(cx.client.root(), creator) {
             if let Some(creator) = self.creator.as_mut() {
-                creator.note = Some((format!("The theme couldn't be exported: {error}"), true));
+                creator.note = Some((format!("無法匯出主題：{error}"), true));
             }
             return false;
         }
@@ -1255,7 +1255,7 @@ impl Settings {
             Ok(()) => true,
             Err(error) => {
                 if let Some(creator) = self.creator.as_mut() {
-                    creator.note = Some((format!("The theme couldn't be exported: {error}"), true));
+                    creator.note = Some((format!("無法匯出主題：{error}"), true));
                 }
                 false
             }
@@ -1279,10 +1279,10 @@ impl Settings {
         if let Some(creator) = self.creator.as_mut() {
             creator.note = Some(match result {
                 Ok(()) => (
-                    format!("Exported the package to {}.", target.display()),
+                    format!("已將套件匯出至 {}。", target.display()),
                     false,
                 ),
-                Err(error) => (format!("The theme couldn't be exported: {error}"), true),
+                Err(error) => (format!("無法匯出主題：{error}"), true),
             });
         }
     }
@@ -1450,15 +1450,15 @@ impl Creator {
         );
         let opaque = |colour: u32| 0xff00_0000 | colour;
         let ratio = yapfast_core::themes::check::contrast(opaque(text), opaque(chat));
-        let mut note = format!("Readable: text has {ratio:.1}:1 contrast on the background.");
+        let mut note = format!("易讀：文字在背景上的對比為 {ratio:.1}:1。");
         let moved = derived
             .colour("accent-text")
             .is_some_and(|ink| ink & 0xff_ffff != accent & 0xff_ffff);
         if moved {
             note.push_str(if derived.dark {
-                " Where the accent is text, it's a shade lighter so it reads too."
+                " 強調色作為文字時會調亮一階，同樣易讀。"
             } else {
-                " Where the accent is text, it's a shade darker so it reads too."
+                " 強調色作為文字時會調暗一階，同樣易讀。"
             });
         }
         Some((note, moved))
@@ -1500,7 +1500,7 @@ impl<'a> Page<'a> {
                 self.creator_preview(creator, width),
                 form::note(
                     theme,
-                    "Yapfast itself wears the theme while you make it, behind these settings.",
+                    "你製作時，Yapfast 本身就在這些設定後方穿著這個主題。",
                 ),
             ];
             if let Some((note, moved)) = creator.readable() {
@@ -1510,7 +1510,7 @@ impl<'a> Page<'a> {
                 parts.push(form::note_in(note.clone(), theme.danger_text));
             }
             let mut buttons = row![
-                action(theme, "Export", Kind::Plain, Some(message(Event::Export)))
+                action(theme, "匯出", Kind::Plain, Some(message(Event::Export)))
                     .small()
                     .icon(
                         self.cx
@@ -1524,9 +1524,9 @@ impl<'a> Page<'a> {
                     action(
                         theme,
                         if creator.confirming {
-                            "Delete it for good"
+                            "確定永久刪除"
                         } else {
-                            "Delete theme"
+                            "刪除主題"
                         },
                         Kind::Danger,
                         Some(message(Event::Delete)),
@@ -1559,7 +1559,7 @@ impl<'a> Page<'a> {
         let theme = self.cx.look.theme;
         let look = self.cx.look;
         let mut bar = row![
-            form::field(theme, "creator-name", "Name your theme", name)
+            form::field(theme, "creator-name", "為你的主題命名", name)
                 .on_input(on_name)
                 .on_submit_maybe(save.clone())
                 .padding([8, 12])
@@ -1577,7 +1577,7 @@ impl<'a> Page<'a> {
                 .push(
                     action(
                         theme,
-                        "Undo",
+                        "復原",
                         Kind::Ghost,
                         can_undo.then(|| message(Event::Undo)),
                     )
@@ -1586,17 +1586,17 @@ impl<'a> Page<'a> {
                 .push(
                     action(
                         theme,
-                        "Start over",
+                        "重新開始",
                         Kind::Ghost,
                         can_undo.then(|| message(Event::StartOver)),
                     )
                     .icon(look.icon(Icon::Refresh, 18, ink)),
                 );
         }
-        bar.push(action(theme, "Cancel", Kind::Plain, Some(cancel)))
+        bar.push(action(theme, "取消", Kind::Plain, Some(cancel)))
             .push(action(
                 theme,
-                if saved { "Save" } else { "Save theme" },
+                if saved { "儲存" } else { "儲存主題" },
                 Kind::Primary,
                 save,
             ))
@@ -1747,7 +1747,7 @@ impl<'a> Page<'a> {
         ];
         // The channels.
         let mut channels = column![
-            words("Night Owls", 13.0, bold(heading), theme.text),
+            words("夜貓子", 13.0, bold(heading), theme.text),
             Space::new().height(6)
         ]
         .spacing(2)
@@ -1799,9 +1799,9 @@ impl<'a> Page<'a> {
             .style(move |_| crate::style::rounded(side_ground, side_radius));
         // The conversation.
         let messages: [(&str, &str, &str); 3] = [
-            ("Bob", "sunset at eight, roof?", "19:58"),
-            ("Carol", "yes! I'll bring snacks", "19:59"),
-            ("You", "on my way", "20:01"),
+            ("Bob", "八點看夕陽，屋頂？", "19:58"),
+            ("Carol", "好！我帶零食", "19:59"),
+            ("你", "我出發了", "20:01"),
         ];
         let spacing = |compact: f32, cozy: f32, roomy: f32| match spec.density {
             Density::Compact => compact,
@@ -1875,7 +1875,7 @@ impl<'a> Page<'a> {
                     let lower = match index {
                         0 => "bob",
                         1 => "carol",
-                        _ => "you",
+                        _ => "你",
                     };
                     let _ = name;
                     list = list.push(
@@ -1922,7 +1922,7 @@ impl<'a> Page<'a> {
         let send_radius = creator.radius(6.0, 9.0);
         let composer = container(
             row![
-                container(words("Message #general", 12.0, body, theme.placeholder))
+                container(words("傳訊息至 #general", 12.0, body, theme.placeholder))
                     .width(Length::Fill)
                     .clip(true),
                 blob(18.0, 18.0, theme.accent, send_radius)
@@ -2040,9 +2040,9 @@ impl<'a> Page<'a> {
                 action(
                     theme,
                     if creator.spec.picture.is_some() {
-                        "Choose another picture"
+                        "選擇另一張圖片"
                     } else {
-                        "Choose a picture"
+                        "選擇圖片"
                     },
                     Kind::Plain,
                     Some(message(Event::PickPicture)),
@@ -2093,16 +2093,16 @@ impl<'a> Page<'a> {
         column![
             section(
                 theme,
-                "START FROM A THEME",
+                "從主題開始",
                 vec![chips.into()],
-                Some("Its colours carry over, and everything after is yours to change.".into()),
+                Some("它的顏色會帶過來，之後的一切都由你變更。".into()),
             ),
             section(
                 theme,
-                "OR FROM A PICTURE",
+                "或從圖片開始",
                 picture_controls,
                 bad.is_none().then(|| {
-                    "The picture goes behind Yapfast, and its colours become the theme's.".into()
+                    "圖片會放在 Yapfast 後方，它的顏色會成為主題的顏色。".into()
                 }),
             ),
         ]
@@ -2291,7 +2291,7 @@ impl<'a> Page<'a> {
         let backgrounds = row![
             kit::tile(
                 look,
-                "Dark",
+                "深色",
                 spec.background == Background::Dark,
                 ground_art(
                     Color::from_rgb8(0x1e, 0x1f, 0x24),
@@ -2303,7 +2303,7 @@ impl<'a> Page<'a> {
             ),
             kit::tile(
                 look,
-                "Light",
+                "淺色",
                 spec.background == Background::Light,
                 ground_art(
                     Color::from_rgb8(0xf6, 0xf5, 0xf8),
@@ -2315,7 +2315,7 @@ impl<'a> Page<'a> {
             ),
             kit::tile(
                 look,
-                "Picture",
+                "圖片",
                 spec.background == Background::Picture,
                 picture_art,
                 52.0,
@@ -2329,12 +2329,12 @@ impl<'a> Page<'a> {
                 container(
                     row![
                         container(
-                            slider("Blur", u32::from(spec.blur), 100, |value| {
+                            slider("模糊", u32::from(spec.blur), 100, |value| {
                                 message(Event::Blur(value as u8))
                             })
                             .step(1)
                             .shown(if spec.blur == 0 {
-                                "Sharp".to_owned()
+                                "清晰".to_owned()
                             } else {
                                 format!("{}%", spec.blur)
                             })
@@ -2343,7 +2343,7 @@ impl<'a> Page<'a> {
                         )
                         .width(Length::Fill),
                         container(
-                            slider("Dim", u32::from(spec.dim), 100, |value| {
+                            slider("變暗", u32::from(spec.dim), 100, |value| {
                                 message(Event::Dim(value as u8))
                             })
                             .step(1)
@@ -2365,11 +2365,11 @@ impl<'a> Page<'a> {
         let mut sections = vec![
             section(
                 theme,
-                "ACCENT",
+                "強調色",
                 vec![swatches.into(), hue_row.into()],
-                Some("Buttons, links and what's selected. Pick one, slide to any hue, or type a colour.".into()),
+                Some("按鈕、連結與選取項目。挑一個、滑到任意色相，或輸入顏色。".into()),
             ),
-            section(theme, "BACKGROUND", background, None),
+            section(theme, "背景", background, None),
         ];
         if spec.background != Background::Picture {
             let neutral = neutral(spec.ground);
@@ -2425,22 +2425,22 @@ impl<'a> Page<'a> {
                 };
             sections.push(section(
                 theme,
-                "TINT",
+                "色調",
                 vec![
                     row![
-                        pill("Accent", follows, rgb(spec.accent), false),
-                        pill("Neutral", neutral, grey, true)
+                        pill("強調色", follows, rgb(spec.accent), false),
+                        pill("中性", neutral, grey, true)
                     ]
                     .spacing(8)
                     .into(),
                 ],
                 Some(
                     if neutral {
-                        "The backgrounds are plain greys, and the accent stands alone."
+                        "背景是單純的灰色，強調色獨立突出。"
                     } else if follows {
-                        "The backgrounds take a little of the accent's hue."
+                        "背景會帶一點強調色的色相。"
                     } else {
-                        "The backgrounds keep the hue of the theme you started from."
+                        "背景保留你起始主題的色相。"
                     }
                     .into(),
                 ),
@@ -2545,7 +2545,7 @@ impl<'a> Page<'a> {
         let message_tiles = row![
             kit::tile(
                 look,
-                "Flat",
+                "平面",
                 spec.messages == Messages::Flat,
                 flat,
                 52.0,
@@ -2553,7 +2553,7 @@ impl<'a> Page<'a> {
             ),
             kit::tile(
                 look,
-                "Bubbles",
+                "泡泡",
                 spec.messages == Messages::Bubbles,
                 bubbles,
                 52.0,
@@ -2561,7 +2561,7 @@ impl<'a> Page<'a> {
             ),
             kit::tile(
                 look,
-                "Cards",
+                "卡片",
                 spec.messages == Messages::Cards,
                 cards,
                 52.0,
@@ -2578,17 +2578,17 @@ impl<'a> Page<'a> {
         ]
         .spacing(8);
         let corners_word = match spec.corners {
-            0 => "Square",
-            50 => "Yapfast's own",
-            100 => "Round",
-            under if under < 50 => "Sharper",
-            _ => "Rounder",
+            0 => "方正",
+            50 => "Yapfast 預設",
+            100 => "圓潤",
+            under if under < 50 => "較方正",
+            _ => "較圓潤",
         };
         let corner_radius = creator.radius(8.0, 16.0);
         let corners = row![
             blob(44.0, 32.0, accent, corner_radius),
             container(
-                slider("Square to round", u32::from(spec.corners), 100, |value| {
+                slider("方正到圓潤", u32::from(spec.corners), 100, |value| {
                     message(Event::Corners(value as u8))
                 })
                 .step(1)
@@ -2621,7 +2621,7 @@ impl<'a> Page<'a> {
             );
             kit::tile(
                 look,
-                ["Compact", "Cozy", "Roomy"][index],
+                ["精簡", "舒適", "寬敞"][index],
                 spec.density == density,
                 art,
                 40.0,
@@ -2652,7 +2652,7 @@ impl<'a> Page<'a> {
             );
             kit::tile(
                 look,
-                ["None", "Thin", "Medium", "Bold"][usize::from(width)],
+                ["無", "細", "中等", "粗"][usize::from(width)],
                 spec.outline == width,
                 art,
                 40.0,
@@ -2661,27 +2661,27 @@ impl<'a> Page<'a> {
         }))
         .spacing(8);
         column![
-            section(theme, "MESSAGES", vec![message_tiles.into()], None),
-            section(theme, "CORNERS", vec![corners.into()], None),
-            section(theme, "DENSITY", vec![density_tiles.into()], None),
-            section(theme, "OUTLINES", vec![outline_tiles.into()], None),
+            section(theme, "訊息", vec![message_tiles.into()], None),
+            section(theme, "圓角", vec![corners.into()], None),
+            section(theme, "密度", vec![density_tiles.into()], None),
+            section(theme, "外框", vec![outline_tiles.into()], None),
             section(
                 theme,
-                "GLASS",
+                "玻璃",
                 vec![
                     crate::form::switch(
-                        "Frosted glass panes",
+                        "毛玻璃窗格",
                         spec.glass,
                         Some(message(Event::Glass(!spec.glass))),
                     )
                     .description(
-                        "The sidebar and the conversation show the background through them, frosted.",
+                        "側邊欄與對話區會透出背景，呈毛玻璃效果。",
                     )
                     .view(look)
                 ],
                 None,
             ),
-            section(theme, "WINDOW", self.creator_window_controls(creator), None),
+            section(theme, "視窗", self.creator_window_controls(creator), None),
         ]
         .spacing(SECTIONS)
         .into()
@@ -2698,7 +2698,7 @@ impl<'a> Page<'a> {
         let change = |change: WindowChange| message(Event::Window(change));
         let mut controls = vec![
             slider(
-                "See-through",
+                "透明度",
                 u32::from(window.amount),
                 u32::from(MOST),
                 move |value| change(WindowChange::Amount(value as u8)),
@@ -2706,20 +2706,20 @@ impl<'a> Page<'a> {
             .step(5)
             .mark(false)
             .shown(if window.amount == 0 {
-                "Solid".to_owned()
+                "不透明".to_owned()
             } else {
                 format!("{}%", window.amount)
             })
             .view(theme),
             crate::form::note(
                 theme,
-                "How much of the desktop shows through the window with this theme. People can keep their own instead in Window.",
+                "使用此主題時，桌面有多少會透過視窗顯示。人們可在「視窗」保留自己的設定。",
             ),
         ];
         if !crate::renderer::gpu() {
             controls.push(crate::form::note(
                 theme,
-                "This window draws on the processor, so it stays solid here; the theme still keeps the look.",
+                "此視窗用處理器繪製，所以這裡保持不透明；主題仍會保留該外觀。",
             ));
         }
         if window.amount == 0 {
@@ -2731,13 +2731,13 @@ impl<'a> Page<'a> {
             .unwrap_or(0);
         controls.push(crate::controls::choices(
             theme,
-            &["Clear", "Blurred", "Frosted glass"],
+            &["透明", "模糊", "毛玻璃"],
             at,
             move |index| change(WindowChange::Look(index)),
         ));
         if window.look == Look::Frosted {
             controls.push(
-                slider("Frost", u32::from(window.frost), 100, move |value| {
+                slider("霧面", u32::from(window.frost), 100, move |value| {
                     change(WindowChange::Frost(value as u8))
                 })
                 .step(5)
@@ -2747,7 +2747,7 @@ impl<'a> Page<'a> {
             );
             controls.push(
                 crate::form::switch(
-                    "Glass edges",
+                    "玻璃邊緣",
                     window.edges,
                     Some(change(WindowChange::Edges(!window.edges))),
                 )
@@ -2755,7 +2755,7 @@ impl<'a> Page<'a> {
             );
             controls.push(
                 crate::form::switch(
-                    "Grain",
+                    "顆粒感",
                     window.grain,
                     Some(change(WindowChange::Grain(!window.grain))),
                 )
@@ -2763,7 +2763,7 @@ impl<'a> Page<'a> {
             );
             controls.push(
                 crate::form::switch(
-                    "Frost each pane",
+                    "每個窗格各自霧面",
                     window.each_pane,
                     Some(change(WindowChange::EachPane(!window.each_pane))),
                 )
@@ -2815,7 +2815,7 @@ impl<'a> Page<'a> {
             if headings {
                 tiles.push(kit::tile(
                     look,
-                    "Same as body",
+                    "與內文相同",
                     spec.headings.is_none(),
                     sample("= Aa", crate::fonts::REGULAR, theme.muted, 18.0),
                     44.0,
@@ -2853,7 +2853,7 @@ impl<'a> Page<'a> {
         let roles = row![
             crate::controls::choices_within(
                 theme,
-                &["Body", "Headings"],
+                &["內文", "標題"],
                 usize::from(headings),
                 196.0,
                 |index| message(Event::FontRole(index == 1)),
@@ -2861,7 +2861,7 @@ impl<'a> Page<'a> {
             Space::new().width(Length::Fill),
             action(
                 theme,
-                "Import a font",
+                "匯入字型",
                 Kind::Ghost,
                 Some(message(Event::PickFont(headings))),
             )
@@ -2878,7 +2878,7 @@ impl<'a> Page<'a> {
         if let Some((note, true)) = &creator.note {
             controls.push(form::note_in(note.clone(), theme.danger_text));
         }
-        section(theme, "FONT", controls, good)
+        section(theme, "字型", controls, good)
     }
 
     /// Advanced: every colour, worked out from the steps, to fine-tune.
@@ -2891,7 +2891,7 @@ impl<'a> Page<'a> {
                 .collect();
             parts.push(section(
                 theme,
-                "START FROM",
+                "起始主題",
                 vec![
                     form::dropdown(
                         names,
@@ -2907,20 +2907,20 @@ impl<'a> Page<'a> {
         }
         parts.push(
             crate::form::switch(
-                "Dark",
+                "深色",
                 creator.theme.dark,
                 Some(message(Event::Dark(!creator.theme.dark))),
             )
-            .description("Drop-down lists and scroll bars draw dark to match.")
+            .description("下拉清單與捲軸會以深色繪製以配合主題。")
             .view(self.cx.look),
         );
         parts.push(section(
             theme,
-            "EVERY COLOUR",
+            "所有顏色",
             vec![
                 form::note(
                     theme,
-                    "Each as #rgb, #rrggbb or #rrggbbaa. The window shows a change as you type it.",
+                    "每個顏色可使用 #rgb、#rrggbb 或 #rrggbbaa 格式。輸入時視窗會即時顯示變更。",
                 ),
                 colour_rows(theme, &creator.fields, &creator.theme, |index, text| {
                     message(Event::AdvancedColour(index, text))

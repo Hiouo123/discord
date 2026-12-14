@@ -228,10 +228,10 @@ pub fn view<'a>(pill: &Pill, look: crate::look::Look<'a>) -> Element<'a, Message
         (theme.raised, theme.edge, theme.secondary)
     };
     let label = match pill.says {
-        Says::Unreads => "New Unreads".to_owned(),
-        Says::Mentions(None) => "New Mentions".to_owned(),
-        Says::Mentions(Some(1)) => "1 New Mention".to_owned(),
-        Says::Mentions(Some(count)) => format!("{count} New Mentions"),
+        Says::Unreads => "新的未讀訊息".to_owned(),
+        Says::Mentions(None) => "新的提及".to_owned(),
+        Says::Mentions(Some(1)) => "1 則新提及".to_owned(),
+        Says::Mentions(Some(count)) => format!("{count} 則新提及"),
     };
     let words_shown = text(label.to_uppercase())
         .size(12)

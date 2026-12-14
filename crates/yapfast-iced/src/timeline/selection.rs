@@ -214,7 +214,7 @@ fn copied_message(
             if !line.is_empty() {
                 line.push('\n');
             }
-            line.push_str("[Picture]");
+            line.push_str("[圖片]");
         }
     }
     line

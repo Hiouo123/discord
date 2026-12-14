@@ -500,9 +500,9 @@ pub fn suggestions_view<'a>(
                     list = list.push(heading(
                         theme,
                         match (candidate.group, candidate.channel) {
-                            (false, _) => "MEMBERS".to_owned(),
-                            (true, false) => "ROLES".to_owned(),
-                            (true, true) => "CHANNELS".to_owned(),
+                            (false, _) => "成員".to_owned(),
+                            (true, false) => "身分組".to_owned(),
+                            (true, true) => "頻道".to_owned(),
                         },
                     ));
                 }
@@ -517,7 +517,7 @@ pub fn suggestions_view<'a>(
                 .as_ref()
                 .map(|(_, name)| name.as_str())
                 .unwrap_or_default();
-            list = list.push(heading(theme, format!("EMOJI MATCHING :{query}")));
+            list = list.push(heading(theme, format!("符合 :{query} 的表情符號")));
             let lit = ctx.composer.suggest.lit(ctx.composer.suggest.emoji.len());
             let pictures = &ctx.composer.suggest.emoji_pictures;
             let inserts = &ctx.composer.suggest.emoji_inserts;
@@ -631,8 +631,8 @@ fn mention_row<'a>(
         )
     };
     let detail = match candidate.mention.as_str() {
-        "@everyone" => "Everyone in this channel".to_owned(),
-        "@here" => "Everyone online here".to_owned(),
+        "@everyone" => "此頻道中的所有人".to_owned(),
+        "@here" => "此處所有上線的人".to_owned(),
         _ => candidate.username.clone().unwrap_or_default(),
     };
     suggestion_row(

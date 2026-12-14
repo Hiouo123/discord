@@ -101,8 +101,8 @@ fn announce_update(app: &mut App, offered: Option<desktop::Offered>) {
         notifier.show(
             yapfast_core::chat::Alert {
                 room: ABOUT.into(),
-                title: format!("Yapfast {} is available", offered.tag),
-                body: "Click to see what's new.".into(),
+                title: format!("Yapfast {} 新版本已推出", offered.tag),
+                body: "點擊查看更新內容。".into(),
                 picture: None,
                 call: false,
                 mention: false,

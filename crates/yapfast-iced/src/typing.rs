@@ -204,11 +204,11 @@ fn slowmode<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
         .state
         .slowmode_wait(&room.id, yapfast_core::clock::now_ms());
     let says = if !room.slowed {
-        "Slowmode Immune".to_owned()
+        "慢速模式豁免".to_owned()
     } else if wait > 0 {
         countdown(wait)
     } else {
-        "Slowmode is enabled.".to_owned()
+        "已啟用慢速模式。".to_owned()
     };
     let inked = |ink: Color| -> Element<'a, Message> {
         row![
@@ -262,28 +262,28 @@ pub fn every(slowmode: u32) -> String {
         if count == 1 {
             format!("1 {one}")
         } else {
-            format!("{count} {one}s")
+            format!("{count} {one}")
         }
     };
     if hours == 0 && minutes == 0 {
         // Only the seconds' line ends in a full stop in Discord's.
         return format!(
-            "Slowmode is enabled. Members can send one message every {}.",
-            unit(seconds, "second")
+            "已啟用慢速模式。成員每 {} 可傳送一則訊息。",
+            unit(seconds, "秒")
         );
     }
     let mut parts = vec![];
     if hours > 0 {
-        parts.push(unit(hours, "hour"));
+        parts.push(unit(hours, "小時"));
     }
     if minutes > 0 {
-        parts.push(unit(minutes, "minute"));
+        parts.push(unit(minutes, "分鐘"));
     }
     if seconds > 0 {
-        parts.push(unit(seconds, "second"));
+        parts.push(unit(seconds, "秒"));
     }
     format!(
-        "Slowmode is enabled. Members can send one message every {}",
+        "已啟用慢速模式。成員每 {} 可傳送一則訊息。",
         parts.join(" ")
     )
 }

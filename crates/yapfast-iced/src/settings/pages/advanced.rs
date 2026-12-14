@@ -88,7 +88,7 @@ impl<'a> Page<'a> {
         let buttons = form::buttons([
             action(
                 theme,
-                "Copy",
+                "複製",
                 Kind::Plain,
                 matches!(logs, Ok(logs) if !logs.is_empty())
                     .then(|| crate::app::settings(Event::CopyLogs)),
@@ -97,7 +97,7 @@ impl<'a> Page<'a> {
             .into(),
             action(
                 theme,
-                "Clear",
+                "清除",
                 Kind::Danger,
                 (!matches!(logs, Ok(logs) if logs.is_empty()))
                     .then(|| crate::app::settings(Event::ClearLogs)),
@@ -106,7 +106,7 @@ impl<'a> Page<'a> {
             .into(),
         ]);
         let body: Element<'a, Message> = match logs {
-            Ok(logs) if logs.is_empty() => form::note(theme, "The log is empty."),
+            Ok(logs) if logs.is_empty() => form::note(theme, "紀錄是空的。"),
             Ok(logs) => scrollable(column(logs.lines().map(|line| {
                 let mut fields = line.split_ascii_whitespace();
                 let level = fields
@@ -131,7 +131,7 @@ impl<'a> Page<'a> {
             .into(),
             Err(error) => form::error(theme, error.as_str()).into(),
         };
-        form::section("Log")
+        form::section("紀錄")
             .action(Some(buttons))
             .push(form::padded(body))
             .view(look)
@@ -160,7 +160,7 @@ impl<'a> Page<'a> {
         if network.voice_prime {
             let most = MOST_DELAY.as_millis() as u32;
             let mut fields = column![
-                text("Packets, in hex, set apart by commas")
+                text("以十六進位表示的封包，以逗號分隔")
                     .size(14)
                     .color(theme.text),
                 form::field(
@@ -170,18 +170,18 @@ impl<'a> Page<'a> {
                     network.packets_text(),
                 )
                 .on_input(move |text| net(Net::Packets(text))),
-                text("A packet of your own, in hex, sent first (optional)")
+                text("你自己的封包，以十六進位表示，會優先送出（選填）")
                     .size(14)
                     .color(theme.text),
                 form::field(
                     theme,
                     "settings-network-extra",
-                    "Empty: none",
+                    "空白：無",
                     &network.prime_extra,
                 )
                 .on_input(move |text| net(Net::Extra(text))),
                 slider(
-                    "Wait before connecting",
+                    "連線前等待",
                     network.delay_ms(),
                     most,
                     move |ms| net(Net::Delay(ms)),
@@ -202,7 +202,7 @@ impl<'a> Page<'a> {
             form::field(
                 theme,
                 "settings-network-proxy",
-                "socks5h://127.0.0.1:1080 or http://user:password@host:8080",
+                "socks5h://127.0.0.1:1080 或 http://user:password@host:8080",
                 &network.proxy,
             )
             .on_input(move |text| net(Net::Proxy(text))),
@@ -215,14 +215,14 @@ impl<'a> Page<'a> {
                     let ink = crate::theme::rgb(theme.text);
                     let restart = action(
                         theme,
-                        "Restart Yapfast",
+                        "重新啟動 Yapfast",
                         Kind::Plain,
                         Some(crate::app::settings(Event::Restart)),
                     )
                     .icon(look.icon(Icon::Refresh, 18, ink));
                     proxy = proxy.push(form::beside(
                         text(
-                            "The proxy changes when Yapfast restarts. Restarting leaves any call.",
+                            "Proxy 設定會在 Yapfast 重新啟動時生效。重新啟動會離開所有通話。",
                         )
                         .size(14)
                         .color(theme.text),
@@ -233,7 +233,7 @@ impl<'a> Page<'a> {
         }
         card.push(form::padded(form::note(
             theme,
-            "For places where Discord or its calls are blocked. These change how Yapfast talks to Discord in ways Discord's own app doesn't, so leave them off unless you need them.",
+            "適用於 Discord 或其通話遭到封鎖的地方。這些設定會以 Discord 官方應用程式不會使用的方式改變 Yapfast 與 Discord 的通訊方式，因此除非有需要，否則請保持關閉。",
         )))
         .push(prime.view(look))
         .push(self.row(Key::Proxy).below(proxy).view(look))
@@ -250,14 +250,14 @@ impl<'a> Page<'a> {
         }
         let theme = self.cx.look.theme;
         let words = if gpu {
-            "Yapfast switches to the GPU when it restarts. Restarting leaves any call."
+            "Yapfast 會在重新啟動時切換到 GPU。重新啟動會離開所有通話。"
         } else {
-            "Yapfast switches to the processor when it restarts. Restarting leaves any call."
+            "Yapfast 會在重新啟動時切換到處理器。重新啟動會離開所有通話。"
         };
         let ink = crate::theme::rgb(theme.text);
         let restart = action(
             theme,
-            "Restart Yapfast",
+            "重新啟動 Yapfast",
             Kind::Plain,
             Some(crate::app::settings(Event::Restart)),
         )

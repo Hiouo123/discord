@@ -45,7 +45,7 @@ impl<'a> Page<'a> {
                         minimized,
                         open.then(|| pref(Pref::StartMinimized(!minimized))),
                     )
-                    .off((!open).then_some("Yapfast doesn't open when your computer starts."))
+                    .off((!open).then_some("電腦開機時不會開啟 Yapfast。"))
                     .view(look),
                 );
         }
@@ -56,7 +56,7 @@ impl<'a> Page<'a> {
             Some(pref(Pref::CloseToTray(!close))),
         );
         if !self.cx.tray {
-            tray = tray.hint("No system tray is running, so closing the window quits Yapfast.");
+            tray = tray.hint("目前沒有系統匣在執行，所以關閉視窗會結束 Yapfast。");
         }
         card.push(tray.view(look))
             .push(self.flip(

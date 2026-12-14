@@ -1530,7 +1530,7 @@ fn open_for_plugin(ask: yapfast_core::application::plugins::OpenAsk) -> Task<Mes
         async move {
             let mut dialog = rfd::AsyncFileDialog::new().set_title(title);
             if !extensions.is_empty() {
-                dialog = dialog.add_filter("Files", &extensions);
+                dialog = dialog.add_filter("檔案", &extensions);
             }
             let Some(chosen) = dialog.pick_file().await else {
                 return Ok(None);
@@ -1562,7 +1562,7 @@ fn save_for_plugin(ask: yapfast_core::application::plugins::SaveAsk) -> Task<Mes
     Task::perform(
         async move {
             let chosen = rfd::AsyncFileDialog::new()
-                .set_title(format!("Save a file for {plugin_name}"))
+                .set_title(format!("為 {plugin_name} 儲存檔案"))
                 .set_file_name(name)
                 .save_file()
                 .await;
@@ -1571,7 +1571,7 @@ fn save_for_plugin(ask: yapfast_core::application::plugins::SaveAsk) -> Task<Mes
             };
             let path = chosen.path().to_owned();
             std::fs::write(&path, &bytes[..])
-                .map_err(|error| format!("the file couldn't be written: {error}"))?;
+                .map_err(|error| format!("無法寫入檔案：{error}"))?;
             Ok(path
                 .file_name()
                 .map(|name| name.to_string_lossy().into_owned()))

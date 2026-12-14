@@ -105,9 +105,9 @@ impl Review {
             [
                 yapfast_core::themes::Mode::Dark,
                 yapfast_core::themes::Mode::Light,
-            ] => "Dark and light",
-            [yapfast_core::themes::Mode::Light] => "Light",
-            _ => "Dark",
+            ] => "深色與淺色",
+            [yapfast_core::themes::Mode::Light] => "淺色",
+            _ => "深色",
         }
     }
 }
@@ -497,7 +497,7 @@ impl Marketplace {
 
     fn marketplace_view<'a>(&'a self, look: Look<'a>, themes: &'a Themes) -> Element<'a, Event> {
         let theme = look.theme;
-        let search = form::field(theme, SEARCH, "Search the marketplace", &self.query)
+        let search = form::field(theme, SEARCH, "搜尋市集", &self.query)
             .on_input(Event::Search)
             .padding(iced::Padding {
                 top: 9.0,
@@ -531,7 +531,7 @@ impl Marketplace {
                 look,
                 Icon::TriangleAlert,
                 theme.loud,
-                "The marketplace can't be shown right now",
+                "目前無法顯示市集",
                 Some(error.clone()),
                 vec![
                     self.ring(
@@ -539,7 +539,7 @@ impl Marketplace {
                         Spot::Retry,
                         controls::action(
                             theme,
-                            "Try again",
+                            "再試一次",
                             Kind::Primary,
                             Some(Event::RetryCatalog),
                         )
@@ -551,7 +551,7 @@ impl Marketplace {
                     ),
                     controls::action(
                         theme,
-                        "Add from URL",
+                        "從 URL 新增",
                         Kind::Plain,
                         Some(Event::Tab(Tab::AddFromUrl)),
                     )
@@ -565,12 +565,12 @@ impl Marketplace {
                     look,
                     Icon::Check,
                     theme.live,
-                    "You have them all",
-                    Some("Every theme the marketplace lists is installed.".into()),
+                    "你已擁有全部",
+                    Some("市集列出的每個主題都已安裝。".into()),
                     vec![
                         controls::action(
                             theme,
-                            "See your themes",
+                            "查看你的主題",
                             Kind::Plain,
                             Some(Event::Tab(Tab::Installed)),
                         )
@@ -582,12 +582,12 @@ impl Marketplace {
                     look,
                     Icon::Search,
                     theme.muted,
-                    format!("No themes match \u{201c}{}\u{201d}", self.query.trim()),
-                    Some("Try another word, or a theme's author.".into()),
+                    format!("沒有主題符合「{}」", self.query.trim()),
+                    Some("試試其他字詞，或主題的作者。".into()),
                     vec![
                         controls::action(
                             theme,
-                            "Clear the search",
+                            "清除搜尋",
                             Kind::Plain,
                             Some(Event::Search(String::new())),
                         )
@@ -669,7 +669,7 @@ impl Marketplace {
                 ]
                 .spacing(8)
                 .align_y(Alignment::Center),
-                text(format!("by {}", listing.author))
+                text(format!("作者 {}", listing.author))
                     .size(13)
                     .color(theme.muted)
                     .wrapping(text::Wrapping::None),
@@ -692,7 +692,7 @@ impl Marketplace {
         body = body.push(
             controls::action(
                 theme,
-                if finding { "Fetching…" } else { "Install" },
+                if finding { "取得中…" } else { "安裝" },
                 Kind::Primary,
                 (self.fetching.is_none()).then(|| Event::FetchListed(listing.id.clone())),
             )
@@ -741,7 +741,7 @@ impl Marketplace {
         }
         column![
             form::group([
-                form::heading(theme, "GITHUB REPOSITORY"),
+                form::heading(theme, "GitHub 儲存庫"),
                 row![
                     field,
                     self.ring(
@@ -749,7 +749,7 @@ impl Marketplace {
                         Spot::Find,
                         controls::action(
                             theme,
-                            if finding { "Finding…" } else { "Find theme" },
+                            if finding { "尋找中…" } else { "尋找主題" },
                             Kind::Primary,
                             (!finding && !self.url.trim().is_empty()).then_some(Event::FindUrl),
                         ),
@@ -771,30 +771,30 @@ impl Marketplace {
                     .into(),
                     None => form::note(
                         theme,
-                        "The address of a theme's public GitHub repository. A branch, tag or folder in the address works too.",
+                        "主題公開 GitHub 儲存庫的位址。位址中的分支、標籤或資料夾也可以。",
                     ),
                 },
             ]),
             form::rule(theme),
             column![
-                form::heading(theme, "WHAT HAPPENS NEXT"),
+                form::heading(theme, "接下來會發生什麼"),
                 kit::step(
                     look,
                     Icon::Download,
-                    "Yapfast fetches the theme",
-                    "Straight from its repository, at the commit it's at now.",
+                    "Yapfast 取得主題",
+                    "直接從它的儲存庫，以目前的 commit 為準。",
                 ),
                 kit::step(
                     look,
                     Icon::Shield,
-                    "Every file is checked",
-                    "A theme is data, never code: colours, fonts, pictures and sounds, each within limits.",
+                    "每個檔案都會檢查",
+                    "主題是資料，絕不是程式碼：顏色、字型、圖片與音效，各自都在限制內。",
                 ),
                 kit::step(
                     look,
                     Icon::Eye,
-                    "You review it first",
-                    "You see what it changes and what it costs to run, and can try it for 30 seconds, before anything is installed.",
+                    "你先檢視它",
+                    "在安裝任何東西之前，你會看到它改變什麼、執行成本多少，還能試用 30 秒。",
                 ),
             ]
             .spacing(16),
@@ -837,7 +837,7 @@ impl Marketplace {
         .spacing(4);
         if !package.authors.is_empty() {
             head = head.push(
-                text(format!("by {}", package.authors.join(", ")))
+                text(format!("作者 {}", package.authors.join(", ")))
                     .size(14)
                     .color(theme.muted),
             );
@@ -876,9 +876,9 @@ impl Marketplace {
                 kit::tag(
                     look,
                     if listed {
-                        "In the marketplace"
+                        "在市集中"
                     } else {
-                        "Unreviewed source"
+                        "未檢視的來源"
                     },
                     if listed { theme.live } else { theme.loud },
                     false,
@@ -890,7 +890,7 @@ impl Marketplace {
                 ),
                 kit::tag(
                     look,
-                    "No code · no permissions",
+                    "無程式碼 · 無權限",
                     theme.live,
                     false,
                     Some(Icon::Shield)
@@ -912,21 +912,21 @@ impl Marketplace {
         };
         let mut facts = column![
             fact(
-                "From",
+                "來源",
                 value(format!(
-                    "{} at {}",
+                    "{}，版本 {}",
                     review.fetched.source,
                     review.fetched.rev.chars().take(7).collect::<String>()
                 ))
             ),
-            fact("Works in", value(review.modes().to_owned())),
+            fact("適用模式", value(review.modes().to_owned())),
         ]
         .spacing(10);
         if let Some(based_on) = &package.based_on {
-            facts = facts.push(fact("Remixes", value(based_on.clone())));
+            facts = facts.push(fact("混搭自", value(based_on.clone())));
         }
         facts = facts.push(fact(
-            "To run",
+            "執行成本",
             cost_line(
                 look,
                 &review.fetched.report.cost.text(),
@@ -944,16 +944,16 @@ impl Marketplace {
                 .into(),
         );
         if review.notification_sounds || review.interface_sounds {
-            let mut sounds = vec![form::heading(theme, "SOUNDS")];
+            let mut sounds = vec![form::heading(theme, "音效")];
             if review.notification_sounds {
                 sounds.push(
                     form::switch(
-                        "Notification sounds",
+                        "通知音效",
                         review.notify_on,
                         Some(Event::ReviewNotify(!review.notify_on)),
                     )
                     .description(
-                        "Its sounds for messages, mentions, calls and the rest, in place of Yapfast's.",
+                        "它的訊息、提及、通話等音效，取代 Yapfast 的。",
                     )
                     .view(look),
                 );
@@ -961,12 +961,12 @@ impl Marketplace {
             if review.interface_sounds {
                 sounds.push(
                     form::switch(
-                        "Interface sounds — clicks, hovers, menus, send",
+                        "介面音效 — 點擊、懸停、選單、傳送",
                         review.interface_on,
                         Some(Event::ReviewInterface(!review.interface_on)),
                     )
                     .description(
-                        "Only while Yapfast is in front. You can change both later in Settings → Themes.",
+                        "只在 Yapfast 在前景時。之後可在「設定 → 主題」變更兩者。",
                     )
                     .view(look),
                 );
@@ -975,14 +975,14 @@ impl Marketplace {
         }
         if let Some(content) = &review.content {
             parts.push(form::group([
-                form::heading(theme, "PEOPLE'S CONTENT"),
+                form::heading(theme, "人們的內容"),
                 form::switch(
-                    "Let the theme style people's profiles and media",
+                    "讓主題套用樣式到人們的個人檔案與媒體",
                     review.content_on,
                     Some(Event::ReviewContent(!review.content_on)),
                 )
                 .description(format!(
-                    "It can draw {content}. Off, everyone's own looks show. You can change it later in Settings → Themes."
+                    "它可以繪製{content}。關閉時，顯示每個人自己的外觀。之後可在「設定 → 主題」變更。"
                 ))
                 .view(look),
             ]));
@@ -998,10 +998,10 @@ impl Marketplace {
                 .style(move |_| crate::style::fill(line)),
             container(
                 row![
-                    controls::action(theme, "Cancel", Kind::Ghost, Some(Event::CancelReview)),
+                    controls::action(theme, "取消", Kind::Ghost, Some(Event::CancelReview)),
                     Space::new().width(Length::Fill),
-                    controls::action(theme, "Try 30 s", Kind::Plain, Some(Event::TryReview)),
-                    controls::action(theme, "Install", Kind::Primary, Some(Event::Install)),
+                    controls::action(theme, "試用 30 秒", Kind::Plain, Some(Event::TryReview)),
+                    controls::action(theme, "安裝", Kind::Primary, Some(Event::Install)),
                 ]
                 .spacing(8)
                 .align_y(Alignment::Center),
@@ -1106,7 +1106,7 @@ pub(super) fn cost_line<'a, M: Clone + 'a>(
         ),
         None => (
             theme.muted,
-            "Not everything in it is used".to_owned(),
+            "並非其中所有內容都會使用".to_owned(),
             [].as_slice(),
         ),
     };
@@ -1118,7 +1118,7 @@ pub(super) fn cost_line<'a, M: Clone + 'a>(
     let details = button(
         container(
             row![
-                text("Details").size(13),
+                text("詳細資料").size(13),
                 look.glyph(
                     if expanded {
                         Icon::ChevronUp
@@ -1174,7 +1174,7 @@ pub(super) fn cost_line<'a, M: Clone + 'a>(
         detail = detail.push(part(label.clone(), value.clone()));
     }
     if !notes.is_empty() {
-        detail = detail.push(part("Left out by this Yapfast".into(), format_notes(notes)));
+        detail = detail.push(part("此 Yapfast 未採用的內容".into(), format_notes(notes)));
     }
     let sunken = theme.sunken;
     column![
@@ -1196,9 +1196,9 @@ fn format_notes(notes: &[String]) -> String {
         .collect::<Vec<_>>()
         .join("\n");
     if notes.len() > MOST_NOTES {
-        shown += "\nand ";
+        shown += "\n還有 ";
         shown.push_str(&(notes.len() - MOST_NOTES).to_string());
-        shown += " more";
+        shown += " 項";
     }
     shown
 }

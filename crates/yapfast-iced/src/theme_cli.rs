@@ -22,11 +22,11 @@ pub const USAGE: &str = "usage: yapfast theme check <folder> [--marketplace]
        yapfast theme install <folder> [--data-dir <folder>]
        yapfast theme new <name> [--light] [--from <theme>] [--author <name>] [--id <id>] [--dir <folder>] [--data-dir <folder>]
        yapfast theme export <custom theme> <folder> [--author <name>] [--data-dir <folder>]";
-const CHECK_USAGE: &str = "usage: yapfast theme check <folder> [--marketplace]";
-const INSTALL_USAGE: &str = "usage: yapfast theme install <folder> [--data-dir <folder>]";
-const NEW_USAGE: &str = "usage: yapfast theme new <name> [--light] [--from <theme>] [--author <name>] [--id <id>] [--dir <folder>] [--data-dir <folder>]";
+const CHECK_USAGE: &str = "用法：yapfast theme check <folder> [--marketplace]";
+const INSTALL_USAGE: &str = "用法：yapfast theme install <folder> [--data-dir <folder>]";
+const NEW_USAGE: &str = "用法：yapfast theme new <name> [--light] [--from <theme>] [--author <name>] [--id <id>] [--dir <folder>] [--data-dir <folder>]";
 const EXPORT_USAGE: &str =
-    "usage: yapfast theme export <custom theme> <folder> [--author <name>] [--data-dir <folder>]";
+    "用法：yapfast theme export <custom theme> <folder> [--author <name>] [--data-dir <folder>]";
 
 /// Runs `yapfast theme …` (`arguments` after `theme`), printing what it did,
 /// and returns the exit status: 0 done, 1 failed, 2 not understood.
@@ -96,7 +96,7 @@ fn check(mut arguments: Vec<String>) -> i32 {
     let files = match Files::read(Path::new(&folder)) {
         Ok(files) => files,
         Err(error) => {
-            eprintln!("error: {error}\nfailed");
+            eprintln!("錯誤：{error}\n失敗");
             return 1;
         }
     };
@@ -108,7 +108,7 @@ fn check(mut arguments: Vec<String>) -> i32 {
     let report = check::check(&files, strictness);
     print!("{}", report.text());
     if report.passed() {
-        println!("sha256 (for the catalog): {}", install::digest(&files));
+        println!("sha256（供目錄使用）：{}", install::digest(&files));
     }
     i32::from(!report.passed())
 }
@@ -124,7 +124,7 @@ fn install(mut arguments: Vec<String>) -> Result<String, Stop> {
         .install(&fetched)
         .map_err(|error| format!("{error:#}"))?;
     Ok(format!(
-        "Installed {}. Apply it in Settings → Themes.\n",
+        "已安裝 {}。請在「設定 → 主題」中套用。\n",
         fetched.package().id
     ))
 }
@@ -176,7 +176,7 @@ fn export(mut arguments: Vec<String>) -> Result<String, Stop> {
     let folder = PathBuf::from(folder);
     if std::fs::read_dir(&folder).is_ok_and(|mut entries| entries.next().is_some()) {
         return Err(Stop::Failed(format!(
-            "{} already holds files; export into an empty or new folder",
+            "{} 已有檔案；請匯出到空的或新的資料夾",
             folder.display()
         )));
     }
@@ -193,12 +193,12 @@ fn export(mut arguments: Vec<String>) -> Result<String, Stop> {
             .collect();
         return Err(Stop::Failed(if mine.is_empty() {
             format!(
-                "there are no themes of your own in {}: make one with New theme in Settings → Themes",
+                "{} 中沒有你自己的主題：請在「設定 → 主題」中使用「新增主題」建立",
                 data.display()
             )
         } else {
             format!(
-                "none of your themes is called \"{wanted}\": {}",
+                "你的主題中沒有名為 \"{wanted}\" 的：{}",
                 mine.join(", ")
             )
         }));
@@ -218,7 +218,7 @@ fn export(mut arguments: Vec<String>) -> Result<String, Stop> {
     let written = package::write_export(&folder, &text, source.as_deref())?;
     let report = check::check(&Files::read(&folder)?, Strictness::Install);
     Ok(format!(
-        "Exported {} to {} ({} files).\n{}Put it in a GitHub repository with a preview, and it installs with Add from URL in Settings → Themes.\n",
+        "已將 {} 匯出到 {}（{} 個檔案）。\n{}將它放入附有預覽的 GitHub 儲存庫，即可在「設定 → 主題」中透過「從 URL 新增」安裝。\n",
         custom.name,
         folder.display(),
         written.len(),
@@ -234,7 +234,7 @@ fn value(arguments: &mut Vec<String>, flag: &str) -> Result<Option<String>, Stop
     arguments.remove(at);
     // An option after it is a forgotten value, not a value named `--…`.
     if arguments.get(at).is_none_or(|next| next.starts_with("--")) {
-        return Err(Stop::Usage(format!("{flag} needs a value")));
+        return Err(Stop::Usage(format!("{flag} 需要一個值")));
     }
     Ok(Some(arguments.remove(at)))
 }
@@ -265,7 +265,7 @@ fn author(arguments: &mut Vec<String>) -> Result<String, Stop> {
 fn positional(arguments: &[String], usage: &str) -> Result<Vec<String>, Stop> {
     if let Some(unknown) = arguments.iter().find(|argument| argument.starts_with("--")) {
         return Err(Stop::Usage(format!(
-            "{unknown} isn't an option here\n{usage}"
+            "{unknown} 不是這裡的選項\n{usage}"
         )));
     }
     Ok(arguments.to_vec())
@@ -355,11 +355,11 @@ fn start_from(wanted: &str, data: &Path, light: Option<bool>) -> Result<Start, S
             None => modes.first().copied().unwrap_or(Mode::Dark),
         };
         if !modes.contains(&mode) {
-            return Err(format!("{} has no {} variant", package.name, mode.name()));
+            return Err(format!("{} 沒有 {} 變體", package.name, mode.name()));
         }
         let resolved = package
             .resolve(mode)
-            .map_err(|error| format!("{} doesn't read: {error}", package.name))?;
+            .map_err(|error| format!("無法讀取 {}：{error}", package.name))?;
         return Ok(Start {
             from: package.name.clone(),
             base: resolved.base.clone(),
@@ -383,7 +383,7 @@ fn start_from(wanted: &str, data: &Path, light: Option<bool>) -> Result<Start, S
     );
     known.extend(installed.iter().map(|installed| installed.id.clone()));
     Err(format!(
-        "no theme is called \"{wanted}\": --from takes one of {}",
+        "沒有名為 \"{wanted}\" 的主題：--from 接受以下其中之一 {}",
         known.join(", ")
     ))
 }

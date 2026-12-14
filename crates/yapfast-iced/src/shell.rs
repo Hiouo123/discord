@@ -1047,9 +1047,9 @@ impl App {
             if anonymous {
                 text = false;
                 let title = if alert.call {
-                    "Incoming call"
+                    "來電"
                 } else {
-                    "New message"
+                    "新訊息"
                 };
                 title.clone_into(&mut alert.title);
                 alert.body.clear();

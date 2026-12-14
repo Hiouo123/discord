@@ -151,7 +151,7 @@ impl<'a> Page<'a> {
         let page = &self.cx.state.connected_apps;
         let mut about = column![form::note(
             theme,
-            "These are accounts from other platforms. Connecting them here can unlock new features on Discord, like the ability to share what you're currently listening to, get paid safely and securely, and more.",
+            "這些是其他平台的帳號。在此連結它們可以解鎖 Discord 的新功能，例如分享你正在聆聽的內容、安全地收款等。",
         )]
         .spacing(form::TIGHT);
         if let Some(error) = page.error.as_deref() {
@@ -160,7 +160,7 @@ impl<'a> Page<'a> {
                     container(form::error(theme, error)).width(Length::Fill),
                     action(
                         theme,
-                        "Try again",
+                        "再試一次",
                         Kind::Plain,
                         Some(message(AppsEvent::Retry))
                     )
@@ -171,7 +171,7 @@ impl<'a> Page<'a> {
             );
         }
         let mut add = column![
-            text("Add a new connection")
+            text("新增連結")
                 .size(14)
                 .font(SEMIBOLD)
                 .color(theme.text),
@@ -182,28 +182,28 @@ impl<'a> Page<'a> {
             add = add.push(form::note(
                 theme,
                 format!(
-                    "Finish linking {} in your browser, signed in to Discord there. It shows here once Discord has it.",
+                    "請在瀏覽器中完成 {} 的連結，並在那裡登入 Discord。Discord 取得連結後就會顯示在此處。",
                     service_name(kind)
                 ),
             ));
         }
-        let mut connections = form::section("Connections")
+        let mut connections = form::section("連結")
             .push(form::padded(about))
             .push(form::padded(add));
         if page.loading && page.accounts.is_empty() && page.apps.is_empty() {
-            connections = connections.push(form::padded(form::note(theme, "Loading...")));
+            connections = connections.push(form::padded(form::note(theme, "載入中…")));
             return form::sections(connections.view(look));
         }
         if page.accounts.is_empty() {
             connections = connections.push(form::padded(
                 column![
-                    text("No Connections")
+                    text("尚無連結")
                         .size(15)
                         .font(SEMIBOLD)
                         .color(theme.text),
                     form::note(
                         theme,
-                        "Connect your accounts to unlock special Discord integrations"
+                        "連結你的帳號以解鎖 Discord 的特殊整合功能"
                     ),
                 ]
                 .spacing(4),
@@ -212,13 +212,13 @@ impl<'a> Page<'a> {
         for account in &page.accounts {
             connections = connections.push(self.account_card(account));
         }
-        let mut apps_card = form::section("Authorized apps").push(form::padded(
+        let mut apps_card = form::section("已授權的應用程式").push(form::padded(
             column![
                 form::note(
                     theme,
-                    "These include third-party services you've given permission to access your Discord account. You can review what each app can do and revoke access anytime.",
+                    "這些包含你已授權存取 Discord 帳號的第三方服務。你可以查看每個應用程式可執行的操作，並隨時撤銷存取權。",
                 ),
-                form::field(theme, SEARCH, "Search installed apps", &self.s.apps.search)
+                form::field(theme, SEARCH, "搜尋已安裝的應用程式", &self.s.apps.search)
                     .on_input(|search| message(AppsEvent::Search(search))),
             ]
             .spacing(form::GAP),
@@ -233,9 +233,9 @@ impl<'a> Page<'a> {
             apps_card = apps_card.push(form::padded(form::note(
                 theme,
                 if page.apps.is_empty() {
-                    "You haven't authorized any apps."
+                    "你尚未授權任何應用程式。"
                 } else {
-                    "No apps match your search."
+                    "沒有符合搜尋的應用程式。"
                 },
             )));
         }
@@ -308,7 +308,7 @@ impl<'a> Page<'a> {
             .width(Length::Fill),
             self.cx
                 .look
-                .icon_button(Icon::X, "Disconnect", remove)
+                .icon_button(Icon::X, "中斷連結", remove)
                 .size(28.0, 16),
         ]
         .spacing(12)
@@ -323,18 +323,18 @@ impl<'a> Page<'a> {
                 })
             });
             body = body.push(self.confirm(
-                format!("Unlink {service}"),
+                format!("取消連結 {service}"),
                 format!(
-                    "You will no longer be able to access features of the \"{service}\" connection on your Discord account. You will also be removed from servers that require it."
+                    "你將無法再使用 Discord 帳號上「{service}」連結的功能。你也會被移出需要此連結的伺服器。"
                 ),
-                "Unlink",
+                "取消連結",
                 unlink,
             ));
         }
         if account.revoked {
             body = body.push(form::error(
                 theme,
-                "Discord no longer trusts this link. Remove it and link the account again.",
+                "Discord 不再信任此連結。請將其移除並重新連結帳號。",
             ));
         }
         let profile = {
@@ -342,7 +342,7 @@ impl<'a> Page<'a> {
             (!busy).then(|| message(AppsEvent::OnProfile { kind, id, on }))
         };
         body =
-            body.push(switch("Display on profile", account.on_profile, profile).view(self.cx.look));
+            body.push(switch("在個人檔案上顯示", account.on_profile, profile).view(self.cx.look));
         if account.has_activity {
             let status = (!busy).then(|| {
                 message(AppsEvent::Activity {
@@ -353,7 +353,7 @@ impl<'a> Page<'a> {
             });
             body = body.push(
                 switch(
-                    format!("Display {} as your status", service_name(&account.kind)),
+                    format!("將 {} 顯示為你的狀態", service_name(&account.kind)),
                     account.show_activity,
                     status,
                 )
@@ -378,7 +378,7 @@ impl<'a> Page<'a> {
                     .font(SEMIBOLD)
                     .color(theme.text)
                     .wrapping(text::Wrapping::None),
-                text(format!("Authorized on {authorized}"))
+                text(format!("授權日期：{authorized}"))
                     .size(13)
                     .color(theme.secondary)
             ]
@@ -392,7 +392,7 @@ impl<'a> Page<'a> {
                     } else {
                         Icon::Ellipsis
                     },
-                    if expanded { "Less" } else { "More" },
+                    if expanded { "收合" } else { "更多" },
                     message(AppsEvent::Expand(app.id.clone())),
                 )
                 .size(32.0, 18),
@@ -402,13 +402,13 @@ impl<'a> Page<'a> {
         let mut body = column![head].spacing(12);
         if expanded {
             if !app.description.is_empty() {
-                body = body.push(form::heading(theme, "About"));
+                body = body.push(form::heading(theme, "關於"));
                 body = body.push(text(app.description.as_str()).size(14).color(theme.text));
             }
             let mut links = row![].spacing(8);
             for (label, url) in [
-                ("Terms of Service", app.terms_url.as_ref()),
-                ("Privacy Policy", app.privacy_url.as_ref()),
+                ("服務條款", app.terms_url.as_ref()),
+                ("隱私權政策", app.privacy_url.as_ref()),
             ] {
                 if let Some(url) = url {
                     links = links.push(
@@ -429,11 +429,11 @@ impl<'a> Page<'a> {
             body = body.push(form::heading(
                 theme,
                 format!(
-                    "Permissions: {count} {}",
+                    "權限：{count} {}",
                     if count == 1 {
-                        "permission enabled"
+                        "項已啟用"
                     } else {
-                        "permissions enabled"
+                        "項已啟用"
                     }
                 ),
             ));
@@ -454,9 +454,9 @@ impl<'a> Page<'a> {
                 action(
                     theme,
                     if busy {
-                        "Deauthorizing..."
+                        "正在取消授權…"
                     } else {
-                        "Deauthorize"
+                        "取消授權"
                     },
                     Kind::Danger,
                     (!busy && !confirming)
@@ -466,12 +466,12 @@ impl<'a> Page<'a> {
             ]);
             if confirming {
                 body = body.push(self.confirm(
-                    "Deauthorize Application".to_owned(),
+                    "取消授權應用程式".to_owned(),
                     format!(
-                        "This action will remove the link between your Discord account and {}",
+                        "此操作將移除你的 Discord 帳號與 {} 之間的連結",
                         app.name
                     ),
-                    "Deauthorize",
+                    "取消授權",
                     (!busy).then(|| message(AppsEvent::Deauthorize(app.id.clone()))),
                 ));
             }
@@ -497,7 +497,7 @@ impl<'a> Page<'a> {
                 Space::new().width(Length::Fill),
                 action(
                     theme,
-                    "Cancel",
+                    "取消",
                     Kind::Ghost,
                     Some(message(AppsEvent::Confirm(None)))
                 )

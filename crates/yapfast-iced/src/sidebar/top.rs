@@ -42,7 +42,7 @@ impl<'a> super::View<'a> {
             None if self.cx.layout.dm_search_switcher => {
                 let (ground, hint) = (theme.field, theme.muted);
                 button(
-                    text("Find or start a conversation")
+                    text("尋找或開始對話")
                         .size(13)
                         .color(hint)
                         .wrapping(text::Wrapping::None),
@@ -61,7 +61,7 @@ impl<'a> super::View<'a> {
             None => {
                 let (ground, ink, hint, selection) =
                     (theme.field, theme.text, theme.muted, theme.selection);
-                text_input("Find a conversation", &self.s.filter)
+                text_input("尋找對話", &self.s.filter)
                     .id(FILTER)
                     .on_input(|filter| Message::Side(Event::Filter(filter)))
                     .size(13)
@@ -102,7 +102,7 @@ impl<'a> super::View<'a> {
                             .look
                             .icon_button(
                                 Icon::UserPlus,
-                                "Invite people",
+                                "邀請其他人",
                                 Message::Side(Event::Invite),
                             )
                             .size(INVITE, 20)
@@ -236,8 +236,8 @@ impl<'a> super::View<'a> {
         let words = iced::widget::responsive(move |size| {
             let room = size.width - 2.0 * BOOST_PAD;
             let measure = |words: &str, font, size| crate::elide::natural_width(words, size, font);
-            let goal = measure("Boost Goal", goal_font, 14.0);
-            let long = format!("{boosts}/{BOOST_GOAL} Boosts");
+            let goal = measure("加成目標", goal_font, 14.0);
+            let long = format!("{boosts}/{BOOST_GOAL} 次加成");
             let short = format!("{boosts}/{BOOST_GOAL}");
             let fits = |count: &str, chevron: bool| {
                 goal + BOOST_GAP
@@ -253,7 +253,7 @@ impl<'a> super::View<'a> {
                 (short, false)
             };
             let mut line = row![
-                elide("Boost Goal").size(14.0).font(goal_font).color(ink),
+                elide("加成目標").size(14.0).font(goal_font).color(ink),
                 text(count)
                     .size(count_size)
                     .font(count_font)
@@ -305,9 +305,9 @@ impl<'a> super::View<'a> {
         let mut rows = column![].spacing(LINKS_GAP).padding([LINKS_PAD, 0.0]);
         if let Some(events) = head.events {
             let label = match events {
-                0 => "Events".to_owned(),
-                1 => "1 Event".to_owned(),
-                count => format!("{count} Events"),
+                0 => "活動".to_owned(),
+                1 => "1 個活動".to_owned(),
+                count => format!("{count} 個活動"),
             };
             rows = rows.push(
                 container(self.link_row(
@@ -323,7 +323,7 @@ impl<'a> super::View<'a> {
         if head.boosts_row {
             rows = rows.push(
                 container(self.link_row(
-                    ("screen:boosts", Icon::Gem, "Server Boosts"),
+                    ("screen:boosts", Icon::Gem, "伺服器加成"),
                     self.s.boosts_open,
                     "",
                     Message::Side(Event::Boosts(true)),

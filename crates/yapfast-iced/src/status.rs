@@ -44,20 +44,20 @@ const FLYOUT: f32 = 220.0;
 const FLYOUT_GAP: f32 = 4.0;
 pub const FIELD: &str = "status-text";
 /// What Clear After offers, as minutes where it's a time.
-const CLEAR: [&str; 5] = ["Never", "30 min", "1 hour", "4 hours", "Today"];
+const CLEAR: [&str; 5] = ["永不", "30 分鐘", "1 小時", "4 小時", "今天"];
 /// Discord's statuses, their labels and descriptions.
 const STATUSES: [(AccountPresence, &str, &str); 4] = [
-    (AccountPresence::Online, "Online", ""),
-    (AccountPresence::Idle, "Idle", ""),
+    (AccountPresence::Online, "線上", ""),
+    (AccountPresence::Idle, "閒置", ""),
     (
         AccountPresence::DoNotDisturb,
-        "Do Not Disturb",
-        "You won't get message notifications.",
+        "請勿打擾",
+        "你將不會收到訊息通知。",
     ),
     (
         AccountPresence::Invisible,
-        "Invisible",
-        "You'll appear offline.",
+        "隱形",
+        "你將顯示為離線。",
     ),
 ];
 
@@ -370,7 +370,7 @@ impl<'a> View<'a> {
             body = body.push(self.playing_card(playing));
         }
         let mut first =
-            column![self.popover_row("Edit Profile", Icon::Pencil, message(Event::EditProfile))]
+            column![self.popover_row("編輯個人檔案", Icon::Pencil, message(Event::EditProfile))]
                 .spacing(4);
         let line = theme.line;
         first = first.push(
@@ -389,9 +389,9 @@ impl<'a> View<'a> {
         }
         first = first.push(self.popover_row(
             if custom {
-                "Change custom status"
+                "變更自訂狀態"
             } else {
-                "Set a custom status"
+                "設定自訂狀態"
             },
             Icon::SmilePlus,
             message(Event::CustomStatus),
@@ -408,10 +408,10 @@ impl<'a> View<'a> {
         }
         if state.discord_user.is_some() {
             second =
-                second.push(self.popover_row("Copy User ID", Icon::Copy, message(Event::CopyId)));
+                second.push(self.popover_row("複製使用者 ID", Icon::Copy, message(Event::CopyId)));
         }
         second = second.push(self.popover_row(
-            "User Settings",
+            "使用者設定",
             Icon::Settings,
             message(Event::Settings),
         ));
@@ -455,7 +455,7 @@ impl<'a> View<'a> {
     fn switch_row(self, open: bool) -> Element<'a, Message> {
         mouse_area(self.cx.look.menu_item_sized(
             Item {
-                label: "Switch Accounts".into(),
+                label: "切換帳號".into(),
                 icon: Some(Icon::UserCircle),
                 danger: false,
                 slot: false,
@@ -498,7 +498,7 @@ impl<'a> View<'a> {
             .push(
                 button(
                     container(
-                        text("Manage Accounts")
+                        text("管理帳號")
                             .size(14)
                             .font(BOLD)
                             .color(theme.text)
@@ -663,7 +663,7 @@ impl<'a> View<'a> {
     fn playing_card(self, playing: &'a yapfast_core::chat::Playing) -> Element<'a, Message> {
         let theme = self.cx.look.theme;
         let mut lines = column![
-            text("Playing").size(12).font(BOLD).color(theme.secondary),
+            text("正在遊玩").size(12).font(BOLD).color(theme.secondary),
             crate::elide::elide(playing.name.as_str())
                 .size(15)
                 .font(crate::fonts::SEMIBOLD)
@@ -708,7 +708,7 @@ impl<'a> View<'a> {
         let name = STATUSES
             .iter()
             .find(|(key, ..)| *key == status)
-            .map_or("Online", |(_, name, _)| name);
+            .map_or("線上", |(_, name, _)| name);
         let mut line = row![].spacing(8).align_y(Alignment::Center);
         if let Some(dot) = self
             .cx
@@ -820,21 +820,21 @@ impl<'a> View<'a> {
         let head = self
             .cx
             .look
-            .dialog_head("Set a custom status", message(Event::Cancel));
+            .dialog_head("設定自訂狀態", message(Event::Cancel));
         let emoji = crate::dialogs::emoji_slot(
             self.cx,
             draft.emoji.as_deref(),
             message(Event::Emoji),
             message(Event::RemoveEmoji),
         );
-        let field = form::field(theme, FIELD, "What's happening?", &draft.text)
+        let field = form::field(theme, FIELD, "發生什麼事了？", &draft.text)
             .padding(10)
             .on_input(|text| message(Event::Text(text)))
             .on_submit(message(Event::Save));
         let mut body = column![
             head,
             row![emoji, field].spacing(8).align_y(Alignment::Center),
-            text("CLEAR AFTER").size(12).font(BOLD).color(theme.muted),
+            text("清除時間").size(12).font(BOLD).color(theme.muted),
             controls::choices(theme, &CLEAR, draft.clear, |index| message(
                 Event::ClearAfter(index)
             )),
@@ -848,7 +848,7 @@ impl<'a> View<'a> {
         if self.cx.state.custom_status.is_some() {
             foot = foot.push(action(
                 theme,
-                "Clear status",
+                "清除狀態",
                 Kind::Ghost,
                 (!editor.saving).then(|| message(Event::Clear)),
             ));
@@ -857,13 +857,13 @@ impl<'a> View<'a> {
             .push(Space::new().width(Length::Fill))
             .push(action(
                 theme,
-                "Cancel",
+                "取消",
                 Kind::Ghost,
                 Some(message(Event::Cancel)),
             ))
             .push(action(
                 theme,
-                if editor.saving { "Saving..." } else { "Save" },
+                if editor.saving { "儲存中…" } else { "儲存" },
                 Kind::Primary,
                 (!editor.saving).then(|| message(Event::Save)),
             ));
@@ -900,9 +900,9 @@ fn group(rows: iced::widget::Column<'_, Message>, raised: iced::Color) -> Elemen
 fn played_for(elapsed_ms: u64) -> String {
     let minutes = elapsed_ms / 60_000;
     match (minutes / 60, minutes % 60) {
-        (0, 0) => "less than a minute".into(),
-        (0, minutes) => format!("{minutes} min"),
-        (hours, 0) => format!("{hours} hr"),
-        (hours, minutes) => format!("{hours} hr {minutes} min"),
+        (0, 0) => "不到 1 分鐘".into(),
+        (0, minutes) => format!("{minutes} 分鐘"),
+        (hours, 0) => format!("{hours} 小時"),
+        (hours, minutes) => format!("{hours} 小時 {minutes} 分鐘"),
     }
 }

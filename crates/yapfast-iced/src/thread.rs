@@ -798,7 +798,7 @@ impl<'a> SideComposer<'a> {
             line = line.push(lift(crate::composer::composer_button(
                 cx,
                 Icon::CirclePlus,
-                "Attach files",
+                "附加檔案",
                 22,
                 theme.secondary,
                 attach,
@@ -919,7 +919,7 @@ pub fn aside_view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> 
         Some(room) if split => crate::sidebar::room_icon(room),
         _ => Icon::Thread,
     };
-    let close = if split { "Close" } else { "Close thread" };
+    let close = if split { "關閉" } else { "關閉討論串" };
     let name = container(
         elide(theme.heading(aside.name.as_str()).into_owned())
             .size(theme.header_size(15.0))
@@ -956,13 +956,13 @@ pub fn aside_view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> 
     }
     let head = head.extend([
         ctx.look
-            .icon_button(Icon::Ellipsis, "More", Message::Thread(Event::More))
+            .icon_button(Icon::Ellipsis, "更多", Message::Thread(Event::More))
             .below()
             .into(),
         ctx.look
             .icon_button(
                 Icon::Maximize,
-                "Open in full view",
+                "以完整檢視開啟",
                 Message::Thread(Event::Expand),
             )
             .below()
@@ -1109,9 +1109,9 @@ fn aside_list<'a>(ctx: crate::ctx::Ctx<'a>, aside: &'a Aside) -> Element<'a, Mes
         }
         let split = ctx.state.aside.as_ref().is_some_and(|core| core.split);
         let words = if split {
-            format!("This is the start of {}.", aside.name)
+            format!("這裡是 {} 的開頭。", aside.name)
         } else {
-            format!("This is the start of the {} thread.", aside.name)
+            format!("這裡是 {} 討論串的開頭。", aside.name)
         };
         let words = text(words).size(14).color(theme.muted).center();
         return container(words)
@@ -1162,16 +1162,16 @@ fn aside_composer<'a>(ctx: crate::ctx::Ctx<'a>, aside: &'a Aside) -> Element<'a,
     let writes = state.can_write_in(&aside.room);
     let reply = crate::composer::reply_bar_info(state.aside_compose());
     let placeholder = if reply.is_some() {
-        "Write a reply".to_owned()
+        "撰寫回覆".to_owned()
     } else {
-        format!("Message {}", aside.name)
+        format!("傳送訊息至 {}", aside.name)
     };
     let can_send = state.can_send_in(&aside.room);
     let sending = state.sending.is_some();
     let mut composer = SideComposer::new(Writing::Aside, placeholder)
         .enabled(writes)
         .send(
-            if sending { "Sending..." } else { "Send" },
+            if sending { "傳送中..." } else { "傳送" },
             can_send.then_some(Message::Thread(Event::Send)),
             can_send,
         );
@@ -1195,9 +1195,9 @@ fn new_thread_view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>>
     let theme = ctx.look.theme;
     let head = row![
         ctx.look.glyph(Icon::Thread, 18, theme.muted),
-        container(elide("New Thread").size(15).font(BOLD).color(theme.text)).width(Length::Fill),
+        container(elide("新增討論串").size(15).font(BOLD).color(theme.text)).width(Length::Fill),
         ctx.look
-            .icon_button(Icon::X, "Close", Message::Thread(Event::CloseForm))
+            .icon_button(Icon::X, "關閉", Message::Thread(Event::CloseForm))
             .below(),
     ];
     let mut fields = column![].spacing(16).padding(16).width(Length::Fill);
@@ -1209,7 +1209,7 @@ fn new_thread_view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>>
         ));
     }
     let placeholder = if form.default_name.is_empty() {
-        "New Thread"
+        "新增討論串"
     } else {
         form.default_name.as_str()
     };
@@ -1224,9 +1224,9 @@ fn new_thread_view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>>
             form::heading(
                 theme,
                 if form.message.is_some() {
-                    "THREAD NAME (OPTIONAL)"
+                    "討論串名稱（選填）"
                 } else {
-                    "THREAD NAME"
+                    "討論串名稱"
                 }
             ),
             name,
@@ -1235,13 +1235,13 @@ fn new_thread_view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>>
     );
     if form.can_private {
         let words = if form.private {
-            "Only people you invite and moderators can see. You can invite new people by @mentioning them."
+            "只有你邀請的人和管理員可以看到。你可以透過 @提及 邀請新成員。"
         } else {
-            "Only people you invite and moderators can see"
+            "只有你邀請的人和管理員可以看到"
         };
         fields = fields.push(
             form::switch(
-                "Private Thread",
+                "私人討論串",
                 form.private,
                 (!form.only_private && !form.starting)
                     .then_some(Message::Thread(Event::Private(!form.private))),
@@ -1258,14 +1258,14 @@ fn new_thread_view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>>
     let written = !ctx.drafts.first.is_empty() || !form.files.is_empty();
     let mut composer = SideComposer::new(
         Writing::NewThread,
-        "Enter a message to start the conversation!".to_owned(),
+        "輸入訊息來開始對話！".to_owned(),
     )
     .enabled(!form.starting)
     .send(
         if form.starting {
-            "Creating..."
+            "建立中..."
         } else {
-            "Create Thread"
+            "建立討論串"
         },
         (!form.starting).then_some(Message::Thread(Event::Create)),
         !form.starting && written,
@@ -1314,17 +1314,17 @@ pub fn leave_question<'a>(
     let (ground, edge) = (theme.sidebar, theme.edge);
     let card = container(
         column![
-            text("Are you sure you want to go?")
+            text("確定要離開嗎？")
                 .size(17)
                 .font(BOLD)
                 .color(theme.text),
-            text("Any changes you made will be lost if you exit now.")
+            text("現在離開的話，你所做的變更將會遺失。")
                 .size(14)
                 .color(theme.secondary),
             container(
                 row![
-                    controls::action(theme, "Back to editing", Kind::Ghost, Some(stay)),
-                    controls::action(theme, "Exit", Kind::Danger, Some(leave)),
+                    controls::action(theme, "返回編輯", Kind::Ghost, Some(stay)),
+                    controls::action(theme, "離開", Kind::Danger, Some(leave)),
                 ]
                 .spacing(8)
             )

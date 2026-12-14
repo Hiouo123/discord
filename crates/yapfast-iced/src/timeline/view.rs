@@ -31,9 +31,9 @@ use super::{
 pub fn unread_label(unread: &[Arc<ChatMessage>], more: bool) -> String {
     let count = unread.iter().filter(|message| !message.own).count();
     let messages = if count == 1 && !more {
-        "message"
+        "則新訊息"
     } else {
-        "messages"
+        "則新訊息"
     };
     let count = if more {
         format!("{count}+")
@@ -41,13 +41,13 @@ pub fn unread_label(unread: &[Arc<ChatMessage>], more: bool) -> String {
         count.to_string()
     };
     let Some(first) = unread.first().filter(|first| first.time.contains(':')) else {
-        return format!("{count} new {messages}");
+        return format!("{count} {messages}");
     };
     let on = yapfast_core::clock::day(first.timestamp);
     if on.is_empty() || on == yapfast_core::clock::day(yapfast_core::clock::now_ms() / 1000) {
-        format!("{count} new {messages} since {}", first.time)
+        format!("{count} {messages}，自 {} 起", first.time)
     } else {
-        format!("{count} new {messages} since {} on {on}", first.time)
+        format!("{count} {messages}，自 {on} {} 起", first.time)
     }
 }
 
@@ -445,7 +445,7 @@ fn blocked_line<'a>(ctx: crate::ctx::Ctx<'a>, item: &str) -> Element<'a, Message
     let size = theme.type_size("body", 14.0);
     let font = theme.font("body", crate::fonts::REGULAR);
     let item: Arc<str> = Arc::from(item);
-    let show = button(text("Show Message").size(size).font(font).color(muted))
+    let show = button(text("顯示訊息").size(size).font(font).color(muted))
         .padding(0)
         .on_press(Message::Timeline(Event::Reveal(item, usize::MAX)))
         .style(move |_, status| iced::widget::button::Style {
@@ -465,7 +465,7 @@ fn blocked_line<'a>(ctx: crate::ctx::Ctx<'a>, item: &str) -> Element<'a, Message
                 .unwrap_or((super::GUTTER - super::AVATAR) / 2.0);
     container(
         row![
-            text("1 blocked message \u{b7}")
+            text("1 則已封鎖的訊息 \u{b7}")
                 .size(size)
                 .font(font)
                 .color(muted),
@@ -586,7 +586,7 @@ fn new_tag<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
     let label = ctx.themes.label(
         &theme.id,
         yapfast_core::themes::chrome::Label::New,
-        "NEW",
+        "新訊息",
         &[],
     );
     let pill = container(text(label).size(10).font(BOLD).color(ink))
@@ -624,15 +624,15 @@ pub fn edge_line<'a>(
     let theme = ctx.look.theme;
     let shown: Element<'a, Message> = if edge.start {
         let words = if edge.direct {
-            format!("This is the beginning of your messages with {}.", edge.name)
+            format!("這是你與 {} 之間訊息的開端。", edge.name)
         } else if edge.thread {
-            format!("This is the start of the {} thread.", edge.name)
+            format!("這是 {} 討論串的開端。", edge.name)
         } else {
             // A theme's own words for a channel's start, as Slint's.
             ctx.themes.label(
                 &theme.id,
                 yapfast_core::themes::chrome::Label::Start,
-                format!("This is the start of #{}.", edge.name),
+                format!("這是 #{} 的開端。", edge.name),
                 &[("channel", edge.name.as_str())],
             )
         };
@@ -667,26 +667,26 @@ pub(super) fn edge_button<'a>(
     load: Message,
 ) -> Element<'a, Message> {
     let theme = ctx.look.theme;
-    let which = if newer { "newer" } else { "earlier" };
+    let which = if newer { "較新" } else { "較舊" };
     let (icon, ink, words) = if loading {
         (
             Icon::History,
             theme.secondary,
-            format!("Loading {which} messages..."),
+            format!("正在載入{which}的訊息..."),
         )
     } else if failed {
         (
             Icon::TriangleAlert,
             theme.danger,
-            format!("Couldn't load {which} messages. Retry"),
+            format!("無法載入{which}的訊息。重試"),
         )
     } else if newer {
-        (Icon::History, theme.secondary, "Newer messages".to_owned())
+        (Icon::History, theme.secondary, "較新的訊息".to_owned())
     } else {
         (
             Icon::History,
             theme.secondary,
-            "Earlier messages".to_owned(),
+            "較舊的訊息".to_owned(),
         )
     };
     let face = row![
@@ -767,9 +767,9 @@ pub(super) fn welcome<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
     let note = match &edge.intro {
         Intro::Server(name) => {
             block = block
-                .push(title("Welcome to".to_owned(), SEMIBOLD))
+                .push(title("歡迎來到".to_owned(), SEMIBOLD))
                 .push(title(name.clone(), SEMIBOLD));
-            text("This is the beginning of this server.")
+            text("這是這個伺服器的開端。")
                 .size(theme.type_size("body", 14.0))
                 .font(theme.font("body", crate::fonts::REGULAR))
         }
@@ -786,7 +786,7 @@ pub(super) fn welcome<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
                     ctx.themes.label(
                         &theme.id,
                         yapfast_core::themes::chrome::Label::Welcome,
-                        format!("Welcome to #{}!", edge.name),
+                        format!("歡迎來到 #{}！", edge.name),
                         &[("channel", edge.name.as_str())],
                     ),
                     BOLD,
@@ -794,7 +794,7 @@ pub(super) fn welcome<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
             text(ctx.themes.label(
                 &theme.id,
                 yapfast_core::themes::chrome::Label::Start,
-                format!("This is the start of the #{} channel.", edge.name),
+                format!("這是 #{} 頻道的開端。", edge.name),
                 &[("channel", edge.name.as_str())],
             ))
             .size(theme.type_size("body", 16.0))
@@ -864,12 +864,12 @@ fn direct_welcome<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
     }
     // One sentence, which wraps as one where the timeline is narrow.
     let spans: Vec<iced::advanced::text::Span<'a, (), iced::Font>> = vec![
-        iced::widget::span("This is the beginning of your direct message history with ")
+        iced::widget::span("這是你與 ")
             .color(theme.text),
         iced::widget::span(edge.name.as_str())
             .font(BOLD)
             .color(bright),
-        iced::widget::span(".").color(theme.text),
+        iced::widget::span(" 之間私訊記錄的開端。").color(theme.text),
     ];
     block = block
         .push(Space::new().height(18))
@@ -936,26 +936,26 @@ fn direct_welcome<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
         // Discord's buttons by how this account stands with them: a
         // blocked person only unblocks; a bot can't be befriended.
         if ctx.state.is_blocked(person) {
-            actions = actions.push(secondary("Unblock", relate(Relate::Unblock)));
+            actions = actions.push(secondary("解除封鎖", relate(Relate::Unblock)));
         } else {
             match ctx.state.relation(person) {
                 Relation::Stranger => {
-                    actions = actions.push(primary("Add Friend", relate(Relate::Befriend)));
+                    actions = actions.push(primary("新增好友", relate(Relate::Befriend)));
                 }
                 Relation::Incoming => {
                     actions = actions
-                        .push(primary("Accept Request", relate(Relate::Befriend)))
-                        .push(secondary("Ignore Request", relate(Relate::Ignore)));
+                        .push(primary("接受邀請", relate(Relate::Befriend)))
+                        .push(secondary("忽略邀請", relate(Relate::Ignore)));
                 }
                 Relation::Outgoing => {
-                    actions = actions.push(primary("Friend Request Sent", None));
+                    actions = actions.push(primary("已送出好友邀請", None));
                 }
                 Relation::Friend => {
-                    actions = actions.push(secondary("Remove Friend", relate(Relate::Unfriend)));
+                    actions = actions.push(secondary("移除好友", relate(Relate::Unfriend)));
                 }
                 Relation::Bot | Relation::Me => {}
             }
-            actions = actions.push(secondary("Block", relate(Relate::Block)));
+            actions = actions.push(secondary("封鎖", relate(Relate::Block)));
         }
     }
     // Its own height, taller where the sentence wraps: the row's measure
@@ -1053,11 +1053,11 @@ pub(super) fn conversation_start<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Me
         }
     }
     let (title, size) = if !edge.ready {
-        ("Loading conversation...".to_owned(), 18)
+        ("正在載入對話...".to_owned(), 18)
     } else if edge.direct || edge.thread {
         (edge.name.clone(), 28)
     } else {
-        (format!("Welcome to #{}", edge.name), 28)
+        (format!("歡迎來到 #{}", edge.name), 28)
     };
     start = start.push(
         text(theme.heading(&title).into_owned())
@@ -1067,14 +1067,14 @@ pub(super) fn conversation_start<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Me
     );
     if edge.ready {
         let words = if edge.direct {
-            format!("This is the beginning of your messages with {}.", edge.name)
+            format!("這是你與 {} 之間訊息的開端。", edge.name)
         } else if edge.thread {
             format!(
-                "This is the start of the {} thread. No messages here yet.",
+                "這是 {} 討論串的開端。這裡還沒有任何訊息。",
                 edge.name
             )
         } else {
-            format!("This is the start of #{}. No messages here yet.", edge.name)
+            format!("這是 #{} 的開端。這裡還沒有任何訊息。", edge.name)
         };
         start = start.push(
             text(words)
@@ -1145,7 +1145,7 @@ pub(super) fn unread_bar<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Mes
     let mark = button(
         container(
             row![
-                text("Mark as read")
+                text("標示為已讀")
                     .size(14)
                     .font(SEMIBOLD)
                     .color(ink)
@@ -1193,7 +1193,7 @@ pub(super) fn present_bar<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> 
     let (rest, lit) = (theme.accent, theme.accent_hover);
     let on_accent = theme.on_accent;
     let go = button(
-        text("Jump to present")
+        text("跳至最新訊息")
             .size(14)
             .font(SEMIBOLD)
             .color(on_accent)
@@ -1206,7 +1206,7 @@ pub(super) fn present_bar<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> 
     .on_press(Message::Timeline(Event::JumpPresent))
     .style(crate::controls::lit_style(Some(rest), lit, 8.0));
     let face = row![
-        text("You're viewing older messages")
+        text("你正在瀏覽較舊的訊息")
             .size(theme.type_size("body", 14.0))
             .font(theme.font("body", MEDIUM))
             .color(words)

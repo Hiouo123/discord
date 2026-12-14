@@ -96,11 +96,11 @@ impl Tab {
     )]
     fn title(self) -> &'static str {
         match self {
-            Tab::Installed => "Installed",
-            Tab::Marketplace => "Marketplace",
-            Tab::FromUrl => "From a URL",
-            Tab::FromClient => "From another client",
-            Tab::Advanced => "Advanced",
+            Tab::Installed => "已安裝",
+            Tab::Marketplace => "市集",
+            Tab::FromUrl => "從網址",
+            Tab::FromClient => "從其他用戶端",
+            Tab::Advanced => "進階",
         }
     }
 }
@@ -511,10 +511,10 @@ impl Sort {
 
     fn label(self) -> &'static str {
         match self {
-            Sort::Name => "Name",
-            Sort::CpuNow => "Processor, last 10 s",
-            Sort::Memory => "Memory",
-            Sort::CpuTotal => "Processor, since start",
+            Sort::Name => "名稱",
+            Sort::CpuNow => "處理器，最近 10 秒",
+            Sort::Memory => "記憶體",
+            Sort::CpuTotal => "處理器，自啟動以來",
         }
     }
 }
@@ -551,9 +551,9 @@ impl MarketSort {
 
     fn label(self) -> &'static str {
         match self {
-            MarketSort::Name => "Name",
-            MarketSort::Author => "Author",
-            MarketSort::Reach => "Fewest permissions",
+            MarketSort::Name => "名稱",
+            MarketSort::Author => "作者",
+            MarketSort::Reach => "權限最少",
         }
     }
 }
@@ -576,7 +576,7 @@ fn heavy(usage: &page::Usage, cpu_percent: u32, memory_mib: u32) -> Option<Strin
     let mut why = Vec::new();
     if cpu_percent != u32::MAX && usage.recent_percent() > f64::from(cpu_percent) {
         why.push(format!(
-            "{} of a processor core over the last 10 s",
+            "最近 10 秒占用一個處理器核心的 {}",
             percent(usage.recent_percent())
         ));
     }
@@ -586,18 +586,18 @@ fn heavy(usage: &page::Usage, cpu_percent: u32, memory_mib: u32) -> Option<Strin
             .is_some_and(|bytes| bytes > u64::from(memory_mib) << 20)
     {
         why.push(format!(
-            "{} of memory",
+            "{} 記憶體",
             page::bytes(usage.memory.unwrap_or_default())
         ));
     }
-    (!why.is_empty()).then(|| why.join(" and "))
+    (!why.is_empty()).then(|| why.join("和"))
 }
 
 /// A share of a processor core, as `0.4%`, `12%`.
 #[cfg(feature = "plugins")]
 fn percent(value: f64) -> String {
     if value > 0.0 && value < 0.1 {
-        "under 0.1%".to_owned()
+        "低於 0.1%".to_owned()
     } else if value < 10.0 {
         format!("{value:.1}%")
     } else {
@@ -615,7 +615,7 @@ fn processor(time: std::time::Duration) -> String {
         format!("{:.1} s", time.as_secs_f64())
     } else {
         let secs = time.as_secs();
-        format!("{} min {} s", secs / 60, secs % 60)
+        format!("{} 分 {} 秒", secs / 60, secs % 60)
     }
 }
 
@@ -699,8 +699,8 @@ pub(in crate::settings) fn plugin_dialog(event: &PluginEvent) -> Option<Task<Mes
         PluginEvent::ChooseWasm => Some(Task::perform(
             async {
                 rfd::AsyncFileDialog::new()
-                    .set_title("Install a plugin")
-                    .add_filter("WebAssembly plugins", &["wasm"])
+                    .set_title("安裝外掛")
+                    .add_filter("WebAssembly 外掛", &["wasm"])
                     .pick_file()
                     .await
                     .map(|file| file.path().to_owned())
@@ -713,7 +713,7 @@ pub(in crate::settings) fn plugin_dialog(event: &PluginEvent) -> Option<Task<Mes
         PluginEvent::ChooseFolder => Some(Task::perform(
             async {
                 rfd::AsyncFileDialog::new()
-                    .set_title("Choose a local plugin repository")
+                    .set_title("選擇本機外掛存放庫")
                     .pick_folder()
                     .await
                     .map(|folder| folder.path().to_owned())
@@ -726,7 +726,7 @@ pub(in crate::settings) fn plugin_dialog(event: &PluginEvent) -> Option<Task<Mes
         PluginEvent::Bring(BringEvent::ChooseFolder) => Some(Task::perform(
             async {
                 rfd::AsyncFileDialog::new()
-                    .set_title("Choose another client's folder")
+                    .set_title("選擇其他用戶端的資料夾")
                     .pick_folder()
                     .await
                     .map(|folder| folder.path().to_owned())
@@ -740,12 +740,12 @@ pub(in crate::settings) fn plugin_dialog(event: &PluginEvent) -> Option<Task<Mes
         PluginEvent::CopySandboxCheck(report) => Some(iced::clipboard::write(report.clone())),
         PluginEvent::PickSound { id, event } => {
             let (id, event) = (id.clone(), event.clone());
-            let title = format!("Choose the sound for {}", sound_label(&event));
+            let title = format!("選擇 {} 的音效", sound_label(&event));
             Some(Task::perform(
                 async move {
                     rfd::AsyncFileDialog::new()
                         .set_title(title)
-                        .add_filter("Sounds", &["wav", "ogg", "opus", "mp3"])
+                        .add_filter("音效", &["wav", "ogg", "opus", "mp3"])
                         .pick_file()
                         .await
                         .map(|file| file.path().to_owned())
@@ -1115,13 +1115,13 @@ impl Settings {
                     };
                     let done = read.and_then(|file| {
                         let plugin = yapfast_plugin_api::PluginId::parse(&id)
-                            .map_err(|_| "not a plugin".to_owned())?;
+                            .map_err(|_| "不是外掛".to_owned())?;
                         cx.client
                             .app
                             .state
                             .plugins
                             .as_ref()
-                            .ok_or_else(|| "plugins aren't running".to_owned())?
+                            .ok_or_else(|| "外掛未在執行".to_owned())?
                             .set_picked_sound(&plugin, &event, file)
                     });
                     self.plugins.sound_problem = done.err();
@@ -1535,11 +1535,11 @@ impl<'a> Page<'a> {
         form::page([form::card(
             theme,
             form::group([
-                form::title(theme, "Plugins"),
+                form::title(theme, "外掛"),
                 form::note(
                     theme,
-                    "This build carries no plugin system: no plugin can be \
-                     installed or run.",
+                    "這個版本不含外掛系統：無法安裝或執行\
+                     任何外掛。",
                 ),
             ]),
         )])
@@ -1560,7 +1560,7 @@ impl<'a> Page<'a> {
     fn plugins_list(self) -> Vec<Element<'a, Message>> {
         let theme = self.cx.look.theme;
         let view = self.s.plugins.view(self.cx.app);
-        let mut parts = vec![form::title(theme, "Plugins")];
+        let mut parts = vec![form::title(theme, "外掛")];
         if let Some(line) = helper_line(theme, &view.helper) {
             parts.push(line);
         }
@@ -1619,8 +1619,8 @@ impl<'a> Page<'a> {
         if view.installed.is_empty() {
             return vec![form::note(
                 theme,
-                "No plugins are installed. A plugin adds to Yapfast's interface and \
-                 to what it does, and installing one is asked about first.",
+                "尚未安裝任何外掛。外掛能擴充 Yapfast 的介面和功能，\
+                 安裝前會先徵求你的同意。",
             )];
         }
         let look = self.cx.look;
@@ -1640,13 +1640,13 @@ impl<'a> Page<'a> {
             .filter(|plugin| heavy(&plugin.usage, cpu_mark, memory_mark).is_some())
             .count();
         let counted = if query.trim().is_empty() {
-            format!("{total} installed")
+            format!("已安裝 {total} 個")
         } else {
-            format!("{} of {total}", matching.len())
+            format!("{} / {total}", matching.len())
         };
         let counted = match heavy_count {
             0 => counted,
-            heavy => format!("{counted} \u{b7} {heavy} heavy"),
+            heavy => format!("{counted} \u{b7} {heavy} 個負擔較重"),
         };
         if let Some(banner) = updates_banner(theme, &view.installed) {
             parts.push(banner);
@@ -1661,7 +1661,7 @@ impl<'a> Page<'a> {
             line = line.push(
                 controls::action(
                     theme,
-                    format!("Select all shown ({})", matching.len()),
+                    format!("選取所有顯示的項目（{}）", matching.len()),
                     ActionKind::Plain,
                     Some(plugin_message(PluginEvent::PickShown)),
                 )
@@ -1670,7 +1670,7 @@ impl<'a> Page<'a> {
         }
         line = line.push(controls::action(
             theme,
-            if selecting { "Done" } else { "Select" },
+            if selecting { "完成" } else { "選取" },
             if selecting {
                 ActionKind::Primary
             } else {
@@ -1679,7 +1679,7 @@ impl<'a> Page<'a> {
             Some(plugin_message(PluginEvent::Select(!selecting))),
         ));
         parts.push(
-            line.push(text("Sort by").size(13).color(theme.muted))
+            line.push(text("排序方式").size(13).color(theme.muted))
                 .push(
                     form::dropdown(
                         Sort::ALL
@@ -1709,17 +1709,17 @@ impl<'a> Page<'a> {
                 theme,
                 vec![
                     column![
-                        text("No plugins match").size(15).font(BOLD).color(theme.text),
+                        text("沒有符合的外掛").size(15).font(BOLD).color(theme.text),
                         form::note(
                             theme,
                             format!(
-                                "Nothing installed has \u{201c}{}\u{201d} in its name, description or id.",
+                                "已安裝的外掛中，沒有名稱、描述或 id 包含 \u{201c}{}\u{201d} 的。",
                                 query.trim()
                             ),
                         ),
                         controls::action(
                             theme,
-                            "Clear the search",
+                            "清除搜尋",
                             ActionKind::Plain,
                             Some(plugin_message(PluginEvent::SearchInstalled(String::new()))),
                         ),
@@ -1770,7 +1770,7 @@ impl<'a> Page<'a> {
                     row,
                     form::note(
                         theme,
-                        format!("Showing \"{}\" as your activity on Discord", shown.name),
+                        format!("正在 Discord 上將「{}」顯示為你的活動", shown.name),
                     )
                 ]
                 .spacing(4)
@@ -1781,7 +1781,7 @@ impl<'a> Page<'a> {
         // Plugins that are on come first, under their own heading; the rest
         // follow in their own group.
         let (on, off) = grouped(matching, sort);
-        for (heading, group) in [("TURNED ON", on), ("TURNED OFF", off)] {
+        for (heading, group) in [("已開啟", on), ("已關閉", off)] {
             if group.is_empty() {
                 continue;
             }
@@ -1821,7 +1821,7 @@ impl<'a> Page<'a> {
         } else {
             look.icon_button(
                 crate::pictures::Icon::X,
-                "Clear search",
+                "清除搜尋",
                 plugin_message(changed(String::new())),
             )
             .size(28.0, 16)
@@ -1846,7 +1846,7 @@ impl<'a> Page<'a> {
         self.search_box(
             theme,
             INSTALLED_SEARCH,
-            "Search installed plugins",
+            "搜尋已安裝的外掛",
             &self.s.plugins.installed_search,
             PluginEvent::SearchInstalled,
         )
@@ -1859,7 +1859,7 @@ impl<'a> Page<'a> {
         let search = self.search_box(
             theme,
             "plugin-market-search",
-            "Search the marketplace",
+            "搜尋市集",
             &self.s.plugins.search,
             PluginEvent::Search,
         );
@@ -1869,7 +1869,7 @@ impl<'a> Page<'a> {
                 container(search).width(Length::Fill),
                 controls::action(
                     theme,
-                    if selecting { "Done" } else { "Select" },
+                    if selecting { "完成" } else { "選取" },
                     if selecting {
                         ActionKind::Primary
                     } else {
@@ -1890,16 +1890,16 @@ impl<'a> Page<'a> {
         ];
         match &view.catalog {
             Catalog::Unloaded | Catalog::Loading => {
-                parts.push(form::note(theme, "Reading the marketplace..."));
+                parts.push(form::note(theme, "正在讀取市集⋯⋯"));
             }
             Catalog::Failed(error) => {
                 parts.push(form::note(
                     theme,
-                    format!("The marketplace couldn't be read: {error}"),
+                    format!("無法讀取市集：{error}"),
                 ));
             }
             Catalog::Ready(listings) if listings.is_empty() => {
-                parts.push(form::note(theme, "No plugins are listed yet."));
+                parts.push(form::note(theme, "市集尚無任何外掛。"));
             }
             Catalog::Ready(listings) => {
                 let layout = self.cx.layout;
@@ -1912,7 +1912,7 @@ impl<'a> Page<'a> {
                 );
                 parts.push(self.market_bar(theme, listings, matching.len(), view));
                 if matching.is_empty() {
-                    parts.push(form::note(theme, "No plugin in the marketplace matches."));
+                    parts.push(form::note(theme, "市集中沒有符合的外掛。"));
                 } else if cards {
                     let tiles = self.tiles(&matching, view);
                     parts.push(
@@ -1969,9 +1969,9 @@ impl<'a> Page<'a> {
             .filter(|listing| listing.kind == page::Kind::Plugin)
             .count();
         let counted = if shown == total {
-            format!("{total} plugins")
+            format!("{total} 個外掛")
         } else {
-            format!("{shown} of {total}")
+            format!("{shown} / {total}")
         };
         let tags = tags_of(listings);
         let on = &layout.plugin_market_tags;
@@ -1981,7 +1981,7 @@ impl<'a> Page<'a> {
         let mut keys: Vec<Option<String>> = Vec::new();
         let lit = ordered.iter().filter(|tag| on.contains(&tag.key)).count();
         if lit > 0 {
-            options.push("Clear".to_owned());
+            options.push("清除".to_owned());
             ticks.push(None);
             keys.push(None);
         }
@@ -2007,9 +2007,9 @@ impl<'a> Page<'a> {
             })
             .ticks(ticks)
             .label(if lit > 0 {
-                format!("Tags \u{b7} {lit}")
+                format!("標籤 \u{b7} {lit}")
             } else {
-                "Tags".to_owned()
+                "標籤".to_owned()
             })
             .width(Length::Fixed(TAGS_WIDTH))
             .view(look);
@@ -2038,7 +2038,7 @@ impl<'a> Page<'a> {
             line = line.push(
                 controls::action(
                     theme,
-                    format!("Select all shown ({count})"),
+                    format!("選取所有顯示的項目（{count}）"),
                     ActionKind::Plain,
                     Some(plugin_message(PluginEvent::PickShown)),
                 )
@@ -2046,7 +2046,7 @@ impl<'a> Page<'a> {
             );
         }
         line.push(tags_button)
-            .push(text("Sort by").size(13).color(theme.muted))
+            .push(text("排序方式").size(13).color(theme.muted))
             .push(
                 form::dropdown(
                     MarketSort::ALL
@@ -2117,8 +2117,8 @@ impl<'a> Page<'a> {
         let mut parts = vec![
             form::note(
                 theme,
-                "Paste a git URL. Yapfast fetches it, checks what it asks for and \
-                 shows you before anything is stored or run.",
+                "貼上 git 網址。Yapfast 會抓取它、檢查它要求什麼，並在\
+                 儲存或執行任何東西之前先給你看。",
             ),
             row![
                 form::field(theme, "plugin-url", "https://…", &self.s.plugins.url)
@@ -2126,7 +2126,7 @@ impl<'a> Page<'a> {
                     .on_submit(plugin_message(PluginEvent::Find)),
                 controls::action(
                     theme,
-                    "Fetch",
+                    "抓取",
                     ActionKind::Primary,
                     (!self.s.plugins.url.trim().is_empty())
                         .then(|| plugin_message(PluginEvent::Find)),
@@ -2156,9 +2156,9 @@ impl<'a> Page<'a> {
         let mut parts = vec![list_row(
             labelled(
                 theme,
-                "Plugin rows in a menu",
-                "Past this many, plugins' rows fold under More from plugins. Right-click a \
-                 plugin's row in a menu to pin it so it always shows.",
+                "選單中的外掛列數",
+                "超過這個數量，外掛的列會收合在「更多外掛」底下。在選單中對外掛的列按右鍵\
+                 可以釘選它，讓它永遠顯示。",
             ),
             Some(
                 form::dropdown(
@@ -2166,7 +2166,7 @@ impl<'a> Page<'a> {
                         .iter()
                         .map(|count| {
                             if *count == 0 {
-                                "All".to_owned()
+                                "全部".to_owned()
                             } else {
                                 count.to_string()
                             }
@@ -2196,7 +2196,7 @@ impl<'a> Page<'a> {
                 Some(
                     controls::action(
                         theme,
-                        "Unpin",
+                        "取消釘選",
                         controls::Kind::Ghost,
                         Some(plugin_message(PluginEvent::Unpin(key.clone()))),
                     )
@@ -2253,8 +2253,8 @@ impl<'a> Page<'a> {
         vec![
             pick(
                 "toast-corner",
-                "Where toasts show",
-                "Plugins' toasts float in this corner of the window, over it.",
+                "通知顯示位置",
+                "外掛的通知會浮在視窗的這個角落上方。",
                 Corner::ALL
                     .iter()
                     .map(|corner| corner.label().to_owned())
@@ -2266,12 +2266,12 @@ impl<'a> Page<'a> {
             ),
             pick(
                 "toast-order",
-                "Newest toast",
-                "Where a new toast joins the stack.",
+                "最新通知",
+                "新通知加入堆疊的位置。",
                 vec![
-                    "Nearest the edge".to_owned(),
-                    "On top".to_owned(),
-                    "At the bottom".to_owned(),
+                    "最靠近邊緣".to_owned(),
+                    "最上方".to_owned(),
+                    "最下方".to_owned(),
                 ],
                 ORDERS
                     .iter()
@@ -2280,8 +2280,8 @@ impl<'a> Page<'a> {
             ),
             pick(
                 "toast-most",
-                "Toasts at once",
-                "Past this many, the rest wait under a \"+N more\" chip.",
+                "同時顯示的通知數",
+                "超過這個數量，其餘的會收在「+N 個更多」的標籤底下等待。",
                 MOST_CHOICES.iter().map(u32::to_string).collect(),
                 MOST_CHOICES.iter().position(|count| *count == most),
                 Box::new(move |index| {
@@ -2290,15 +2290,15 @@ impl<'a> Page<'a> {
             ),
             pick(
                 "toast-time",
-                "Each toast stays",
-                "Pointing at the toasts holds them. A plugin may ask for its own time.",
+                "每個通知停留時間",
+                "把指標停在通知上會讓它們停留。外掛可以要求自己的停留時間。",
                 SECONDS_CHOICES
                     .iter()
                     .map(|seconds| {
                         if *seconds == 0 {
-                            "Until closed".to_owned()
+                            "直到關閉".to_owned()
                         } else {
-                            format!("{seconds} seconds")
+                            format!("{seconds} 秒")
                         }
                     })
                     .collect(),
@@ -2321,8 +2321,8 @@ impl<'a> Page<'a> {
         let budget_row = list_row(
             labelled(
                 theme,
-                "Memory budget",
-                "The most plugins may hold together; the least recently used idle one goes first.",
+                "記憶體預算",
+                "外掛合計最多可占用的記憶體；最久未使用的閒置外掛會先被釋放。",
             ),
             Some(
                 form::dropdown(
@@ -2350,13 +2350,13 @@ impl<'a> Page<'a> {
         let idle_row = list_row(
             labelled(
                 theme,
-                "Idle eviction",
-                "How long a plugin may go without a call before it is put away until it's needed.",
+                "閒置釋放",
+                "外掛多久沒有被呼叫就會被收起來，直到需要時再喚醒。",
             ),
             Some(
                 form::dropdown(
                     idle.iter()
-                        .map(|minutes| format!("{minutes} min"))
+                        .map(|minutes| format!("{minutes} 分鐘"))
                         .collect(),
                     current,
                     chosen,
@@ -2379,8 +2379,8 @@ impl<'a> Page<'a> {
         if advanced.sandbox_unavailable {
             runtime.push(form::note(
                 theme,
-                "The plugin helper can't apply the operating system's sandbox here, \
-                 so plugins run under wasmtime's alone.",
+                "外掛輔助程式在此無法套用作業系統的沙盒，\
+                 所以外掛只在 wasmtime 的沙盒中執行。",
             ));
         }
         runtime.extend([budget_row, idle_row]);
@@ -2401,7 +2401,7 @@ impl<'a> Page<'a> {
                             .iter()
                             .map(|step| {
                                 if *step == u32::MAX {
-                                    "Never".to_owned()
+                                    "永不".to_owned()
                                 } else {
                                     format!("{step}{unit}")
                                 }
@@ -2428,8 +2428,8 @@ impl<'a> Page<'a> {
                 &HEAVY_CPU,
                 cpu_mark,
                 "heavy-cpu",
-                "Heavy on the processor",
-                "A plugin whose code took more than this share of one core over the last 10 seconds is marked heavy.",
+                "處理器負擔重",
+                "最近 10 秒內程式碼占用單一核心超過此比例的外掛會被標記為負擔較重。",
                 "%",
                 PluginEvent::SetHeavyCpu,
             ),
@@ -2437,8 +2437,8 @@ impl<'a> Page<'a> {
                 &HEAVY_MEMORY,
                 memory_mark,
                 "heavy-memory",
-                "Heavy on memory",
-                "A plugin holding more memory than this is marked heavy.",
+                "記憶體負擔重",
+                "占用記憶體超過此值的外掛會被標記為負擔較重。",
                 " MiB",
                 PluginEvent::SetHeavyMemory,
             ),
@@ -2446,25 +2446,25 @@ impl<'a> Page<'a> {
         vec![
             section(
                 theme,
-                "LOCAL PLUGINS",
+                "本機外掛",
                 [
                     form::note(
                         theme,
-                        "Install a plugin from its .wasm file, or choose a plugin repository \
-                         for development. A plugin installed from a file starts turned off; \
-                         a development folder runs and reloads when its manifest or plugin \
-                         changes.",
+                        "從 .wasm 檔案安裝外掛，或選擇開發用的外掛存放庫。\
+                         從檔案安裝的外掛一開始是關閉的；\
+                         開發資料夾會直接執行，並在 manifest 或外掛\
+                         變更時重新載入。",
                     ),
                     row![
                         controls::action(
                             theme,
-                            "Install a plugin",
+                            "安裝外掛",
                             ActionKind::Primary,
                             Some(plugin_message(PluginEvent::ChooseWasm)),
                         ),
                         controls::action(
                             theme,
-                            "Load development folder",
+                            "載入開發資料夾",
                             ActionKind::Plain,
                             Some(plugin_message(PluginEvent::ChooseFolder)),
                         ),
@@ -2477,110 +2477,110 @@ impl<'a> Page<'a> {
             ),
             section(
                 theme,
-                "POWERFUL PLUGINS",
+                "強力外掛",
                 [
                     form::switch(
-                        "Allow powerful plugins",
+                        "允許強力外掛",
                         advanced.powerful,
                         Some(plugin_message(PluginEvent::SetPowerful(!advanced.powerful))),
                     )
                     .description(
-                        "Lets a plugin you allowed read a folder or your files, reach any \
-                         website, serve apps on this computer, open raw connections, or send \
-                         as you without a keystroke. Each still asks you the first time.",
+                        "讓你允許的外掛讀取資料夾或你的檔案、連線到任何\
+                         網站、為這台電腦上的應用程式提供服務、開啟原始連線，或在\
+                         你未操作時以你的身分傳送訊息。每個外掛第一次使用時仍會先問你。",
                     )
                     .view(look),
                     form::note_in(
-                        "Only turn this on for plugins whose authors you trust.",
+                        "只為你信任作者的外掛開啟此選項。",
                         theme.danger,
                     ),
                 ],
             ),
             section(
                 theme,
-                "INSTALLING",
+                "安裝",
                 [
                     form::switch(
-                        "Skip the review for plugins that ask for nothing risky",
+                        "略過不要求任何危險權限的外掛的審查",
                         self.cx.layout.plugin_skip_review,
                         Some(plugin_message(PluginEvent::SetSkipReview(
                             !self.cx.layout.plugin_skip_review,
                         ))),
                     )
                     .description(
-                        "A marketplace plugin that can't read your messages, send, reach the \
-                     network, touch your files or ask for a powerful permission installs on \
-                     the click, with a note that it did. Anything else is still reviewed \
-                     first, and so is every update that asks for more.",
+                        "無法讀取你的訊息、傳送訊息、連線\
+                     網路、碰觸你的檔案或要求強力權限的市集外掛，點擊後\
+                     就會直接安裝，並附上已安裝的提示。其他外掛仍會先審查，\
+                     要求更多權限的更新也是如此。",
                     )
                     .view(look),
                     form::switch(
-                        "Turn plugins on when installed",
+                        "安裝時開啟外掛",
                         self.cx.layout.plugin_turn_on_installed,
                         Some(plugin_message(PluginEvent::SetTurnOnInstalled(
                             !self.cx.layout.plugin_turn_on_installed,
                         ))),
                     )
                     .description(
-                        "A plugin installed from the marketplace or a web address starts \
-                         running as soon as it is installed. The review comes first as \
-                         always, and each permission still asks the first time it is used. \
-                         An update never turns a plugin on.",
+                        "從市集或網址安裝的外掛，安裝完成後\
+                         就會開始執行。審查一如往常會先進行，\
+                         每個權限第一次使用時仍會先問你。\
+                         更新永遠不會開啟外掛。",
                     )
                     .view(look),
                 ],
             ),
             section(
                 theme,
-                "LOOK",
+                "外觀",
                 [form::switch(
-                    "Name the plugin over what it draws",
+                    "在外掛繪製的內容上方標示其名稱",
                     self.cx.layout.plugin_credits,
                     Some(plugin_message(PluginEvent::SetCredits(
                         !self.cx.layout.plugin_credits,
                     ))),
                 )
                 .description(
-                    "A small line with the plugin's name over its cards under messages, its \
-                     notices, dialogs and picker tabs, and under words it styled. Off, they \
-                     look as Yapfast's own, and pointing at one names its plugin.",
+                    "在訊息底下的卡片、通知、對話框和選擇器分頁上方，\
+                     以及它設定樣式的文字下方，會有一小行外掛名稱。關閉時，它們看起來\
+                     就像 Yapfast 自己的內容，把指標停在上面會顯示其外掛名稱。",
                 )
                 .view(look)]
                 .into_iter()
                 .chain(self.menu_rows_settings(theme)),
             ),
-            section(theme, "TOASTS", self.toast_settings(theme)),
+            section(theme, "通知", self.toast_settings(theme)),
             section(
                 theme,
-                "DEVELOPER",
+                "開發者",
                 [form::switch(
-                    "Plugin devtools",
+                    "外掛開發者工具",
                     self.cx.layout.plugin_devtools,
                     Some(plugin_message(PluginEvent::SetDevtools(
                         !self.cx.layout.plugin_devtools,
                     ))),
                 )
                 .description(
-                    "Each plugin's page shows its console, the slots it draws in, the \
-                     calls it makes with their timing and size, its processor time \
-                     and Reload. Nothing is recorded while this is off.",
+                    "每個外掛的頁面會顯示其主控台、它繪製的插槽、\
+                     它發出的呼叫及其時間和大小、處理器時間，\
+                     以及「重新載入」。關閉時不會記錄任何東西。",
                 )
                 .view(look)],
             ),
-            section(theme, "RUNTIME", [list_card(theme, runtime)]),
-            section(theme, "SANDBOX CHECK", self.sandbox_check(theme, advanced)),
-            section(theme, "HEAVY PLUGINS", [list_card(theme, heavy_rows)]),
-            section(theme, "DISCORD RATE LIMITS", {
+            section(theme, "執行環境", [list_card(theme, runtime)]),
+            section(theme, "沙盒檢查", self.sandbox_check(theme, advanced)),
+            section(theme, "負擔較重的外掛", [list_card(theme, heavy_rows)]),
+            section(theme, "DISCORD 速率限制", {
                 let on = self.cx.layout.plugin_rate_warnings != Some(false);
                 [form::switch(
-                    "Warn when a plugin nears Discord's limits",
+                    "外掛接近 Discord 限制時警告",
                     on,
                     Some(plugin_message(PluginEvent::SetRateWarnings(!on))),
                 )
                 .description(
-                    "A warning over the conversation when a plugin's Discord requests come close \
-                     to a rate limit, reach it or are refused. Nothing is held back: Discord's limits \
-                     pace the plugin either way. Its page lists the routes.",
+                    "當外掛的 Discord 請求接近速率限制、達到限制或被拒絕時，\
+                     在對話上方顯示警告。不會攔截任何請求：Discord 的限制\
+                     無論如何都會調節外掛的速度。其頁面列出了各個路由。",
                 )
                 .view(look)]
             }),
@@ -2595,7 +2595,7 @@ impl<'a> Page<'a> {
         let theme = self.cx.look.theme;
         let view = self.s.plugins.view(self.cx.app);
         let Some(plugin) = view.plugin(id) else {
-            return form::page([form::note(theme, "That plugin isn't installed.")]);
+            return form::page([form::note(theme, "該外掛尚未安裝。")]);
         };
         let mut parts: Vec<Element<'a, Message>> = vec![self.page_head(
             theme,
@@ -2627,7 +2627,7 @@ impl<'a> Page<'a> {
                 .into_iter()
                 .map(|line| permission_row(theme, plugin, line))
                 .collect::<Vec<_>>();
-            parts.push(section(theme, "PERMISSIONS", [list_card(theme, lines)]));
+            parts.push(section(theme, "權限", [list_card(theme, lines)]));
         }
         // A local endpoint shows where it listens and the token an app sends,
         // which is what a person pastes into Claude or another local app.
@@ -2644,27 +2644,27 @@ impl<'a> Page<'a> {
         {
             parts.push(section(
                 theme,
-                "LOCAL ENDPOINT",
+                "本機端點",
                 [list_card(
                     theme,
                     vec![list_row(
                         column![
                             text(format!(
-                                "Listening on http://127.0.0.1:{}/ for apps on this computer only",
+                                "正在 http://127.0.0.1:{}/ 上聆聽，僅供這台電腦上的應用程式使用",
                                 endpoint.port
                             ))
                             .size(14)
                             .color(theme.text),
                             form::note(
                                 theme,
-                                "Apps send the token as Authorization: Bearer <token>.",
+                                "應用程式以 Authorization: Bearer <token> 傳送權杖。",
                             ),
                         ]
                         .spacing(4),
                         Some(
                             controls::action(
                                 theme,
-                                "Copy token",
+                                "複製權杖",
                                 ActionKind::Plain,
                                 Some(plugin_message(PluginEvent::CopyToken(endpoint.token))),
                             )
@@ -2701,7 +2701,7 @@ impl<'a> Page<'a> {
             };
             parts.push(section(
                 theme,
-                "RECENT LOG",
+                "最近的記錄",
                 [form::card(
                     theme,
                     scrollable(form::group(lines)).height(height),
@@ -2732,16 +2732,16 @@ impl<'a> Page<'a> {
         let mut parts: Vec<Element<'a, Message>> = vec![
             form::note(
                 theme,
-                "What the plugin helper said it confined itself with when it started. \
-                 Copy it to send to someone who asked.",
+                "外掛輔助程式啟動時表示它用什麼方式限制自己。\
+                 複製它，傳給詢問你的人。",
             ),
             row![
                 controls::action(
                     theme,
                     if open {
-                        "Hide the sandbox check"
+                        "隱藏沙盒檢查"
                     } else {
-                        "Sandbox check"
+                        "沙盒檢查"
                     },
                     if open {
                         ActionKind::Plain
@@ -2752,7 +2752,7 @@ impl<'a> Page<'a> {
                 ),
                 controls::action(
                     theme,
-                    "Copy",
+                    "複製",
                     ActionKind::Plain,
                     known.then(|| plugin_message(PluginEvent::CopySandboxCheck(report.clone()))),
                 ),
@@ -2772,9 +2772,9 @@ impl<'a> Page<'a> {
             } else {
                 form::note(
                     theme,
-                    "The plugin helper hasn't started in this session, so it hasn't \
-                     reported anything. Turn a plugin on, or look at Settings, Plugins \
-                     for why the helper isn't running.",
+                    "外掛輔助程式在這個工作階段尚未啟動，所以還沒有\
+                     回報任何東西。開啟一個外掛，或到「設定 > 外掛」查看\
+                     輔助程式未執行的原因。",
                 )
             });
         }
@@ -2822,40 +2822,40 @@ impl<'a> Page<'a> {
         };
         let cap = u64::from(plugin.memory_pages) * 65536;
         let memory = match usage.memory {
-            Some(bytes) => format!("{} of {}", page::bytes(bytes), page::bytes(cap)),
-            None => "Not measured here".to_owned(),
+            Some(bytes) => format!("{} / {}", page::bytes(bytes), page::bytes(cap)),
+            None => "此處未測量".to_owned(),
         };
         let mut rows = vec![
             line(
-                "Last 10 seconds",
+                "最近 10 秒",
                 format!(
-                    "{} \u{b7} {} \u{b7} {} calls",
+                    "{} \u{b7} {} \u{b7} {} 次呼叫",
                     processor(usage.recent_cpu),
                     percent(usage.recent_percent()),
                     count(usage.recent_calls)
                 ),
             ),
             line(
-                "Since Yapfast started",
+                "自 Yapfast 啟動以來",
                 format!(
-                    "{} \u{b7} {} calls",
+                    "{} \u{b7} {} 次呼叫",
                     processor(usage.cpu),
                     count(usage.calls)
                 ),
             ),
-            line("Memory now", memory),
+            line("目前記憶體", memory),
         ];
         if let Some(peak) = usage.peak_memory {
-            rows.push(line("Most at once", page::bytes(peak)));
+            rows.push(line("同時最高", page::bytes(peak)));
         }
         let mut body = vec![list_card(theme, rows)];
         if let Some(why) = heavy(usage, cpu_mark, memory_mark) {
             body.push(form::note_in(
-                format!("Heavy: {why}. What marks a plugin heavy is in Plugins, Advanced."),
+                format!("負擔較重：{why}。標記標準在「外掛 > 進階」中。"),
                 theme.loud,
             ));
         }
-        section(theme, "USAGE", body)
+        section(theme, "用量", body)
     }
 
     /// The Discord routes of a plugin's that came close to Discord's rate
@@ -2873,30 +2873,30 @@ impl<'a> Page<'a> {
             .iter()
             .map(|route| {
                 let (said, tone) = match route.level {
-                    Level::Refused => ("Refused", theme.danger),
-                    Level::Reached => ("Reached the limit", theme.loud),
-                    _ => ("Close to the limit", theme.secondary),
+                    Level::Refused => ("已被拒絕", theme.danger),
+                    Level::Reached => ("已達到限制", theme.loud),
+                    _ => ("接近限制", theme.secondary),
                 };
                 let mut facts = vec![format!(
-                    "{} in the last minute, {} this session",
+                    "最近一分鐘 {} 次，這個工作階段 {} 次",
                     yapfast_core::plugins::rates::requests(route.recent),
                     count(route.requests)
                 )];
                 if let Some(limit) = route.limit {
-                    facts.push(format!("Discord allows {limit} at a time"));
+                    facts.push(format!("Discord 同時允許 {limit} 個"));
                 }
                 if route.held > 0 {
                     facts.push(format!(
-                        "{} held back, {} in all",
+                        "{} 個被延後，總計 {}",
                         count(route.held),
                         processor(route.held_for)
                     ));
                 }
                 if route.refused > 0 {
-                    facts.push(format!("{} refused", count(route.refused)));
+                    facts.push(format!("{} 個被拒絕", count(route.refused)));
                 }
                 if let Some(ago) = route.ago {
-                    facts.push(format!("last {} ago", processor(ago)));
+                    facts.push(format!("上次在 {} 前", processor(ago)));
                 }
                 column![
                     row![
@@ -2917,15 +2917,15 @@ impl<'a> Page<'a> {
             .collect();
         Some(section(
             theme,
-            "DISCORD RATE LIMITS",
+            "DISCORD 速率限制",
             [
                 list_card(theme, rows),
                 form::note(
                     theme,
                     format!(
-                        "{} requests on Discord this session. Nothing is held back beyond what \
-                         Discord's limits ask; too many refused requests can get your account \
-                         blocked for a while.",
+                        "這個工作階段向 Discord 發出了 {} 個請求。除了 Discord 限制要求的以外，\
+                         不會延後任何請求；太多被拒絕的請求可能會讓你的帳號\
+                         被封鎖一段時間。",
                         count(plugin.discord_requests)
                     ),
                 ),
@@ -2969,12 +2969,12 @@ impl<'a> Page<'a> {
         let later = list_row(
             labelled(
                 theme,
-                "Servers you join later",
-                "Whether it runs in a server that isn't listed here yet.",
+                "你之後加入的伺服器",
+                "它是否要在尚未列在這裡的伺服器中執行。",
             ),
             Some(
                 form::dropdown(
-                    vec!["Runs there".to_owned(), "Stays off".to_owned()],
+                    vec!["在那裡執行".to_owned(), "保持關閉".to_owned()],
                     Some(usize::from(only)),
                     chosen,
                     plugin_message(PluginEvent::Dropdown(if chosen {
@@ -3029,7 +3029,7 @@ impl<'a> Page<'a> {
             theme,
             vec![
                 later,
-                switch_row(dm_icon, "Direct messages".to_owned(), DMS.to_owned()),
+                switch_row(dm_icon, "私訊".to_owned(), DMS.to_owned()),
             ],
         )];
         if count > 0 {
@@ -3042,15 +3042,15 @@ impl<'a> Page<'a> {
         }
         let said = scope
             .summary()
-            .unwrap_or_else(|| "Runs everywhere".to_owned());
+            .unwrap_or_else(|| "在所有地方執行".to_owned());
         body.push(form::note(
             theme,
             format!(
-                "{said}. Where it's off it gets no events and holds no sends, and \
-                 nothing it draws shows. A server's menu has the same switches under Plugins."
+                "{said}。在它關閉的地方，它不會收到事件、不會攔截傳送，\
+                 它繪製的內容也不會顯示。伺服器選單的「外掛」底下有相同的開關。"
             ),
         ));
-        section(theme, "WHERE IT RUNS", body)
+        section(theme, "執行範圍", body)
     }
 
     /// A plugin page's head: the way back to the list, small, over the
@@ -3059,7 +3059,7 @@ impl<'a> Page<'a> {
     fn page_head(self, theme: &Theme, title: String, meta: String) -> Element<'a, Message> {
         let back = controls::action(
             theme,
-            "Plugins",
+            "外掛",
             ActionKind::Ghost,
             Some(plugin_message(PluginEvent::Back)),
         )
@@ -3110,9 +3110,9 @@ impl<'a> Page<'a> {
                 let pick = controls::action(
                     theme,
                     if picked {
-                        "Change file…"
+                        "更換檔案…"
                     } else {
-                        "Choose file…"
+                        "選擇檔案…"
                     },
                     ActionKind::Plain,
                     Some(plugin_message(PluginEvent::PickSound {
@@ -3126,7 +3126,7 @@ impl<'a> Page<'a> {
                     buttons = buttons.push(
                         controls::action(
                             theme,
-                            "Use the plugin's",
+                            "使用外掛的音效",
                             ActionKind::Plain,
                             Some(plugin_message(PluginEvent::SetSound {
                                 id: plugin.id.clone(),
@@ -3143,9 +3143,9 @@ impl<'a> Page<'a> {
                         form::note(
                             theme,
                             if picked {
-                                "Your own file"
+                                "你自己的檔案"
                             } else {
-                                "The plugin's sound"
+                                "外掛的音效"
                             },
                         ),
                     ]
@@ -3157,7 +3157,7 @@ impl<'a> Page<'a> {
         if let Some(problem) = &self.s.plugins.sound_problem {
             rows.push(text(problem.clone()).size(12).color(theme.danger).into());
         }
-        Some(section(theme, "SOUNDS", [list_card(theme, rows)]))
+        Some(section(theme, "音效", [list_card(theme, rows)]))
     }
 
     /// Removing the plugin, at the foot of its page as the other pages keep
@@ -3173,15 +3173,15 @@ impl<'a> Page<'a> {
                 form::note(
                     theme,
                     format!(
-                        "Uninstall {}? Its settings and what it stored can stay, for if \
-                             you install it again.",
+                        "要解除安裝 {} 嗎？它的設定和儲存的資料可以保留，\
+                             以便你之後重新安裝。",
                         plugin.name
                     ),
                 ),
                 form::buttons([
                     controls::action(
                         theme,
-                        "Uninstall",
+                        "解除安裝",
                         ActionKind::Danger,
                         Some(plugin_message(PluginEvent::Uninstall {
                             id: id.clone(),
@@ -3192,7 +3192,7 @@ impl<'a> Page<'a> {
                     .into(),
                     controls::action(
                         theme,
-                        "Uninstall and delete its data",
+                        "解除安裝並刪除其資料",
                         ActionKind::Danger,
                         Some(plugin_message(PluginEvent::Uninstall {
                             id,
@@ -3203,7 +3203,7 @@ impl<'a> Page<'a> {
                     .into(),
                     controls::action(
                         theme,
-                        "Cancel",
+                        "取消",
                         ActionKind::Ghost,
                         Some(plugin_message(PluginEvent::AskUninstall(None))),
                     )
@@ -3215,13 +3215,13 @@ impl<'a> Page<'a> {
             list_row(
                 labelled(
                     theme,
-                    "Uninstall",
-                    "Removes the plugin and what it adds. You choose whether its settings and data go too.",
+                    "解除安裝",
+                    "移除外掛和它新增的內容。你可以選擇是否一併移除其設定和資料。",
                 ),
                 Some(
                     controls::action(
                         theme,
-                        "Uninstall",
+                        "解除安裝",
                         ActionKind::Plain,
                         Some(plugin_message(PluginEvent::AskUninstall(Some(id)))),
                     )
@@ -3230,7 +3230,7 @@ impl<'a> Page<'a> {
                 ),
             )
         };
-        section(theme, "REMOVE", [list_card(theme, vec![body])])
+        section(theme, "移除", [list_card(theme, vec![body])])
     }
 
     /// What the plugin changes in Yapfast's own interface, each change said
@@ -3253,7 +3253,7 @@ impl<'a> Page<'a> {
         }
         let on = !self.cx.layout.plugin_looks_off.contains(&plugin.id);
         let switch = form::switch(
-            "Apply its changes to Yapfast's look",
+            "套用它對 Yapfast 外觀的變更",
             on,
             Some(plugin_message(PluginEvent::SetLooks {
                 id: plugin.id.clone(),
@@ -3261,9 +3261,9 @@ impl<'a> Page<'a> {
             })),
         )
         .description(
-            "Colours, sizes, menu rows and parts. Sign-in, security questions, \
-                 dialogs that ask for your consent and this page always show \
-                 Yapfast's own look.",
+            "顏色、大小、選單列和元件。登入、安全問題、\
+                 徵求你同意的對話框和這個頁面，永遠顯示\
+                 Yapfast 自己的外觀。",
         )
         .view(self.cx.look);
         let mut lines: Vec<Element<'a, Message>> = Vec::new();
@@ -3280,7 +3280,7 @@ impl<'a> Page<'a> {
             lines.push(list_row(
                 column![
                     text(refused.what.clone()).size(14).color(theme.muted),
-                    form::note(theme, format!("Not applied, as {}.", refused.why)),
+                    form::note(theme, format!("未套用，因為{}。", refused.why)),
                 ]
                 .spacing(2),
                 None,
@@ -3290,7 +3290,7 @@ impl<'a> Page<'a> {
         if !lines.is_empty() {
             body.push(list_card(theme, lines));
         }
-        vec![section(theme, "CHANGES TO YAPFAST'S LOOK", body)]
+        vec![section(theme, "對 YAPFAST 外觀的變更", body)]
     }
 
     /// The devtools on a plugin's page, while they are on: its console, the
@@ -3300,8 +3300,8 @@ impl<'a> Page<'a> {
     fn devtools(self, theme: &'a Theme, plugin: &Installed) -> Vec<Element<'a, Message>> {
         let kept = yapfast_core::plugins::devtools::snapshot(&plugin.id).unwrap_or_default();
         let cpu = kept.cpu.map_or_else(
-            || "no processor time reported yet".to_owned(),
-            |cpu| format!("{:.1} ms of processor time", cpu.as_secs_f64() * 1000.0),
+            || "尚未回報處理器時間".to_owned(),
+            |cpu| format!("{:.1} ms 處理器時間", cpu.as_secs_f64() * 1000.0),
         );
         let memory = yapfast_core::plugins::page::memory(plugin.memory_pages).0;
         // The memory figure is the instance's ceiling, said as one: Extism
@@ -3309,7 +3309,7 @@ impl<'a> Page<'a> {
         // can't be read (docs/plugins/host.md).
         let memory = memory.strip_prefix("Uses up to ").unwrap_or(&memory);
         let usage = format!(
-            "{cpu} \u{b7} {} host calls \u{b7} a ceiling of {memory} (what it uses now isn't reported)",
+            "{cpu} \u{b7} {} 次主機呼叫 \u{b7} 上限 {memory}（目前用量未回報）",
             kept.calls,
         );
         let mut parts = vec![
@@ -3320,7 +3320,7 @@ impl<'a> Page<'a> {
                     .width(Length::Fill),
                 controls::action(
                     theme,
-                    "Reload",
+                    "重新載入",
                     ActionKind::Plain,
                     Some(plugin_message(PluginEvent::Restart(plugin.id.clone()))),
                 )
@@ -3332,9 +3332,9 @@ impl<'a> Page<'a> {
         ];
         let mut tabs = row![].spacing(4);
         for (tab, label) in [
-            (DevTab::Console, "Console"),
-            (DevTab::Slots, "Slots"),
-            (DevTab::Calls, "Calls"),
+            (DevTab::Console, "主控台"),
+            (DevTab::Slots, "插槽"),
+            (DevTab::Calls, "呼叫"),
         ] {
             let chosen = self.s.plugins.dev_tab == tab;
             let ink = if chosen { theme.text } else { theme.muted };
@@ -3368,7 +3368,7 @@ impl<'a> Page<'a> {
         let lines: Vec<Element<'a, Message>> = match self.s.plugins.dev_tab {
             DevTab::Console => {
                 if plugin.log.is_empty() {
-                    vec![form::note(theme, "It hasn't logged anything.")]
+                    vec![form::note(theme, "它尚未記錄任何東西。")]
                 } else {
                     plugin
                         .log
@@ -3403,19 +3403,19 @@ impl<'a> Page<'a> {
                             .collect();
                         lines.push(mono(
                             format!(
-                                "{}  {} cells{}{}  {}",
+                                "{}  {} 個儲存格{}{}  {}",
                                 drawn.slot.id(),
                                 cells.len(),
                                 drawn
                                     .tree
                                     .part
                                     .as_deref()
-                                    .map(|part| format!(", part {part}"))
+                                    .map(|part| format!("，部分 {part}"))
                                     .unwrap_or_default(),
                                 if shown {
                                     ""
                                 } else {
-                                    ", waiting: the slot is full"
+                                    "，等待中：插槽已滿"
                                 },
                                 kinds.join(" "),
                             ),
@@ -3424,7 +3424,7 @@ impl<'a> Page<'a> {
                     }
                 }
                 if lines.is_empty() {
-                    lines.push(form::note(theme, "It draws in no slot now."));
+                    lines.push(form::note(theme, "它目前未在任何插槽中繪製。"));
                 }
                 lines
             }
@@ -3432,7 +3432,7 @@ impl<'a> Page<'a> {
                 if kept.records.is_empty() {
                     vec![form::note(
                         theme,
-                        "No calls since the devtools were turned on.",
+                        "自開啟開發者工具以來沒有呼叫。",
                     )]
                 } else {
                     kept.records
@@ -3446,7 +3446,7 @@ impl<'a> Page<'a> {
                             );
                             let words = match record.way {
                                 yapfast_core::plugins::devtools::Way::Call => format!(
-                                    "{at}  \u{2192} {}  {} B sent, {} B back, {took}, {}",
+                                    "{at}  \u{2192} {}  傳送 {} B，傳回 {} B，{took}，{}",
                                     record.what,
                                     record.sent,
                                     record.answered.unwrap_or(0),
@@ -3480,7 +3480,7 @@ impl<'a> Page<'a> {
                 .anchor_bottom()
                 .height(height),
         ));
-        vec![section(theme, "DEVTOOLS", parts)]
+        vec![section(theme, "開發者工具", parts)]
     }
 
     /// A plugin's own settings page: what it draws on it, its cells named by
@@ -3491,13 +3491,13 @@ impl<'a> Page<'a> {
         let theme = self.cx.look.theme;
         let view = self.s.plugins.view(self.cx.app);
         let Some(plugin) = view.plugin(id) else {
-            return form::page([form::note(theme, "That plugin isn't installed.")]);
+            return form::page([form::note(theme, "該外掛尚未安裝。")]);
         };
         // Whose page it is, so nothing on it passes for Yapfast's own.
         let mut parts: Vec<Element<'a, Message>> = vec![self.page_head(
             theme,
-            format!("{} settings", plugin.name),
-            format!("Drawn by the plugin {}", plugin.id),
+            format!("{} 設定", plugin.name),
+            format!("由外掛 {} 繪製", plugin.id),
         )];
         if let Some(refusal) = refused_settings(theme, plugin) {
             parts.push(refusal);
@@ -3575,10 +3575,10 @@ impl<'a> Page<'a> {
                 parts.push(form::note(
                     theme,
                     if plugin.enabled {
-                        "The plugin draws its page while it runs. Until it does, \
-                         these are its settings."
+                        "外掛執行時會繪製自己的頁面。在那之前，\
+                         這些是它的設定。"
                     } else {
-                        "Turn the plugin on for its own page. These are its settings."
+                        "開啟外掛以查看它自己的頁面。這些是它的設定。"
                     },
                 ));
                 parts.extend(self.settings_form(theme));
@@ -3596,19 +3596,19 @@ impl<'a> Page<'a> {
             return form::group([
                 form::note(
                     theme,
-                    "Put every setting of this plugin back to its default? Lists lose their rows.",
+                    "要把這個外掛的所有設定還原為預設值嗎？清單的列會遺失。",
                 ),
                 form::buttons([
                     controls::action(
                         theme,
-                        "Reset",
+                        "重設",
                         ActionKind::Danger,
                         Some(plugin_message(PluginEvent::ResetSettings)),
                     )
                     .into(),
                     controls::action(
                         theme,
-                        "Cancel",
+                        "取消",
                         ActionKind::Ghost,
                         Some(plugin_message(PluginEvent::AskReset(false))),
                     )
@@ -3618,7 +3618,7 @@ impl<'a> Page<'a> {
         }
         controls::action(
             theme,
-            "Reset to defaults",
+            "還原為預設值",
             ActionKind::Ghost,
             Some(plugin_message(PluginEvent::AskReset(true))),
         )
@@ -3634,7 +3634,7 @@ impl<'a> Page<'a> {
             buttons.push(
                 controls::action(
                     theme,
-                    "Restart",
+                    "重新啟動",
                     ActionKind::Primary,
                     Some(plugin_message(PluginEvent::Restart(id.clone()))),
                 )
@@ -3645,7 +3645,7 @@ impl<'a> Page<'a> {
             buttons.push(
                 controls::action(
                     theme,
-                    format!("Update to {}", update_target(&plugin.version, update)),
+                    format!("更新到 {}", update_target(&plugin.version, update)),
                     ActionKind::Primary,
                     Some(plugin_message(PluginEvent::Update(id.clone()))),
                 )
@@ -3656,7 +3656,7 @@ impl<'a> Page<'a> {
             buttons.push(
                 controls::action(
                     theme,
-                    "Roll back",
+                    "回復",
                     ActionKind::Plain,
                     Some(plugin_message(PluginEvent::RollBack(id))),
                 )
@@ -3677,7 +3677,7 @@ impl<'a> Page<'a> {
         let reset = self.reset_line(theme);
         vec![section(
             theme,
-            "SETTINGS",
+            "設定",
             [form::card(theme, form::page([form::page(rows), reset]))],
         )]
     }
@@ -3888,7 +3888,7 @@ impl<'a> Page<'a> {
                     area,
                     controls::action(
                         theme,
-                        "Save",
+                        "儲存",
                         ActionKind::Plain,
                         (enabled && typed)
                             .then(|| plugin_message(PluginEvent::Submit(key.clone()))),
@@ -3997,7 +3997,7 @@ impl<'a> Page<'a> {
                     line = line.push(Space::new().width(Length::Fill));
                     let remove: Element<'a, Message> = controls::action(
                         theme,
-                        "Remove",
+                        "移除",
                         ActionKind::Ghost,
                         enabled.then(|| {
                             plugin_message(PluginEvent::RemoveRow {
@@ -4012,7 +4012,7 @@ impl<'a> Page<'a> {
                     if index > 0 {
                         let up: Element<'a, Message> = controls::action(
                             theme,
-                            "Up",
+                            "上移",
                             ActionKind::Ghost,
                             enabled.then(|| {
                                 plugin_message(PluginEvent::MoveRow {
@@ -4029,7 +4029,7 @@ impl<'a> Page<'a> {
                     if index + 1 < records.len() {
                         let down: Element<'a, Message> = controls::action(
                             theme,
-                            "Down",
+                            "下移",
                             ActionKind::Ghost,
                             enabled.then(|| {
                                 plugin_message(PluginEvent::MoveRow {
@@ -4048,7 +4048,7 @@ impl<'a> Page<'a> {
                 if enabled && records.len() < *max_rows {
                     let add: Element<'a, Message> = controls::action(
                         theme,
-                        "Add",
+                        "新增",
                         ActionKind::Plain,
                         Some(plugin_message(PluginEvent::AddRow(key.clone()))),
                     )
@@ -4085,7 +4085,7 @@ impl<'a> Page<'a> {
                             }
                         },
                     ),
-                    None => form::note(theme, "The plugin hasn't drawn this yet."),
+                    None => form::note(theme, "外掛尚未繪製此內容。"),
                 }
             }
         };
@@ -4207,7 +4207,7 @@ impl<'a> Page<'a> {
                 Some(Value::Text(id)) => id.clone(),
                 _ => String::new(),
             };
-            let mut labels = vec!["None".to_owned()];
+            let mut labels = vec!["無".to_owned()];
             labels.extend(options.iter().map(|(_, name)| name.clone()));
             // One picked that this account doesn't know now keeps its id.
             let mut ids: Vec<String> = vec![String::new()];
@@ -4248,7 +4248,7 @@ impl<'a> Page<'a> {
                         .wrapping(text::Wrapping::WordOrGlyph),
                     controls::action(
                         theme,
-                        "Remove",
+                        "移除",
                         ActionKind::Ghost,
                         enabled.then(|| {
                             plugin_message(PluginEvent::Set {
@@ -4288,7 +4288,7 @@ impl<'a> Page<'a> {
             );
         }
         if picked.is_empty() {
-            lines.insert(0, form::note(theme, "None picked."));
+            lines.insert(0, form::note(theme, "尚未選取任何項目。"));
         }
         column![words, column(lines).spacing(6)]
             .push(refused)
@@ -4402,17 +4402,17 @@ fn helper_line<'a>(theme: &Theme, helper: &Helper) -> Option<Element<'a, Message
     let words = match helper {
         Helper::Running { memory } => match memory {
             Some(used) => format!(
-                "The plugin helper is running, using {}.",
+                "外掛輔助程式正在執行，使用 {}。",
                 page::bytes(*used)
             ),
-            None => "The plugin helper is running.".to_owned(),
+            None => "外掛輔助程式正在執行。".to_owned(),
         },
         Helper::Stopped => return None,
         Helper::Missing => {
-            "The yapfast-plugins helper isn't beside Yapfast, so no plugin can run here.".to_owned()
+            "yapfast-plugins 輔助程式不在 Yapfast 旁邊，所以這裡無法執行任何外掛。".to_owned()
         }
         Helper::Crashed => {
-            "The helper crashed three times in a minute, so plugins stay off until Yapfast restarts."
+            "輔助程式在一分鐘內當機三次，所以外掛會保持關閉，直到 Yapfast 重新啟動。"
                 .to_owned()
         }
     };
@@ -4442,7 +4442,7 @@ fn installed_row<'a>(
     .view(look);
     let status = plugin.status.text();
     let mut facts = column![
-        text(format!("Version {}", plugin.version))
+        text(format!("版本 {}", plugin.version))
             .size(12)
             .color(theme.muted)
     ]
@@ -4450,7 +4450,7 @@ fn installed_row<'a>(
     // A plugin with a powerful permission is marked wherever it is listed, in
     // the danger tone, for as long as it is installed.
     if page::has_powerful(&plugin.capabilities) {
-        facts = facts.push(text("POWERFUL").size(11).font(BOLD).color(theme.danger));
+        facts = facts.push(text("強力").size(11).font(BOLD).color(theme.danger));
     }
     // What it costs now, while it runs or ran this session: the heavy ones
     // in the warning tone, with why.
@@ -4458,17 +4458,17 @@ fn installed_row<'a>(
     if usage.calls > 0 || usage.memory.is_some_and(|bytes| bytes > 0) {
         let now = match usage.memory {
             Some(bytes) => format!(
-                "{} processor \u{b7} {}",
+                "處理器 {} \u{b7} {}",
                 percent(usage.recent_percent()),
                 page::bytes(bytes)
             ),
-            None => format!("{} processor", percent(usage.recent_percent())),
+            None => format!("處理器 {}", percent(usage.recent_percent())),
         };
         match &heavy {
             Some(why) => {
                 facts = facts.push(
                     row![
-                        text("HEAVY").size(11).font(BOLD).color(theme.loud),
+                        text("負擔較重").size(11).font(BOLD).color(theme.loud),
                         text(now).size(12).color(theme.loud),
                     ]
                     .spacing(6)
@@ -4493,7 +4493,7 @@ fn installed_row<'a>(
     if let Some(update) = &plugin.update {
         facts = facts.push(
             row![
-                text("UPDATE").size(11).font(BOLD).color(theme.accent),
+                text("更新").size(11).font(BOLD).color(theme.accent),
                 text(update_words(&plugin.version, update))
                     .size(12)
                     .color(theme.accent),
@@ -4506,7 +4506,7 @@ fn installed_row<'a>(
         }
         if !update.adds.is_empty() {
             facts = facts.push(
-                text("It asks for more than it had, so you review it first.")
+                text("它要求比之前更多的權限，所以你要先審查。")
                     .size(12)
                     .color(theme.loud),
             );
@@ -4517,7 +4517,7 @@ fn installed_row<'a>(
         buttons.push(
             controls::action(
                 theme,
-                "Update",
+                "更新",
                 ActionKind::Primary,
                 Some(plugin_message(PluginEvent::Update(plugin.id.clone()))),
             )
@@ -4529,7 +4529,7 @@ fn installed_row<'a>(
         buttons.push(
             controls::action(
                 theme,
-                "Restart",
+                "重新啟動",
                 ActionKind::Primary,
                 Some(plugin_message(PluginEvent::Restart(plugin.id.clone()))),
             )
@@ -4541,7 +4541,7 @@ fn installed_row<'a>(
         buttons.push(
             controls::action(
                 theme,
-                "Settings",
+                "設定",
                 ActionKind::Plain,
                 Some(plugin_message(PluginEvent::OpenSettings(plugin.id.clone()))),
             )
@@ -4552,7 +4552,7 @@ fn installed_row<'a>(
     buttons.push(
         controls::action(
             theme,
-            "Details",
+            "詳細資料",
             ActionKind::Plain,
             Some(plugin_message(PluginEvent::Open(plugin.id.clone()))),
         )
@@ -4579,18 +4579,18 @@ fn refused_settings<'a>(theme: &Theme, plugin: &Installed) -> Option<Element<'a,
     let why = plugin.settings_refused.as_ref()?;
     Some(section(
         theme,
-        "SETTINGS",
+        "設定",
         [list_card(
             theme,
             vec![
                 column![
-                    text("Its settings couldn't be used")
+                    text("無法使用它的設定")
                         .size(14)
                         .font(BOLD)
                         .color(theme.danger),
                     form::note(
                         theme,
-                        format!("Yapfast refused the plugin's manifest: {why}. The plugin's author can fix it."),
+                        format!("Yapfast 拒絕了外掛的 manifest：{why}。外掛作者可以修正它。"),
                     ),
                 ]
                 .spacing(4)
@@ -4608,7 +4608,7 @@ fn refused_settings<'a>(theme: &Theme, plugin: &Installed) -> Option<Element<'a,
 #[cfg(feature = "plugins")]
 fn update_target(version: &str, update: &page::Update) -> String {
     if !version.is_empty() && version == update.version {
-        "new build".to_owned()
+        "新版本".to_owned()
     } else {
         update.version.clone()
     }
@@ -4619,11 +4619,11 @@ fn update_target(version: &str, update: &page::Update) -> String {
 #[cfg(feature = "plugins")]
 fn update_words(version: &str, update: &page::Update) -> String {
     if version.is_empty() {
-        format!("Version {}", update.version)
+        format!("版本 {}", update.version)
     } else if version == update.version {
-        "New build".to_owned()
+        "新版本".to_owned()
     } else {
-        format!("{version} to {}", update.version)
+        format!("{version} → {}", update.version)
     }
 }
 
@@ -4655,9 +4655,9 @@ fn updates_banner<'a>(theme: &Theme, installed: &[Installed]) -> Option<Element<
     if all == 0 {
         return None;
     }
-    let mut says = format!("{all} update{} available", if all == 1 { "" } else { "s" });
+    let mut says = format!("有 {all} 個更新可用");
     if easy < all {
-        says = format!("{says} \u{b7} {} to review", all - easy);
+        says = format!("{says} \u{b7} {} 個需要審查", all - easy);
     }
     let mut line = row![container(text(says).size(14).color(theme.text)).width(Length::Fill)]
         .spacing(8)
@@ -4666,7 +4666,7 @@ fn updates_banner<'a>(theme: &Theme, installed: &[Installed]) -> Option<Element<
         line = line.push(
             controls::action(
                 theme,
-                format!("Update all ({easy})"),
+                format!("全部更新（{easy}）"),
                 ActionKind::Primary,
                 Some(plugin_message(PluginEvent::UpdateAll)),
             )
@@ -4894,7 +4894,7 @@ fn matching_listings<'l>(
 fn byline(listing: &Listing) -> String {
     let mut line = String::new();
     if !listing.author.trim().is_empty() {
-        line.push_str("by ");
+        line.push_str("作者：");
         line.push_str(listing.author.trim());
     }
     let tags: Vec<&str> = listing
@@ -4907,7 +4907,7 @@ fn byline(listing: &Listing) -> String {
         if !line.is_empty() {
             line.push_str(" \u{b7} ");
         }
-        line.push_str(&tags.join(", "));
+        line.push_str(&tags.join("、"));
     }
     line
 }
@@ -4929,13 +4929,13 @@ fn reach_icon(reach: Reach) -> crate::pictures::Icon {
 #[cfg(feature = "plugins")]
 fn reach_title(reach: Reach) -> &'static str {
     match reach {
-        Reach::Reads => "Messages",
-        Reach::Sends => "Sending",
-        Reach::Network => "Network",
-        Reach::Sound => "Sound and voice",
-        Reach::Camera => "Camera and screen",
-        Reach::Files => "Files",
-        Reach::Other => "Also",
+        Reach::Reads => "訊息",
+        Reach::Sends => "傳送",
+        Reach::Network => "網路",
+        Reach::Sound => "音效和語音",
+        Reach::Camera => "相機和畫面",
+        Reach::Files => "檔案",
+        Reach::Other => "其他",
     }
 }
 /// `content` with a tooltip of `lines` under it, in the window's tooltip look.
@@ -5003,7 +5003,7 @@ impl Tile {
     /// Why its last install didn't go in, where its description would be.
     fn failure(&self) -> Option<String> {
         match &self.progress {
-            Some(Progress::Failed(why)) => Some(format!("Couldn't install: {why}")),
+            Some(Progress::Failed(why)) => Some(format!("無法安裝：{why}")),
             _ => None,
         }
     }
@@ -5047,14 +5047,14 @@ impl Tile {
         if !powerful.is_empty() {
             let chip = row![
                 look.glyph(crate::pictures::Icon::TriangleAlert, 12, theme.danger),
-                text("Powerful").size(11).font(BOLD).color(theme.danger),
+                text("強力").size(11).font(BOLD).color(theme.danger),
             ]
             .spacing(4)
             .align_y(Alignment::Center);
             strip = strip.push(with_tip(
                 theme,
                 chip,
-                "Asks for a powerful permission",
+                "要求強力權限",
                 powerful,
             ));
             any = true;
@@ -5069,15 +5069,15 @@ impl Tile {
         let updating = self.update.is_some();
         let busy = match &self.progress {
             Some(Progress::Fetching) => Some(if updating {
-                "Updating\u{2026}"
+                "更新中\u{2026}"
             } else {
-                "Fetching\u{2026}"
+                "抓取中\u{2026}"
             }),
-            Some(Progress::Waiting) => Some("Reviewing\u{2026}"),
+            Some(Progress::Waiting) => Some("審查中\u{2026}"),
             Some(Progress::Installing) => Some(if updating {
-                "Updating\u{2026}"
+                "更新中\u{2026}"
             } else {
-                "Installing\u{2026}"
+                "安裝中\u{2026}"
             }),
             _ => None,
         };
@@ -5089,7 +5089,7 @@ impl Tile {
         if updating {
             controls::action(
                 theme,
-                "Update",
+                "更新",
                 ActionKind::Primary,
                 Some(plugin_message(PluginEvent::Update(self.id.clone()))),
             )
@@ -5099,7 +5099,7 @@ impl Tile {
             row![
                 controls::action(
                     theme,
-                    "Installed",
+                    "已安裝",
                     ActionKind::Plain,
                     Some(plugin_message(PluginEvent::Open(self.id.clone()))),
                 )
@@ -5119,7 +5119,7 @@ impl Tile {
         } else {
             controls::action(
                 theme,
-                "Install",
+                "安裝",
                 ActionKind::Primary,
                 Some(plugin_message(PluginEvent::Install(self.id.clone()))),
             )
@@ -5141,7 +5141,7 @@ impl Tile {
         let mut head = row![name].spacing(8).align_y(Alignment::Center);
         if let Some(version) = &self.update {
             head = head.push(
-                text(format!("UPDATE {version}"))
+                text(format!("更新 {version}"))
                     .size(11)
                     .font(BOLD)
                     .color(theme.accent)
@@ -5199,7 +5199,7 @@ impl Tile {
                     .font(BOLD)
                     .color(theme.text),
                 match &self.update {
-                    Some(version) => crate::elide::elide(format!("Update to {version}"))
+                    Some(version) => crate::elide::elide(format!("更新到 {version}"))
                         .size(12)
                         .font(BOLD)
                         .color(theme.accent),
@@ -5260,7 +5260,7 @@ fn find_status<'a>(theme: &Theme, find: &Find) -> Vec<Element<'a, Message>> {
             theme,
             format!("{url}\n{}", fetch_error_text(error)),
         )],
-        Find::Installing { name } => vec![form::note(theme, format!("Installing {name}..."))],
+        Find::Installing { name } => vec![form::note(theme, format!("正在安裝 {name}⋯⋯"))],
         // A review is a dialog over the page (`modals`), not a part of it.
         Find::Review(_) => Vec::new(),
     }
@@ -5292,7 +5292,7 @@ fn permission_row<'a>(theme: &Theme, plugin: &Installed, line: page::Line) -> El
     let revoke = line.permission.map(|permission| {
         controls::action(
             theme,
-            "Revoke",
+            "撤銷",
             ActionKind::Plain,
             Some(plugin_message(PluginEvent::Revoke { id, permission })),
         )
@@ -5453,15 +5453,15 @@ fn labelled<'a>(theme: &Theme, label: &'a str, what: &'a str) -> Element<'a, Mes
 #[cfg(feature = "plugins")]
 fn installed_from(plugin: &Installed) -> String {
     match plugin.origin {
-        Origin::Marketplace => "From the marketplace".to_owned(),
-        Origin::Folder => "Loaded from a folder".to_owned(),
+        Origin::Marketplace => "來自市集".to_owned(),
+        Origin::Folder => "從資料夾載入".to_owned(),
         Origin::Url
             if plugin
                 .source
                 .get(..7)
                 .is_some_and(|scheme| scheme.eq_ignore_ascii_case("file://")) =>
         {
-            "Loaded from a folder".to_owned()
+            "從資料夾載入".to_owned()
         }
         Origin::Url => {
             let host = plugin
@@ -5475,9 +5475,9 @@ fn installed_from(plugin: &Installed) -> String {
                 .next()
                 .unwrap_or_default();
             if host.is_empty() {
-                "Installed from a URL".to_owned()
+                "從網址安裝".to_owned()
             } else {
-                format!("Installed from {host}")
+                format!("從 {host} 安裝")
             }
         }
     }

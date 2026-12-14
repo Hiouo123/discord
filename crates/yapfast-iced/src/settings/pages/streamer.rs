@@ -29,24 +29,24 @@ impl<'a> Page<'a> {
     pub(in crate::settings) fn streamer_page(self) -> Element<'a, Message> {
         let theme = self.cx.look.theme;
         let prefs = &self.cx.layout.streamer_mode;
-        let mut parts = vec![form::title(theme, "Streamer Mode"), self.status()];
+        let mut parts = vec![form::title(theme, "實況主模式"), self.status()];
 
         parts.push(form::group([
-            form::heading(theme, "TURN ON BY ITSELF"),
+            form::heading(theme, "自動開啟"),
             switch(
-                "While you share your screen",
+                "當你分享畫面時",
                 prefs.while_sharing,
                 Some(set(Change::WhileSharing(!prefs.while_sharing))),
             )
-            .description("From Go Live's start to its end, in any call.")
+            .description("在任何通話中，從開始直播到結束為止。")
             .view(self.cx.look),
             switch(
-                "While a capture program runs",
+                "當擷取程式執行時",
                 prefs.while_capturing,
                 Some(set(Change::WhileCapturing(!prefs.while_capturing))),
             )
             .description(
-                "As Discord finds OBS and XSplit: Yapfast looks every few seconds for the programs listed below, by their process names.",
+                "就像 Discord 偵測 OBS 和 XSplit 一樣：Yapfast 每隔幾秒會依程序名稱尋找下方列出的程式。",
             )
             .view(self.cx.look),
         ]));
@@ -55,7 +55,7 @@ impl<'a> Page<'a> {
                 form::field(
                     theme,
                     "streamer-capture-apps",
-                    "Program names, separated by commas",
+                    "程式名稱，以逗號分隔",
                     &prefs.capture_apps.join(", "),
                 )
                 .on_input(|typed| set(Change::CaptureApps(typed)))
@@ -64,31 +64,31 @@ impl<'a> Page<'a> {
         }
         parts.push(form::note(
             theme,
-            "A Toggle Streamer Mode keybind (Keybinds) and the voice panel's button turn it on and off by hand.",
+            "「切換實況主模式」快速鍵（快速鍵設定）和語音面板上的按鈕可以手動開啟或關閉它。",
         ));
 
         parts.push(form::rule(theme));
         parts.push(form::group([
-            form::heading(theme, "HOW MUCH IT HIDES"),
+            form::heading(theme, "隱藏程度"),
             self.levels(prefs.level()),
             form::note(theme, level_note(prefs.level())),
         ]));
         if crate::renderer::gpu() {
             parts.push(form::note(
                 theme,
-                "Drawing with the GPU, Soft and Strong draw as Hidden: only the CPU renderer blurs.",
+                "使用 GPU 繪製時，「柔和」和「強烈」會以「隱藏」方式呈現：只有 CPU 轉譯器會模糊。",
             ));
         }
 
         parts.push(form::rule(theme));
         let mut covers = vec![
-            form::heading(theme, "WHAT TO HIDE"),
+            form::heading(theme, "要隱藏什麼"),
             switch(
-                "Choose a level for each",
+                "為每一項選擇程度",
                 prefs.each,
                 Some(set(Change::Each(!prefs.each))),
             )
-            .description("Each detail below can then hide more or less than the rest.")
+            .description("下方每一項就能比其他項目隱藏得更多或更少。")
             .view(self.cx.look),
         ];
         for surface in Detail::ALL {
@@ -106,25 +106,25 @@ impl<'a> Page<'a> {
 
         parts.push(form::rule(theme));
         parts.push(form::group([
-            form::heading(theme, "PEEK"),
+            form::heading(theme, "偷看"),
             switch(
-                "Show what's under the pointer",
+                "顯示指標底下的內容",
                 prefs.peek,
                 Some(set(Change::Peek(!prefs.peek))),
             )
             .description(
-                "Resting the pointer on something covered shows it until the pointer leaves.",
+                "把指標停在被遮住的東西上就會顯示它，直到指標移開為止。",
             )
             .view(self.cx.look),
             switch(
-                "Peek at Redacted too",
+                "「塗黑」也可以偷看",
                 prefs.peek_redacted,
                 prefs
                     .peek
                     .then(|| set(Change::PeekRedacted(!prefs.peek_redacted))),
             )
             .description(
-                "Off, a redacted surface never shows what's under its bars, pointer or not.",
+                "關閉時，塗黑的區塊永遠不會顯示黑條底下的內容，不管指標有沒有停在上面。",
             )
             .view(self.cx.look),
         ]));
@@ -136,8 +136,8 @@ impl<'a> Page<'a> {
         let bar = prefs.bar();
         let wrong = yapfast_core::themes::package::parse_colour(&prefs.bar_colour).is_none();
         parts.push(form::group([
-            form::heading(theme, "LOOK"),
-            slider("Soft blur", soft - 1, most - 1, |value| {
+            form::heading(theme, "外觀"),
+            slider("柔和模糊", soft - 1, most - 1, |value| {
                 set(Change::Reach {
                     strong: false,
                     px: value + 1,
@@ -146,7 +146,7 @@ impl<'a> Page<'a> {
             .step(1)
             .shown(format!("{soft} px"))
             .view(theme),
-            slider("Strong blur", strong - 1, most - 1, |value| {
+            slider("強烈模糊", strong - 1, most - 1, |value| {
                 set(Change::Reach {
                     strong: true,
                     px: value + 1,
@@ -157,7 +157,7 @@ impl<'a> Page<'a> {
             .view(theme),
             form::colour_row(
                 theme,
-                "Redaction bars",
+                "塗黑條",
                 bar,
                 &prefs.bar_colour,
                 wrong,
@@ -168,24 +168,24 @@ impl<'a> Page<'a> {
 
         parts.push(form::rule(theme));
         parts.push(form::group([
-            form::heading(theme, "WHILE IT'S ON"),
+            form::heading(theme, "開啟期間"),
             switch(
-                "Silence sounds",
+                "靜音所有音效",
                 prefs.silence_sounds,
                 Some(set(Change::SilenceSounds(!prefs.silence_sounds))),
             )
             .description(
-                "No message, call or other sound from Yapfast, as Discord's Disable Sounds.",
+                "Yapfast 不會發出訊息、通話或其他音效，就像 Discord 的「停用音效」一樣。",
             )
             .view(self.cx.look),
             switch(
-                "Keep notifications back",
+                "暫緩通知",
                 prefs.silence_notifications,
                 Some(set(Change::SilenceNotifications(
                     !prefs.silence_notifications,
                 ))),
             )
-            .description("No desktop notifications at all, as Discord's Disable Notifications.")
+            .description("完全不顯示桌面通知，就像 Discord 的「停用通知」一樣。")
             .view(self.cx.look),
         ]));
         form::page(parts)
@@ -198,40 +198,40 @@ impl<'a> Page<'a> {
         let reasons = shown.reasons;
         let mut why: Vec<String> = Vec::new();
         if reasons.hand {
-            why.push("you turned it on".to_owned());
+            why.push("你開啟了它".to_owned());
         }
         if reasons.sharing {
-            why.push("you're sharing your screen".to_owned());
+            why.push("你正在分享畫面".to_owned());
         }
         if reasons.capturing {
-            why.push("a capture program is running".to_owned());
+            why.push("有擷取程式正在執行".to_owned());
         }
         #[cfg(feature = "plugins")]
         {
             let asks = self.cx.app.plugin_privacy();
             for (name, reason) in &asks.on {
                 why.push(match reason {
-                    Some(reason) => format!("{name} asked: {reason}"),
-                    None => format!("{name} asked"),
+                    Some(reason) => format!("{name} 要求開啟：{reason}"),
+                    None => format!("{name} 要求開啟"),
                 });
             }
             for (name, reason) in &asks.off {
                 why.push(match reason {
-                    Some(reason) => format!("{name} keeps it off: {reason}"),
-                    None => format!("{name} keeps it off"),
+                    Some(reason) => format!("{name} 要求保持關閉：{reason}"),
+                    None => format!("{name} 要求保持關閉"),
                 });
             }
         }
         let said = if shown.on {
-            format!("On: {}.", why.join(", "))
+            format!("已開啟：{}。", why.join("、"))
         } else if reasons.suppressed {
-            "Off: you turned it off, until whatever turned it on stops.".to_owned()
+            "已關閉：你關閉了它，直到原本開啟它的原因消失為止。".to_owned()
         } else if reasons.plugins_off > 0 {
-            format!("Off: {}.", why.join(", "))
+            format!("已關閉：{}。", why.join("、"))
         } else {
-            "Off.".to_owned()
+            "已關閉。".to_owned()
         };
-        let label = if shown.on { "Turn off" } else { "Turn on" };
+        let label = if shown.on { "關閉" } else { "開啟" };
         let toggle = action(
             theme,
             label,
@@ -248,9 +248,9 @@ impl<'a> Page<'a> {
                 ),
                 column![
                     text(if shown.on {
-                        "Streamer mode is on"
+                        "實況主模式已開啟"
                     } else {
-                        "Streamer mode is off"
+                        "實況主模式已關閉"
                     })
                     .size(16)
                     .font(BOLD)
@@ -333,7 +333,7 @@ impl<'a> Page<'a> {
             ),
             column![
                 text("Sam Rivers").size(14).font(MEDIUM).color(theme.text),
-                text("see you at 8").size(12).color(theme.muted),
+                text("8 點見").size(12).color(theme.muted),
             ]
             .spacing(1),
         ]
@@ -346,7 +346,7 @@ impl<'a> Page<'a> {
     fn surface_level(self, surface: Detail, own: Option<Level>) -> Element<'a, Message> {
         let theme = self.cx.look.theme;
         let current = own.map_or(0, |level| usize::from(level.number()));
-        let options = ["Same as above", "Soft", "Strong", "Hidden", "Redacted"];
+        let options = ["與上方相同", "柔和", "強烈", "隱藏", "塗黑"];
         container(crate::controls::choices_within(
             theme,
             &options,
@@ -370,13 +370,13 @@ impl<'a> Page<'a> {
 /// What a level does, under the chooser.
 fn level_note(level: Level) -> &'static str {
     match level {
-        Level::Soft => "A light blur: the shapes of words and faces still read, the words don't.",
-        Level::Strong => "A heavy blur: nothing reads, colours and lines still show.",
+        Level::Soft => "輕微模糊：文字和臉孔的輪廓還看得出來，但文字本身看不清。",
+        Level::Strong => "強烈模糊：什麼都看不清，只剩顏色和線條。",
         Level::Hidden => {
-            "No words drawn at all, not even blurred: a soft shape for each word and each face."
+            "完全不繪製文字，連模糊的也沒有：每個字和每張臉都只剩柔和的形狀。"
         }
         Level::Redacted => {
-            "No words drawn at all: a solid bar over each line and a solid square or circle for each face, as a redacted document."
+            "完全不繪製文字：每一行都蓋上實心黑條，每張臉都蓋上實心方形或圓形，就像塗黑的文件一樣。"
         }
     }
 }

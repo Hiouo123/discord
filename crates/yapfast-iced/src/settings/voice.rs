@@ -402,8 +402,8 @@ impl Settings {
             Err(error) => {
                 self.voice.camera_note = yapfast_core::voice::said(
                     &error.to_string(),
-                    "Could not start your camera.",
-                    "No camera found. Connect one and try again.",
+                    "無法啟動你的攝影機。",
+                    "找不到攝影機。請連接一台後再試一次。",
                 );
             }
         }
@@ -415,7 +415,7 @@ const DEVICE: f32 = 280.0;
 /// Why a setting of the voice processing rests while the microphone goes
 /// out raw or in stereo.
 const UNPROCESSED: &str =
-    "Off while your microphone goes out raw or in stereo. See Advanced, below.";
+    "麥克風以原始或立體聲輸出時會關閉。請參閱下方的「進階」。";
 
 impl<'a> Page<'a> {
     /// Voice & Video: the devices, how the microphone is sent, what
@@ -464,9 +464,9 @@ impl<'a> Page<'a> {
             self.end_slider(
                 volume_slider(
                     if input {
-                        "Microphone volume"
+                        "麥克風音量"
                     } else {
-                        "Speaker volume"
+                        "喇叭音量"
                     },
                     value,
                     move |value| voice_message(Event::Volume(input, value, false)),
@@ -476,7 +476,7 @@ impl<'a> Page<'a> {
         };
         let refresh = action(
             theme,
-            "Refresh devices",
+            "重新整理裝置",
             Kind::Ghost,
             Some(voice_message(Event::Refresh)),
         )
@@ -490,7 +490,7 @@ impl<'a> Page<'a> {
                         state
                             .microphones
                             .is_empty()
-                            .then_some("No microphone found. Connect one, then refresh."),
+                            .then_some("找不到麥克風。請連接一個，然後重新整理。"),
                     )
                     .end(self.device(
                         Drop::Microphone,
@@ -510,7 +510,7 @@ impl<'a> Page<'a> {
                         state
                             .speakers
                             .is_empty()
-                            .then_some("No speakers found. Connect some, then refresh."),
+                            .then_some("找不到喇叭。請連接喇叭，然後重新整理。"),
                     )
                     .end(self.device(Drop::Speaker, &state.speakers, state.speaker.as_deref()))
                     .view(look),
@@ -537,14 +537,14 @@ impl<'a> Page<'a> {
         let mut card = self.card(Card::Input).push(
             self.row(Key::InputMode)
                 .hint(if push {
-                    "Yapfast sends your microphone only while you hold a key."
+                    "Yapfast 只會在你按住按鍵時傳送麥克風聲音。"
                 } else {
-                    "Yapfast sends your voice when it hears you speak."
+                    "Yapfast 會在聽到你說話時傳送你的聲音。"
                 })
                 .end(
                     container(crate::controls::choices_within(
                         theme,
-                        &["Voice activity", "Push to talk"],
+                        &["語音活動", "按鍵說話"],
                         usize::from(push),
                         form::ROW_END,
                         |index| voice_message(Event::InputMode(index == 1)),
@@ -598,7 +598,7 @@ impl<'a> Page<'a> {
                         .off(rests)
                         .end(self.end_choice(
                             Drop::NoiseSuppression,
-                            &["DeepFilterNet", "RNNoise", "Off"],
+                            &["DeepFilterNet", "RNNoise", "關閉"],
                             noise,
                             super::END,
                             processed,
@@ -609,10 +609,10 @@ impl<'a> Page<'a> {
                 .push(
                     self.row(Key::NoiseStrength)
                         .badge(self.discord_only())
-                        .off(rests.or((!suppresses).then_some("Noise suppression is off.")))
+                        .off(rests.or((!suppresses).then_some("噪音抑制已關閉。")))
                         .end(self.end_choice(
                             Drop::NoiseStrength,
-                            &["Full", "Medium", "Light"],
+                            &["完整", "中等", "輕微"],
                             strength,
                             super::END,
                             processed && suppresses,
@@ -664,7 +664,7 @@ impl<'a> Page<'a> {
         let mut preview = self.row(Key::CameraTest).end(
             action(
                 theme,
-                if testing { "Stop video" } else { "Test video" },
+                if testing { "停止視訊" } else { "測試視訊" },
                 Kind::Plain,
                 (!state.cameras.is_empty()).then(|| voice_message(Event::TestCamera)),
             )
@@ -681,7 +681,7 @@ impl<'a> Page<'a> {
                         state
                             .cameras
                             .is_empty()
-                            .then_some("No camera found. Connect one, then refresh."),
+                            .then_some("找不到攝影機。請連接一台，然後重新整理。"),
                     )
                     .end(self.device(Drop::Camera, &state.cameras, state.camera.as_deref()))
                     .view(look),
@@ -729,7 +729,7 @@ impl<'a> Page<'a> {
                 let note = if !settings.voice.camera_note.is_empty() {
                     settings.voice.camera_note.as_str()
                 } else {
-                    "Starting your camera..."
+                    "正在啟動你的攝影機…"
                 };
                 column![
                     self.cx.look.glyph(Icon::Video, 30, grey),
@@ -775,7 +775,7 @@ impl<'a> Page<'a> {
         let mut bitrate = self.row(Key::Bitrate).badge(badge).end(
             self.end_slider(
                 slider(
-                    "Bitrate",
+                    "位元率",
                     kbps - LEAST_KBPS,
                     MOST_KBPS - LEAST_KBPS,
                     |value| voice_message(Event::Bitrate(value, false)),
@@ -788,19 +788,19 @@ impl<'a> Page<'a> {
         );
         if kbps > DEFAULT_KBPS {
             bitrate = bitrate.hint(format!(
-                "Uses about {} KB of upload a second, and a weak connection may drop more of it.",
+                "每秒上傳約使用 {} KB，連線不佳時可能會遺失更多資料。",
                 kbps / 8
             ));
         }
         let mut loud = self.row(Key::MicrophoneBoost).badge(badge).end(
             self.end_slider(
-                slider("Microphone boost", boost, MOST_BOOST_DB as u32, |value| {
+                slider("麥克風增益", boost, MOST_BOOST_DB as u32, |value| {
                     voice_message(Event::Boost(value, false))
                 })
                 .step(1)
                 .mark(false)
                 .shown(if boost == 0 {
-                    "Off".to_owned()
+                    "關閉".to_owned()
                 } else {
                     format!("+{boost} dB (x{gain:.1})")
                 })
@@ -808,7 +808,7 @@ impl<'a> Page<'a> {
             ),
         );
         if boost > 0 {
-            loud = loud.hint("Past what your microphone can reach, so loud sounds clip.");
+            loud = loud.hint("超出麥克風可達到的範圍，因此大聲的聲音會失真。");
         }
         let mut card = card
             .push(
@@ -883,10 +883,10 @@ impl<'a> Page<'a> {
             .map(Shortcut::name)
             .unwrap_or_default();
         let note = if recording {
-            "Press the keys to hold while you talk, together. Escape stops without changing it."
+            "請同時按下說話時要按住的按鍵。按下 Escape 可停止且不變更。"
                 .to_owned()
         } else if key.is_empty() {
-            "Push to talk is on, but no keybind is set, so your microphone sends nothing."
+            "按鍵說話已開啟，但未設定快捷鍵，因此麥克風不會傳送任何聲音。"
                 .to_owned()
         } else {
             self.cx.keybinds.talk_note()
@@ -915,7 +915,7 @@ impl<'a> Page<'a> {
                 .end(
                     self.end_slider(
                         slider(
-                            "Push to talk release delay",
+                            "按鍵說話放開延遲",
                             delay,
                             yapfast_core::push_to_talk::MOST_RELEASE_DELAY,
                             |value| voice_message(Event::TalkDelay(value, false)),
@@ -942,7 +942,7 @@ impl<'a> Page<'a> {
         if !voice.voice_modules.processed() {
             return row
                 .off(Some(
-                    "Off while your microphone goes out raw or in stereo: voice activity sends all the time.",
+                    "麥克風以原始或立體聲輸出時會關閉：語音活動會持續傳送。",
                 ))
                 .view(look);
         }
@@ -967,7 +967,7 @@ impl<'a> Page<'a> {
         let sending = move || gate.is_some_and(yapfast_core::discord_audio::GateMeter::sending);
         let (live, muted) = (theme.live, theme.muted);
         let sending_line = crate::widgets::live_text(METER_EVERY, move || {
-            if sending() { "Sending" } else { "Not sending" }.to_owned()
+            if sending() { "傳送中" } else { "未傳送" }.to_owned()
         })
         .size(13)
         .font(SEMIBOLD)
@@ -995,7 +995,7 @@ impl<'a> Page<'a> {
             },
         });
         let trouble = if !yapfast_core::discord_audio::AVAILABLE {
-            Some("Discord voice and its level aren't available on this system yet.")
+            Some("此系統尚不支援 Discord 語音及其音量偵測。")
         } else if settings
             .voice
             .gate
@@ -1003,7 +1003,7 @@ impl<'a> Page<'a> {
             .is_some_and(|gate| gate.failed())
         {
             Some(
-                "Yapfast can't read this microphone. Check that it's connected, or choose another.",
+                "Yapfast 無法讀取此麥克風。請確認它已連接，或選擇另一個。",
             )
         } else {
             None
@@ -1037,9 +1037,9 @@ impl<'a> Page<'a> {
         let button = action(
             theme,
             if testing {
-                "Stop testing"
+                "停止測試"
             } else {
-                "Let's check"
+                "開始檢查"
             },
             Kind::Primary,
             Some(voice_message(Event::MicTest)),
@@ -1055,7 +1055,7 @@ impl<'a> Page<'a> {
         .height(24);
         if !testing {
             if crate::call::voice_ready(&self.cx.state.voice) {
-                row = row.hint("You'll be muted and deafened in your call while you test.");
+                row = row.hint("測試期間，你在通話中會被靜音並拒聽。");
             }
             return row.below(meter).view(look);
         }
@@ -1064,18 +1064,18 @@ impl<'a> Page<'a> {
             match gate {
                 None => ("", ""),
                 Some(gate) if gate.failed() => (
-                    "Yapfast can't read this microphone.",
-                    "Check that it's connected, or choose another.",
+                    "Yapfast 無法讀取此麥克風。",
+                    "請確認它已連接，或選擇另一個。",
                 ),
                 Some(gate) if gate.playback_failed() => (
-                    "Yapfast can't play your voice back.",
-                    "Check your speakers, or choose others.",
+                    "Yapfast 無法播放你的聲音。",
+                    "請檢查你的喇叭，或選擇其他喇叭。",
                 ),
                 Some(gate) if gate.no_input() => (
-                    "Yapfast isn't detecting any input from your mic.",
-                    "Please check that you've selected the right input device.",
+                    "Yapfast 未偵測到麥克風的任何輸入。",
+                    "請確認你已選擇正確的輸入裝置。",
                 ),
-                Some(_) => ("Playing back your beautiful voice", ""),
+                Some(_) => ("正在播放你美妙的聲音", ""),
             }
         };
         // Trouble reads in the text's colour, the playing back quieter.

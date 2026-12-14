@@ -121,14 +121,14 @@ impl<'a> super::View<'a> {
                 badge,
             } => column![
                 self.link_row(
-                    ("screen:friends", Icon::Users, "Friends"),
+                    ("screen:friends", Icon::Users, "好友"),
                     *friends,
                     "",
                     Message::Side(Event::Friends),
                     true
                 ),
                 self.link_row(
-                    ("screen:requests", Icon::Inbox, "Requests"),
+                    ("screen:requests", Icon::Inbox, "邀請"),
                     *requests,
                     badge,
                     Message::Side(Event::Requests),
@@ -143,7 +143,7 @@ impl<'a> super::View<'a> {
             })
             .into(),
             SideRow::DmHeading => row![
-                text("Direct Messages")
+                text("私訊")
                     .size(12.0)
                     .font(SEMIBOLD)
                     .color(theme.muted)
@@ -152,7 +152,7 @@ impl<'a> super::View<'a> {
                     .look
                     .icon_button(
                         Icon::UserPlus,
-                        "Add a friend",
+                        "新增好友",
                         Message::Friends(crate::friends::Event::OpenAdd)
                     )
                     .size(24.0, 16)
@@ -161,7 +161,7 @@ impl<'a> super::View<'a> {
                     .look
                     .icon_button(
                         Icon::SquarePen,
-                        "New message",
+                        "建立私訊",
                         Message::Switcher(crate::switcher::Event::OpenNewDm)
                     )
                     .size(24.0, 16)
@@ -176,7 +176,7 @@ impl<'a> super::View<'a> {
             .align_y(Alignment::Center)
             .into(),
             SideRow::Browse { open } => container(self.link_row(
-                ("screen:browse", Icon::Hash, "Browse channels"),
+                ("screen:browse", Icon::Hash, "瀏覽頻道"),
                 *open,
                 "",
                 Message::Side(Event::Browse),
@@ -185,7 +185,7 @@ impl<'a> super::View<'a> {
             .padding([6, 0])
             .into(),
             SideRow::Pinned => container(
-                text("PINNED CHANNELS")
+                text("已釘選頻道")
                     .size(12.0)
                     .font(BOLD)
                     .color(theme.muted),
@@ -208,7 +208,7 @@ impl<'a> super::View<'a> {
                         .align_y(Alignment::Center)
                 ];
                 if *active {
-                    start = start.push(self.section_label("ACTIVE NOW", 40.0));
+                    start = start.push(self.section_label("現在活躍中", 40.0));
                 }
                 if *gap {
                     start = start.push(Space::new().height(16));
@@ -225,9 +225,9 @@ impl<'a> super::View<'a> {
                     controls::action(
                         theme,
                         if *open {
-                            "Hide Voice Channels"
+                            "隱藏語音頻道"
                         } else {
-                            "Show All"
+                            "顯示全部"
                         },
                         controls::Kind::Plain,
                         Some(Message::Side(Event::Toggle(super::VOICE_SHOWN.into()))),
@@ -646,7 +646,7 @@ impl<'a> super::View<'a> {
                 .look
                 .icon_button(
                     Icon::Add,
-                    "Create Channel",
+                    "建立頻道",
                     Message::Side(Event::CreateIn(fold.to_owned())),
                 )
                 .size(CHAT_BUTTON, 16)
@@ -1261,7 +1261,7 @@ impl<'a> super::View<'a> {
                     .look
                     .icon_button(
                         Icon::UserPlus,
-                        "Create invite",
+                        "建立邀請",
                         Message::Side(Event::InviteTo(room.id.clone())),
                     )
                     .size(CHAT_BUTTON, 16),
@@ -1275,7 +1275,7 @@ impl<'a> super::View<'a> {
                     .look
                     .icon_button(
                         Icon::Forum,
-                        "Open chat",
+                        "開啟聊天",
                         Message::Side(Event::OpenChat(room.id.clone())),
                     )
                     .size(CHAT_BUTTON, 16),
