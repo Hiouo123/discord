@@ -100,6 +100,9 @@ pub enum Pref {
     ShareTyping(bool),
     ReplyPing(bool),
     StripTracking(bool),
+    FakeNitro(bool),
+    FakeNitroEmoji(bool),
+    FakeNitroStickers(bool),
     Notifications(bool),
     NotificationText(bool),
     FlashTaskbar(bool),
@@ -108,6 +111,10 @@ pub enum Pref {
     AdjustEach(bool),
     EachSound(usize, u32, bool),
     GpuRendering(bool),
+    PerfPreset(yapfast_core::perf::Preset),
+    VideoBackground(bool),
+    BgMusic(bool),
+    BgMusicVolume(u32, bool),
     GpuEncoding(bool),
     EnhancedLivePreview(bool),
     HideShareCursor(bool),
@@ -120,7 +127,7 @@ pub enum Pref {
     ShowIdle(bool),
     HideBlocked(bool),
     CheckUpdates(bool),
-    Nightlies(bool),
+    AutoInstall(bool),
     OpenOnStartup(bool),
     StartMinimized(bool),
     DiscordLinks(bool),
@@ -186,6 +193,14 @@ pub enum AccountEvent {
     Unignore(String),
     MoreIgnored,
     Open(&'static str),
+    /// Open another window on a multi-open profile (none: the default).
+    ProfileOpen(Option<String>),
+    /// Add an account: a new profile window to sign in on.
+    ProfileAdd,
+    /// Ask to remove a profile, then confirm or cancel.
+    ProfileRemoveAsk(String),
+    ProfileRemoveConfirm(String),
+    ProfileRemoveCancel,
 }
 
 /// Game Activity's draft: the executable and name being written, the game
@@ -383,6 +398,26 @@ impl Settings {
                 cx.keep("strip_tracking", on);
                 cx.dispatch(Action::StripTracking(on));
             }
+            Pref::FakeNitro(on) => {
+                prefs.fake_nitro = Some(on);
+                let emoji = on && prefs.fake_nitro_emoji.unwrap_or(true);
+                let stickers = on && prefs.fake_nitro_stickers.unwrap_or(true);
+                cx.keep("fake_nitro", on);
+                cx.dispatch(Action::FakeNitroEmoji(emoji));
+                cx.dispatch(Action::FakeNitroStickers(stickers));
+            }
+            Pref::FakeNitroEmoji(on) => {
+                prefs.fake_nitro_emoji = Some(on);
+                let live = on && prefs.fake_nitro.unwrap_or(false);
+                cx.keep("fake_nitro_emoji", on);
+                cx.dispatch(Action::FakeNitroEmoji(live));
+            }
+            Pref::FakeNitroStickers(on) => {
+                prefs.fake_nitro_stickers = Some(on);
+                let live = on && prefs.fake_nitro.unwrap_or(false);
+                cx.keep("fake_nitro_stickers", on);
+                cx.dispatch(Action::FakeNitroStickers(live));
+            }
             Pref::Notifications(on) => {
                 prefs.notifications = Some(on);
                 cx.keep("notifications", on);
@@ -437,6 +472,27 @@ impl Settings {
                 prefs.gpu_rendering = on;
                 cx.keep("gpu_rendering", on);
             }
+            Pref::PerfPreset(preset) => {
+                prefs.perf_preset = Some(preset);
+                yapfast_core::perf::set(preset);
+                cx.keep("perf_preset", preset);
+            }
+            Pref::VideoBackground(on) => {
+                prefs.video_background = Some(on);
+                cx.keep("video_background", on);
+            }
+            Pref::BgMusic(on) => {
+                prefs.bg_music = on;
+                cx.keep("bg_music", on);
+                cx.touch();
+            }
+            Pref::BgMusicVolume(value, done) => {
+                prefs.bg_music_volume = Some(value.min(100) as u8);
+                if done {
+                    cx.keep("bg_music_volume", value.min(100));
+                }
+                cx.touch();
+            }
             Pref::GpuEncoding(on) => {
                 cx.layout.voice.gpu_encoding = Some(on);
                 yapfast_core::stream_worker::set_hardware_encoding(on);
@@ -485,15 +541,19 @@ impl Settings {
                 cx.dispatch(Action::HideBlocked(on));
             }
             Pref::CheckUpdates(on) => {
-                prefs.check_for_updates = on;
+                prefs.check_for_updates = Some(on);
                 cx.keep("check_for_updates", on);
                 if on {
                     cx.request(Request::LookForUpdates(true));
                 }
             }
-            Pref::Nightlies(on) => {
-                prefs.update_nightlies = on;
-                cx.keep("update_nightlies", on);
+            Pref::AutoInstall(on) => {
+                prefs.auto_install_updates = on;
+                cx.keep("auto_install_updates", on);
+                if on {
+                    // 已檢查到新版的話，立刻照新設定安裝。
+                    cx.request(Request::AutoInstallUpdate);
+                }
             }
             Pref::OpenOnStartup(on) => {
                 set_autostart(match on {
@@ -521,7 +581,7 @@ impl Settings {
             Pref::DiscordLinks(on) => {
                 let root = cx.client.root();
                 match crate::desktop::desktop().set_discord_links(root, on) {
-                    Ok(()) => tracing::info!(discord_links = on, "Discord link handling changed"),
+                    Ok(()) => tracing::info!(discord_links = on, "Discord 連結處理方式已變更"),
                     Err(error) => tracing::warn!(%error, "could not change Discord link handling"),
                 }
                 self.read_platform_choices(cx);

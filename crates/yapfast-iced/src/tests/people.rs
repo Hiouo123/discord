@@ -2237,8 +2237,8 @@ fn a_status_of_emoji_alone_is_big() {
 #[test]
 fn a_nitro_avatar_in_the_member_list_plays_only_while_its_row_is_pointed_at() {
     let (mut app, _folder) = preview();
-    let still = "https://cdn.discordapp.com/avatars/3/a_riley.png?size=128";
-    let gif = "https://cdn.discordapp.com/avatars/3/a_riley.gif?size=128";
+    let still = "https://cdn.discordapp.com/avatars/3/a_riley.png?size=96";
+    let gif = "https://cdn.discordapp.com/avatars/3/a_riley.gif?size=96";
     let party = super::animated_emoji();
     let mut riley = String::new();
     change(&mut app, |state| {

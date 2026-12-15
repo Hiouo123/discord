@@ -166,7 +166,7 @@ fn server_settings_open_from_the_menu_and_hold_their_changes_until_saved() {
         assert!(field.height <= 96.0, "{field:?}");
         assert!(field.y + field.height <= left.y, "{field:?} over {left:?}");
     });
-    assert!(!shows(&app, "Save Changes"));
+    assert!(!shows(&app, "儲存變更"));
 
     // Typing shows the bar; closing then keeps the settings open.
     interact(&mut app, |ui| {
@@ -175,7 +175,7 @@ fn server_settings_open_from_the_menu_and_hold_their_changes_until_saved() {
             ui.tap_key(keyboard::Key::Named(key::Named::Backspace));
         }
     });
-    assert!(shows(&app, "Save Changes"));
+    assert!(shows(&app, "儲存變更"));
     assert!(shows(
         &app,
         "The server name must be between 2 and 100 characters."
@@ -187,7 +187,7 @@ fn server_settings_open_from_the_menu_and_hold_their_changes_until_saved() {
     interact(&mut app, |ui| {
         ui.click("Reset").expect("Reset");
     });
-    assert!(!shows(&app, "Save Changes"));
+    assert!(!shows(&app, "儲存變更"));
     escape(&mut app);
     assert!(app.client.state().server_settings.is_none());
 }
@@ -284,14 +284,14 @@ fn roles_lock_what_ranks_above_her_and_the_permissions_she_lacks() {
         ui.click("Administrator").expect("Administrator");
     });
     assert!(!on(&app, permission::ADMINISTRATOR), "locked");
-    assert!(!shows(&app, "Save Changes"));
+    assert!(!shows(&app, "儲存變更"));
     search(&mut app, "kick");
     interact(&mut app, |ui| {
         ui.click("Kick, Approve, and Reject Members")
             .expect("Kick Members");
     });
     assert!(on(&app, permission::KICK_MEMBERS));
-    assert!(shows(&app, "Save Changes"));
+    assert!(shows(&app, "儲存變更"));
 }
 
 #[test]
@@ -351,7 +351,7 @@ fn a_role_dragged_by_its_handle_moves_in_the_list() {
         ))]);
     });
     assert_eq!(names(&app), ["Crew", "Leads", "Staff"]);
-    assert!(shows(&app, "Save Changes"));
+    assert!(shows(&app, "儲存變更"));
 }
 
 /// Where the text in view that reads `text` is.
@@ -426,7 +426,7 @@ fn moderation_shows_safety_setup_and_bans_as_discords_pages_do() {
         .server_settings
         .as_ref()
         .is_some_and(|settings| settings.saving);
-    assert!(saving && !shows(&app, "Save Changes"));
+    assert!(saving && !shows(&app, "儲存變更"));
     assert_eq!(safety(&app).verification(), 4);
     app.client.apply(Event::ServerSettingsSaved {
         server: SERVER.into(),

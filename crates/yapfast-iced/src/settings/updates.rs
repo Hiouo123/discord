@@ -44,24 +44,24 @@ impl<'a> Page<'a> {
             parts.push(form::note(
                 theme,
                 format!(
-                    "你是透過 {} 安裝 Yapfast 的，請在那裡更新。",
+                    "你是透過 {} 安裝 幸運術 的，請在那裡更新。",
                     shown.manager
                 ),
             ));
         }
         let status = match shown.status {
             UpdateStatus::Checking => "正在檢查更新…".to_owned(),
-            UpdateStatus::Current => "已是最新版本。".to_owned(),
-            UpdateStatus::Available => format!("有新版本 Yapfast {}。", shown.latest),
+            UpdateStatus::Current => "已是最新 build。".to_owned(),
+            UpdateStatus::Available => format!("有新版 幸運術 {}。", shown.latest),
             UpdateStatus::Skipped => format!(
-                "你已略過 {}。下一個版本推出時我們會通知你。",
+                "你已略過 {}。下一個 build 推出時我們會通知你。",
                 shown.latest
             ),
             UpdateStatus::Failed => format!("無法檢查更新：{}", shown.error),
             UpdateStatus::Source => {
                 "你正在執行從原始碼建置的版本，因此沒有可更新的內容。".to_owned()
             }
-            UpdateStatus::Idle if prefs.check_for_updates => String::new(),
+            UpdateStatus::Idle if prefs.check_updates() => String::new(),
             UpdateStatus::Idle => "更新檢查已關閉。".to_owned(),
         };
         if !status.is_empty() {
@@ -165,7 +165,7 @@ impl<'a> Page<'a> {
                 buttons.push(
                     action(
                         theme,
-                        "查看版本資訊",
+                        "查看更新資訊",
                         if primary { Kind::Primary } else { Kind::Plain },
                         Some(update_message(Event::View)),
                     )
@@ -181,7 +181,7 @@ impl<'a> Page<'a> {
                 buttons.push(
                     action(
                         theme,
-                        "略過此版本",
+                        "略過此 build",
                         Kind::Plain,
                         Some(update_message(Event::Skip)),
                     )
@@ -238,7 +238,7 @@ mod tests {
     /// notice wraps it onto another and grows, rather than running off.
     #[test]
     fn a_long_version_wraps_inside_the_sidebar() {
-        let shown = super::notice(iced::Color::WHITE, "v0.5.0-nightly.20261124.21");
+        let shown = super::notice(iced::Color::WHITE, "build 34");
         let mut ui = Simulator::with_size(
             iced::Settings::default(),
             iced::Size::new(super::super::NAV, 400.0),

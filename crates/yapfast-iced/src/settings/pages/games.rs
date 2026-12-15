@@ -308,7 +308,7 @@ impl<'a> Page<'a> {
         // The custom games, then from `never` on the programs never shown.
         let mut parts = vec![form::note(
             theme,
-            "以執行檔（檔案名稱或完整路徑，「瀏覽」可協助尋找）為遊戲命名，並設定顯示在「正在玩」後面的文字。這些會優先於 Yapfast 已知的遊戲，但遊戲的 Rich Presence 優先權更高。",
+            "以執行檔（檔案名稱或完整路徑，「瀏覽」可協助尋找）為遊戲命名，並設定顯示在「正在玩」後面的文字。這些會優先於 幸運術 已知的遊戲，但遊戲的 Rich Presence 優先權更高。",
         )];
         for (index, (executable, name)) in self.cx.layout.prefs.game_executables.iter().enumerate()
         {
@@ -408,7 +408,7 @@ impl<'a> Page<'a> {
         let never = parts.len();
         parts.push(form::note(
             theme,
-            "有些被 Yapfast 誤認為遊戲的程式其實不是遊戲。以執行檔（檔案名稱或完整路徑，「瀏覽」可協助尋找）或顯示在「正在玩」後面的名稱來指定它，它就不會被顯示為你正在玩的遊戲。",
+            "有些被 幸運術 誤認為遊戲的程式其實不是遊戲。以執行檔（檔案名稱或完整路徑，「瀏覽」可協助尋找）或顯示在「正在玩」後面的名稱來指定它，它就不會被顯示為你正在玩的遊戲。",
         ));
         for (index, entry) in self.cx.layout.prefs.blocked_games.iter().enumerate() {
             // On, it's hidden; off, it's allowed to show as a game again,
@@ -496,7 +496,7 @@ impl<'a> Page<'a> {
         if !scanning {
             parts.push(form::note(
                 theme,
-                "「從偵測到的遊戲中選擇」會列出「分享你正在玩的遊戲」開啟時，Yapfast 誤認為遊戲的程式。",
+                "「從偵測到的遊戲中選擇」會列出「分享你正在玩的遊戲」開啟時，幸運術 誤認為遊戲的程式。",
             ));
         }
         let hidden = parts.split_off(never);

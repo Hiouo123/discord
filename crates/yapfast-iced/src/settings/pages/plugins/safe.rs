@@ -57,7 +57,7 @@ pub(super) fn all_off_row<'a>(theme: &Theme, view: &page::View) -> Option<Elemen
     } else if on > 0 {
         (
             "有東西運作不正常嗎？".to_owned(),
-            "把所有外掛都關閉，再逐一重新開啟。Yapfast 會記住\
+            "把所有外掛都關閉，再逐一重新開啟。幸運術 會記住\
              原本那一組。"
                 .to_owned(),
             controls::action(

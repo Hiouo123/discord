@@ -15,7 +15,7 @@ use crate::{
     profile::{Event, editor::Event as EditorEvent},
 };
 
-const BAR: &str = "Careful — you have unsaved changes!";
+const BAR: &str = "注意 — 你有未儲存的變更！";
 
 /// The main profile's editor, open on what Discord has.
 fn open() -> App {
@@ -205,9 +205,9 @@ fn a_bio_too_long_says_so_and_cant_be_saved() {
     let _ = app.update(edit(EditorEvent::Write(ProfileText::Bio, long)));
     assert!(shows(&app, "Too long by 3"));
     assert!(shows(&app, BAR));
-    // Save Changes shows and does nothing while it's too long.
+    // 儲存變更 shows and does nothing while it's too long.
     interact(&mut app, |ui| {
-        ui.click("Save Changes").expect("Save Changes shows");
+        ui.click("儲存變更").expect("儲存變更 shows");
     });
     assert!(
         !app.client
@@ -219,7 +219,7 @@ fn a_bio_too_long_says_so_and_cant_be_saved() {
     );
     let _ = app.update(edit(EditorEvent::Write(ProfileText::Bio, "Hi".into())));
     interact(&mut app, |ui| {
-        ui.click("Save Changes").expect("Save Changes");
+        ui.click("儲存變更").expect("儲存變更");
     });
     assert!(
         app.client

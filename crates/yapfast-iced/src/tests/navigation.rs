@@ -914,7 +914,7 @@ fn the_account_cards_avatar_opens_the_status_popover_only_with_discord_linked() 
 fn right_clicking_the_dock_avatar_opens_the_accounts_image() {
     use iced::mouse;
     let (mut app, _folder) = preview();
-    let url = "https://cdn.discordapp.com/avatars/42/own.png?size=128";
+    let url = "https://cdn.discordapp.com/avatars/42/own.png?size=96";
     change(&mut app, |state| {
         state.account_avatar = Some(url.into());
         state.discord_linked = true;

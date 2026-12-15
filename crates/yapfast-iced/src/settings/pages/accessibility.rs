@@ -167,7 +167,7 @@ impl<'a> Page<'a> {
                 ))
                 .end(self.end_choice(
                     Drop::Animations,
-                    &["使用 Yapfast 時", "一律", "永不", "懸停時"],
+                    &["使用 幸運術 時", "一律", "永不", "懸停時"],
                     animate,
                     form::ROW_END,
                     true,

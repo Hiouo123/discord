@@ -422,7 +422,7 @@ pub(super) fn profile_body<'a>(
             };
             container(content)
                 .width(WIDTH)
-                .style(frame_style(inks, theme, theme.edge, 12.0, true))
+                .style(frame_style(inks, theme, theme.edge, 12.0, true, super::glass_alpha(ctx)))
                 .into()
         }
         Mode::Side | Mode::Docked => content.into(),

@@ -59,7 +59,7 @@ impl<'a> Page<'a> {
                     if settings.copied {
                         "已複製"
                     } else {
-                        "複製版本"
+                        "複製 build"
                     },
                     Kind::Plain,
                     Some(crate::app::settings(Event::CopyVersion)),
@@ -75,54 +75,22 @@ impl<'a> Page<'a> {
             .push(
                 self.switch(
                     Key::CheckUpdates,
-                    prefs.check_for_updates,
-                    Some(pref(Pref::CheckUpdates(!prefs.check_for_updates))),
+                    prefs.check_updates(),
+                    Some(pref(Pref::CheckUpdates(!prefs.check_updates()))),
                 )
                 .view(look),
             )
             .push(
                 self.switch(
-                    Key::Nightlies,
-                    prefs.update_nightlies,
+                    Key::AutoInstall,
+                    prefs.auto_install_updates,
                     prefs
-                        .check_for_updates
-                        .then(|| pref(Pref::Nightlies(!prefs.update_nightlies))),
+                        .check_updates()
+                        .then(|| pref(Pref::AutoInstall(!prefs.auto_install_updates))),
                 )
-                .off((!prefs.check_for_updates).then_some("更新檢查已關閉。"))
+                .off((!prefs.check_updates()).then_some("更新檢查已關閉。"))
                 .view(look),
-            )
-            .push(
-                form::setting("自動安裝更新")
-                    .off(Some("尚未推出。"))
-                    .switch(theme, false, None)
-                    .view(look),
             );
-        let ink = crate::theme::rgb(theme.text);
-        let link = |label, icon, page| -> Element<'a, Message> {
-            action(
-                theme,
-                label,
-                Kind::Plain,
-                Some(account_message(AccountEvent::Open(page))),
-            )
-            .icon(look.icon(icon, 18, ink))
-            .into()
-        };
-        let links = form::section("連結").push(form::padded(form::buttons([
-            link("官方網站", Icon::Logo, WEBSITE),
-            link("GitHub", Icon::GitHub, GITHUB),
-            link("Discord", Icon::Discord, DISCORD),
-        ])));
-        let credits = text(
-            "圖示來自 Solar（480 Design，CC BY 4.0），其中許多經過調整，以及 Lucide（ISC）。",
-        )
-        .size(12)
-        .color(theme.faint);
-        form::sections(
-            std::iter::once(card)
-                .chain(updates.view(look))
-                .chain(links.view(look))
-                .chain(std::iter::once(credits.into())),
-        )
+        form::sections(std::iter::once(card).chain(updates.view(look)))
     }
 }

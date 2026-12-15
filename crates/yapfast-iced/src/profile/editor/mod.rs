@@ -796,7 +796,7 @@ pub fn profile_editor_view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, M
     }
     let middle = container(middle).width(Length::Fill).height(Length::Fill);
     let middle = if main {
-        container(middle.style(super::preview_style(inks, theme))).padding(Padding {
+        container(middle.style(super::preview_style(inks, theme, None))).padding(Padding {
             top: 32.0,
             right: PREVIEW_INSET,
             bottom: 16.0,
@@ -819,6 +819,7 @@ pub fn profile_editor_view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, M
         theme.edge,
         FRAME_RADIUS,
         true,
+        None,
     );
     let edge = theme.edge;
     let mut card = stack![

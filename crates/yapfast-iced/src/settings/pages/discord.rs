@@ -24,7 +24,7 @@ impl<'a> Page<'a> {
             return form::sections([
                 form::note(
                     theme,
-                    "連結你的 Discord 帳號，即可在 Yapfast 中查看其伺服器與私訊，並加入其通話。登入資訊只會保留在此電腦上。",
+                    "連結你的 Discord 帳號，即可在 幸運術 中查看其伺服器與私訊，並加入其通話。登入資訊只會保留在此電腦上。",
                 ),
                 crate::signin::link_panel(self.cx),
             ]);
@@ -34,7 +34,7 @@ impl<'a> Page<'a> {
         let mut parts: Vec<Element<'a, Message>> = Vec::new();
         if cfg!(feature = "matrix") {
             let unlink = form::setting("取消連結 Discord")
-                .hint("將 Yapfast 在此電腦上登出 Discord。")
+                .hint("將 幸運術 在此電腦上登出 Discord。")
                 .end(
                     action(
                         theme,

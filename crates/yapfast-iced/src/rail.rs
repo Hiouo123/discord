@@ -211,6 +211,8 @@ pub enum Event {
     /// A middle click on a server or a folder marks it all read, as its
     /// menu's Mark as read does.
     MarkRead(String),
+    /// A middle click on the home tile marks everything read.
+    MarkAllRead,
     /// A plugin's column scrolled, and clicks on its rows: a server (opened
     /// as the rail opens one), a folder (toggled as the rail toggles one)
     /// and the plugin's own item (told to the plugin alone).
@@ -1054,6 +1056,7 @@ pub fn update(app: &mut App, event: Event) -> Task<Message> {
             return crate::place_menus::open_place_menu(app, &id, at, false);
         }
         Event::MarkRead(id) => app.client.dispatch(Action::MarkRead(id)),
+        Event::MarkAllRead => app.client.dispatch(Action::MarkAllRead),
     }
     app.sync()
 }
@@ -1816,15 +1819,17 @@ impl<'a> View<'a> {
         let face = self.glyph_tile(icon, home.selected || pointed);
         let face = crate::theme_effects::rail_icon(face, self.cx, true, 0);
         let tip = if home.tip.is_empty() {
-            Cow::Borrowed("私訊")
+            Cow::Borrowed("私訊\n中鍵：全部標示為已讀")
         } else {
-            Cow::Owned(format!("私訊\n{}", home.tip))
+            Cow::Owned(format!("私訊\n{}\n中鍵：全部標示為已讀", home.tip))
         };
         let marks = Marks {
             selected: home.selected,
             unread: home.unread,
             badge: &home.badge,
             pointed,
+            // A middle click marks everything read.
+            read: true,
             ..Marks::default()
         };
         // Its badge reaches into the gap below it.
@@ -1868,7 +1873,7 @@ impl<'a> View<'a> {
             };
             let ground = theme.raised;
             return crate::theme_art::card_ground(
-                self.cx.look.glyph(icon, 24, ink).boxed(Length::Fill).into(),
+                self.cx.look.own_glyph(icon, 48).boxed(Length::Fill).into(),
                 Some(ground),
                 iced::Shadow::default(),
                 self.lean(""),
@@ -1903,10 +1908,11 @@ impl<'a> View<'a> {
         }
         // A gel theme's home and action tiles are gel buttons too.
         if crate::theme_art::has_gel(self.cx) {
-            let face = self
-                .cx
-                .look
-                .glyph(icon, 24, ink)
+            let face = if icon == Icon::Logo {
+                self.cx.look.own_glyph(icon, 48)
+            } else {
+                self.cx.look.glyph(icon, 24, ink)
+            }
                 .boxed(Length::Fill)
                 .width(width)
                 .height(height);
@@ -1931,10 +1937,12 @@ impl<'a> View<'a> {
         } else {
             theme.surface_paint("raised")
         };
-        self.cx
-            .look
-            .glyph(icon, 24, ink)
-            .boxed(Length::Fill)
+        if icon == Icon::Logo {
+            self.cx.look.own_glyph(icon, 48)
+        } else {
+            self.cx.look.glyph(icon, 24, ink)
+        }
+        .boxed(Length::Fill)
             .width(width)
             .height(height)
             .style(move |_| container::Style {
@@ -2981,7 +2989,12 @@ impl<'a> View<'a> {
             .on_enter(Message::Rail(Event::Point(id.clone(), true)))
             .on_exit(Message::Rail(Event::Point(id.clone(), false)));
         let hover = if marks.read {
-            hover.on_middle_press(Message::Rail(Event::MarkRead(id.clone())))
+            // The home tile's id is empty: its middle click marks all read.
+            hover.on_middle_press(Message::Rail(if id.is_empty() {
+                Event::MarkAllRead
+            } else {
+                Event::MarkRead(id.clone())
+            }))
         } else {
             hover
         };

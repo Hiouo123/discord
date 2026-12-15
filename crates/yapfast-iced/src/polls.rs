@@ -525,6 +525,9 @@ fn poll_emoji<'a>(
     };
     Some(match picture {
         Some(picture) => crate::widgets::Pic::square(picture, ANSWER_EMOJI as f32).into(),
+        // A custom emoji whose picture hasn't come shows its `:name:` as
+        // small words, not a glyph at the picture's size.
+        None if key.starts_with(':') => text(key.to_owned()).size(12).into(),
         None => text(key.to_owned()).size(18).into(),
     })
 }

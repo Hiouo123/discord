@@ -46,7 +46,7 @@ impl<'a> Page<'a> {
                 Some(set(Change::WhileCapturing(!prefs.while_capturing))),
             )
             .description(
-                "就像 Discord 偵測 OBS 和 XSplit 一樣：Yapfast 每隔幾秒會依程序名稱尋找下方列出的程式。",
+                "就像 Discord 偵測 OBS 和 XSplit 一樣：幸運術 每隔幾秒會依程序名稱尋找下方列出的程式。",
             )
             .view(self.cx.look),
         ]));
@@ -175,7 +175,7 @@ impl<'a> Page<'a> {
                 Some(set(Change::SilenceSounds(!prefs.silence_sounds))),
             )
             .description(
-                "Yapfast 不會發出訊息、通話或其他音效，就像 Discord 的「停用音效」一樣。",
+                "幸運術 不會發出訊息、通話或其他音效，就像 Discord 的「停用音效」一樣。",
             )
             .view(self.cx.look),
             switch(

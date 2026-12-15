@@ -27,9 +27,36 @@ pub(in crate::settings) const USERNAME_FIELD: &str = "account-username";
 /// The Discord account's blocked list shows five more at a time.
 pub(in crate::settings) const BLOCKED_STEP: usize = 5;
 
+/// The multi-open profile this window runs, from `--profile`.
+pub(in crate::settings) fn current_profile() -> Option<String> {
+    std::env::var("YAPFAST_PROFILE").ok().filter(|name| !name.is_empty())
+}
+
+/// Keeps the shared profile registry's display info for this window's
+/// profile current (name and avatar only, never a token).
+fn remember_profile(cx: &Cx<'_>) {
+    let Some(name) = current_profile() else { return };
+    let state = cx.state();
+    let Some(display) = state.account_name.clone().filter(|name| !name.is_empty()) else {
+        return;
+    };
+    if let Ok(base) = yapfast_core::default_directory() {
+        let entry = yapfast_core::profiles::Entry {
+            name,
+            display,
+            username: state.account_username.clone().unwrap_or_default(),
+            avatar: state.account_avatar.clone().unwrap_or_default(),
+        };
+        if !yapfast_core::profiles::list(&base).contains(&entry) {
+            yapfast_core::profiles::upsert(&base, entry);
+        }
+    }
+}
+
 impl Settings {
     /// The username dialog closes once Discord took the name it sent.
     pub fn account_sync(&mut self, cx: &mut Cx<'_>) {
+        remember_profile(cx);
         if let Some(draft) = &self.username_draft
             && draft.submitted
             && !cx.state().username_saving
@@ -115,6 +142,65 @@ impl Settings {
                 crate::browser::open(page);
                 return;
             }
+            AccountEvent::ProfileOpen(name) => {
+                if let Err(error) = yapfast_core::profiles::spawn(name.as_deref()) {
+                    tracing::warn!(%error, "could not open another window");
+                }
+                return;
+            }
+            AccountEvent::ProfileAdd => {
+                if let Ok(base) = yapfast_core::default_directory() {
+                    let name = yapfast_core::profiles::next_name(&base);
+                    yapfast_core::profiles::upsert(
+                        &base,
+                        yapfast_core::profiles::Entry {
+                            name: name.clone(),
+                            ..Default::default()
+                        },
+                    );
+                    if let Err(error) = yapfast_core::profiles::spawn(Some(&name)) {
+                        tracing::warn!(%error, "could not open another window");
+                    }
+                }
+                cx.touch();
+                return;
+            }
+            AccountEvent::ProfileRemoveAsk(name) => {
+                // A profile another window runs can't be removed; say so
+                // instead of offering a confirmation that would fail.
+                if let Ok(base) = yapfast_core::default_directory()
+                    && yapfast_core::profiles::running(&base, &name)
+                {
+                    self.profile_error =
+                        Some("該帳號的視窗還開著，請先關閉該視窗再移除。".to_owned());
+                } else {
+                    self.profile_error = None;
+                    self.profile_removing = Some(name);
+                }
+                cx.touch();
+                return;
+            }
+            AccountEvent::ProfileRemoveConfirm(name) => {
+                self.profile_removing = None;
+                if current_profile().as_deref() != Some(name.as_str())
+                    && let Ok(base) = yapfast_core::default_directory()
+                {
+                    match yapfast_core::profiles::remove(&base, &name) {
+                        Ok(()) => self.profile_error = None,
+                        Err(error) => {
+                            tracing::warn!(%error, "could not remove the profile");
+                            self.profile_error = Some(error.to_string());
+                        }
+                    }
+                }
+                cx.touch();
+                return;
+            }
+            AccountEvent::ProfileRemoveCancel => {
+                self.profile_removing = None;
+                cx.touch();
+                return;
+            }
         };
         cx.dispatch(action);
     }
@@ -190,6 +276,134 @@ impl<'a> Page<'a> {
         );
         let width = (self.cx.look.window.width - 48.0).min(440.0);
         Some(crate::dialog::dialog(theme, body.into(), width, cancel))
+    }
+
+    /// Multi-open: every remembered profile, each opening its own window
+    /// with its own account; adding one signs in on a fresh profile.
+    pub(in crate::settings) fn profiles_card(self) -> form::Section<'a, Message> {
+        let look = self.cx.look;
+        let theme = look.theme;
+        let current = current_profile();
+        let mut card = form::section("多開與帳號");
+        let row_for = |name: Option<String>,
+                       title: String,
+                       hint: String,
+                       avatar: Option<String>,
+                       removing: bool| {
+            let here = current == name;
+            let mut end = row![].spacing(8).align_y(Alignment::Center);
+            if here {
+                end = end.push(text("目前視窗").size(13).color(theme.muted));
+            } else {
+                end = end.push(
+                    action(
+                        theme,
+                        "開新視窗",
+                        Kind::Plain,
+                        Some(account_message(AccountEvent::ProfileOpen(name.clone()))),
+                    )
+                    .small(),
+                );
+            }
+            if let Some(name) = &name
+                && !here
+            {
+                if removing {
+                    end = end
+                        .push(
+                            action(
+                                theme,
+                                "確定移除",
+                                Kind::Danger,
+                                Some(account_message(AccountEvent::ProfileRemoveConfirm(
+                                    name.clone(),
+                                ))),
+                            )
+                            .small(),
+                        )
+                        .push(
+                            action(
+                                theme,
+                                "取消",
+                                Kind::Ghost,
+                                Some(account_message(AccountEvent::ProfileRemoveCancel)),
+                            )
+                            .small(),
+                        );
+                } else {
+                    end = end.push(
+                        action(
+                            theme,
+                            "移除",
+                            Kind::Ghost,
+                            Some(account_message(AccountEvent::ProfileRemoveAsk(
+                                name.clone(),
+                            ))),
+                        )
+                        .small(),
+                    );
+                }
+            }
+            let face = self.cx.face(crate::pictures::Face::new(
+                avatar.as_deref().filter(|avatar| !avatar.is_empty()),
+                &title,
+                32.0,
+            ));
+            form::setting(title)
+                .hint(hint)
+                .end(row![face, end].spacing(12).align_y(Alignment::Center))
+                .view(look)
+        };
+        card = card.push(row_for(
+            None,
+            "主要帳號".to_owned(),
+            "預設設定檔".to_owned(),
+            None,
+            false,
+        ));
+        if let Ok(base) = yapfast_core::default_directory() {
+            for entry in yapfast_core::profiles::list(&base) {
+                let title = if entry.display.is_empty() {
+                    entry.name.clone()
+                } else {
+                    entry.display.clone()
+                };
+                let hint = if entry.username.is_empty() {
+                    entry.name.clone()
+                } else {
+                    format!("@{} · {}", entry.username, entry.name)
+                };
+                let removing = self.s.profile_removing.as_deref() == Some(entry.name.as_str());
+                card = card.push(row_for(
+                    Some(entry.name),
+                    title,
+                    hint,
+                    Some(entry.avatar),
+                    removing,
+                ));
+            }
+        }
+        if let Some(error) = &self.s.profile_error {
+            card = card.push(
+                form::setting("無法移除帳號")
+                    .hint(error.clone())
+                    .view(look),
+            );
+        }
+        card.push(
+            form::setting("新增帳號")
+                .hint("開一個新視窗，用另一個帳號登入；每個視窗的登入與設定互不干擾。")
+                .end(
+                    action(
+                        theme,
+                        "新增",
+                        Kind::Primary,
+                        Some(account_message(AccountEvent::ProfileAdd)),
+                    )
+                    .small(),
+                )
+                .view(look),
+        )
     }
 
     /// Two cards. Account: who's signed in, with Edit profile, the Discord
@@ -282,7 +496,7 @@ impl<'a> Page<'a> {
         }
         if !state.preview && !state.online {
             device = device.push(
-                form::setting("Yapfast 目前離線")
+                form::setting("幸運術 目前離線")
                     .hint("重新連線會要求 Discord 立即再試一次。")
                     .end(
                         action(
@@ -309,7 +523,7 @@ impl<'a> Page<'a> {
                 .icon(look.icon(Icon::LogOut, 16, ink)),
             )
         } else {
-            form::setting("登出 Yapfast")
+            form::setting("登出 幸運術")
                 .hint("在此裝置上登出這個帳號。")
                 .end(
                     action(
@@ -328,6 +542,12 @@ impl<'a> Page<'a> {
                 )
         };
         device = device.push(leave.view(look));
-        form::sections(card.view(look).into_iter().chain(device.view(look)))
+        let profiles = self.profiles_card();
+        form::sections(
+            card.view(look)
+                .into_iter()
+                .chain(device.view(look))
+                .chain(profiles.view(look)),
+        )
     }
 }

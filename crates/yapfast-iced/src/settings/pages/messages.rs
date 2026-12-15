@@ -93,10 +93,28 @@ impl<'a> Page<'a> {
                 layout.dm_search_switcher,
                 Pref::DmSearchSwitcher,
             ));
+        let nitro = self
+            .card(Card::NitroSim)
+            .push(self.flip(
+                Key::FakeNitro,
+                prefs.fake_nitro.unwrap_or(false),
+                Pref::FakeNitro,
+            ))
+            .push(self.flip(
+                Key::FakeNitroEmoji,
+                prefs.fake_nitro_emoji.unwrap_or(true),
+                Pref::FakeNitroEmoji,
+            ))
+            .push(self.flip(
+                Key::FakeNitroStickers,
+                prefs.fake_nitro_stickers.unwrap_or(true),
+                Pref::FakeNitroStickers,
+            ));
         form::sections(
             std::iter::once(preview)
                 .chain(display.view(look))
                 .chain(sending.view(look))
+                .chain(nitro.view(look))
                 .chain(shortcuts.view(look)),
         )
     }

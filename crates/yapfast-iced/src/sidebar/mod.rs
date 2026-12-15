@@ -283,6 +283,8 @@ const HEADING: f32 = 38.0;
 /// A row's own small button: a voice channel's Open chat, a category's "+".
 const CHAT_BUTTON: f32 = 24.0;
 const PERSON: f32 = 30.0;
+/// A stream's still preview, floated beside its person's row on hover.
+pub(crate) const PREVIEW: f32 = 108.0;
 pub(crate) const GAP: f32 = 2.0;
 /// The space the list leaves after its last row.
 const END: f32 = 12.0;
@@ -429,6 +431,28 @@ pub fn update(app: &mut App, event: Event) -> Task<Message> {
         Event::Point(id, entered) => {
             if !entered {
                 app.sidebar.voice_card_off = false;
+            }
+            if entered
+                && let Some(rest) = id.strip_prefix("person:")
+                && let Some((room, user)) = rest.rsplit_once(':')
+                && app
+                    .client
+                    .app
+                    .state
+                    .rooms
+                    .iter()
+                    .find(|listed| listed.id == room)
+                    .is_some_and(|listed| {
+                        listed
+                            .people
+                            .iter()
+                            .any(|person| person.id == user && person.streaming)
+                    })
+            {
+                app.client.dispatch(Action::StreamPreview {
+                    room: room.to_owned(),
+                    user: user.to_owned(),
+                });
             }
             crate::app::point(&mut app.pointed.side, id, entered);
             // Where the pointer came onto the row, for a peek's height.

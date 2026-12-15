@@ -101,7 +101,7 @@ pub(super) fn full_view<'a>(
         .width(side_width)
         .height(Length::Fill)
         .clip(true)
-        .style(super::preview_style(inks, ctx.look.theme));
+        .style(super::preview_style(inks, ctx.look.theme, super::glass_alpha(ctx)));
     let side = mouse_area(crate::profile::cosmetic::dressed(
         ctx,
         shown,
@@ -197,6 +197,7 @@ pub(super) fn full_view<'a>(
             edge,
             16.0,
             true,
+            super::glass_alpha(ctx),
         ));
     let framed: Element<'a, Message> = stack![
         framed,
@@ -573,8 +574,8 @@ struct BoardLayout {
 
 fn board_layout(widget: &ProfileWidget) -> BoardLayout {
     let (details, preview, most) = match widget.title.as_str() {
-        "Favorite Game" => (true, 1, 1),
-        "Games in Rotation" => (true, 2, 5),
+        "最愛的遊戲" => (true, 1, 1),
+        "輪流在玩的遊戲" => (true, 2, 5),
         _ => (false, 8, 20),
     };
     BoardLayout {
@@ -856,7 +857,7 @@ pub(super) fn editor_tab_page<'a>(
     let profile = look.profile();
     let heading = |words: String| text(words).size(13).font(SEMIBOLD).color(inks.ink2);
     let soon = || {
-        text("從 Yapfast 新增更多內容的功能即將推出。")
+        text("從 幸運術 新增更多內容的功能即將推出。")
             .size(12)
             .color(inks.ink3)
     };

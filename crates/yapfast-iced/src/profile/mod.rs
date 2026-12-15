@@ -36,7 +36,7 @@ use crate::{
     ctx::{Cx, Focus, Request},
     looks, paint,
     pictures::shared,
-    style::{card_shadow, scrollbar},
+    style::{card_shadow, faded, scrollbar},
     widgets::Place,
 };
 use look::{Look, Tab};
@@ -665,8 +665,9 @@ pub(crate) fn friend_found(search: &str, name: &str) -> bool {
 fn preview_style(
     inks: look::Inks,
     theme: &yapfast_iced_kit::theme::Theme,
+    alpha: Option<f32>,
 ) -> impl Fn(&iced::Theme) -> container::Style {
-    let frame = frame_style(inks, theme, theme.edge, 12.0, false);
+    let frame = frame_style(inks, theme, theme.edge, 12.0, false, alpha);
     move |iced| {
         let mut style = frame(iced);
         style.border.width = 0.0;
@@ -676,23 +677,39 @@ fn preview_style(
 
 /// The card's frame: its ground (a theme's gradient, or plain), corners and
 /// outline, and the shadow of one that floats.
+/// The card ground's opacity under a picture theme's glass, as the panes
+/// have it, so the window's art shows through; none for a plain theme.
+pub(crate) fn glass_alpha(ctx: crate::ctx::Ctx<'_>) -> Option<f32> {
+    ctx.themes
+        .glass_style(&ctx.look.theme.id)
+        .map(|glass| glass.opacity)
+}
+
 pub(crate) fn frame_style(
     inks: look::Inks,
     theme: &yapfast_iced_kit::theme::Theme,
     edge: iced::Color,
     radius: f32,
     floats: bool,
+    alpha: Option<f32>,
 ) -> impl Fn(&iced::Theme) -> container::Style {
     let border = theme.surface_border("card", radius, if inks.themed { 0.0 } else { 1.0 }, edge);
     let shadow = theme.surface_shadow("card", card_shadow());
     move |_| {
+        // Under a picture theme the ground (or the profile's own theme
+        // gradient) fades to the glass opacity, so the background art
+        // shows through as it does under the panes.
+        let fade = |colour| match alpha {
+            Some(alpha) => faded(colour, alpha),
+            None => colour,
+        };
         let background: iced::Background = if inks.themed {
             iced::gradient::Linear::new(iced::Radians(std::f32::consts::PI))
-                .add_stop(0.0, inks.start)
-                .add_stop(1.0, inks.end)
+                .add_stop(0.0, fade(inks.start))
+                .add_stop(1.0, fade(inks.end))
                 .into()
         } else {
-            inks.ground.into()
+            fade(inks.ground).into()
         };
         container::Style {
             background: Some(background),
@@ -832,7 +849,7 @@ pub fn profile_panel_view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Me
         .width(Length::Fill)
         .height(Length::Fill)
         .clip(true)
-        .style(frame_style(inks, theme, theme.edge, 8.0, false));
+        .style(frame_style(inks, theme, theme.edge, 8.0, false, glass_alpha(ctx)));
     let card = crate::profile::cosmetic::dressed(
         ctx,
         shown,

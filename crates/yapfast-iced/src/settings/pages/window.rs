@@ -45,7 +45,7 @@ impl<'a> Page<'a> {
                         minimized,
                         open.then(|| pref(Pref::StartMinimized(!minimized))),
                     )
-                    .off((!open).then_some("電腦開機時不會開啟 Yapfast。"))
+                    .off((!open).then_some("電腦開機時不會開啟 幸運術。"))
                     .view(look),
                 );
         }
@@ -56,7 +56,7 @@ impl<'a> Page<'a> {
             Some(pref(Pref::CloseToTray(!close))),
         );
         if !self.cx.tray {
-            tray = tray.hint("目前沒有系統匣在執行，所以關閉視窗會結束 Yapfast。");
+            tray = tray.hint("目前沒有系統匣在執行，所以關閉視窗會結束 幸運術。");
         }
         card.push(tray.view(look))
             .push(self.flip(

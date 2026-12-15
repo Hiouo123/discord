@@ -147,7 +147,7 @@ pub const BUILT_INS: &[BuiltIn] = &[
         names: &[(V, "ClearURLs"), (E, "ClearURLs")],
         what: "移除你傳送的連結中的追蹤參數",
         place: "設定 > 訊息",
-        partly: "Yapfast 自己的追蹤器清單，不是 ClearURLs 的規則",
+        partly: "幸運術 自己的追蹤器清單，不是 ClearURLs 的規則",
         turn: Some(|| vec![Event::Pref(Pref::StripTracking(true))]),
         on: |layout| layout.prefs.strip_tracking.unwrap_or(true),
     },
@@ -322,7 +322,7 @@ pub const BUILT_INS: &[BuiltIn] = &[
     BuiltIn {
         names: &[(B, "DoNotTrack")],
         what: "不傳送分析資料或當機報告",
-        place: "整個 Yapfast",
+        place: "整個 幸運術",
         partly: "",
         turn: None,
         on: always,
@@ -636,7 +636,7 @@ impl<'a> Page<'a> {
                 Some(bring_message(BringEvent::SetHidden(shown))),
             )
             .description(
-                "「從其他用戶端」分頁和它在「已安裝」上的提示。Yapfast 絕不會自行查看\
+                "「從其他用戶端」分頁和它在「已安裝」上的提示。幸運術 絕不會自行查看\
                  其他用戶端的資料夾：只有當你在那裡按下「尋找用戶端」時才會。",
             )
             .view(self.cx.look)],
@@ -711,7 +711,7 @@ impl<'a> Page<'a> {
             form::group([
                 form::heading(theme, "從其他用戶端帶入外掛"),
                 text(
-                    "Yapfast 可以讀取你在 Vencord、Equicord、Vesktop、Equibop\
+                    "幸運術 可以讀取你在 Vencord、Equicord、Vesktop、Equibop\
                      或 BetterDiscord 使用哪些外掛，並開啟它自己的對應版本，設定也會在\
                      意思相同時一併帶過來。",
                 )
@@ -720,7 +720,7 @@ impl<'a> Page<'a> {
                 .into(),
                 form::note(
                     theme,
-                    "當你按下「尋找用戶端」，Yapfast 只會讀取那些用戶端的外掛\
+                    "當你按下「尋找用戶端」，幸運術 只會讀取那些用戶端的外掛\
                      清單和外掛設定。它只會讀取：不會更改它們資料夾中的任何東西，\
                      沒有任何資料離開這台電腦，離開這個分頁後，讀到的內容也\
                      不會被保留。",
@@ -923,7 +923,7 @@ impl<'a> Page<'a> {
         parts.push(form::note(
             theme,
             format!(
-                "{} 個在 {} 中開啟的外掛裡：{} 個在市集中，{} 個已內建於 Yapfast，\
+                "{} 個在 {} 中開啟的外掛裡：{} 個在市集中，{} 個已內建於 幸運術，\
                  {} 個尚無法使用。勾選的會被帶過來。",
                 ports_on.len() + built_ins.len() + missing_on.len(),
                 client.client,
@@ -942,7 +942,7 @@ impl<'a> Page<'a> {
             let installed = view.plugin(&listing.id);
             let mut sub = format!("{} 中的 {}", client.client, row.their.name);
             match installed {
-                Some(plugin) if plugin.enabled => sub.push_str(" \u{b7} 在 Yapfast 中已開啟"),
+                Some(plugin) if plugin.enabled => sub.push_str(" \u{b7} 在 幸運術 中已開啟"),
                 Some(_) => sub.push_str(" \u{b7} 已安裝，關閉中"),
                 None => {}
             }
@@ -1004,7 +1004,7 @@ impl<'a> Page<'a> {
                             .font(BOLD)
                             .color(theme.text),
                         text(format!(
-                            "Yapfast 已內建此功能：{}（{}）",
+                            "幸運術 已內建此功能：{}（{}）",
                             built_in.what, built_in.place
                         ))
                         .size(12)
@@ -1156,8 +1156,8 @@ impl<'a> Page<'a> {
                 Some(bring_message(BringEvent::Settings(!settings_too))),
             )
             .description(
-                "在 Yapfast 中意思相同的設定會被帶過來。不相同的會在之後列出，\
-                 其餘的則維持 Yapfast 的預設值。",
+                "在 幸運術 中意思相同的設定會被帶過來。不相同的會在之後列出，\
+                 其餘的則維持 幸運術 的預設值。",
             )
             .view(look),
         ));
@@ -1305,7 +1305,7 @@ impl<'a> Page<'a> {
                     "已安裝並開啟".to_owned()
                 };
                 let settings = match brought.applied.len() {
-                    0 => "其設定為 Yapfast 的預設值".to_owned(),
+                    0 => "其設定為 幸運術 的預設值".to_owned(),
                     1 => "帶入了 1 項設定".to_owned(),
                     n => format!("帶入了 {n} 項設定"),
                 };
@@ -1365,7 +1365,7 @@ impl<'a> Page<'a> {
             .collect();
         rows.extend(state.built_ins_done.iter().map(|what| {
             column![
-                text("已內建於 Yapfast")
+                text("已內建於 幸運術")
                     .size(15)
                     .font(BOLD)
                     .color(theme.text),

@@ -333,12 +333,17 @@ fn message(event: Event) -> Message {
     crate::app::settings(SettingsEvent::Theme(appearance::Event::Creator(event)))
 }
 
-fn pick_picture(generation: u64) -> Task<Message> {
+fn pick_picture(generation: u64, video: bool) -> Task<Message> {
     Task::perform(
-        async {
-            rfd::AsyncFileDialog::new()
-                .set_title("為你的主題選擇圖片")
-                .add_filter("圖片", &["jpg", "jpeg", "png", "webp", "bmp", "gif"])
+        async move {
+            let mut dialog = rfd::AsyncFileDialog::new()
+                .set_title("為你的主題選擇圖片或影片")
+                .add_filter("圖片", &["jpg", "jpeg", "png", "webp", "bmp", "gif"]);
+            // 影片背景開關只管影片選取；關閉時圖片／GIF 照常。
+            if video {
+                dialog = dialog.add_filter("影片", &["mp4", "webm", "mov", "m4v"]);
+            }
+            dialog
                 .pick_file()
                 .await
                 .map(|file| file.path().to_owned())
@@ -351,8 +356,11 @@ fn prepare_picture(generation: u64, path: PathBuf) -> Task<Message> {
     Task::perform(
         async move {
             tokio::task::spawn_blocking(move || {
+                if std::fs::metadata(&path).map(|meta| meta.len()).unwrap_or(0) > 512 << 20 {
+                    return Err("這個檔案太大了（上限 512 MiB）".to_owned());
+                }
                 let bytes = std::fs::read(path)
-                    .map_err(|_| "該檔案不是 Yapfast 能使用的圖片".to_owned())?;
+                    .map_err(|_| "該檔案不是 幸運術 能使用的圖片".to_owned())?;
                 PictureArrival::prepare(&bytes)
             })
             .await
@@ -611,7 +619,7 @@ impl Settings {
                     return self
                         .creator
                         .as_ref()
-                        .map_or_else(Task::none, |creator| pick_picture(creator.generation));
+                        .map_or_else(Task::none, |creator| pick_picture(creator.generation, cx.layout.prefs.video_background.unwrap_or(true)));
                 }
                 self.creator_change(cx, true, |spec| spec.background = background);
             }
@@ -619,7 +627,7 @@ impl Settings {
                 return self
                     .creator
                     .as_ref()
-                    .map_or_else(Task::none, |creator| pick_picture(creator.generation));
+                    .map_or_else(Task::none, |creator| pick_picture(creator.generation, cx.layout.prefs.video_background.unwrap_or(true)));
             }
             Event::PicturePicked(generation, path) => {
                 if !self.creator_is(generation) {
@@ -970,9 +978,10 @@ impl Settings {
         let mut assets = DraftAssets::default();
         let source = source.map(|source| root.join(source));
         if spec.picture.is_some() {
+            let file = spec.picture.as_ref().map_or(core::PICTURE, |p| p.file());
             assets.picture = source
                 .as_ref()
-                .and_then(|source| std::fs::read(source.join(core::PICTURE)).ok())
+                .and_then(|source| std::fs::read(source.join(file)).ok())
                 .map(Arc::from);
             if assets.picture.is_none() {
                 spec.picture = None;
@@ -1044,16 +1053,14 @@ impl Settings {
         let Some(creator) = self.creator.as_mut() else {
             return;
         };
-        let first = creator.spec.picture.is_none();
         creator.remember();
         creator.assets.picture = Some(Arc::from(arrival.jpeg));
         creator.spec.picture = Some(arrival.picture);
         creator.spec.background = Background::Picture;
         creator.spec.accent = arrival.accent;
         creator.spec.ground = arrival.ground;
-        if first {
-            creator.spec.glass = true;
-        }
+        // A picture covers the whole window either way now; glass only
+        // floats the panes over it, so it stays as the person left it.
         creator.refresh(true);
         creator.note = Some(("已加入圖片並使用它的顏色。".to_owned(), false));
         if let Err(error) = Self::sync_draft(cx.client.root(), creator) {
@@ -1500,7 +1507,7 @@ impl<'a> Page<'a> {
                 self.creator_preview(creator, width),
                 form::note(
                     theme,
-                    "你製作時，Yapfast 本身就在這些設定後方穿著這個主題。",
+                    "你製作時，幸運術 本身就在這些設定後方穿著這個主題。",
                 ),
             ];
             if let Some((note, moved)) = creator.readable() {
@@ -1705,7 +1712,9 @@ impl<'a> Page<'a> {
         let has_picture =
             spec.background == Background::Picture && creator.assets.picture.is_some();
         let gap = if glass { 6.0 } else { 0.0 };
-        let pane = if glass { 0.45 } else { 1.0 };
+        // A picture lies behind every pane, whose ground covers it in
+        // part; glass only floats the panes apart over it.
+        let pane = if glass || has_picture { 0.45 } else { 1.0 };
         let row_height: f32 = match spec.density {
             Density::Compact => 26.0,
             Density::Roomy => 40.0,
@@ -1731,7 +1740,10 @@ impl<'a> Page<'a> {
                 (theme.accent, creator.radius(8.0, 12.0))
             } else {
                 (
-                    crate::style::faded(theme.raised, if glass { 0.6 } else { 1.0 }),
+                    crate::style::faded(
+                        theme.raised,
+                        if glass || has_picture { 0.6 } else { 1.0 },
+                    ),
                     creator.radius(12.0, 12.0),
                 )
             };
@@ -1960,21 +1972,11 @@ impl<'a> Page<'a> {
             0.0
         };
         let shown_picture = picture(creator);
-        let chat: Element<'a, Message> = match (&shown_picture, has_picture && !glass) {
-            (Some(handle), true) => stack![
-                iced::widget::image(handle.clone())
-                    .content_fit(iced::ContentFit::Cover)
-                    .width(Length::Fill)
-                    .height(Length::Fill),
-                chat_body
-            ]
-            .into(),
-            _ => container(chat_body)
-                .width(Length::Fill)
-                .height(Length::Fill)
-                .style(move |_| crate::style::rounded(chat_ground, chat_radius))
-                .into(),
-        };
+        let chat: Element<'a, Message> = container(chat_body)
+            .width(Length::Fill)
+            .height(Length::Fill)
+            .style(move |_| crate::style::rounded(chat_ground, chat_radius))
+            .into();
         let window = row![
             rail,
             container(row![side, container(chat).width(Length::Fill)].spacing(gap))
@@ -1987,7 +1989,7 @@ impl<'a> Page<'a> {
                 .width(Length::Fill)
                 .height(Length::Fill),
         ];
-        let behind: Element<'a, Message> = match (&shown_picture, glass && has_picture) {
+        let behind: Element<'a, Message> = match (&shown_picture, has_picture) {
             (Some(handle), true) => iced::widget::image(handle.clone())
                 .content_fit(iced::ContentFit::Cover)
                 .width(Length::Fill)
@@ -2040,9 +2042,9 @@ impl<'a> Page<'a> {
                 action(
                     theme,
                     if creator.spec.picture.is_some() {
-                        "選擇另一張圖片"
+                        "選擇另一張圖片或影片"
                     } else {
-                        "選擇圖片"
+                        "選擇圖片或影片"
                     },
                     Kind::Plain,
                     Some(message(Event::PickPicture)),
@@ -2102,7 +2104,7 @@ impl<'a> Page<'a> {
                 "或從圖片開始",
                 picture_controls,
                 bad.is_none().then(|| {
-                    "圖片會放在 Yapfast 後方，它的顏色會成為主題的顏色。".into()
+                    "圖片會放在 幸運術 後方，它的顏色會成為主題的顏色。".into()
                 }),
             ),
         ]
@@ -2579,7 +2581,7 @@ impl<'a> Page<'a> {
         .spacing(8);
         let corners_word = match spec.corners {
             0 => "方正",
-            50 => "Yapfast 預設",
+            50 => "幸運術 預設",
             100 => "圓潤",
             under if under < 50 => "較方正",
             _ => "較圓潤",

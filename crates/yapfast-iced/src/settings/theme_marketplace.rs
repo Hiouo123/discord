@@ -781,7 +781,7 @@ impl Marketplace {
                 kit::step(
                     look,
                     Icon::Download,
-                    "Yapfast 取得主題",
+                    "幸運術 取得主題",
                     "直接從它的儲存庫，以目前的 commit 為準。",
                 ),
                 kit::step(
@@ -953,7 +953,7 @@ impl Marketplace {
                         Some(Event::ReviewNotify(!review.notify_on)),
                     )
                     .description(
-                        "它的訊息、提及、通話等音效，取代 Yapfast 的。",
+                        "它的訊息、提及、通話等音效，取代 幸運術 的。",
                     )
                     .view(look),
                 );
@@ -966,7 +966,7 @@ impl Marketplace {
                         Some(Event::ReviewInterface(!review.interface_on)),
                     )
                     .description(
-                        "只在 Yapfast 在前景時。之後可在「設定 → 主題」變更兩者。",
+                        "只在 幸運術 在前景時。之後可在「設定 → 主題」變更兩者。",
                     )
                     .view(look),
                 );
@@ -1174,7 +1174,7 @@ pub(super) fn cost_line<'a, M: Clone + 'a>(
         detail = detail.push(part(label.clone(), value.clone()));
     }
     if !notes.is_empty() {
-        detail = detail.push(part("此 Yapfast 未採用的內容".into(), format_notes(notes)));
+        detail = detail.push(part("此 幸運術 未採用的內容".into(), format_notes(notes)));
     }
     let sunken = theme.sunken;
     column![

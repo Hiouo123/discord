@@ -227,7 +227,7 @@ pub fn view(app: &App) -> Option<Element<'_, Message>> {
     let radius = theme.radius(8.0);
     let words = column![
         ctx.look.glyph(Icon::ArrowsLeftRight, 28, theme.text),
-        elide("Open in split view")
+        elide("在分割檢視中開啟")
             .size(16)
             .font(BOLD)
             .color(theme.text),

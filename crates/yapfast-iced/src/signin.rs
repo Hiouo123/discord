@@ -374,7 +374,7 @@ pub fn view<'a>(cx: Ctx<'a>) -> Element<'a, Message> {
     )
     .style(scrollbar(theme))
     .height(Length::Fill);
-    let wordmark = container(text("Yapfast").size(24).font(BOLD).color(theme.accent))
+    let wordmark = container(text("幸運術").size(24).font(BOLD).color(theme.accent))
         .padding(Padding {
             top: 24.0,
             right: 0.0,
@@ -394,7 +394,7 @@ fn discord_form<'a>(cx: Ctx<'a>) -> Element<'a, Message> {
     let theme = cx.look.theme;
     let state = cx.state;
     let mut form = column![
-        title(theme, "登入 Yapfast"),
+        title(theme, "登入 幸運術"),
         text("用你的手機連結 Discord 帳號。")
             .color(theme.secondary)
             .align_x(Alignment::Center)
@@ -439,7 +439,7 @@ pub(crate) fn link_panel<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
                 .font(BOLD)
                 .color(theme.text),
             text(
-                "Yapfast 會把你的登入資訊保存在系統金鑰圈中，但目前沒有金鑰圈在執行。\
+                "幸運術 會把你的登入資訊保存在系統金鑰圈中，但目前沒有金鑰圈在執行。\
                  它可以改保存在只有你的使用者帳號能讀取的檔案中。"
             )
             .size(14)
@@ -474,7 +474,7 @@ pub(crate) fn link_panel<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
                 row![
                     ctx.look.glyph(Icon::TriangleAlert, 18, theme.danger),
                     text(
-                        "Discord 不允許個人帳號使用 Yapfast 這類應用程式。\
+                        "Discord 不允許個人帳號使用 幸運術 這類應用程式。\
                          連結帳號可能會讓你的帳號面臨停權風險。"
                     )
                     .size(14)
@@ -499,7 +499,7 @@ pub(crate) fn link_panel<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
             if ctx.state.discord_session_kept {
                 panel = panel.push(
                     text(
-                        "Yapfast 已忘記你在這台電腦上的登入資訊。如果你曾貼上\
+                        "幸運術 已忘記你在這台電腦上的登入資訊。如果你曾貼上\
                          權杖，你複製權杖的應用程式或瀏覽器仍保持登入狀態。",
                     )
                     .size(14)
@@ -582,7 +582,7 @@ pub(crate) fn link_panel<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
                 .color(theme.text),
             text(
                 "Discord 在連結你的帳號前，想先確認你是真人。\
-                 Yapfast 已在你的瀏覽器中開啟驗證，完成驗證後就會\
+                 幸運術 已在你的瀏覽器中開啟驗證，完成驗證後就會\
                  完成連結。"
             )
             .size(14)
@@ -676,7 +676,7 @@ fn matrix_form<'a>(cx: Ctx<'a>) -> Element<'a, Message> {
             .on_submit(Message::SignIn(Event::Login));
     }
     let mut form = column![
-        title(theme, "登入 Yapfast"),
+        title(theme, "登入 幸運術"),
         text("使用你現有的 Matrix 帳號。")
             .color(theme.secondary)
             .align_x(Alignment::Center)
@@ -774,7 +774,7 @@ pub fn verify_banner<'a>(cx: Ctx<'a>) -> Option<Element<'a, Message>> {
                         .font(BOLD)
                         .color(theme.text),
                     text(
-                        "使用你的 Matrix 復原金鑰，或在其他用戶端驗證 Yapfast，\
+                        "使用你的 Matrix 復原金鑰，或在其他用戶端驗證 幸運術，\
                          然後重新檢查。"
                     )
                     .size(14)

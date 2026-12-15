@@ -734,6 +734,39 @@ fn room_row(
     );
     #[cfg(not(feature = "plugins"))]
     let (name_colour, plugin_muted) = (None, false);
+    let people: Vec<VoicePerson> = if room.voice && !room.direct {
+        // The channel this account is connected to lists the call's
+        // participants while the server lists no one there yet, as
+        // Slint's (the preview's "You").
+        if room.people.is_empty()
+            && state.voice.active()
+            && state.voice.room.as_deref() == Some(room.id.as_str())
+        {
+            state
+                .voice
+                .participants
+                .iter()
+                .map(|person| VoicePerson {
+                    id: person.person.clone(),
+                    name: person.user.clone(),
+                    avatar: person.avatar.clone(),
+                    muted: person.muted,
+                    deafened: person.deafened,
+                    server_muted: person.server_muted,
+                    speaking_blocked: person.speaking_blocked,
+                    server_deafened: person.server_deafened,
+                    streaming: person.streaming,
+                    video: person.video.is_some(),
+                    elsewhere: false,
+                    ..Default::default()
+                })
+                .collect()
+        } else {
+            room.people.clone()
+        }
+    } else {
+        Vec::new()
+    };
     Room {
         id: room.id.clone(),
         name,
@@ -813,39 +846,7 @@ fn room_row(
         thread: room.parent.is_some(),
         thread_continues: false,
         has_threads: false,
-        people: if room.voice && !room.direct {
-            // The channel this account is connected to lists the call's
-            // participants while the server lists no one there yet, as
-            // Slint's (the preview's "You").
-            if room.people.is_empty()
-                && state.voice.active()
-                && state.voice.room.as_deref() == Some(room.id.as_str())
-            {
-                state
-                    .voice
-                    .participants
-                    .iter()
-                    .map(|person| yapfast_core::chat::VoicePerson {
-                        id: person.person.clone(),
-                        name: person.user.clone(),
-                        avatar: person.avatar.clone(),
-                        muted: person.muted,
-                        deafened: person.deafened,
-                        server_muted: person.server_muted,
-                        speaking_blocked: person.speaking_blocked,
-                        server_deafened: person.server_deafened,
-                        streaming: person.streaming,
-                        video: person.video.is_some(),
-                        elsewhere: false,
-                        ..Default::default()
-                    })
-                    .collect()
-            } else {
-                room.people.clone()
-            }
-        } else {
-            Vec::new()
-        },
+        people,
         started: room.voice_started.filter(|_| room.voice && !room.direct),
         chat: !room.direct && room.voice_chat(),
         close: (room.direct && room.network == Network::Discord).then_some(

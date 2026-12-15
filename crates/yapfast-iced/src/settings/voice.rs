@@ -537,9 +537,9 @@ impl<'a> Page<'a> {
         let mut card = self.card(Card::Input).push(
             self.row(Key::InputMode)
                 .hint(if push {
-                    "Yapfast 只會在你按住按鍵時傳送麥克風聲音。"
+                    "幸運術 只會在你按住按鍵時傳送麥克風聲音。"
                 } else {
-                    "Yapfast 會在聽到你說話時傳送你的聲音。"
+                    "幸運術 會在聽到你說話時傳送你的聲音。"
                 })
                 .end(
                     container(crate::controls::choices_within(
@@ -1003,7 +1003,7 @@ impl<'a> Page<'a> {
             .is_some_and(|gate| gate.failed())
         {
             Some(
-                "Yapfast 無法讀取此麥克風。請確認它已連接，或選擇另一個。",
+                "幸運術 無法讀取此麥克風。請確認它已連接，或選擇另一個。",
             )
         } else {
             None
@@ -1064,15 +1064,15 @@ impl<'a> Page<'a> {
             match gate {
                 None => ("", ""),
                 Some(gate) if gate.failed() => (
-                    "Yapfast 無法讀取此麥克風。",
+                    "幸運術 無法讀取此麥克風。",
                     "請確認它已連接，或選擇另一個。",
                 ),
                 Some(gate) if gate.playback_failed() => (
-                    "Yapfast 無法播放你的聲音。",
+                    "幸運術 無法播放你的聲音。",
                     "請檢查你的喇叭，或選擇其他喇叭。",
                 ),
                 Some(gate) if gate.no_input() => (
-                    "Yapfast 未偵測到麥克風的任何輸入。",
+                    "幸運術 未偵測到麥克風的任何輸入。",
                     "請確認你已選擇正確的輸入裝置。",
                 ),
                 Some(_) => ("正在播放你美妙的聲音", ""),

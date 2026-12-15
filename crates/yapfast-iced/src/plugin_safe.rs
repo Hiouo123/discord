@@ -1,4 +1,4 @@
-//! "Yapfast 未正常關閉": safe mode's question about the last run
+//! "幸運術 未正常關閉": safe mode's question about the last run
 //! (`yapfast_core::plugins::safe_mode`), asked in a dialog over the dimmed
 //! window, like Yapfast's other questions, until the person answers.
 
@@ -32,7 +32,7 @@ pub fn view<'a>(later: bool, ctx: Ctx<'a>) -> Option<Element<'a, Message>> {
     let theme = ctx.look.theme;
     let mut body: Vec<Element<'a, Message>> = vec![
         ctx.look
-            .dialog_head("Yapfast 未正常關閉", Message::PluginCrashLater),
+            .dialog_head("幸運術 未正常關閉", Message::PluginCrashLater),
         text(crash.sentence())
             .size(theme.type_size("body", 15.0))
             .font(theme.font("body", crate::fonts::REGULAR))

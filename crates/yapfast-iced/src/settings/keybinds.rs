@@ -457,7 +457,7 @@ impl<'a> Page<'a> {
         if settings.keybind_taken == Some(row) {
             body = body.push(form::note(
                 theme,
-                "Yapfast 已使用這些按鍵，因此外掛無法使用。請錄製其他按鍵。",
+                "幸運術 已使用這些按鍵，因此外掛無法使用。請錄製其他按鍵。",
             ));
         }
         if let Some(given) = self.cx.keybinds.given_note(&binding.shortcut_id()) {

@@ -1619,7 +1619,7 @@ impl<'a> Page<'a> {
         if view.installed.is_empty() {
             return vec![form::note(
                 theme,
-                "尚未安裝任何外掛。外掛能擴充 Yapfast 的介面和功能，\
+                "尚未安裝任何外掛。外掛能擴充 幸運術 的介面和功能，\
                  安裝前會先徵求你的同意。",
             )];
         }
@@ -2117,7 +2117,7 @@ impl<'a> Page<'a> {
         let mut parts = vec![
             form::note(
                 theme,
-                "貼上 git 網址。Yapfast 會抓取它、檢查它要求什麼，並在\
+                "貼上 git 網址。幸運術 會抓取它、檢查它要求什麼，並在\
                  儲存或執行任何東西之前先給你看。",
             ),
             row![
@@ -2543,7 +2543,7 @@ impl<'a> Page<'a> {
                 .description(
                     "在訊息底下的卡片、通知、對話框和選擇器分頁上方，\
                      以及它設定樣式的文字下方，會有一小行外掛名稱。關閉時，它們看起來\
-                     就像 Yapfast 自己的內容，把指標停在上面會顯示其外掛名稱。",
+                     就像 幸運術 自己的內容，把指標停在上面會顯示其外掛名稱。",
                 )
                 .view(look)]
                 .into_iter()
@@ -2836,7 +2836,7 @@ impl<'a> Page<'a> {
                 ),
             ),
             line(
-                "自 Yapfast 啟動以來",
+                "自 幸運術 啟動以來",
                 format!(
                     "{} \u{b7} {} 次呼叫",
                     processor(usage.cpu),
@@ -3253,7 +3253,7 @@ impl<'a> Page<'a> {
         }
         let on = !self.cx.layout.plugin_looks_off.contains(&plugin.id);
         let switch = form::switch(
-            "套用它對 Yapfast 外觀的變更",
+            "套用它對 幸運術 外觀的變更",
             on,
             Some(plugin_message(PluginEvent::SetLooks {
                 id: plugin.id.clone(),
@@ -3263,7 +3263,7 @@ impl<'a> Page<'a> {
         .description(
             "顏色、大小、選單列和元件。登入、安全問題、\
                  徵求你同意的對話框和這個頁面，永遠顯示\
-                 Yapfast 自己的外觀。",
+                 幸運術 自己的外觀。",
         )
         .view(self.cx.look);
         let mut lines: Vec<Element<'a, Message>> = Vec::new();
@@ -4409,10 +4409,10 @@ fn helper_line<'a>(theme: &Theme, helper: &Helper) -> Option<Element<'a, Message
         },
         Helper::Stopped => return None,
         Helper::Missing => {
-            "yapfast-plugins 輔助程式不在 Yapfast 旁邊，所以這裡無法執行任何外掛。".to_owned()
+            "yapfast-plugins 輔助程式不在 幸運術 旁邊，所以這裡無法執行任何外掛。".to_owned()
         }
         Helper::Crashed => {
-            "輔助程式在一分鐘內當機三次，所以外掛會保持關閉，直到 Yapfast 重新啟動。"
+            "輔助程式在一分鐘內當機三次，所以外掛會保持關閉，直到 幸運術 重新啟動。"
                 .to_owned()
         }
     };
@@ -4590,7 +4590,7 @@ fn refused_settings<'a>(theme: &Theme, plugin: &Installed) -> Option<Element<'a,
                         .color(theme.danger),
                     form::note(
                         theme,
-                        format!("Yapfast 拒絕了外掛的 manifest：{why}。外掛作者可以修正它。"),
+                        format!("幸運術 拒絕了外掛的 manifest：{why}。外掛作者可以修正它。"),
                     ),
                 ]
                 .spacing(4)

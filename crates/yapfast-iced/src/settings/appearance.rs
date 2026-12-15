@@ -241,6 +241,10 @@ pub enum Event {
     /// Lists people's connections on the floating profile card, or leaves
     /// them to the full profile.
     CardConnections(bool),
+    /// Opens the file dialog for a background-music file.
+    PickBgMusic,
+    /// The music file chosen, copied into the data folder.
+    BgMusicPicked(Option<PathBuf>),
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -350,6 +354,48 @@ impl Settings {
                 cx.layout.prefs.card_connections = on;
                 cx.keep("card_connections", on);
                 cx.touch();
+            }
+            Event::PickBgMusic => {
+                return Task::perform(
+                    async {
+                        rfd::AsyncFileDialog::new()
+                            .set_title("選擇背景音樂")
+                            .add_filter("音樂", &["mp3", "ogg", "wav", "opus", "m4a", "flac"])
+                            .pick_file()
+                            .await
+                            .map(|file| file.path().to_owned())
+                    },
+                    |path| theme_message(Event::BgMusicPicked(path)),
+                );
+            }
+            Event::BgMusicPicked(path) => {
+                if let Some(path) = path {
+                    // Copy into the data folder so moving the original
+                    // doesn't break it; the name kept is the copy's.
+                    let ext = path
+                        .extension()
+                        .and_then(|ext| ext.to_str())
+                        .unwrap_or("mp3")
+                        .to_ascii_lowercase();
+                    let name = format!("background-music.{ext}");
+                    let dest = cx.client.root().join(&name);
+                    let copied = std::fs::metadata(&path)
+                        .map(|meta| meta.len() <= 100 << 20)
+                        .unwrap_or(false)
+                        && std::fs::copy(&path, &dest).is_ok();
+                    if copied {
+                        cx.layout.prefs.bg_music_file = Some(name.clone());
+                        cx.keep("bg_music_file", &name);
+                        cx.layout.prefs.bg_music = true;
+                        cx.keep("bg_music", true);
+                    } else {
+                        self.theme_note = Some((
+                            "背景音樂檔案太大了或無法複製（上限 100 MiB）。".into(),
+                            true,
+                        ));
+                    }
+                    cx.touch();
+                }
             }
             Event::ThemeOption(id, option, value) => {
                 let Some(choices) = cx.themes.set_option(
@@ -620,7 +666,7 @@ impl Settings {
                 let file = rfd::AsyncFileDialog::new()
                     .set_title("匯出主題")
                     .set_file_name(file_name)
-                    .add_filter("Yapfast 主題", &["json"])
+                    .add_filter("幸運術 主題", &["json"])
                     .save_file()
                     .await?;
                 let result = std::fs::write(file.path(), text).map_err(|error| error.to_string());
@@ -671,10 +717,7 @@ impl Settings {
     fn editing_theme(&mut self) -> bool {
         let editing = self.editor.is_some() || self.creator.is_some();
         if editing {
-            self.theme_note = Some((
-                "請先儲存或取消正在編輯的主題。".to_owned(),
-                true,
-            ));
+            self.theme_note = Some(("請先儲存或取消正在編輯的主題。".to_owned(), true));
         }
         editing
     }
@@ -724,9 +767,9 @@ impl Settings {
         let skipped = match imported.skipped {
             0 => String::new(),
             1 => " 檔案中有 1 個顏色不是有效的顏色，因此改用基礎主題的顏色。".to_owned(),
-            skipped => format!(
-                " 檔案中有 {skipped} 個顏色不是有效的顏色，因此改用基礎主題的顏色。"
-            ),
+            skipped => {
+                format!(" 檔案中有 {skipped} 個顏色不是有效的顏色，因此改用基礎主題的顏色。")
+            }
         };
         let note = format!("已匯入 {}。{skipped}", imported.name);
         self.theme_note = Some((note, false));
@@ -771,7 +814,7 @@ fn import_dialog() -> iced::Task<Message> {
         async {
             rfd::AsyncFileDialog::new()
                 .set_title("匯入主題")
-                .add_filter("Yapfast 主題", &["json"])
+                .add_filter("幸運術 主題", &["json"])
                 .pick_file()
                 .await
                 .map(|file| file.path().to_owned())
@@ -1015,11 +1058,56 @@ impl<'a> Page<'a> {
                 ))
                 .view(look),
         );
-        parts.extend(
-            form::section("主題選項")
-                .extend(theme_options)
-                .view(look),
-        );
+        parts.extend(form::section("主題選項").extend(theme_options).view(look));
+        {
+            use super::pages::Pref;
+            let music_volume = u32::from(prefs.bg_music_volume.unwrap_or(30));
+            let music_file = prefs
+                .bg_music_file
+                .clone()
+                .unwrap_or_else(|| "尚未選擇".into());
+            parts.extend(
+                self.card(Card::BackgroundMedia)
+                    .push(self.flip(
+                        Key::VideoBackground,
+                        prefs.video_background.unwrap_or(true),
+                        Pref::VideoBackground,
+                    ))
+                    .push(self.flip(Key::BgMusic, prefs.bg_music, Pref::BgMusic))
+                    .push(
+                        self.row(Key::BgMusicFile)
+                            .end(
+                                action(
+                                    theme,
+                                    music_file,
+                                    Kind::Plain,
+                                    Some(theme_message(Event::PickBgMusic)),
+                                )
+                                .small(),
+                            )
+                            .view(look),
+                    )
+                    .push(
+                        self.row(Key::BgMusicVolume)
+                            .end(
+                                self.end_slider(
+                                    controls::slider("音樂音量", music_volume, 100, |value| {
+                                        crate::app::settings(SettingsEvent::Pref(
+                                            Pref::BgMusicVolume(value, false),
+                                        ))
+                                    })
+                                    .on_release(
+                                        crate::app::settings(SettingsEvent::Pref(
+                                            Pref::BgMusicVolume(music_volume, true),
+                                        )),
+                                    ),
+                                ),
+                            )
+                            .view(look),
+                    )
+                    .view(look),
+            );
+        }
         parts.extend(self.card(Card::Font).extend(self.font_rows()).view(look));
         let glow = prefs.text_glow.unwrap_or(true);
         parts.extend(
@@ -1589,9 +1677,7 @@ impl<'a> Page<'a> {
         let rests = if !crate::see_through::AVAILABLE {
             Some("Windows 上還不支援讓視窗透明。")
         } else if !crate::renderer::gpu() {
-            Some(
-                "只有在 GPU 繪製視窗時才能讓視窗透明。請在「進階」中開啟 GPU 渲染。",
-            )
+            Some("只有在 GPU 繪製視窗時才能讓視窗透明。請在「進階」中開啟 GPU 渲染。")
         } else {
             None
         };
@@ -1696,13 +1782,11 @@ impl<'a> Page<'a> {
             );
             rows.push(form::note(theme, "覆蓋在模糊效果上的淡色霧面。"));
             rows.push(
-                switch(
-                    "玻璃邊緣",
-                    see.edges,
-                    Some(message(See::Edges(!see.edges))),
-                )
-                .description("沿著上方與左側的亮線，以及邊緣內側的柔和陰影，如同主題的玻璃效果。")
-                .view(self.cx.look),
+                switch("玻璃邊緣", see.edges, Some(message(See::Edges(!see.edges))))
+                    .description(
+                        "沿著上方與左側的亮線，以及邊緣內側的柔和陰影，如同主題的玻璃效果。",
+                    )
+                    .view(self.cx.look),
             );
             rows.push(
                 switch("顆粒感", see.grain, Some(message(See::Grain(!see.grain))))
@@ -1715,7 +1799,9 @@ impl<'a> Page<'a> {
                     see.each_pane,
                     Some(message(See::EachPane(!see.each_pane))),
                 )
-                .description("伺服器清單與頻道，以及對話區，各自是一片玻璃。關閉時，整個視窗是一片。")
+                .description(
+                    "伺服器清單與頻道，以及對話區，各自是一片玻璃。關閉時，整個視窗是一片。",
+                )
                 .view(self.cx.look),
             );
         }

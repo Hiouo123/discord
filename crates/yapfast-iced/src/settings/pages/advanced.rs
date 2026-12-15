@@ -3,9 +3,8 @@
 
 use iced::{
     Element,
-    widget::{column, scrollable, text},
+    widget::{column, text},
 };
-use yapfast_core::logging::LogLevel;
 
 use super::{Pref, pref};
 use crate::settings::{Card, Drop, Event, Key, Page};
@@ -28,21 +27,46 @@ impl<'a> Page<'a> {
         if let Some(restart) = self.restart_row() {
             render = render.below(restart);
         }
-        let performance = self.card(Card::Performance).push(render.view(look));
+        let preset = prefs.perf_preset.unwrap_or_default();
+        let preset_row = self
+            .row(Key::PerfPreset)
+            .end(self.end_dropdown(
+                Drop::PerfPreset,
+                &["效能優先", "平衡", "品質優先"],
+                preset.index(),
+                |index| {
+                    pref(Pref::PerfPreset(
+                        yapfast_core::perf::Preset::from_index(index),
+                    ))
+                },
+            ))
+            .below(text(match preset {
+                yapfast_core::perf::Preset::Performance => {
+                    "極致省記憶體：快取與保留大幅縮減、頭像與背景較小，切到其他程式會釋放記憶體；圖片較常重載、畫面較軟。"
+                }
+                yapfast_core::perf::Preset::Balanced => {
+                    "目前的數值：記憶體與順暢度取中間。"
+                }
+                yapfast_core::perf::Preset::Quality => {
+                    "快取與保留放寬，捲動切換較順、背景較清晰；記憶體較高。"
+                }
+            }).size(13).color(look.theme.muted));
+        let performance = self
+            .card(Card::Performance)
+            .push(preset_row.view(look))
+            .push(render.view(look));
         form::sections(
             performance
                 .view(look)
                 .into_iter()
                 .chain(self.network_card())
-                .chain(self.developer_card())
-                .chain(self.log_card()),
+                .chain(self.developer_card()),
         )
     }
 
     /// Developer Mode, Discord's links where the desktop can hand them
     /// over, and how much the log takes.
     fn developer_card(self) -> Option<Element<'a, Message>> {
-        const LEVELS: [LogLevel; 3] = [LogLevel::Info, LogLevel::Error, LogLevel::Off];
         let look = self.cx.look;
         let mut card = self.card(Card::Developer).push(self.flip(
             Key::DeveloperMode,
@@ -52,89 +76,7 @@ impl<'a> Page<'a> {
         if let Some(links) = self.s.platform.discord_links {
             card = card.push(self.flip(Key::DiscordLinks, links, Pref::DiscordLinks));
         }
-        let level = self
-            .cx
-            .layout
-            .prefs
-            .log_level
-            .unwrap_or_else(yapfast_core::logging::desktop_level);
-        let current = LEVELS.iter().position(|choice| *choice == level);
-        card.push(
-            self.row(Key::LogLevel)
-                .end(
-                    form::dropdown(
-                        LEVELS
-                            .iter()
-                            .map(|choice| choice.label().to_owned())
-                            .collect(),
-                        current,
-                        self.s.open == Some(Drop::LogLevel),
-                        crate::app::settings(Event::Drop(Drop::LogLevel)),
-                        |index| pref(Pref::LogLevel(LEVELS[index])),
-                    )
-                    .width(crate::settings::END)
-                    .view(look),
-                )
-                .view(look),
-        )
-        .view(look)
-    }
-
-    /// The log, with Copy and Clear at its title's end.
-    fn log_card(self) -> Option<Element<'a, Message>> {
-        let look = self.cx.look;
-        let theme = look.theme;
-        let logs = self.s.logs.as_ref()?;
-        let buttons = form::buttons([
-            action(
-                theme,
-                "複製",
-                Kind::Plain,
-                matches!(logs, Ok(logs) if !logs.is_empty())
-                    .then(|| crate::app::settings(Event::CopyLogs)),
-            )
-            .small()
-            .into(),
-            action(
-                theme,
-                "清除",
-                Kind::Danger,
-                (!matches!(logs, Ok(logs) if logs.is_empty()))
-                    .then(|| crate::app::settings(Event::ClearLogs)),
-            )
-            .small()
-            .into(),
-        ]);
-        let body: Element<'a, Message> = match logs {
-            Ok(logs) if logs.is_empty() => form::note(theme, "紀錄是空的。"),
-            Ok(logs) => scrollable(column(logs.lines().map(|line| {
-                let mut fields = line.split_ascii_whitespace();
-                let level = fields
-                    .next()
-                    .filter(|time| time.contains('T') && time.ends_with('Z'))
-                    .and_then(|_| fields.next());
-                let ink = match level {
-                    Some("ERROR") => theme.danger_text,
-                    Some("WARN") => theme.loud,
-                    Some("INFO") => theme.accent,
-                    Some("DEBUG" | "TRACE") => theme.muted,
-                    _ => theme.text,
-                };
-                text(line)
-                    .size(12)
-                    .font(iced::Font::MONOSPACE)
-                    .color(ink)
-                    .wrapping(iced::widget::text::Wrapping::Glyph)
-                    .into()
-            })))
-            .height(240)
-            .into(),
-            Err(error) => form::error(theme, error.as_str()).into(),
-        };
-        form::section("紀錄")
-            .action(Some(buttons))
-            .push(form::padded(body))
-            .view(look)
+        card.view(look)
     }
 
     /// Network: for places where Discord is blocked or slowed. Packets
@@ -215,14 +157,14 @@ impl<'a> Page<'a> {
                     let ink = crate::theme::rgb(theme.text);
                     let restart = action(
                         theme,
-                        "重新啟動 Yapfast",
+                        "重新啟動 幸運術",
                         Kind::Plain,
                         Some(crate::app::settings(Event::Restart)),
                     )
                     .icon(look.icon(Icon::Refresh, 18, ink));
                     proxy = proxy.push(form::beside(
                         text(
-                            "Proxy 設定會在 Yapfast 重新啟動時生效。重新啟動會離開所有通話。",
+                            "Proxy 設定會在 幸運術 重新啟動時生效。重新啟動會離開所有通話。",
                         )
                         .size(14)
                         .color(theme.text),
@@ -233,7 +175,7 @@ impl<'a> Page<'a> {
         }
         card.push(form::padded(form::note(
             theme,
-            "適用於 Discord 或其通話遭到封鎖的地方。這些設定會以 Discord 官方應用程式不會使用的方式改變 Yapfast 與 Discord 的通訊方式，因此除非有需要，否則請保持關閉。",
+            "適用於 Discord 或其通話遭到封鎖的地方。這些設定會以 Discord 官方應用程式不會使用的方式改變 幸運術 與 Discord 的通訊方式，因此除非有需要，否則請保持關閉。",
         )))
         .push(prime.view(look))
         .push(self.row(Key::Proxy).below(proxy).view(look))
@@ -250,14 +192,14 @@ impl<'a> Page<'a> {
         }
         let theme = self.cx.look.theme;
         let words = if gpu {
-            "Yapfast 會在重新啟動時切換到 GPU。重新啟動會離開所有通話。"
+            "幸運術 會在重新啟動時切換到 GPU。重新啟動會離開所有通話。"
         } else {
-            "Yapfast 會在重新啟動時切換到處理器。重新啟動會離開所有通話。"
+            "幸運術 會在重新啟動時切換到處理器。重新啟動會離開所有通話。"
         };
         let ink = crate::theme::rgb(theme.text);
         let restart = action(
             theme,
-            "重新啟動 Yapfast",
+            "重新啟動 幸運術",
             Kind::Plain,
             Some(crate::app::settings(Event::Restart)),
         )

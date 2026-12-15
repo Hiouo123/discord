@@ -134,7 +134,7 @@ fn a_click_zooms_a_picture_in_and_another_fits_it_back() {
 #[test]
 fn a_servers_menu_opens_its_icon_in_the_image_viewer() {
     let (mut app, _folder) = preview();
-    let icon = "https://cdn.discordapp.com/icons/42/a_blue.png?size=128";
+    let icon = "https://cdn.discordapp.com/icons/42/a_blue.png?size=96";
     let mut server = app.client.state().servers[0].as_ref().clone();
     server.icon = Some(icon.into());
     let id = server.id.clone();
@@ -886,6 +886,7 @@ fn a_store_button_on_a_bots_message_without_its_app_opens_the_bots_store() {
                 color: None,
                 rows: vec![CardRow::Buttons(vec![CardButton {
                     label: String::new(),
+                    emoji: None,
                     style: ButtonStyle::Premium,
                     url: None,
                     custom_id: None,

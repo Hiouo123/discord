@@ -321,6 +321,7 @@ pub enum Drop {
     Submenus,
     ChatDisplay,
     Performance,
+    PerfPreset,
     SoundSet,
     /// The server whose profile Profiles edits.
     ProfileServer,
@@ -389,6 +390,11 @@ pub struct Settings {
     pub ignored_shown: usize,
     /// The "Change your username" dialog over My account, while open.
     pub username_draft: Option<pages::UsernameDraft>,
+    /// The multi-open profile whose removal waits for confirmation.
+    pub profile_removing: Option<String>,
+    /// Why removing a multi-open profile was refused (its window is
+    /// still open, or its credentials couldn't be deleted).
+    pub profile_error: Option<String>,
     /// What the desktop says of starting at sign-in and Discord's links,
     /// read as Settings opens and after each change.
     pub platform: Platform,

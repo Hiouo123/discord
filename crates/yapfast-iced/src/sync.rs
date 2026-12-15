@@ -1258,6 +1258,32 @@ impl App {
             }
         }
         want(self.account.avatar.as_deref());
+        // The channel topic's custom emoji, in the header and its popover.
+        if let Some(topic) = &state.topic {
+            for emoji in &topic.emoji {
+                want(Some(&emoji.picture));
+            }
+        }
+        // A bot form's text displays' and options' custom emoji.
+        if let Some(modal) = &state.interaction_modal {
+            for field in &modal.fields {
+                for emoji in &field.emoji {
+                    want(Some(&emoji.picture));
+                }
+                for option in &field.options {
+                    want(Some(&option.emoji_picture));
+                }
+            }
+        }
+        if let Some(select) = &state.select_menu {
+            for choice in &select.choices {
+                want(Some(&choice.emoji_picture));
+            }
+        }
+        // Still previews of unwatched streams on the call stage.
+        for (_, url) in &state.voice.stream_previews {
+            want(Some(url));
+        }
         // The account card's decoration and nameplate, moving under the
         // pointer.
         let decoration = cosmetics.decoration(state.account_decoration.as_deref());

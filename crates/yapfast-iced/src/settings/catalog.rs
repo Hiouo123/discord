@@ -40,6 +40,7 @@ pub enum Card {
     MessageDisplay,
     MessageSending,
     MessageShortcuts,
+    NitroSim,
     Notifications,
     Language,
     DateTime,
@@ -48,6 +49,7 @@ pub enum Card {
     Motion,
     Animations,
     Theme,
+    BackgroundMedia,
     Font,
     Text,
     Menus,
@@ -82,6 +84,7 @@ impl Card {
             Card::MessageDisplay => "顯示",
             Card::MessageSending => "傳送",
             Card::MessageShortcuts => "捷徑",
+            Card::NitroSim => "Nitro 模擬",
             Card::Notifications => "桌面通知",
             Card::Language => "應用程式語言",
             Card::DateTime => "日期與時間",
@@ -90,6 +93,7 @@ impl Card {
             Card::Motion => "動態效果",
             Card::Animations => "動態圖片",
             Card::Theme => "主題",
+            Card::BackgroundMedia => "背景影片與音樂",
             Card::Font => "字型",
             Card::Text => "文字",
             Card::Menus => "選單",
@@ -116,7 +120,7 @@ impl Card {
                 Section::Voice
             }
             Card::Sounds | Card::Soundboard => Section::Sounds,
-            Card::MessageDisplay | Card::MessageSending | Card::MessageShortcuts => {
+            Card::MessageDisplay | Card::MessageSending | Card::MessageShortcuts | Card::NitroSim => {
                 Section::Messages
             }
             Card::Notifications => Section::Notifications,
@@ -124,7 +128,7 @@ impl Card {
             Card::Reading | Card::Density | Card::Motion | Card::Animations => {
                 Section::Accessibility
             }
-            Card::Theme | Card::Font | Card::Text | Card::Menus | Card::Sidebar | Card::People => {
+            Card::Theme | Card::BackgroundMedia | Card::Font | Card::Text | Card::Menus | Card::Sidebar | Card::People => {
                 Section::Appearance
             }
             Card::ThemeApplied | Card::ThemeMotion => Section::Themes,
@@ -192,8 +196,8 @@ catalog! {
         "語音活動在你說話時傳送；按鍵說話在按住按鍵時傳送。",
         "", "ptt";
     InputSensitivity in Input: "輸入靈敏度",
-        "聲音大於滑桿位置時，Yapfast 就會傳送你的聲音。",
-        "其他聲音要再大 18 dB 才會傳送。音量條顯示降噪後、依目前音量的麥克風聲音，也就是 Yapfast 用來判斷的聲音。",
+        "聲音大於滑桿位置時，幸運術 就會傳送你的聲音。",
+        "其他聲音要再大 18 dB 才會傳送。音量條顯示降噪後、依目前音量的麥克風聲音，也就是 幸運術 用來判斷的聲音。",
         "voice activity gate threshold level";
     PushToTalkKeybind in Input: "按鍵說話快捷鍵", "說話時要按住的按鍵。", "", "ptt shortcut";
     PushToTalkDelay in Input: "按鍵說話放開延遲",
@@ -222,7 +226,7 @@ catalog! {
     CameraTest in Video: "攝影機預覽", "在通話顯示前，先看攝影機拍到的畫面。", "", "webcam test video";
     GpuEncoding in Video: "用 GPU 編碼串流",
         "分享畫面時使用顯示卡的視訊編碼器。",
-        "幾乎不耗處理器時間，低位元率時畫質也較好。關閉或沒有編碼器時，Yapfast 改用處理器編碼。",
+        "幾乎不耗處理器時間，低位元率時畫質也較好。關閉或沒有編碼器時，幸運術 改用處理器編碼。",
         "hardware acceleration nvenc vaapi amf go live screen share";
     LivePreview in Video: "加強直播預覽畫質",
         "以串流本身的解析度與影格率顯示自己的預覽。",
@@ -241,10 +245,10 @@ catalog! {
         "unprocessed easyeffects equalizer apo";
     StereoMicrophone in VoiceAdvanced: "立體聲麥克風",
         "錄下麥克風或錄音介面的兩個聲道，並分開傳送。",
-        "Yapfast 的語音處理只聽一個聲道，所以立體聲會以原音傳出。其他人在 Discord 桌面版與 Yapfast 會聽到立體聲；瀏覽器與手機可能以單聲道播放。",
+        "幸運術 的語音處理只聽一個聲道，所以立體聲會以原音傳出。其他人在 Discord 桌面版與 幸運術 會聽到立體聲；瀏覽器與手機可能以單聲道播放。",
         "channels audio interface";
     Bitrate in VoiceAdvanced: "位元率",
-        "你的聲音佔用多少資料。未變更時 Yapfast 以 128 kbps 傳送。",
+        "你的聲音佔用多少資料。未變更時 幸運術 以 128 kbps 傳送。",
         "Discord 官方應用程式使用頻道的位元率，未經伺服器變更時為 64 kbps；有三個加成的伺服器最高 384 kbps，這裡也到此為止。",
         "kbps quality opus";
     ConstantBitrate in VoiceAdvanced: "固定位元率",
@@ -260,11 +264,11 @@ catalog! {
         "qos dscp router";
     WindowsEffects in VoiceAdvanced: "讓 Windows 處理你的麥克風",
         "執行 Windows 與音效驅動程式加到麥克風上的效果。",
-        "例如它們自己的降噪。關閉時 Yapfast 會跳過，因為它們可能在 Yapfast 的處理之上讓聲音變悶。如果沒有它們麥克風聽起來更差（某些筆電麥克風會這樣），請開啟。",
+        "例如它們自己的降噪。關閉時 幸運術 會跳過，因為它們可能在 幸運術 的處理之上讓聲音變悶。如果沒有它們麥克風聽起來更差（某些筆電麥克風會這樣），請開啟。",
         "audio enhancements driver";
 
     // Sounds.
-    SoundSet in Sounds: "音效組", "Yapfast 音效使用的樂器。", "", "kalimba piano marimba rhodes";
+    SoundSet in Sounds: "音效組", "幸運術 音效使用的樂器。", "", "kalimba piano marimba rhodes";
     SoundVolume in Sounds: "事件音量", "訊息、語音與串流音效播放的音量。", "", "notification sound";
     AdjustEachSound in Sounds: "調整每個音效",
         "設定每個音效的音量，佔事件音量的比例。0% 會關閉該音效。", "", "mute";
@@ -297,6 +301,12 @@ catalog! {
         "連結仍會前往同一個頁面。",
         "移除 utm_source、fbclid 等標籤，以及 YouTube、Spotify 與 X 的分享 id。",
         "utm privacy";
+    FakeNitro in NitroSim: "啟用 Nitro 模擬",
+        "沒有 Nitro 時，用圖片連結冒充跨服表情符號與貼圖。有 Nitro 時請關閉，走原本的功能。", "", "fake nitro";
+    FakeNitroEmoji in NitroSim: "跨服表情符號（圖片連結）",
+        "別的伺服器的表情符號改送圖片連結，Discord 會嵌入成圖片。", "", "fake nitro emoji";
+    FakeNitroStickers in NitroSim: "跨服貼圖（圖片送出）",
+        "別的伺服器的貼圖改送圖片訊息。", "", "fake nitro sticker";
     PeekChannels in MessageShortcuts: "預覽頻道",
         "在頻道或私訊上按住 Alt，不開啟也能看最新訊息。",
         "預覽不會標記為已讀。", "preview";
@@ -309,11 +319,11 @@ catalog! {
 
     // Notifications.
     Notifications in Notifications: "顯示桌面通知",
-        "Yapfast 不在前景時的新訊息通知。點一下可開啟對話。", "", "";
+        "幸運術 不在前景時的新訊息通知。點一下可開啟對話。", "", "";
     NotificationText in Notifications: "顯示訊息內容",
         "關閉時只顯示誰寫的、寫在哪裡，適合別人看得到的螢幕。", "", "privacy content";
     FlashTaskbar in Notifications: "閃爍工作列",
-        "有通知時閃爍，直到你回到 Yapfast。",
+        "有通知時閃爍，直到你回到 幸運術。",
         "無論如何，視窗標題都會計算等待中的提及與私訊。", "";
 
     // Language & Time.
@@ -346,11 +356,11 @@ catalog! {
     Theme in Theme: "主題", "", "", "colours dark light";
     Font in Font: "你自己的字型", "", "", "typeface custom";
     FontSmoothing in Font: "字型平滑",
-        "字母邊緣如何平滑。變更後重新啟動 Yapfast 才生效。",
+        "字母邊緣如何平滑。變更後重新啟動 幸運術 才生效。",
         "「灰階」用灰色階平滑字母邊緣。「子像素」用顯示器的色彩通道讓邊緣更銳利。「無」會關閉平滑。",
         "antialiasing subpixel grayscale";
     ReadableText in Text: "易讀文字",
-        "訊息、名字、頻道與你輸入的文字，在每個主題都使用 Yapfast 自己的字型。",
+        "訊息、名字、頻道與你輸入的文字，在每個主題都使用 幸運術 自己的字型。",
         "主題的美術、顏色與版面保持不變。", "";
     TextGlow in Text: "繪製文字光暈",
         "主題在文字周圍加的柔和邊緣。",
@@ -392,10 +402,10 @@ catalog! {
     ThemeContent in ThemeApplied: "讓主題套用樣式到人們的個人檔案與媒體",
         "關閉時，所有人的圖片、顏色與個人檔案都照他們製作的樣子顯示。", "", "avatars banners";
     ThemeNotificationSounds in ThemeApplied: "通知音效",
-        "主題的訊息、提及與通話音效，取代 Yapfast 的。",
+        "主題的訊息、提及與通話音效，取代 幸運術 的。",
         "你的音效音量與勿擾模式仍適用。", "theme sound pack";
     ThemeInterfaceSounds in ThemeApplied: "介面音效",
-        "點擊、懸停、選單與傳送。只在 Yapfast 在前景時，勿擾模式下絕不播放。", "",
+        "點擊、懸停、選單與傳送。只在 幸運術 在前景時，勿擾模式下絕不播放。", "",
         "theme ui click hover";
     ThemeInterfaceVolume in ThemeApplied: "介面音效音量", "主題介面音效播放的音量。", "", "";
     ThemePerformance in ThemeMotion: "效能",
@@ -412,7 +422,7 @@ catalog! {
     AppIcon in AppIcon: "應用程式圖示", "", "", "logo";
     TrayIcon in AppIcon: "在系統匣使用應用程式圖示", "關閉時，系統匣圖示有自己的選擇。", "", "";
     SystemTitleBar in TitleBar: "使用系統標題列",
-        "由桌面繪製視窗標題列與按鈕。關閉時由 Yapfast 自己繪製。", "", "decorations";
+        "由桌面繪製視窗標題列與按鈕。關閉時由 幸運術 自己繪製。", "", "decorations";
     DiscordBar in TitleBar: "顯示 Discord 的列",
         "返回與前進、你所在位置、收件匣與說明，如 Discord 應用程式顯示的樣子。",
         "關閉時，收件匣與說明會移到頻道標頭。", "";
@@ -420,17 +430,30 @@ catalog! {
         "桌面有多少會透過視窗背景顯示。",
         "文字、選單與彈出視窗保持不透明。", "transparent blur frosted glass acrylic mica";
     CloseToTray in Startup: "關閉到系統匣",
-        "關閉視窗後 Yapfast 仍在系統匣執行，通話也繼續。",
+        "關閉視窗後 幸運術 仍在系統匣執行，通話也繼續。",
         "從系統匣圖示選單結束。", "minimize";
-    OpenOnStartup in Startup: "電腦啟動時自動開啟 Yapfast", "", "", "autostart login";
-    StartMinimized in Startup: "最小化啟動 Yapfast", "在背景啟動 Yapfast，不打擾你。", "", "tray";
+    OpenOnStartup in Startup: "開機時自動啟動幸運術", "登入 Windows 時自動開啟幸運術。", "", "autostart login 開機啟動";
+    StartMinimized in Startup: "最小化啟動 幸運術", "在背景啟動 幸運術，不打擾你。", "", "tray";
     MultipleWindows in Startup: "允許多個視窗",
-        "Yapfast 執行中再次啟動會開啟另一個 Yapfast，有自己的視窗與系統匣圖示。",
+        "幸運術 執行中再次啟動會開啟另一個 幸運術，有自己的視窗與系統匣圖示。",
         "關閉時，會把已開啟的視窗帶到前景。", "instances";
 
     // Advanced.
+    PerfPreset in Performance: "效能／品質快速設定",
+        "一鍵調整圖片快取、動圖與背景上限、頻道保留：效能優先記憶體最低，品質優先較順較清晰，平衡在中間。",
+        "切換即時生效；已顯示的背景圖重開主題或重啟後照新上限。", "performance quality balanced cache memory 效能 品質 平衡 快取 記憶體";
+    VideoBackground in BackgroundMedia: "影片背景",
+        "主題背景可選 MP4／WebM 影片（3–4 分鐘 OP 也行），選取時取樣成動畫，不即時解碼。關閉只擋影片選取，圖片與 GIF 主題照常。",
+        "幀率依效能預設（效能 8／平衡 12／品質 20 fps），長片降單幀解析度換幀率，記憶體有界。影片的聲音不保留，音樂請用下方背景音樂。",
+        "video background mp4 webm op 影片 背景";
+    BgMusic in BackgroundMedia: "背景音樂",
+        "循環播放選的音樂檔。視窗失焦或最小化自動暫停，進語音頻道自動禁音，離開恢復。",
+        "預設關閉。支援 MP3／Ogg／WAV／Opus／M4A／FLAC。",
+        "background music bgm 音樂";
+    BgMusicFile in BackgroundMedia: "音樂檔案", "選擇要循環播放的音樂檔。", "", "music file mp3";
+    BgMusicVolume in BackgroundMedia: "音樂音量", "背景音樂的音量。", "", "music volume";
     GpuRendering in Performance: "用 GPU 繪製",
-        "硬體加速。關閉時 Yapfast 用處理器繪製，記憶體用量約一半。",
+        "硬體加速。關閉時 幸運術 用處理器繪製，記憶體用量約一半。",
         "", "graphics card";
     VoicePrime in Network: "加入通話前先傳送封包",
         "某些封鎖通話的網路，在幾個小封包後就會放行。",
@@ -442,18 +465,18 @@ catalog! {
     DeveloperMode in Developer: "開發者模式",
         "選單會提供伺服器、頻道與人們的「複製 ID」。",
         "寫使用 Discord API 的應用程式時很有幫助。", "copy id";
-    DiscordLinks in Developer: "在 Yapfast 開啟 Discord 連結",
+    DiscordLinks in Developer: "在 幸運術 開啟 Discord 連結",
         "其他應用程式與捷徑的 discord:// 連結會在這裡開啟，而不是 Discord。",
         "關閉後會還給原本處理它們的應用程式。", "protocol handler";
-    LogLevel in Developer: "記錄等級", "Yapfast 寫入記錄的詳細程度。", "", "diagnostics debug";
+    LogLevel in Developer: "記錄等級", "幸運術 寫入記錄的詳細程度。", "", "diagnostics debug";
 
     // Discord.
     HiddenChannels in DiscordSync: "顯示你無法存取的頻道",
         "它們會顯示為鎖定。伺服器管理員是刻意隱藏的。", "", "";
     SyncReads in DiscordSync: "在 Discord 標記訊息為已讀",
-        "你在 Yapfast 讀過的頻道，在 Discord 應用程式也會顯示為已讀。", "", "ack";
+        "你在 幸運術 讀過的頻道，在 Discord 應用程式也會顯示為已讀。", "", "ack";
     ShowIdle in DiscordSync: "我離開時顯示為閒置",
-        "10 分鐘未使用 Yapfast 後，如 Discord 一樣。",
+        "10 分鐘未使用 幸運術 後，如 Discord 一樣。",
         "無論如何，你離開時手機都會收到通知。", "afk status";
     HideBlocked in DiscordSync: "隱藏你封鎖的人的訊息",
         "完全不顯示，而不是顯示一行可展開的提示。", "", "";
@@ -461,12 +484,12 @@ catalog! {
     // Game Activity.
     ShareGame in Games: "分享你玩的遊戲",
         "你的 Discord 帳號會保留此設定，所以在 Discord 應用程式也相同。",
-        "Yapfast 會在執行中的程式裡找遊戲，在 Linux 上也會接收遊戲傳送的 Rich Presence。",
+        "幸運術 會在執行中的程式裡找遊戲，在 Linux 上也會接收遊戲傳送的 Rich Presence。",
         "rich presence status playing";
 
     // About.
-    CheckUpdates in Updates: "檢查更新", "每 6 小時檢查新版本。", "", "upgrade";
-    Nightlies in Updates: "包含每夜建置版", "在發布前取得最新功能。預期會有一些錯誤。", "", "beta prerelease";
+    CheckUpdates in Updates: "自動檢查更新", "啟動時與每 6 小時向 Google 雲端檢查新 build。", "", "upgrade";
+    AutoInstall in Updates: "自動下載安裝", "有新 build 時自動下載、覆蓋並重新啟動，不再詢問。", "", "auto update install";
 }
 
 impl Key {
@@ -486,7 +509,7 @@ impl Key {
     pub fn tag(self) -> Option<&'static str> {
         match self {
             Key::CheckUpdates => Some("check-updates"),
-            Key::Nightlies => Some("update-nightlies"),
+            Key::AutoInstall => Some("auto-install-updates"),
             _ => None,
         }
     }
@@ -791,6 +814,21 @@ pub fn restore(key: Key, layout: &Layout, state: &AppState) -> Vec<Event> {
         Key::ShareTyping => back_on(prefs.share_typing, Pref::ShareTyping),
         Key::ReplyPing => back_on(prefs.reply_ping, Pref::ReplyPing),
         Key::StripTracking => back_on(prefs.strip_tracking, Pref::StripTracking),
+        Key::VideoBackground => back_on(prefs.video_background, Pref::VideoBackground),
+        Key::BgMusic => back_off(prefs.bg_music, Pref::BgMusic),
+        Key::BgMusicVolume if prefs.bg_music_volume.unwrap_or(30) != 30 => {
+            pref(Pref::BgMusicVolume(30, true))
+        }
+        Key::PerfPreset if prefs.perf_preset.unwrap_or_default() != yapfast_core::perf::Preset::Balanced => {
+            pref(Pref::PerfPreset(yapfast_core::perf::Preset::Balanced))
+        }
+        Key::FakeNitro => back_off(prefs.fake_nitro.unwrap_or(false), Pref::FakeNitro),
+        Key::FakeNitroEmoji => {
+            back_on(prefs.fake_nitro_emoji, Pref::FakeNitroEmoji)
+        }
+        Key::FakeNitroStickers => {
+            back_on(prefs.fake_nitro_stickers, Pref::FakeNitroStickers)
+        }
         Key::PeekChannels => back_off(layout.peek_channels, Pref::PeekChannels),
         Key::ReactionDigits => back_off(layout.reaction_digits, Pref::ReactionDigits),
         Key::DmSearchSwitcher => back_off(layout.dm_search_switcher, Pref::DmSearchSwitcher),

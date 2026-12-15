@@ -132,6 +132,8 @@ pub enum Event {
     Closed(window::Id),
     /// The window's memory is due to be given back.
     Release,
+    /// Whether the window is minimized, read as it lost focus.
+    Minimized(Option<bool>),
     /// The zoom level's note is due to go.
     ZoomNoted(u64),
     /// The display's scale factor, as the window opened or moved to
@@ -201,7 +203,7 @@ impl App {
             );
         }
         // Once at start with the check on.
-        if self.layout.prefs.check_for_updates {
+        if self.layout.prefs.check_updates() {
             crate::updates::look_for_updates(self, true);
         }
         let heard = Task::run(
@@ -255,11 +257,19 @@ impl App {
                 self.modifiers = iced::keyboard::Modifiers::default();
                 self.delete_held = false;
                 self.delete_on_release = None;
-                Task::batch([
+                let mut tasks = vec![
                     crate::peek::follow(self),
-                    window::is_minimized(id)
-                        .map(|min| Message::Bar(crate::window_bar::Event::Minimized(min))),
-                ])
+                    window::is_minimized(id).map(|min| Message::Shell(Event::Minimized(min))),
+                ];
+                // 效能模式：切到遊戲等其他程式後，把工作集還給系統；
+                // 若期間切回來，Release 會因已聚焦而不執行。
+                if yapfast_core::perf::current() == yapfast_core::perf::Preset::Performance {
+                    tasks.push(after(
+                        Duration::from_secs(10),
+                        Message::Shell(Event::Release),
+                    ));
+                }
+                Task::batch(tasks)
             }
             Event::Focused(..) => Task::none(),
             Event::Closed(id) => {
@@ -275,7 +285,22 @@ impl App {
                 Task::none()
             }
             Event::Release => {
-                desktop::desktop().release_memory();
+                // 已切回來就不要把正在用的工作集清掉。
+                if !self.shell.focused || self.shell.minimized || self.shell.window.is_none() {
+                    desktop::desktop().release_memory();
+                }
+                Task::none()
+            }
+            Event::Minimized(minimized) => {
+                if let Some(minimized) = minimized {
+                    self.shell.minimized = minimized;
+                    if minimized {
+                        // Nobody is looking: hand the working set back
+                        // as closing to the tray does, rather than
+                        // sitting minimized at full size.
+                        return after(RELEASE_AFTER, Message::Shell(Event::Release));
+                    }
+                }
                 Task::none()
             }
             Event::DismissGpuNotice => {
@@ -746,6 +771,7 @@ impl App {
             return Task::none();
         }
         self.shell.minimized = false;
+        desktop::desktop().window_opened();
         self.focus_changed(true);
         #[cfg(windows)]
         {
@@ -1141,9 +1167,9 @@ impl App {
             .map(|room| room.mentions)
             .sum();
         let title = match waiting {
-            0 => "Yapfast".to_owned(),
-            1..=99 => format!("({waiting}) Yapfast"),
-            _ => "(99+) Yapfast".to_owned(),
+            0 => "幸運術".to_owned(),
+            1..=99 => format!("({waiting}) 幸運術"),
+            _ => "(99+) 幸運術".to_owned(),
         };
         // A plugin's few words go after Yapfast's own, after a dot, so the
         // title still starts with what Yapfast says.

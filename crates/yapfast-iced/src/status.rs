@@ -424,7 +424,12 @@ impl<'a> View<'a> {
                 .width(POPOVER)
                 .max_height((bottom - 8.0).max(1.0))
                 .style(crate::profile::frame_style(
-                    inks, theme, theme.line, 8.0, true,
+                    inks,
+                    theme,
+                    theme.line,
+                    8.0,
+                    true,
+                    crate::profile::glass_alpha(self.cx),
                 ));
         let mut place = Place::new(opaque(card), Point::new(crate::account::INSET, bottom), 8.0)
             .anchor(Anchor::Bottom);

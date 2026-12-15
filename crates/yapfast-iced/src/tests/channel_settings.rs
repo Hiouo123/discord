@@ -69,7 +69,7 @@ fn channel_settings_cover_the_window_with_overview_and_permissions() {
     for words in ["CHANNEL TOPIC", "Say hi", "5m", "Age-Restricted Channel"] {
         assert!(shows(&app, words), "{words}");
     }
-    assert!(!shows(&app, "Save Changes"));
+    assert!(!shows(&app, "儲存變更"));
 
     // Typing shows the bar, and another page waits for it.
     interact(&mut app, |ui| {
@@ -77,7 +77,7 @@ fn channel_settings_cover_the_window_with_overview_and_permissions() {
             .expect("the topic's field");
         ui.typewrite("!");
     });
-    assert!(shows(&app, "Save Changes"));
+    assert!(shows(&app, "儲存變更"));
     interact(&mut app, |ui| {
         ui.click("Permissions").expect("Permissions");
     });
@@ -86,7 +86,7 @@ fn channel_settings_cover_the_window_with_overview_and_permissions() {
     interact(&mut app, |ui| {
         ui.click("Reset").expect("Reset");
     });
-    assert!(shows(&app, "Say hi") && !shows(&app, "Save Changes"));
+    assert!(shows(&app, "Say hi") && !shows(&app, "儲存變更"));
 
     // Permissions: @everyone's, three ways each, locked where she can't.
     interact(&mut app, |ui| {
@@ -109,7 +109,7 @@ fn channel_settings_cover_the_window_with_overview_and_permissions() {
     assert!(rules.locked(permission::MANAGE_WEBHOOKS.trailing_zeros()));
     let send = permission::SEND_MESSAGES.trailing_zeros();
     input(&mut app, ChannelInput::Set(send, OverwriteState::Allow));
-    assert!(shows(&app, "Save Changes"));
+    assert!(shows(&app, "儲存變更"));
     interact(&mut app, |ui| {
         ui.click("Reset").expect("Reset");
     });

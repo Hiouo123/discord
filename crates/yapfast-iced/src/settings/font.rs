@@ -197,7 +197,7 @@ impl<'a> Page<'a> {
         }
         let mut font = self
             .row(Key::Font)
-            .hint("使用你自己的字型繪製整個 Yapfast。程式碼與表情符號維持原字型。")
+            .hint("使用你自己的字型繪製整個 幸運術。程式碼與表情符號維持原字型。")
             .more(
                 "選擇它的 TTF、OTF、TTC 或 WOFF 檔案，包括你擁有的所有字重與斜體。不支援 WOFF2。",
                 self.s.more == Some(Key::Font),
@@ -228,12 +228,12 @@ impl<'a> Page<'a> {
         {
             let ink = crate::theme::rgb(theme.text);
             smooth = smooth.below(form::beside(
-                text("字型平滑化會在 Yapfast 重新啟動時變更。重新啟動會離開任何通話。")
+                text("字型平滑化會在 幸運術 重新啟動時變更。重新啟動會離開任何通話。")
                     .size(14)
                     .color(theme.text),
                 action(
                     theme,
-                    "重新啟動 Yapfast",
+                    "重新啟動 幸運術",
                     Kind::Plain,
                     Some(crate::app::settings(Event::Restart)),
                 )

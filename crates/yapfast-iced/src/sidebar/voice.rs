@@ -1,7 +1,7 @@
 //! Who is in a voice channel, under its row and on its card.
 
 use iced::{
-    Alignment, Color, Element, Length, Padding,
+    Alignment, Color, Element, Length, Padding, Size,
     widget::{Space, column, container, mouse_area, row, text, tooltip},
 };
 use yapfast_core::chat::VoicePerson;
@@ -16,7 +16,7 @@ use crate::{
     widgets::{Drags, RightPress},
 };
 
-use super::{Event, PERSON, VOICE_CARD_PEOPLE, VOICE_CARD_WIDTH};
+use super::{Event, PERSON, PREVIEW, VOICE_CARD_PEOPLE, VOICE_CARD_WIDTH};
 
 /// A person's name size in voice.
 const NAME_SIZE: f32 = 15.0;
@@ -280,11 +280,78 @@ impl<'a> super::View<'a> {
         // A click opens their card; pressed and moved, they're dragged
         // toward another voice channel, where their menu's Move to offers
         // one.
+        let streaming_here = marks.streaming
+            && !marks.elsewhere
+            && !live.is_some_and(|live| live.local);
+        let click = if streaming_here {
+            Message::Call(crate::call::Event::ShowPerson(room.clone(), user.clone()))
+        } else {
+            Message::Call(crate::call::Event::Profile(user.clone()))
+        };
         let drags = Drags::new(menu)
-            .click(Message::Call(crate::call::Event::Profile(user.clone())))
+            .click(click)
             .drag(move |_| {
                 Message::Arrange(crate::arrange::Event::Take(room.clone(), user.clone()))
             });
+        // The stream's still preview floats beside their row while the
+        // pointer is on it (hovering also fetches it, in `Event::Point`),
+        // and takes no room in the list; a click on the row watches.
+        // The tooltip is always there for a streamer, placeholder first,
+        // so it is already tracking the pointer when the picture arrives.
+        if streaming_here {
+            let picture = self
+                .cx
+                .state
+                .voice
+                .stream_previews
+                .iter()
+                .find(|(id, _)| *id == person.id)
+                .and_then(|(_, url)| self.cx.picture(url, 192, PREVIEW as u32, true));
+            let mut card = column![].spacing(4).padding(6);
+            card = match picture {
+                Some(handle) => card.push(
+                    yapfast_iced_kit::widgets::Pic::new(handle, Size::new(192.0, PREVIEW))
+                        .radius(6.0),
+                ),
+                None => card.push(
+                    container(
+                        text("點一下觀看直播")
+                            .size(theme.type_size("small", 12.0))
+                            .color(theme.muted),
+                    )
+                    .width(192)
+                    .height(PREVIEW)
+                    .center_x(192)
+                    .center_y(PREVIEW),
+                ),
+            };
+            if let Some(joined) = person.joined.filter(|_| pointed) {
+                let now = yapfast_core::clock::now_ms() / 1000;
+                card = card.push(
+                    text(format!(
+                        "已在語音頻道 {}",
+                        yapfast_core::clock::lasted(joined, now)
+                    ))
+                    .size(theme.type_size("small", 12.0))
+                    .color(theme.muted),
+                );
+            }
+            let tip = controls::tip_wrap(
+                theme,
+                container(card).style(controls::tip_style(theme)),
+            );
+            let tip = controls::themed_outline(
+                tip,
+                theme,
+                "tooltip",
+                theme.line,
+                1.0,
+                theme.surface_radius("tooltip", 6.0),
+            );
+            return tooltip(drags, tip, tooltip::Position::Right)
+                .gap(4)
+                .into();
+        }
         #[cfg(feature = "plugins")]
         if let Some(tip) = plugged.tip.filter(|_| !marks.elsewhere) {
             return tooltip(drags, controls::tip(theme, tip), tooltip::Position::Right)
