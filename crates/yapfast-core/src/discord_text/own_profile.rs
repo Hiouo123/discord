@@ -464,7 +464,7 @@ pub(super) fn read_shaped(
     let size = std::fs::metadata(path)
         .ok()
         .filter(std::fs::Metadata::is_file)
-        .ok_or_else(|| format!("Yapfast 無法讀取 {name}。"))?
+        .ok_or_else(|| format!("幸運術 無法讀取 {name}。"))?
         .len();
     if size > PICTURE_LIMIT {
         return Err(format!(
@@ -473,7 +473,7 @@ pub(super) fn read_shaped(
             file_size(PICTURE_LIMIT)
         ));
     }
-    let data = std::fs::read(path).map_err(|_| format!("Yapfast 無法讀取 {name}。"))?;
+    let data = std::fs::read(path).map_err(|_| format!("幸運術 無法讀取 {name}。"))?;
     let not_a_picture = || format!("{name} 不是 PNG、JPG、GIF 或 WebP 圖片。");
     let format = image::guess_format(&data)
         .ok()

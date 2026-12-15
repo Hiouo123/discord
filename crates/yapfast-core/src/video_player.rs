@@ -405,7 +405,7 @@ pub fn play(
         })
         .flatten();
     if audio && speaker.is_none() {
-        anyhow::bail!("Yapfast couldn't open the speakers.");
+        anyhow::bail!("幸運術無法開啟喇叭。");
     }
     let decoder = {
         let shared = shared.clone();
@@ -618,9 +618,9 @@ fn decode(download: Download, sound: bool, audio: bool, shared: &Shared) {
         let mut state = shared.lock();
         if !state.stop {
             state.failed = Some(if audio {
-                "Yapfast can't play this file.".into()
+                "幸運術無法播放這個檔案。".into()
             } else {
-                "Yapfast can't play this video.".into()
+                "幸運術無法播放這個影片。".into()
             });
         }
         return;

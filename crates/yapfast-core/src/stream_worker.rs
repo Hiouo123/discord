@@ -224,8 +224,8 @@ pub struct Shareable {
 }
 
 /// What Yapfast can share: the screens, then the windows, unless
-/// [`portal_picks`], then the cameras. On Windows, Yapfast's own windows
-/// aren't among them, nor its console's.
+/// [`portal_picks`], then the cameras. Yapfast's own windows are among
+/// them, as Discord's are; its console isn't.
 pub fn shareable() -> Vec<Shareable> {
     let mut listed = screens_and_windows();
     listed.extend(crate::camera::list().into_iter().map(|device| Shareable {
@@ -249,7 +249,7 @@ fn screens_and_windows() -> Vec<Shareable> {
         .map(|(index, screen)| Shareable {
             source: Source::Display(screen.id()),
             title: if count == 1 {
-                "Entire screen".to_owned()
+                "整個畫面".to_owned()
             } else {
                 format!("Screen {}", index + 1)
             },
@@ -1437,7 +1437,7 @@ impl Capture {
         let mut options = DesktopCapturerOptions::new(kind);
         options.set_include_cursor(include_cursor);
         let mut capturer = DesktopCapturer::new(options)
-            .context("Screen sharing isn't available on this system.")?;
+            .context("這個系統不支援畫面分享。")?;
         let captured = Arc::new(Mutex::new(Captured::default()));
         let (into, seen) = (sink.clone(), captured.clone());
         let source = if portal {
@@ -1448,7 +1448,7 @@ impl Capture {
                 Source::Display(id) | Source::Window(id) => listed.find(|listed| listed.id() == id),
                 _ => listed.next(),
             };
-            Some(found.context("That screen or window is gone.")?)
+            Some(found.context("那個畫面或視窗已經不見了。")?)
         };
         capturer.start_capture(source, move |result| {
             let mut seen = seen.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
@@ -1474,7 +1474,7 @@ impl Capture {
                 Err(CaptureError::Temporary) => {}
                 Err(CaptureError::Permanent) => {
                     seen.failed
-                        .get_or_insert_with(|| "Screen sharing stopped.".into());
+                        .get_or_insert_with(|| "畫面分享已停止。".into());
                 }
             }
         });
@@ -1649,12 +1649,12 @@ fn glance_at(id: u64, window: bool, stop: &AtomicBool) -> Result<Option<I420Buff
     } else {
         DesktopCaptureSourceType::Screen
     }))
-    .context("Screen sharing isn't available on this system.")?;
+    .context("這個系統不支援畫面分享。")?;
     let source = capturer
         .get_source_list()
         .into_iter()
         .find(|listed| listed.id() == id)
-        .context("That screen is gone.")?;
+        .context("那個畫面已經不見了。")?;
     // The last picture taken, and whether capture stopped for good.
     let taken = Arc::new(Mutex::new((None::<I420Buffer>, false)));
     let into = taken.clone();
@@ -1912,8 +1912,8 @@ impl Worker {
         }
         let (reports, receiver) = mpsc::unbounded_channel();
         let unexpected = match job {
-            Job::Play { .. } => "The video stopped unexpectedly.",
-            _ => "Screen sharing stopped unexpectedly.",
+            Job::Play { .. } => "影像意外停止。",
+            _ => "畫面分享意外停止。",
         };
         let child = Arc::new(Mutex::new(child));
         let mut last = Last::new(job);

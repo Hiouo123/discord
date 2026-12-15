@@ -310,6 +310,9 @@ pub struct State {
     pub warning: Option<String>,
     pub sharing: Option<Sharing>,
     pub watching: Vec<Watching>,
+    /// Still previews of streams nobody watches yet, by streamer's id:
+    /// the CDN address Discord serves, refreshed seldom.
+    pub stream_previews: Vec<(String, String)>,
     /// How the next screen share is sent.
     pub quality: StreamQuality,
     pub stream_audio: StreamAudio,
@@ -389,6 +392,7 @@ impl Default for State {
             warning: None,
             sharing: None,
             watching: Vec::new(),
+            stream_previews: Vec::new(),
             quality: StreamQuality::default(),
             stream_audio: StreamAudio::default(),
             stream_app: None,
@@ -719,7 +723,7 @@ async fn join(
                 )
                 .await
             }
-            _ => Err(anyhow::anyhow!("Discord isn't linked on this device.")),
+            _ => Err(anyhow::anyhow!("這台裝置尚未連結 Discord。")),
         };
     }
     #[cfg(feature = "matrix")]
@@ -727,7 +731,7 @@ async fn join(
         .await;
     #[cfg(not(feature = "matrix"))]
     Err(anyhow::anyhow!(
-        "This build of Yapfast has no Matrix voice."
+        "這個版本的幸運術沒有 Matrix 語音。"
     ))
 }
 

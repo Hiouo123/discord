@@ -130,11 +130,27 @@ impl Run {
 }
 
 /// Messages an open channel keeps above the oldest in view, beside the
-/// newest [`KEPT_MESSAGES`].
+/// newest kept messages (see [`kept_messages`]).
 const KEPT_ABOVE_VIEW: usize = 50;
 /// How many more messages than it keeps an open channel takes in before it
 /// lets go of its oldest, so it doesn't each time one comes.
 const LET_GO_AFTER: usize = 100;
+/// How many messages the open channel's timeline holds before scrolling
+/// up turns it into a window of older ones, detached from the newest.
+/// This is deliberately not [`kept_messages`]: that is what a closed
+/// channel keeps, and the performance presets take it below one history
+/// page (50), which made a single page of earlier history cut the
+/// timeline off from the present — the "browsing older messages" banner
+/// while sitting at the newest message, live messages no longer showing.
+/// A window this size is one open channel's message metadata; previews
+/// stay under their own byte-bounded cache.
+const WINDOW_MESSAGES: usize = 200;
+
+/// The timeline window's capacity: at least [`WINDOW_MESSAGES`], more
+/// when a preset keeps more than that for a closed channel.
+fn window_messages() -> usize {
+    kept_messages().max(WINDOW_MESSAGES)
+}
 
 /// Which page of a channel's history a load asks for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -412,7 +428,7 @@ impl OpenChannel {
             latest.complete = window.complete;
             latest.hidden = window.hidden;
             latest.messages.extend(window.messages);
-            latest.keep_newest(KEPT_MESSAGES);
+            latest.keep_newest(kept_messages());
         }
         Some(latest)
     }
@@ -509,24 +525,27 @@ impl OpenChannel {
                 for message in page.messages {
                     self.insert(message);
                 }
-                // Scrolled up past what it keeps, the timeline becomes a
-                // window of its oldest messages, as Discord's client's does
-                // past 120: those after them are kept behind it, following
-                // live events, and show again as it's scrolled down or Jump
-                // to present is clicked, which shows now.
+                // Scrolled up past what a window holds, the timeline
+                // becomes a window of its oldest messages, as Discord's
+                // client's does past 120: those after them are kept behind
+                // it, following live events, and show again as it's
+                // scrolled down or Jump to present is clicked, which shows
+                // now. The window's capacity is [`window_messages`], not
+                // what a closed channel keeps: a page or two of earlier
+                // history from the newest message must not detach it.
                 if !self.detached()
-                    && let Some(&cut) = self.shown.messages.keys().nth(KEPT_MESSAGES)
+                    && let Some(&cut) = self.shown.messages.keys().nth(window_messages())
                 {
                     let mut newest = Run {
                         messages: self.shown.messages.split_off(&cut),
                         ..Run::default()
                     };
-                    newest.keep_newest(KEPT_MESSAGES);
+                    newest.keep_newest(window_messages());
                     self.latest = Some(newest);
                     self.cut = true;
                 }
                 if self.detached() {
-                    while self.shown.messages.len() > KEPT_MESSAGES {
+                    while self.shown.messages.len() > window_messages() {
                         self.shown.messages.pop_last();
                     }
                 }
@@ -609,12 +628,12 @@ impl OpenChannel {
         self.rendered = HashMap::new();
     }
 
-    /// Keeps only the newest [`KEPT_MESSAGES`]; the older ones load again.
+    /// Keeps only the newest kept messages; the older ones load again.
     pub(super) fn trim(&mut self) {
         self.latest
             .as_mut()
             .unwrap_or(&mut self.shown)
-            .keep_newest(KEPT_MESSAGES);
+            .keep_newest(kept_messages());
     }
 
     /// Its newest messages to keep on disk, once they've changed. An answer
@@ -706,7 +725,9 @@ impl OpenChannel {
                 self.dirty |= change(&mut latest.messages, &self.channel, event).is_some();
             }
             if let Some(latest) = &mut self.latest {
-                latest.keep_newest(KEPT_MESSAGES);
+                // As much as a window holds, so scrolling back down can
+                // reach it and rejoin without a gap to page over.
+                latest.keep_newest(window_messages());
             }
         }
         let changed = self.apply_live(event);
@@ -751,7 +772,7 @@ impl OpenChannel {
     /// without moving it then. They load again as the timeline nears them.
     pub(super) fn let_go_above_view(&mut self) -> bool {
         let messages = &self.shown.messages;
-        if self.detached() || messages.len() <= KEPT_MESSAGES + LET_GO_AFTER {
+        if self.detached() || messages.len() <= kept_messages() + LET_GO_AFTER {
             return false;
         }
         // Without a view, nothing is known to be off screen.
@@ -759,7 +780,7 @@ impl OpenChannel {
             return false;
         };
         let in_view = messages.range(oldest..).count();
-        let keep = (in_view + KEPT_ABOVE_VIEW).max(KEPT_MESSAGES);
+        let keep = (in_view + KEPT_ABOVE_VIEW).max(kept_messages());
         if messages.len() <= keep + LET_GO_AFTER {
             return false;
         }
@@ -793,7 +814,7 @@ impl OpenChannel {
                      spoiler,
                  }| {
                     let metadata =
-                        std::fs::metadata(&path).map_err(|_| "Yapfast 無法讀取檔案。")?;
+                        std::fs::metadata(&path).map_err(|_| "幸運術 無法讀取檔案。")?;
                     if !metadata.is_file() || name.is_empty() {
                         return Err("請選擇要傳送的檔案。");
                     }
@@ -1542,7 +1563,7 @@ impl OpenChannel {
             let picture = discord
                 .download_now(&url, MAX_PREVIEW_DOWNLOAD_BYTES)
                 .await
-                .map_err(|_| "Yapfast 無法複製此圖片。請改為儲存它。");
+                .map_err(|_| "幸運術 無法複製此圖片。請改為儲存它。");
             let _ = done.send(Done::Copied { room, picture });
         });
     }
@@ -1588,7 +1609,7 @@ impl OpenChannel {
                 .ok()
                 .flatten()
                 .map(Arc::new)
-                .ok_or("Yapfast 無法顯示此圖片。請儲存後在其他地方開啟。"),
+                .ok_or("幸運術 無法顯示此圖片。請儲存後在其他地方開啟。"),
                 Err(error) => {
                     // The address stays out of the log: it names the attachment.
                     let status = error
@@ -1599,7 +1620,7 @@ impl OpenChannel {
                     Err(if stalled {
                         "Discord 停止傳送此圖片。請再試一次。"
                     } else {
-                        "Yapfast 無法從 Discord 下載此圖片。請再試一次。"
+                        "幸運術 無法從 Discord 下載此圖片。請再試一次。"
                     })
                 }
             };

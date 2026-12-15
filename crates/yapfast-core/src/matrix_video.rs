@@ -68,7 +68,7 @@ impl Filming {
         });
         // Made just now on this thread, so this is the same source.
         let source = webrtc_sys::video_track::ffi::last_video_track_source();
-        anyhow::ensure!(!source.is_null(), "Could not start your camera's video.");
+        anyhow::ensure!(!source.is_null(), "無法啟動相機影像。");
         let track =
             LocalVideoTrack::create_video_track("Yapfast camera", RtcVideoSource::Native(video));
         Ok(Self {

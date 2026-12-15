@@ -52,7 +52,7 @@ pub(super) fn command(
                 .map_err(|error| error.to_string()),
         };
         if let Err(error) = &result {
-            tracing::info!(error, "Discord kept the server as it was");
+            tracing::info!(error, "Discord 保持伺服器原樣");
         }
         let _ = events.send(work.answer(server, result));
     });

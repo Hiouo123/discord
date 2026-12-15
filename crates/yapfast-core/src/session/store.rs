@@ -67,7 +67,7 @@ impl SessionStore {
             .open(lock_path)
             .context("無法開啟工作階段鎖定檔")?;
         lock.try_lock()
-            .context("另一個 Yapfast 程序正在使用此工作階段目錄")?;
+            .context("另一個 幸運術 程序正在使用此工作階段目錄")?;
         Ok(Self { root, _lock: lock })
     }
 
@@ -82,7 +82,7 @@ impl SessionStore {
         let active: ActiveSession = serde_json::from_slice(&bytes)
             .context("工作階段中繼資料已損壞；修復前請保留儲存區")?;
         if active.version != 1 {
-            bail!("此工作階段由不受支援的 Yapfast 版本寫入")
+            bail!("此工作階段由不受支援的 幸運術 版本寫入")
         }
         let bytes = match active.storage {
             SecretStorage::Keyring => entry(active.id)?.get_secret().map_err(|_| anyhow::anyhow!("作業系統憑證儲存區中沒有工作階段憑證；請解鎖後重試"))?,

@@ -87,6 +87,12 @@ impl<T: AsRef<[u8]> + Send> Source for std::io::Cursor<T> {
     }
 }
 
+impl Source for std::fs::File {
+    fn size(&mut self) -> Option<u64> {
+        self.metadata().ok().map(|kept| kept.len())
+    }
+}
+
 impl Source for AnimationReader {
     fn size(&mut self) -> Option<u64> {
         match self {

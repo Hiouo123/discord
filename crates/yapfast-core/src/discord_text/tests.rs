@@ -855,6 +855,22 @@ fn a_busy_open_channel_lets_go_of_messages_well_above_the_view() {
 }
 
 #[test]
+fn a_page_of_earlier_history_does_not_detach_the_newest_messages() {
+    // The performance presets keep fewer messages for a closed channel
+    // than one history page; the open timeline's window is sized apart
+    // from that, so loading earlier history from the newest message
+    // doesn't turn it into a window of older ones.
+    let mut open = OpenChannel::new("discord:10:11").unwrap();
+    open.loaded(Load::Latest, shown(page(1000..1050)));
+    open.loaded(Load::Earlier, shown(page(950..1000)));
+    assert!(!open.detached(), "one earlier page still reaches the present");
+    assert_eq!(ids(&open), (950..1050).collect::<Vec<_>>());
+    // Live messages still show at once.
+    assert!(open.live(&Live::Created(message("1050", None))));
+    assert_eq!(ids(&open).last(), Some(&1050));
+}
+
+#[test]
 fn a_window_of_older_messages_shows_in_place_of_the_newest_until_it_reaches_them() {
     let mut open = OpenChannel::new("discord:10:11").unwrap();
     let newest = |open: &OpenChannel| -> Vec<u64> {

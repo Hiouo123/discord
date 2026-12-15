@@ -3533,7 +3533,7 @@ mod tests {
         assert!(
             names
                 .avatar(None, "2")
-                .ends_with("/avatars/2/abc.png?size=128")
+                .ends_with("/avatars/2/abc.png?size=96")
         );
     }
 
@@ -3567,17 +3567,17 @@ mod tests {
         assert!(
             names
                 .avatar(None, "2")
-                .ends_with("/avatars/2/abc.png?size=128")
+                .ends_with("/avatars/2/abc.png?size=96")
         );
         assert!(
             names
                 .avatar(Some("10"), "2")
-                .ends_with("/guilds/10/users/2/avatars/def.png?size=128")
+                .ends_with("/guilds/10/users/2/avatars/def.png?size=96")
         );
         assert!(
             names
                 .avatar(Some("11"), "2")
-                .ends_with("/avatars/2/abc.png?size=128")
+                .ends_with("/avatars/2/abc.png?size=96")
         );
         // A mention without the avatar keeps it; null removes it.
         names.learn_user(&json!({"id": "2", "username": "ann"}));

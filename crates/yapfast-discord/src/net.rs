@@ -187,7 +187,7 @@ impl Proxy {
                     bail!("SOCKS5 Proxy 拒絕登入");
                 }
             }
-            ([5, 0xff], _) => bail!("SOCKS5 Proxy 不接受 Yapfast 的任何登入方式"),
+            ([5, 0xff], _) => bail!("SOCKS5 Proxy 不接受 幸運術 的任何登入方式"),
             (other, _) => bail!("Proxy 沒有以 SOCKS5 Proxy 的方式回應（{other:?}）"),
         }
         let mut request = vec![5, 1, 0];

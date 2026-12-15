@@ -560,6 +560,13 @@ pub(crate) async fn call(
         // snapshots, which list there anyone its voice states miss.
         let connected = call.connected();
         let mut heard = 0;
+        // Still previews of unwatched streams: fetched on joining and
+        // refreshed seldom, as Discord's client updates them every few
+        // minutes; a failure keeps the avatar tile.
+        let (preview_tx, mut preview_rx) =
+            mpsc::unbounded_channel::<(String, Option<String>)>();
+        let mut preview_asked: std::collections::HashMap<String, std::time::Instant> =
+            std::collections::HashMap::new();
         let mut ticks = tokio::time::interval(Duration::from_millis(150));
         ticks.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
         let mut volumes = crate::volume::changes();
@@ -594,6 +601,43 @@ pub(crate) async fn call(
             if participants != state.participants {
                 state.participants = participants;
                 snapshots.send_replace(state.clone());
+            }
+            // Ask for still previews of streams nobody watches yet, at
+            // most once a minute each; watched or ended streams drop
+            // theirs, so nothing is fetched for a tile not shown.
+            {
+                let live: Vec<String> = state
+                    .participants
+                    .iter()
+                    .filter(|person| {
+                        person.streaming
+                            && !person.local
+                            && !state.watching.iter().any(|watching| watching.user == person.id)
+                    })
+                    .map(|person| person.id.clone())
+                    .collect();
+                let before = state.stream_previews.len();
+                state
+                    .stream_previews
+                    .retain(|(user, _)| live.iter().any(|id| id == user));
+                preview_asked.retain(|user, _| live.iter().any(|id| id == user));
+                if state.stream_previews.len() != before {
+                    snapshots.send_replace(state.clone());
+                }
+                for user in live {
+                    let due = preview_asked
+                        .get(&user)
+                        .is_none_or(|asked| asked.elapsed() >= Duration::from_secs(60));
+                    if due {
+                        preview_asked.insert(user.clone(), std::time::Instant::now());
+                        let (discord, tx) = (discord.clone(), preview_tx.clone());
+                        let key = stream::key(guild, &channel, &user);
+                        tokio::spawn(async move {
+                            let url = discord.stream_preview_url(&key).await.ok().flatten();
+                            let _ = tx.send((user, url));
+                        });
+                    }
+                }
             }
             if let Some(groups) = soundboard.groups(&discord_states.borrow(), &me, guild, &channel) {
                 state.soundboard = groups;
@@ -1171,6 +1215,30 @@ pub(crate) async fn call(
                     }
                 }
                 () = cameras.shown.notified() => {}
+                Some((user, url)) = preview_rx.recv() => {
+                    match url {
+                        Some(url) => {
+                            match state.stream_previews.iter_mut().find(|(id, _)| *id == user) {
+                                Some((_, shown)) if *shown != url => {
+                                    *shown = url;
+                                    snapshots.send_replace(state.clone());
+                                }
+                                Some(_) => {}
+                                None => {
+                                    state.stream_previews.push((user, url));
+                                    snapshots.send_replace(state.clone());
+                                }
+                            }
+                        }
+                        None => {
+                            let before = state.stream_previews.len();
+                            state.stream_previews.retain(|(id, _)| *id != user);
+                            if state.stream_previews.len() != before {
+                                snapshots.send_replace(state.clone());
+                            }
+                        }
+                    }
+                }
                 _ = ticks.tick() => {}
             }
         }

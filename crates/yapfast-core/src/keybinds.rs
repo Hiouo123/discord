@@ -395,7 +395,7 @@ impl Status {
     pub fn talk_note(&self) -> String {
         match &self.reach {
             Reach::Asking => {
-                "正在向你的桌面環境請求，讓 Yapfast 能在每個應用程式中使用此按鍵...".into()
+                "正在向你的桌面環境請求，讓 幸運術 能在每個應用程式中使用此按鍵...".into()
             }
             Reach::Everywhere => "在任何應用程式中按住此鍵即可說話。".into(),
             Reach::Desktop => match self.given.get(TALK_SHORTCUT) {
@@ -405,7 +405,7 @@ impl Status {
                 _ => "你的桌面環境尚未允許此快速鍵。請在系統的全域快速鍵設定中核准它。".into(),
             },
             Reach::Focused(why) => format!(
-                "{why}，因此按住說話僅在 Yapfast 視窗位於最前方時可用。"
+                "{why}，因此按住說話僅在 幸運術 視窗位於最前方時可用。"
             ),
         }
     }
@@ -414,12 +414,12 @@ impl Status {
     pub fn page_note(&self) -> String {
         match &self.reach {
             Reach::Asking => {
-                "正在向你的桌面環境請求，讓 Yapfast 能在每個應用程式中使用這些按鍵綁定...".into()
+                "正在向你的桌面環境請求，讓 幸運術 能在每個應用程式中使用這些按鍵綁定...".into()
             }
             Reach::Everywhere => "按鍵綁定可在任何應用程式中使用。".into(),
             Reach::Desktop => "你的桌面環境會在每個應用程式中執行這些按鍵綁定：它可能會要求你逐一允許，或改派其他按鍵。可在系統的全域快速鍵設定中變更。".into(),
             Reach::Focused(why) => {
-                format!("{why}，因此按鍵綁定僅在 Yapfast 視窗位於最前方時可用。")
+                format!("{why}，因此按鍵綁定僅在 幸運術 視窗位於最前方時可用。")
             }
         }
     }
@@ -598,11 +598,11 @@ mod tests {
             status.given_note("keybind-2").as_deref(),
             Some("你的桌面環境尚未允許它。")
         );
-        status.reach = Reach::Focused("你的桌面環境未提供 Yapfast 全域快速鍵");
+        status.reach = Reach::Focused("你的桌面環境未提供 幸運術 全域快速鍵");
         assert_eq!(status.given_note("keybind-2"), None);
         assert_eq!(
             status.page_note(),
-            "你的桌面環境未提供 Yapfast 全域快速鍵，因此按鍵綁定僅在 Yapfast 視窗位於最前方時可用。"
+            "你的桌面環境未提供 幸運術 全域快速鍵，因此按鍵綁定僅在 幸運術 視窗位於最前方時可用。"
         );
     }
 }

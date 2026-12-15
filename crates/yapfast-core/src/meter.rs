@@ -78,7 +78,7 @@ fn measure(microphone: Option<&str>, shared: &Shared) -> anyhow::Result<()> {
     use anyhow::Context;
     let mut input = Input::<i16>::open(
         microphone,
-        "Input level",
+        "輸入音量",
         RATE,
         1,
         Duration::from_millis(20),

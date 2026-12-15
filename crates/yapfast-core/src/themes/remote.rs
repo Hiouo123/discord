@@ -502,7 +502,7 @@ pub fn read_catalog(bytes: &[u8]) -> Result<Catalog, String> {
         .map_err(|error| format!("無法讀取主題目錄：{error}"))?;
     if file.version == 0 || file.version > CATALOG_VERSION {
         return Err(format!(
-            "主題目錄是版本 {}，而此 Yapfast 讀取版本 {CATALOG_VERSION}；更新後可能可讀取",
+            "主題目錄是版本 {}，而此 幸運術 讀取版本 {CATALOG_VERSION}；更新後可能可讀取",
             file.version
         ));
     }

@@ -11,7 +11,8 @@ pub(super) struct PreviewCache {
     bytes: usize,
 }
 
-pub(super) const PREVIEW_CACHE_BYTES: usize = 8 * 1024 * 1024;
+#[cfg(test)]
+pub(super) const PREVIEW_CACHE_BYTES: usize = 2 * 1024 * 1024;
 pub(super) type SharedPreviews = Arc<Mutex<PreviewCache>>;
 
 impl PreviewCache {
@@ -28,10 +29,10 @@ impl PreviewCache {
             self.bytes -= self.pictures.remove(index).unwrap().1.rgba.len();
         }
         let bytes = picture.rgba.len();
-        if bytes > PREVIEW_CACHE_BYTES {
+        if bytes > crate::perf::params().preview_cache_bytes {
             return;
         }
-        while self.bytes + bytes > PREVIEW_CACHE_BYTES {
+        while self.bytes + bytes > crate::perf::params().preview_cache_bytes {
             self.bytes -= self.pictures.pop_front().unwrap().1.rgba.len();
         }
         self.bytes += bytes;
@@ -142,7 +143,7 @@ impl Channels {
         if let Some(mut channel) = channel {
             channel.shelve();
             self.recent.push(channel);
-            if self.recent.len() > KEPT_CHANNELS {
+            if self.recent.len() > kept_channels() {
                 let mut gone = self.recent.remove(0);
                 save(gone.take_changes());
             }

@@ -1169,7 +1169,7 @@ const RETIRED_KEYS: [&str; 1] = ["cursors"];
 /// `variants.dark.cursors`).
 fn retired_note(place: &str) -> String {
     format!(
-        "\"{place}\"：Yapfast 不使用自訂游標；會顯示系統游標，且不會安裝主題的游標檔案"
+        "\"{place}\"：幸運術 不使用自訂游標；會顯示系統游標，且不會安裝主題的游標檔案"
     )
 }
 
@@ -1228,7 +1228,7 @@ impl Package {
             .and_then(Value::as_u64)
             .ok_or_else(|| Error(format!("{MANIFEST} 需要 \"theme_api\": {THEME_API}")))?;
         if api != u64::from(THEME_API) {
-            bail!("此主題適用於 theme API {api}，而此 Yapfast 讀取 {THEME_API}");
+            bail!("此主題適用於 theme API {api}，而此 幸運術 讀取 {THEME_API}");
         }
         let id = string(top, "id")?.ok_or_else(|| Error("它需要 \"id\"".into()))?;
         check_id(&id)?;
@@ -1284,7 +1284,7 @@ impl Package {
                 notes.push(retired_note(key));
             } else if !TOP_KEYS.contains(&key.as_str()) && !LAYER_KEYS.contains(&key.as_str()) {
                 notes.push(format!(
-                    "\"{key}\" 不是此 Yapfast 讀取的項目；已忽略"
+                    "\"{key}\" 不是此 幸運術 讀取的項目；已忽略"
                 ));
             }
         }
@@ -1325,7 +1325,7 @@ impl Package {
                 });
                 if retired {
                     notes.push(format!(
-                        "\"sets.{name}\"：其游標變更已忽略；Yapfast 不使用自訂游標"
+                        "\"sets.{name}\"：其游標變更已忽略；幸運術 不使用自訂游標"
                     ));
                 }
             }
@@ -1497,7 +1497,7 @@ impl Package {
                 notes.push(retired_note(&at(key)));
             } else if key != "base" && !LAYER_KEYS.contains(&key.as_str()) {
                 notes.push(format!(
-                    "\"{}\" 不是此 Yapfast 讀取的項目；已忽略",
+                    "\"{}\" 不是此 幸運術 讀取的項目；已忽略",
                     at(key)
                 ));
             }
@@ -1674,7 +1674,7 @@ pub fn export(name: &str, author: &str, base: &str, dark: bool, colours: &[(&str
         "id": format!("local.{}", slug(name)),
         "name": name,
         "version": "1.0.0",
-        "description": format!("{name}，在 Yapfast 中製作的色彩主題。"),
+        "description": format!("{name}，在 幸運術 中製作的色彩主題。"),
         "authors": if author.is_empty() { Vec::new() } else { vec![author] },
         "license": "CC0-1.0",
         "source": "",
@@ -2103,7 +2103,7 @@ pub(crate) fn paint_at(value: &Value, place: &str) -> Result<Paint, Error> {
     if text.trim_start().starts_with("linear(") {
         parse_linear(text).ok_or_else(|| {
             Error(format!(
-                "\"{place}\" 不是 Yapfast 讀取的漸層：請寫 linear(135deg, #ff71ce, #01cdfe)"
+                "\"{place}\" 不是 幸運術 讀取的漸層：請寫 linear(135deg, #ff71ce, #01cdfe)"
             ))
         })
     } else {
@@ -2125,13 +2125,13 @@ fn read_colours(
             .find(|token| token == name)
         else {
             notes.push(format!(
-                "\"{place}.{name}\" 不是 Yapfast 有的顏色；已忽略"
+                "\"{place}.{name}\" 不是 幸運術 有的顏色；已忽略"
             ));
             continue;
         };
         if LOCKED_COLOURS.contains(&token) {
             notes.push(format!(
-                "\"{place}.{name}\" 無法設定：警告與破壞性動作保留 Yapfast 自己的紅色"
+                "\"{place}.{name}\" 無法設定：警告與破壞性動作保留 幸運術 自己的紅色"
             ));
             continue;
         }
@@ -2147,7 +2147,7 @@ fn read_colours(
             }
             parse_linear(text).ok_or_else(|| {
                 Error(format!(
-                    "\"{place}.{name}\" 不是 Yapfast 讀取的漸層：請寫 linear(135deg, #ff71ce, #01cdfe)"
+                    "\"{place}.{name}\" 不是 幸運術 讀取的漸層：請寫 linear(135deg, #ff71ce, #01cdfe)"
                 ))
             })?
         } else {
@@ -2205,7 +2205,7 @@ fn read_shapes(
         }
         let Some(surface) = Surface::named(name) else {
             notes.push(format!(
-                "\"{place}.{name}\" 不是 Yapfast 有的表面；已忽略"
+                "\"{place}.{name}\" 不是 幸運術 有的表面；已忽略"
             ));
             continue;
         };
@@ -2289,7 +2289,7 @@ fn read_paint(value: &Value, here: &str) -> Result<Paint, Error> {
     if text.trim_start().starts_with("linear(") {
         return parse_linear(text).ok_or_else(|| {
             Error(format!(
-                "\"{here}\" 不是 Yapfast 讀取的漸層：請寫 linear(135deg, #ff71ce, #01cdfe)"
+                "\"{here}\" 不是 幸運術 讀取的漸層：請寫 linear(135deg, #ff71ce, #01cdfe)"
             ))
         });
     }
@@ -2372,7 +2372,7 @@ fn read_types(
     for (name, written) in object(value, place)? {
         let Some(role) = Role::named(name) else {
             notes.push(format!(
-                "\"{place}.{name}\" 不是 Yapfast 有的文字種類；已忽略"
+                "\"{place}.{name}\" 不是 幸運術 有的文字種類；已忽略"
             ));
             continue;
         };
@@ -2453,7 +2453,7 @@ fn read_spacing(
         }
         let here = format!("{place}.{key}");
         let Some(&(_, low, high)) = Spacing::FIELDS.iter().find(|(name, ..)| name == key) else {
-            notes.push(format!("\"{here}\" 不是 Yapfast 有的間距；已忽略"));
+            notes.push(format!("\"{here}\" 不是 幸運術 有的間距；已忽略"));
             continue;
         };
         let number = number(value, &here, (low, high))?;
@@ -2592,13 +2592,13 @@ fn read_animations(
         let slot_name = fields.get("slot").and_then(Value::as_str).unwrap_or("");
         let Some(slot) = Slot::named(slot_name) else {
             notes.push(format!(
-                "\"{at}.slot\" 是 \"{slot_name}\"，它不是 Yapfast 有的插槽；該動畫已省略"
+                "\"{at}.slot\" 是 \"{slot_name}\"，它不是 幸運術 有的插槽；該動畫已省略"
             ));
             continue;
         };
         let property_name = fields.get("property").and_then(Value::as_str).unwrap_or("");
         let Some(property) = Property::named(property_name) else {
-            bail!("\"{at}.property\" 是 \"{property_name}\"，它不是 Yapfast 會動畫化的屬性");
+            bail!("\"{at}.property\" 是 \"{property_name}\"，它不是 幸運術 會動畫化的屬性");
         };
         if !slot.properties().contains(&property) {
             let names: Vec<&str> = slot
@@ -2706,7 +2706,7 @@ fn read_effects(
     for (name, written) in object(value, place)? {
         let here = format!("{place}.{name}");
         let Some(slot) = TextSlot::named(name) else {
-            notes.push(format!("\"{here}\" 不是 Yapfast 有的文字插槽；已忽略"));
+            notes.push(format!("\"{here}\" 不是 幸運術 有的文字插槽；已忽略"));
             continue;
         };
         let (effect_name, duration) = match written {
@@ -2750,7 +2750,7 @@ fn parts_notes(parts: &Value, notes: &mut Vec<String>) {
     for (name, part) in parts {
         if !PARTS.contains(&name.as_str()) {
             notes.push(format!(
-                "\"parts.{name}\" 不是 Yapfast 有的部件；已忽略"
+                "\"parts.{name}\" 不是 幸運術 有的部件；已忽略"
             ));
             continue;
         }
@@ -2763,7 +2763,7 @@ fn parts_notes(parts: &Value, notes: &mut Vec<String>) {
             Some((major.parse::<u32>().ok()?, minor.parse::<u32>().ok()?))
         });
         let note = match (offered, wanted) {
-            (None, _) => format!("\"parts.{name}\" 需要較新版的 Yapfast；會顯示預設的 {name}"),
+            (None, _) => format!("\"parts.{name}\" 需要較新版的 幸運術；會顯示預設的 {name}"),
             (Some(_), None) => {
                 format!("\"parts.{name}.contract\" 寫成 1.0；會顯示預設的 {name}")
             }
@@ -2772,7 +2772,7 @@ fn parts_notes(parts: &Value, notes: &mut Vec<String>) {
             {
                 format!(
                     "\"parts.{name}\" 是為合約 {wanted_major}.{wanted_minor} 建置的，而此 \
-                     Yapfast 提供 {major}.{minor}；會顯示預設的 {name}"
+                     幸運術 提供 {major}.{minor}；會顯示預設的 {name}"
                 )
             }
             (Some(_), Some(_)) => continue,

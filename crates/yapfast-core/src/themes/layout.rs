@@ -897,7 +897,7 @@ pub(super) fn read_outlines(
         for (name, value) in object(borders, &here)? {
             let at = format!("{here}.{name}");
             let Some(place) = BorderPlace::named(name) else {
-                notes.push(format!("\"{at}\" 不是 Yapfast 會畫成虛線的外框；已忽略"));
+                notes.push(format!("\"{at}\" 不是 幸運術 會畫成虛線的外框；已忽略"));
                 continue;
             };
             layout

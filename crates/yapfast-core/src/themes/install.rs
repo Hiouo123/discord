@@ -211,7 +211,7 @@ impl Themes {
 
     fn load(&self, id: &str, entry: &Entry) -> Result<Installed> {
         if !is_address(&entry.store) {
-            anyhow::bail!("其儲存目錄不是 Yapfast 命名的目錄");
+            anyhow::bail!("其儲存目錄不是 幸運術 命名的目錄");
         }
         let folder = self.root.join(STORE).join(&entry.store);
         let text = fs::read_to_string(folder.join(MANIFEST))

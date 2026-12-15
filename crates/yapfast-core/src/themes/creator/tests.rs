@@ -173,7 +173,7 @@ fn a_large_picture_is_scaled_to_fit_a_theme() {
     });
     let prepared = prepare_picture(&jpeg(&picture)).expect("a picture");
     let stored = image::load_from_memory(&prepared.jpeg).expect("decodes");
-    assert_eq!(stored.width().max(stored.height()), 1920);
+    assert_eq!(stored.width().max(stored.height()), 2560);
     assert!(prepared.jpeg.len() as u64 <= MAX_IMAGE_BYTES);
     assert!(check::check_image(&prepared.jpeg).is_ok());
 }
@@ -183,7 +183,95 @@ fn something_that_isnt_a_picture_is_refused_plainly() {
     let refused = prepare_picture(b"not a picture at all")
         .err()
         .expect("refused");
-    assert_eq!(refused, "該檔案不是 Yapfast 可使用的圖片");
+    assert_eq!(refused, "該檔案不是 幸運術 可使用的圖片");
+}
+
+#[test]
+fn a_gif_becomes_a_sprite_sheet_the_layer_plays() {
+    let mut gif = Vec::new();
+    {
+        let mut encoder = image::codecs::gif::GifEncoder::new(&mut gif);
+        for shade in [40u8, 120, 200] {
+            let frame = image::RgbaImage::from_pixel(64, 48, image::Rgba([shade, 30, 90, 255]));
+            encoder
+                .encode_frame(image::Frame::from_parts(
+                    frame,
+                    0,
+                    0,
+                    image::Delay::from_numer_denom_ms(100, 1),
+                ))
+                .expect("a frame");
+        }
+    }
+    let prepared = prepare_picture(&gif).expect("a moving picture");
+    let frames = prepared.picture.frames.expect("frames kept");
+    assert_eq!(frames.count, 3);
+    assert_eq!(frames.period, 300);
+    // Opaque frames ship as a JPEG sheet, which fits where PNG cannot.
+    assert!(frames.jpeg);
+    assert_eq!(prepared.picture.file(), PICTURE);
+    assert!(check::check_image(&prepared.jpeg).is_ok());
+    let spec = Spec {
+        background: Background::Picture,
+        picture: Some(prepared.picture.clone()),
+        ..Spec::default()
+    };
+    let text = manifest(&spec, "Test", "custom:1", &derive(&spec));
+    assert!(text.contains(PICTURE), "{text}");
+    assert!(text.contains("\"frames\""), "{text}");
+    // The picture covers the whole window, every pane over it clear:
+    // no chat-only layer, no gap while the panes don't float.
+    let theme: serde_json::Value = serde_json::from_str(&text).expect("manifest JSON");
+    let art = &theme["art"];
+    assert!(art["surfaces"]["window"].is_array(), "{text}");
+    assert!(art["surfaces"].get("chat").is_none(), "{text}");
+    assert_eq!(
+        art["glass"]["surfaces"],
+        serde_json::json!(["rail", "sidebar", "chat", "members", "account"])
+    );
+    assert_eq!(art["glass"]["gap"], 0);
+    assert_eq!(art["glass"]["blur"], 0.0);
+    let folder = tempfile::tempdir().expect("a temporary folder");
+    store_picture(folder.path(), &prepared.jpeg).expect("kept");
+    assert!(folder.path().join(PICTURE).is_file());
+    assert!(!folder.path().join(PICTURE_SHEET).exists());
+}
+
+#[test]
+fn a_video_becomes_a_sprite_sheet_too() {
+    // A short MP4 (H264) sampled by time into the same sheet a GIF makes.
+    let mp4 = include_bytes!("../../../../../testing/fixtures/gif-h264.mp4");
+    let prepared = prepare_picture(mp4).expect("a video background");
+    let frames = prepared.picture.frames.expect("frames kept");
+    assert!(frames.count > 1, "{frames:?}");
+    assert!(frames.period >= 100, "{frames:?}");
+    assert!(check::check_image(&prepared.jpeg).is_ok());
+}
+
+#[test]
+fn an_animated_png_or_webp_moves_too_whatever_it_was_named() {
+    // An animated PNG: three frames, as a ".gif" from Discord might be.
+    let mut apng = Vec::new();
+    {
+        let mut encoder = png::Encoder::new(&mut apng, 16, 16);
+        encoder.set_color(png::ColorType::Rgba);
+        encoder.set_animated(3, 0).unwrap();
+        let mut writer = encoder.write_header().unwrap();
+        for shade in [40u8, 120, 200] {
+            writer.set_frame_delay(1, 10).unwrap();
+            writer.write_image_data(&[shade; 16 * 16 * 4]).unwrap();
+        }
+        writer.finish().unwrap();
+    }
+    let prepared = prepare_picture(&apng).expect("a moving PNG");
+    assert_eq!(prepared.picture.frames.expect("frames kept").count, 3);
+    // And an animated WebP, the other thing a ".gif" often is.
+    let webp = include_bytes!("../../../../../testing/fixtures/gifs/wave.webp");
+    let prepared = prepare_picture(webp).expect("a moving WebP");
+    assert!(prepared.picture.frames.expect("frames kept").count > 1);
+    // A still PNG stays still.
+    let still = prepare_picture(&jpeg(&solid(16, 16, |_, _| [10, 20, 30]))).expect("a still");
+    assert!(still.picture.frames.is_none());
 }
 
 #[test]
@@ -397,6 +485,7 @@ fn a_spec_round_trips_through_layout_json() {
         picture: Some(Picture {
             mean: 0x223344,
             palette: vec![0xff0000],
+            frames: None,
         }),
         headings: Some("pixel".to_owned()),
         ..Spec::default()

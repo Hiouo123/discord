@@ -911,13 +911,13 @@ pub(crate) fn read_layer(
             "frames" => {
                 let frames = object(value, &here)?;
                 let count = frames.get("count").map_or(Ok(1.0), |count| {
-                    number(count, &format!("{here}.count"), (1.0, 64.0))
+                    number(count, &format!("{here}.count"), (1.0, 4800.0))
                 })? as u32;
                 let columns = frames.get("columns").map_or(Ok(count as f32), |columns| {
                     number(columns, &format!("{here}.columns"), (1.0, 64.0))
                 })? as u32;
                 let period = frames.get("period").map_or(Ok(1000.0), |period| {
-                    number(period, &format!("{here}.period"), (100.0, 60_000.0))
+                    number(period, &format!("{here}.period"), (100.0, 300_000.0))
                 })?;
                 layer.frames = Some(Frames {
                     count,

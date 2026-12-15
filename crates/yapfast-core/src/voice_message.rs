@@ -148,7 +148,7 @@ impl Player {
                         "could not download a voice message"
                     );
                     let _ = reported.send(Report::Failed(
-                        "Yapfast couldn't download this voice message.",
+                        "幸運術無法下載這則語音訊息。",
                     ));
                     return;
                 }
@@ -265,7 +265,7 @@ fn play_on(
         // Little queued, so pausing is heard at once.
         let played = Output::<i16>::open_or_default(
             speakers,
-            "Voice message",
+            "語音訊息",
             RATE,
             2,
             Some(Duration::from_millis(100)),
@@ -288,7 +288,7 @@ fn play_on(
                     error = format!("{error:#}"),
                     "could not play a voice message"
                 );
-                let _ = reports.send(Report::Failed("Yapfast couldn't play this voice message."));
+                let _ = reports.send(Report::Failed("幸運術無法播放這則語音訊息。"));
                 return;
             }
         }

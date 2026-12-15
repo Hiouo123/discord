@@ -843,7 +843,7 @@ pub(super) fn read_chrome(
                 for (key, value) in object(value, &here)? {
                     let at = format!("{here}.{key}");
                     let Some(label) = Label::named(key) else {
-                        notes.push(format!("\"{at}\" 不是 Yapfast 顯示的標籤；已忽略"));
+                        notes.push(format!("\"{at}\" 不是 幸運術 顯示的標籤；已忽略"));
                         continue;
                     };
                     let text = plain(value, &at, MAX_LABEL)?;
@@ -1009,7 +1009,7 @@ pub(super) fn read_chrome(
                                         chrome.tree.insert(list);
                                     }
                                     None => notes.push(format!(
-                                        "\"{at}[{index}]\" 不是 Yapfast 以樹狀繪製的清單；已忽略"
+                                        "\"{at}[{index}]\" 不是 幸運術 以樹狀繪製的清單；已忽略"
                                     )),
                                 }
                             }

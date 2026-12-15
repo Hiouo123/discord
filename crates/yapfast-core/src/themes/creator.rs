@@ -22,6 +22,9 @@ use super::{MANIFEST, THEME_API};
 
 /// Where a creator theme keeps its picture.
 pub const PICTURE: &str = "art/picture.jpg";
+/// Where a creator theme keeps an animated picture: its frames in one
+/// sprite sheet, which the art layer's `frames` plays in turn.
+pub const PICTURE_SHEET: &str = "art/picture.png";
 /// The soft backdrop glass shows when there's no picture.
 pub const BACKDROP: &str = "art/backdrop.jpg";
 
@@ -65,6 +68,34 @@ pub struct Picture {
     pub mean: u32,
     /// Its main colours, the most used first, `0xRRGGBB`.
     pub palette: Vec<u32>,
+    /// Its frames, when the chosen picture moved (a GIF): kept as one
+    /// sprite sheet at [`PICTURE_SHEET`] instead of a JPEG.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub frames: Option<PictureFrames>,
+}
+
+/// A moving picture's sprite sheet: frames in rows of `columns`, the whole
+/// sheet played over `period` milliseconds.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PictureFrames {
+    pub count: u32,
+    pub columns: u32,
+    pub period: u32,
+    /// The sheet is a JPEG (kept at [`PICTURE`]) rather than a PNG: a
+    /// photo-like animation's sheet as PNG rarely fits the 2 MiB a theme
+    /// picture may take, and a background needs no transparency.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub jpeg: bool,
+}
+
+impl Picture {
+    /// The file the picture is kept at in the theme's folder.
+    pub fn file(&self) -> &'static str {
+        match &self.frames {
+            Some(frames) if !frames.jpeg => PICTURE_SHEET,
+            _ => PICTURE,
+        }
+    }
 }
 
 /// A font the person brought, kept in the theme's `fonts/`.
@@ -124,7 +155,7 @@ impl Default for Spec {
             accent: 0xffbf47,
             ground: 0x1e1f24,
             background: Background::Dark,
-            blur: 40,
+            blur: 0,
             dim: 35,
             messages: Messages::Flat,
             corners: 50,
@@ -712,7 +743,9 @@ fn keep_art_readable(spec: &Spec, derived: &mut Derived) {
         .collect();
     let reads = |derived: &Derived| {
         let art = dimmed(mean, derived.dim);
-        let mut unders: Vec<u32> = if spec.glass {
+        // A picture lies on the window under every pane, whose ground
+        // covers it at the glass opacity whether the panes float or not.
+        let mut unders: Vec<u32> = if spec.glass || picture {
             grounds
                 .iter()
                 .map(|ground| mix(art, *ground, derived.glass_opacity))
@@ -833,14 +866,32 @@ pub struct PreparedPicture {
 }
 
 /// The largest picture a creator theme keeps, on its long side.
-const PICTURE_SIDE: u32 = 1920;
+const PICTURE_SIDE: u32 = 2560;
 
 /// Reads any picture the person chose: decodes it under limits, scales it
-/// to at most 1920 pixels, re-encodes it as a JPEG under the themes' 2 MiB,
+/// to at most 2560 pixels, re-encodes it as a JPEG under the themes' 2 MiB,
 /// and reads its colours.
 pub fn prepare_picture(bytes: &[u8]) -> Result<PreparedPicture, String> {
-    let refused = || "該檔案不是 Yapfast 可使用的圖片".to_owned();
-    let format = image::guess_format(bytes).map_err(|_| refused())?;
+    let refused = || "該檔案不是 幸運術 可使用的圖片".to_owned();
+    // A video (an OP, say) becomes the same sprite sheet a GIF does:
+    // sampled by time at the preset's frame rate, never decoded whole
+    // or played live, so nothing resident grows with its length.
+    #[cfg(feature = "discord")]
+    if crate::video::is_video(bytes) {
+        return prepare_video(bytes);
+    }
+    // By the file's own magic, not its name: a ".gif" from Discord is
+    // often really a WebP, and an animated PNG or WebP moves too.
+    let format = sniff_format(bytes)
+        .or_else(|| image::guess_format(bytes).ok())
+        .ok_or_else(refused)?;
+    if matches!(
+        format,
+        image::ImageFormat::Gif | image::ImageFormat::Png | image::ImageFormat::WebP
+    ) && let Some(prepared) = prepare_animated(bytes, format)?
+    {
+        return Ok(prepared);
+    }
     let mut reader = image::ImageReader::with_format(std::io::Cursor::new(bytes), format);
     let mut limits = image::Limits::default();
     limits.max_image_width = Some(12_000);
@@ -858,7 +909,7 @@ pub fn prepare_picture(bytes: &[u8]) -> Result<PreparedPicture, String> {
         picture
     };
     let rgb = image::DynamicImage::ImageRgb8(picture.to_rgb8());
-    let mut quality = 88;
+    let mut quality = 92;
     let jpeg = loop {
         let mut bytes = Vec::new();
         let encoder = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut bytes, quality);
@@ -878,11 +929,365 @@ pub fn prepare_picture(bytes: &[u8]) -> Result<PreparedPicture, String> {
         picture: Picture {
             mean,
             palette: found.colours,
+            frames: None,
         },
         accent: found.accent,
         ground: found.ground,
         thumbnail,
     })
+}
+
+/// The longest side one frame of a moving background keeps.
+const FRAME_SIDE: u32 = 1280;
+
+/// The format a picture's magic bytes say it is, whatever its file was
+/// named.
+fn sniff_format(bytes: &[u8]) -> Option<image::ImageFormat> {
+    use image::ImageFormat;
+    if bytes.starts_with(b"GIF87a") || bytes.starts_with(b"GIF89a") {
+        Some(ImageFormat::Gif)
+    } else if bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
+        Some(ImageFormat::Png)
+    } else if bytes.len() >= 12 && &bytes[..4] == b"RIFF" && &bytes[8..12] == b"WEBP" {
+        Some(ImageFormat::WebP)
+    } else if bytes.starts_with(&[0xff, 0xd8, 0xff]) {
+        Some(ImageFormat::Jpeg)
+    } else if bytes.starts_with(b"BM") {
+        Some(ImageFormat::Bmp)
+    } else {
+        None
+    }
+}
+
+/// The most frames decoded looking for a moving background's samples:
+/// past this the loop is cut short rather than decoded whole, however
+/// long the file runs.
+const FRAMES_SCANNED: usize = 480;
+
+/// A moving picture (GIF, animated PNG or WebP) made ready for a theme:
+/// its frames sampled to the preset's cap ([`crate::perf::params`]), laid into one sprite
+/// sheet PNG under the themes' 2 MiB, shrinking frames until it fits.
+/// The frame count and delays come from the headers first, so the sample
+/// stride is known before any picture is decoded, and only the sampled
+/// frames are kept (shrunk as they arrive): a long animation never sits
+/// in memory whole. `Ok(None)` for a still picture, which the still path
+/// handles; a moving one that can't be read is an error the person sees,
+/// not a silent still.
+fn prepare_animated(
+    bytes: &[u8],
+    format: image::ImageFormat,
+) -> Result<Option<PreparedPicture>, String> {
+    let Some((delays, (width, height), frames)) = crate::chat::animation_frames(bytes, format)
+    else {
+        return Ok(None);
+    };
+    let refused = || "這張動圖讀不出來，換一張試試".to_owned();
+    if width == 0 || height == 0 || width.max(height) > 12_000 {
+        return Err(refused());
+    }
+    let caps = crate::perf::params();
+    let scanned = delays.len().min(FRAMES_SCANNED);
+    let stride = scanned.div_ceil(caps.picture_frames).max(1);
+    let period: u32 = delays[..scanned].iter().sum::<u32>().clamp(100, 60_000);
+    // Kept frames arrive shrunk to this, so memory stays bounded however
+    // large the source frames are.
+    let scale = (f64::from(FRAME_SIDE) / f64::from(width.max(height))).min(1.0);
+    let kept_w = ((f64::from(width) * scale).round() as u32).max(1);
+    let kept_h = ((f64::from(height) * scale).round() as u32).max(1);
+    let mut kept: Vec<image::RgbaImage> = Vec::new();
+    for (index, frame) in frames.enumerate() {
+        if index >= scanned {
+            break;
+        }
+        // A frame that fails late leaves the ones before it, as in chat.
+        let Ok(frame) = frame else { break };
+        if index % stride != 0 {
+            continue;
+        }
+        let frame = frame.into_buffer();
+        kept.push(if frame.dimensions() == (kept_w, kept_h) {
+            frame
+        } else {
+            image::imageops::resize(
+                &frame,
+                kept_w,
+                kept_h,
+                image::imageops::FilterType::Triangle,
+            )
+        });
+    }
+    if kept.len() < 2 {
+        return Err(refused());
+    }
+    sheet_picture(
+        kept,
+        width,
+        height,
+        period,
+        &[caps.picture_frames, 24, 16, 12, 8],
+        true,
+    )
+    .map(Some)
+}
+
+/// The longest video background sampled, milliseconds: a 3–4 minute OP
+/// fits whole; past this the first five minutes loop.
+const VIDEO_SPAN_MS: u64 = 300_000;
+/// The largest video file read for a background. An OP at a sane bitrate
+/// is far under this; it only stops a film being read whole into memory.
+const VIDEO_MAX_BYTES: usize = 512 << 20;
+
+/// A video file (MP4/MOV/WebM: H264, VP8/VP9, AV1, HEVC where the
+/// decoder has it) sampled into a sprite sheet by the existing FFmpeg
+/// decoder ([`crate::video`], the message player's). Frames are sought
+/// at the preset's interval and decoded straight at the size the sheet
+/// will keep, so a four-minute OP at 8 fps is ~1920 small frames in the
+/// same sheet area a GIF uses — length costs frame rate and frame size,
+/// not memory. Its sound is not kept; background music is separate.
+#[cfg(feature = "discord")]
+fn prepare_video(bytes: &[u8]) -> Result<PreparedPicture, String> {
+    let refused = || "這支影片讀不出來，換一支試試（MP4／WebM）".to_owned();
+    if bytes.len() > VIDEO_MAX_BYTES {
+        return Err("這支影片太大了，換一支小一點的".to_owned());
+    }
+    let caps = crate::perf::params();
+    let mut video =
+        crate::video::Video::open(std::io::Cursor::new(bytes), false).ok_or_else(refused)?;
+    let (width, height) = (video.width, video.height);
+    if width == 0 || height == 0 || width.max(height) > 12_000 {
+        return Err(refused());
+    }
+    // No duration in the header: sample the first span by seeking, and
+    // stop where the pictures run out.
+    let span = video
+        .duration_ms
+        .unwrap_or(VIDEO_SPAN_MS)
+        .clamp(200, VIDEO_SPAN_MS);
+    let count = ((span / caps.video_frame_ms.max(1)) as usize).clamp(2, caps.video_frames);
+    // Decode at the size the sheet keeps: kept frames together are one
+    // sheet's worth of pixels, however long the video is.
+    let side = sheet_fit_side(width, height, count, caps.sheet_side);
+    let scale = (f64::from(side) / f64::from(width.max(height))).min(1.0);
+    let frame_w = ((f64::from(width) * scale).round() as u32).max(1);
+    let frame_h = ((f64::from(height) * scale).round() as u32).max(1);
+    let mut kept: Vec<image::RgbaImage> = Vec::with_capacity(count);
+    for index in 0..count {
+        let at = span * index as u64 / count as u64;
+        if video.seek(at).is_err() && index > 0 {
+            break;
+        }
+        // Decode forward to the sampled moment; a seek lands on the
+        // keyframe before it. Bounded, so a broken file can't spin.
+        let mut picture = None;
+        for _ in 0..600 {
+            match video.decode() {
+                Ok(crate::video::Next::Picture(time)) => {
+                    if time.is_none_or(|time| time + caps.video_frame_ms >= at) {
+                        let mut rgba = vec![0; frame_w as usize * frame_h as usize * 4];
+                        if video.picture(&mut rgba, frame_w, frame_h).is_ok() {
+                            picture = image::RgbaImage::from_raw(frame_w, frame_h, rgba);
+                        }
+                        break;
+                    }
+                }
+                Ok(crate::video::Next::Sound(_)) => {}
+                Ok(crate::video::Next::End) | Err(_) => break,
+            }
+        }
+        match picture {
+            Some(frame) => kept.push(frame),
+            // The tail past the real end (no header duration) just ends
+            // the loop early; a failure at the start is a refusal.
+            None if kept.len() >= 2 => break,
+            None => return Err(refused()),
+        }
+    }
+    if kept.len() < 2 {
+        return Err(refused());
+    }
+    // The loop's period is the sampled span, scaled to the frames kept.
+    let period = (span * kept.len() as u64 / count as u64).clamp(100, VIDEO_SPAN_MS) as u32;
+    let total = kept.len();
+    sheet_picture(
+        kept,
+        width,
+        height,
+        period,
+        &[total * 3 / 4, total / 2, total / 3, 480, 240],
+        false,
+    )
+}
+
+/// The largest frame side whose `cap` frames of `width`×`height` fit a
+/// sheet of `sheet_side` a side, by area then by grid. Long videos go
+/// far below the GIF floor: many small frames, same sheet area.
+fn sheet_fit_side(width: u32, height: u32, cap: usize, sheet_side: u32) -> u32 {
+    let by_area = f64::from(sheet_side)
+        * (f64::from(width.max(height)) / (cap as f64 * f64::from(width.min(height)))).sqrt();
+    let mut side = (by_area.floor() as u32).clamp(64, FRAME_SIDE);
+    loop {
+        let scale = (f64::from(side) / f64::from(width.max(height))).min(1.0);
+        let frame_w = ((f64::from(width) * scale).round() as u32).max(1);
+        let frame_h = ((f64::from(height) * scale).round() as u32).max(1);
+        let fits = (1..=cap as u32)
+            .any(|c| frame_w * c <= sheet_side && frame_h * (cap as u32).div_ceil(c) <= sheet_side);
+        if fits || side <= 64 {
+            return side;
+        }
+        side = (side * 19 / 20).max(63);
+    }
+}
+
+/// Kept frames laid into one sprite sheet under the themes' 2 MiB:
+/// JPEG quality gives first, then frame count, then frame size.
+fn sheet_picture(
+    kept: Vec<image::RgbaImage>,
+    width: u32,
+    height: u32,
+    period: u32,
+    ladder_caps: &[usize],
+    shrink_rungs: bool,
+) -> Result<PreparedPicture, String> {
+    let refused = || "這張動圖讀不出來，換一張試試".to_owned();
+    let caps = crate::perf::params();
+    // A background needs no transparency unless the animation really
+    // uses it; without it the sheet ships as a JPEG, which fits a
+    // photo-like 1280x720 animation where a PNG sheet almost never does.
+    let transparent = kept
+        .iter()
+        .any(|frame| frame.pixels().step_by(16).any(|pixel| pixel.0[3] < 250));
+    // Fitting ladder, best first: keep every frame and the resolution
+    // (JPEG quality gives first), then drop frames, then shrink them.
+    // A 1280x720 GIF lands on an early rung instead of an error.
+    let total = kept.len();
+    // The sheet's own side limit caps frame size by area: 32 frames of
+    // 1280x720 cannot sit in a 2560 sheet at full size however they are
+    // laid out, so each rung's side is the largest that fits its count.
+    let fit_side = |cap: usize| sheet_fit_side(width, height, cap, caps.sheet_side);
+    let mut ladder: Vec<(usize, u32)> = vec![(total, fit_side(total))];
+    for &cap in ladder_caps {
+        if cap < total && cap >= 2 {
+            ladder.push((cap, fit_side(cap)));
+        }
+    }
+    if shrink_rungs {
+        for side in [720, 540, 400, 320] {
+            ladder.push((total.min(16), side));
+        }
+        ladder.push((8, 320));
+    } else {
+        // A long video: keep the length, give up frame rate and then
+        // resolution, never truncate the period.
+        for side in [240, 192, 160, 128, 96] {
+            ladder.push((total, side.min(fit_side(total))));
+        }
+        ladder.push((total.min(240), 128));
+    }
+    for (cap, side) in ladder {
+        // Evenly subsample the kept frames down to the cap.
+        let chosen: Vec<&image::RgbaImage> = if cap >= total {
+            kept.iter().collect()
+        } else {
+            (0..cap).map(|i| &kept[i * total / cap]).collect()
+        };
+        let count = chosen.len() as u32;
+        let scale = (f64::from(side) / f64::from(width.max(height))).min(1.0);
+        let frame_w = ((f64::from(width) * scale).round() as u32).max(1);
+        let frame_h = ((f64::from(height) * scale).round() as u32).max(1);
+        // The column count nearest square that keeps both sheet sides
+        // within the limit; the square guess alone can overshoot one.
+        let ideal = (count as f64 * f64::from(frame_h) / f64::from(frame_w)).sqrt();
+        let columns = (1..=count)
+            .filter(|&c| {
+                frame_w * c <= caps.sheet_side && frame_h * count.div_ceil(c) <= caps.sheet_side
+            })
+            .min_by(|a, b| {
+                (*a as f64 - ideal)
+                    .abs()
+                    .partial_cmp(&(*b as f64 - ideal).abs())
+                    .unwrap_or(std::cmp::Ordering::Equal)
+            });
+        let Some(columns) = columns else { continue };
+        let rows = count.div_ceil(columns);
+        let mut sheet = image::RgbaImage::new(frame_w * columns, frame_h * rows);
+        for (index, frame) in chosen.iter().enumerate() {
+            let index = index as u32;
+            let resized = if frame.dimensions() == (frame_w, frame_h) {
+                (*frame).clone()
+            } else {
+                image::imageops::resize(
+                    *frame,
+                    frame_w,
+                    frame_h,
+                    image::imageops::FilterType::Triangle,
+                )
+            };
+            image::imageops::overlay(
+                &mut sheet,
+                &resized,
+                i64::from(index % columns * frame_w),
+                i64::from(index / columns * frame_h),
+            );
+        }
+        // Encode: JPEG at falling quality, or PNG when transparency
+        // matters. The first encoding under the limit wins.
+        let encoded: Option<(Vec<u8>, bool)> = if transparent {
+            let mut png = Vec::new();
+            let encoder = image::codecs::png::PngEncoder::new_with_quality(
+                &mut png,
+                image::codecs::png::CompressionType::Default,
+                image::codecs::png::FilterType::Adaptive,
+            );
+            image::ImageEncoder::write_image(
+                encoder,
+                &sheet,
+                sheet.width(),
+                sheet.height(),
+                image::ExtendedColorType::Rgba8,
+            )
+            .map_err(|_| refused())?;
+            ((png.len() as u64) <= MAX_IMAGE_BYTES).then_some((png, false))
+        } else {
+            let rgb = image::DynamicImage::ImageRgba8(sheet).to_rgb8();
+            let mut found = None;
+            for quality in [85, 75, 65, 55, 45] {
+                let mut bytes = Vec::new();
+                let encoder =
+                    image::codecs::jpeg::JpegEncoder::new_with_quality(&mut bytes, quality);
+                image::DynamicImage::ImageRgb8(rgb.clone())
+                    .write_with_encoder(encoder)
+                    .map_err(|_| refused())?;
+                if (bytes.len() as u64) <= MAX_IMAGE_BYTES {
+                    found = Some((bytes, true));
+                    break;
+                }
+            }
+            found
+        };
+        if let Some((bytes, jpeg)) = encoded {
+            let first = image::DynamicImage::ImageRgba8(kept[0].clone());
+            let mean = sample_mean(&first);
+            let found = palette(&first);
+            let thumbnail = first.thumbnail(480, 480).to_rgba8();
+            return Ok(PreparedPicture {
+                jpeg: bytes,
+                picture: Picture {
+                    mean,
+                    palette: found.colours,
+                    frames: Some(PictureFrames {
+                        count,
+                        columns,
+                        period,
+                        jpeg,
+                    }),
+                },
+                accent: found.accent,
+                ground: found.ground,
+                thumbnail,
+            });
+        }
+    }
+    Err("這張動圖／影片太大，塞不進主題，換一個小一點的".to_owned())
 }
 
 /// A picture's colours, as [`palette`] reads them.
@@ -1036,7 +1441,7 @@ pub struct FontFacts {
 }
 
 /// What a font that isn't one gets told.
-pub const NOT_A_FONT: &str = "該檔案不是 Yapfast 可使用的字型";
+pub const NOT_A_FONT: &str = "該檔案不是 幸運術 可使用的字型";
 
 /// Checks a font the person chose, as a theme's fonts are checked, and reads
 /// its family, licence and how much of basic Latin it draws.
@@ -1049,7 +1454,7 @@ pub fn inspect_font(bytes: &[u8]) -> Result<FontFacts, String> {
     }
     check::check_font(bytes).map_err(|reason| {
         if reason.contains("拉丁") {
-            "該字型沒有拉丁字母，因此 Yapfast 無法用它繪製文字".to_owned()
+            "該字型沒有拉丁字母，因此 幸運術 無法用它繪製文字".to_owned()
         } else {
             NOT_A_FONT.to_owned()
         }
@@ -1117,8 +1522,7 @@ pub fn slug(text: &str) -> String {
 pub fn store_font(folder: &Path, bytes: &[u8]) -> Result<ImportedFont, String> {
     let facts = inspect_font(bytes)?;
     let file = format!("fonts/{}.{}", slug(&facts.family), facts.extension);
-    write_file(&folder.join(&file), bytes)
-        .map_err(|error| format!("無法保留字型：{error}"))?;
+    write_file(&folder.join(&file), bytes).map_err(|error| format!("無法保留字型：{error}"))?;
     Ok(ImportedFont {
         file,
         family: facts.family,
@@ -1127,9 +1531,22 @@ pub fn store_font(folder: &Path, bytes: &[u8]) -> Result<ImportedFont, String> {
     })
 }
 
-/// Keeps a prepared picture in a theme's folder.
-pub fn store_picture(folder: &Path, jpeg: &[u8]) -> std::io::Result<()> {
-    write_file(&folder.join(PICTURE), jpeg)
+/// Keeps a prepared picture in a theme's folder: a JPEG at [`PICTURE`],
+/// or an animated picture's sprite sheet (a PNG) at [`PICTURE_SHEET`].
+/// The other file goes, so a theme never carries both.
+pub fn store_picture(folder: &Path, bytes: &[u8]) -> std::io::Result<()> {
+    let sheet = matches!(image::guess_format(bytes), Ok(image::ImageFormat::Png));
+    let (keep, drop) = if sheet {
+        (PICTURE_SHEET, PICTURE)
+    } else {
+        (PICTURE, PICTURE_SHEET)
+    };
+    write_file(&folder.join(keep), bytes)?;
+    match std::fs::remove_file(folder.join(drop)) {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(error),
+    }
 }
 
 /// Writes a file whole, through a file beside it, so that one read meanwhile
@@ -1329,11 +1746,37 @@ pub fn manifest(spec: &Spec, name: &str, id: &str, derived: &Derived) -> String 
     let blur = (f64::from(spec.blur.min(100)) / 100.0 * 48.0).round();
     let dim = (f64::from(derived.dim) * 100.0).round() / 100.0;
     let mut art = serde_json::Map::new();
-    if spec.glass {
-        let image = if picture { PICTURE } else { BACKDROP };
+    let picture_file = spec
+        .picture
+        .as_ref()
+        .map_or(PICTURE, |picture| picture.file());
+    let picture_frames = spec.picture.as_ref().and_then(|picture| picture.frames);
+    let frames_json = |layer: &mut Value| {
+        if let Some(frames) = picture_frames {
+            layer["frames"] = json!({
+                "count": frames.count,
+                "columns": frames.columns,
+                "period": frames.period,
+            });
+        }
+    };
+    if picture || spec.glass {
+        // A chosen picture covers the whole window — rail, sidebar, chat
+        // and members alike — and every pane lies over it at the glass
+        // opacity, so the one picture runs unbroken behind them all and a
+        // moving one keeps moving (clear glass, below). `spec.glass` only
+        // floats the panes apart over it; without it they meet edge to
+        // edge. Glass without a picture keeps the soft backdrop.
+        let image = if picture { picture_file } else { BACKDROP };
         let mut window = json!({ "image": image, "fit": "cover" });
-        if picture && dim > 0.0 {
-            window["dim"] = json!(dim);
+        if picture {
+            frames_json(&mut window);
+            if blur > 0.0 {
+                window["blur"] = json!(blur);
+            }
+            if dim > 0.0 {
+                window["dim"] = json!(dim);
+            }
         }
         art.insert("surfaces".to_owned(), json!({ "window": [window] }));
         let opacity = (f64::from(derived.glass_opacity) * 100.0).round() / 100.0;
@@ -1341,22 +1784,20 @@ pub fn manifest(spec: &Spec, name: &str, id: &str, derived: &Derived) -> String 
             "glass".to_owned(),
             json!({
                 "surfaces": ["rail", "sidebar", "chat", "members", "account"],
-                "blur": if picture { blur.max(8.0) } else { 24.0 },
+                // The picture's own blur is baked into the window layer
+                // above; the panes stay clear over it, so no blurred copy
+                // is baked and a moving picture keeps moving.
+                "blur": if picture { 0.0 } else { 24.0 },
                 "opacity": opacity,
-                "gap": 10,
-                "radius": radius(spec.corners, 12.0, 24.0).min(32.0),
+                "gap": if spec.glass { 10 } else { 0 },
+                "radius": if spec.glass {
+                    radius(spec.corners, 12.0, 24.0).min(32.0)
+                } else {
+                    0.0
+                },
                 "highlight": if derived.dark { "#ffffff14" } else { "#ffffff99" },
             }),
         );
-    } else if picture {
-        let mut layer = json!({ "image": PICTURE, "fit": "cover" });
-        if blur > 0.0 {
-            layer["blur"] = json!(blur);
-        }
-        if dim > 0.0 {
-            layer["dim"] = json!(dim);
-        }
-        art.insert("surfaces".to_owned(), json!({ "chat": [layer] }));
     }
     if !art.is_empty() {
         object.insert("art".to_owned(), Value::Object(art));
@@ -1383,7 +1824,7 @@ fn description(spec: &Spec) -> String {
         }
     }
     fonts.dedup();
-    let mut text = "使用 Yapfast 的主題建立工具製作。".to_owned();
+    let mut text = "使用 幸運術 的主題建立工具製作。".to_owned();
     if !fonts.is_empty() {
         text.push_str(" 字型：");
         text.push_str(&fonts.join(", "));
@@ -1425,9 +1866,7 @@ pub fn licence(spec: &Spec) -> String {
                 "\n{}: {}, {}\n",
                 font.file,
                 font.family,
-                font.licence
-                    .as_deref()
-                    .unwrap_or("其檔案未註明授權。")
+                font.licence.as_deref().unwrap_or("其檔案未註明授權。")
             );
             if !text.contains(&line) {
                 text.push_str(&line);
@@ -1437,7 +1876,8 @@ pub fn licence(spec: &Spec) -> String {
     if spec.background == Background::Picture && spec.picture.is_some() {
         let _ = write!(
             text,
-            "\n{PICTURE}：由主題製作者選用；其權利由他們自行確認。\n"
+            "\n{}：由主題製作者選用；其權利由他們自行確認。\n",
+            spec.picture.as_ref().map_or(PICTURE, |p| p.file())
         );
     }
     text

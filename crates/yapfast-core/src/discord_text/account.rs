@@ -190,6 +190,17 @@ pub(super) fn command(
         }
         return None;
     }
+    if let Command::Discord(DiscordCommand::StreamPreview { room, user }) = command {
+        if let (Ok(discord), Some((guild, channel))) = (discord, discord::parse_room(&room)) {
+            let (discord, events) = (discord.clone(), events.clone());
+            let key = yapfast_discord::stream::key(guild, channel, &user);
+            tokio::spawn(async move {
+                let url = discord.stream_preview_url(&key).await.ok().flatten();
+                let _ = events.send(Event::StreamPreview { user, url });
+            });
+        }
+        return None;
+    }
     if let Command::Discord(DiscordCommand::ActivityPeople { room, users }) = command {
         if let (Ok(discord), Some((guild, channel))) = (discord, discord::parse_room(&room)) {
             let (discord, events) = (discord.clone(), events.clone());
@@ -903,7 +914,7 @@ pub(super) fn command(
                             let name = file.name;
                             let data = tokio::fs::read(&file.path)
                                 .await
-                                .map_err(|_| format!("Yapfast 無法讀取 {name}。"))?;
+                                .map_err(|_| format!("幸運術 無法讀取 {name}。"))?;
                             read.push((
                                 super::open_channel::upload_name(&name, file.spoiler),
                                 data,

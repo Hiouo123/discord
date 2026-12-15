@@ -100,7 +100,7 @@ async fn invites(discord: &Discord, guild: &str, server: String, action: Invites
                 .stepping_up(|| discord.revoke_invite(&code))
                 .await
                 .map_err(|error| {
-                    tracing::info!(error = format!("{error:#}"), "Discord kept an invite");
+                    tracing::info!(error = format!("{error:#}"), "Discord 保留了邀請");
                     format!("無法撤銷邀請：{error}")
                 });
             Event::InviteRevoked {
@@ -118,7 +118,7 @@ async fn invites(discord: &Discord, guild: &str, server: String, action: Invites
                 .stepping_up(|| discord.pause_server(guild, invites, dms, hours))
                 .await
                 .map_err(|error| {
-                    tracing::info!(error = format!("{error:#}"), "Discord didn't pause");
+                    tracing::info!(error = format!("{error:#}"), "Discord 沒有暫停");
                     format!("無法儲存安全操作：{error}")
                 });
             Event::ServerPaused { server, result }

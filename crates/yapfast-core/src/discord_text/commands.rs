@@ -405,7 +405,7 @@ pub fn command(
             None => {
                 let _ = events.send(Event::RoomError {
                     room: room.clone(),
-                    message: "Yapfast 找不到該訊息。".into(),
+                    message: "幸運術 找不到該訊息。".into(),
                 });
                 let _ = events.send(Event::HistoryLoaded {
                     room,

@@ -94,7 +94,7 @@ pub fn manifest(new: &NewTheme) -> Result<String, String> {
     let quote = |text: &str| Value::String(text.to_owned()).to_string();
     let description = match &new.start {
         Some(start) => format!("{name}，來自 {} 的顏色。", start.from),
-        None => format!("{name}，Yapfast 的主題。"),
+        None => format!("{name}，幸運術 的主題。"),
     };
     // A checkout that turns line ends into CRLF (Git's `core.autocrlf` on
     // Windows) builds the template in with them; a new theme is written with
@@ -199,7 +199,7 @@ pub fn create(folder: &Path, new: &NewTheme) -> Result<Vec<PathBuf>, String> {
 pub fn next_steps(folder: &Path, written: &[PathBuf], report: &check::Report) -> String {
     let shown = folder.display();
     let mut out = format!(
-        "已從 Yapfast 的範本建立 {shown}（{} 個檔案）。\n",
+        "已從 幸運術 的範本建立 {shown}（{} 個檔案）。\n",
         written.len()
     );
     out.push_str(&report.text());

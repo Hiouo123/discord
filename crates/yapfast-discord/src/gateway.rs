@@ -165,7 +165,7 @@ pub struct TooManyIdentifies;
 
 impl std::fmt::Display for TooManyIdentifies {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("Yapfast 在一小時內啟動了過多 Discord 閘道工作階段")
+        f.write_str("幸運術 在一小時內啟動了過多 Discord 閘道工作階段")
     }
 }
 

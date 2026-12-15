@@ -535,7 +535,7 @@ fn read_offset_shadow(value: &Value, place: &str) -> Result<(u32, f32, f32), Err
             "colour" => shadow.0 = colour_at(value, &at)?,
             "x" => shadow.1 = number(value, &at, (-8.0, 8.0))?,
             "y" => shadow.2 = number(value, &at, (-8.0, 8.0))?,
-            _ => return Err(Error(format!("\"{at}\" 不是 shadow 可接受的項目\"))),
+            _ => return Err(Error(format!("\"{at}\" 不是 shadow 可接受的項目"))),
         }
     }
     Ok(shadow)

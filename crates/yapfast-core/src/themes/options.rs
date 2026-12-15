@@ -294,7 +294,7 @@ pub fn sounds_option() -> ThemeOption {
     ThemeOption {
         id: SOUNDS.to_owned(),
         label: "主題音效".to_owned(),
-        description: "主題自身音效的播放音量；調到最低為關閉。Yapfast 自己的音效保持其音量。"
+        description: "主題自身音效的播放音量；調到最低為關閉。幸運術 自己的音效保持其音量。"
             .to_owned(),
         kind: Kind::Slider {
             default: 100.0,

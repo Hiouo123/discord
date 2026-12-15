@@ -495,7 +495,7 @@ async fn connected(
                                 state.camera_phase = CameraPhase::Starting;
                                 state.error = None;
                             }
-                            Err(error) => state.error = Some(said(&error.to_string(), "Could not start your camera.", "No camera found. Connect one and try again.")),
+                            Err(error) => state.error = Some(said(&error.to_string(), "無法啟動相機。", "No camera found. Connect one and try again.")),
                         }
                     }
                     Some(Command::Video(false)) => {
@@ -523,7 +523,7 @@ async fn connected(
                                 filming.pause();
                             }
                             state.camera_phase = CameraPhase::Off;
-                            state.error = Some(said(&error.to_string(), "Could not start your camera.", "No camera found. Connect one and try again."));
+                            state.error = Some(said(&error.to_string(), "無法啟動相機。", "No camera found. Connect one and try again."));
                         }
                     }
                 }

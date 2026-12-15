@@ -64,7 +64,7 @@ pub fn target(link: &str) -> Option<Target> {
 /// A Unicode emoji's card says it can be used anywhere.
 pub const DEFAULT_EMOJI: &str = "This is a default emoji. It can be used anywhere.";
 /// A server's emoji, in the card of one whose server this account knows.
-pub const SERVER_EMOJI: &str = "This emoji is from one of your servers.";
+pub const SERVER_EMOJI: &str = "這個表情符號來自你的其中一個伺服器。";
 /// A server's emoji, in the card of one whose server this account can't
 /// reach: one it never joined, or one that's gone. Its card says only this,
 /// with no count of who's online and no separator, since Discord tells it
@@ -78,15 +78,15 @@ pub const HERE_STICKER_NO_NITRO: &str =
 /// One from another of this account's servers. Discord's adds "Type its
 /// name in the chat bar to use it." with Nitro; Yapfast's composer doesn't
 /// suggest stickers, so its card stops before it.
-pub const SERVER_STICKER: &str = "This sticker is from one of your servers.";
+pub const SERVER_STICKER: &str = "這個貼圖來自你的其中一個伺服器。";
 pub const SERVER_STICKER_NO_NITRO: &str =
     "This sticker is from one of your servers. Get Nitro to use it everywhere.";
 /// One neither in this account's servers nor in Discord's packs.
 pub const OTHER_STICKER: &str =
-    "This sticker is from a server that is either invite-only or unavailable.";
+    "這個貼圖來自一個僅限邀請或無法使用的伺服器。";
 /// The heading over the server, on each card.
-pub const EMOJI_FROM: &str = "This emoji is from";
-pub const STICKER_FROM: &str = "This sticker is from";
+pub const EMOJI_FROM: &str = "這個表情符號來自";
+pub const STICKER_FROM: &str = "這個貼圖來自";
 
 /// What a card shows.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -113,7 +113,7 @@ pub struct CardServer {
     /// How many of its members are online, such as "3,999 Online", once
     /// Discord said; empty before.
     pub online: String,
-    /// "Discoverable Server", or empty.
+    /// "可探索的伺服器", or empty.
     pub note: &'static str,
 }
 
@@ -129,7 +129,7 @@ impl CardServer {
 }
 
 /// What Discover's note says.
-const DISCOVERABLE: &str = "Discoverable Server";
+const DISCOVERABLE: &str = "可探索的伺服器";
 
 /// `count` with its thousands marked, as Discord writes "3,999".
 pub fn grouped(count: u64) -> String {

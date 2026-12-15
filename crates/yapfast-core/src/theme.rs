@@ -1470,9 +1470,9 @@ impl std::fmt::Display for ImportError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
             Self::TooLarge => "檔案太大，不是主題。",
-            Self::NotATheme => "那不是 Yapfast 主題。",
-            Self::Newer => "該主題由較新版的 Yapfast 製作。請更新後再使用。",
-            Self::Empty => "該主題沒有指定任何 Yapfast 認識的顏色。",
+            Self::NotATheme => "那不是 幸運術 主題。",
+            Self::Newer => "該主題由較新版的 幸運術 製作。請更新後再使用。",
+            Self::Empty => "該主題沒有指定任何 幸運術 認識的顏色。",
         })
     }
 }

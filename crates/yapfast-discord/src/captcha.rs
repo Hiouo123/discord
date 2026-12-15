@@ -380,7 +380,7 @@ fn page(captcha: &Captcha, relayed: Option<&str>) -> String {
 <html lang="zh-Hant-TW">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
-<title>Discord 驗證碼 — Yapfast</title>
+<title>Discord 驗證碼 — 幸運術</title>
 <style>
   body {{ margin: 0; min-height: 100vh; display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 16px;
@@ -400,14 +400,14 @@ fn page(captcha: &Captcha, relayed: Option<&str>) -> String {
     if (rqdata) hcaptcha.setData(id, {{ rqdata }});
   }}
   async function solved(solution) {{
-    note.textContent = "正在傳送給 Yapfast……";
+    note.textContent = "正在傳送給 幸運術……";
     try {{
       const answer = await fetch(location.pathname, {{ method: "POST", body: solution }});
       note.textContent = answer.ok
-        ? "完成。你可以關閉此頁面，回到 Yapfast。"
-        : "Yapfast 沒有接受。請回到 Yapfast 再試一次。";
+        ? "完成。你可以關閉此頁面，回到 幸運術。"
+        : "幸運術 沒有接受。請回到 幸運術 再試一次。";
     }} catch {{
-      note.textContent = "Yapfast 已停止等待。請回到 Yapfast 再試一次。";
+      note.textContent = "幸運術 已停止等待。請回到 幸運術 再試一次。";
     }}
   }}
 </script>

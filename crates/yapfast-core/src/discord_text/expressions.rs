@@ -217,7 +217,7 @@ async fn emoji(discord: &Discord, guild: &str, action: EmojiAction) -> Result<()
         }
     };
     result.map_err(|error| {
-        tracing::info!(error = format!("{error:#}"), "Discord refused an emoji");
+        tracing::info!(error = format!("{error:#}"), "Discord 拒絕了表情符號");
         match api::code(&error) {
             Some(code) if TOO_MANY_EMOJI.contains(&code) => {
                 "此伺服器沒有可用的表情符號欄位！".to_owned()
@@ -261,7 +261,7 @@ async fn sticker(discord: &Discord, guild: &str, action: StickerAction) -> Resul
     };
     // Discord's client shows Discord's words.
     result.map_err(|error| {
-        tracing::info!(error = format!("{error:#}"), "Discord refused a sticker");
+        tracing::info!(error = format!("{error:#}"), "Discord 拒絕了貼圖");
         error.to_string()
     })
 }
@@ -326,7 +326,7 @@ async fn soundboard_admin(
     result.map_err(|error| {
         tracing::info!(
             error = format!("{error:#}"),
-            "Discord refused a soundboard change"
+            "Discord 拒絕了音效板變更"
         );
         error.to_string()
     })
@@ -336,7 +336,7 @@ fn server_sound(sound: GuildSoundboardSound) -> ServerSound {
     let emoji_picture = sound
         .emoji_id
         .as_deref()
-        .map(|id| yapfast_discord::ready::custom_emoji(id, false, crate::chat::EMOJI_PICTURE_SIZE));
+        .map(|id| yapfast_discord::ready::custom_emoji(id, false, crate::chat::emoji_picture_size()));
     ServerSound {
         emoji_picture,
         id: sound.id,
@@ -358,7 +358,7 @@ fn read_sound(path: &Path) -> Result<PickedSound, String> {
         .file_name()
         .map(|name| name.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let unreadable = || format!("Yapfast 無法讀取 {name}。");
+    let unreadable = || format!("幸運術 無法讀取 {name}。");
     let size = std::fs::metadata(path)
         .ok()
         .filter(std::fs::Metadata::is_file)
@@ -405,7 +405,7 @@ fn sound_mime(data: &[u8], path: &Path) -> Option<&'static str> {
 
 fn server_emoji(emoji: GuildEmoji) -> ServerEmoji {
     let picture =
-        yapfast_discord::ready::custom_emoji(&emoji.id, false, crate::chat::EMOJI_PICTURE_SIZE);
+        yapfast_discord::ready::custom_emoji(&emoji.id, false, crate::chat::emoji_picture_size());
     ServerEmoji {
         picture,
         id: emoji.id,
@@ -476,7 +476,7 @@ pub(crate) fn read_sticker(path: &Path) -> Result<PickedPicture, String> {
         .file_name()
         .map(|name| name.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let unreadable = || format!("Yapfast 無法讀取 {name}。");
+    let unreadable = || format!("幸運術 無法讀取 {name}。");
     let size = std::fs::metadata(path)
         .ok()
         .filter(std::fs::Metadata::is_file)

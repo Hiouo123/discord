@@ -63,7 +63,7 @@ pub fn init_desktop(root: &Path, console: bool, level: Option<LogLevel>) {
 /// level or targets [`filter`] reads), else Info.
 fn starting_level(saved: Option<LogLevel>, setting: Option<&std::ffi::OsStr>) -> Option<LogLevel> {
     saved.or_else(|| match setting {
-        None => Some(LogLevel::Info),
+        None => Some(LogLevel::Off),
         Some(setting) if setting == "off" || setting == "none" => Some(LogLevel::Off),
         Some(_) => None,
     })

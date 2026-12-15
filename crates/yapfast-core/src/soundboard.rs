@@ -462,7 +462,7 @@ pub(crate) fn decode(data: &[u8]) -> Result<Vec<i16>> {
 /// stereo handed to `each`, until the file ends or `each` says stop: what a
 /// long sound plays from without being held whole.
 pub(crate) fn stream(data: &[u8], mut each: impl FnMut(&[i16]) -> bool) -> Result<()> {
-    let mut file = Video::open_sound(Cursor::new(data)).context("不是 Yapfast 可播放的音效")?;
+    let mut file = Video::open_sound(Cursor::new(data)).context("不是 幸運術 可播放的音效")?;
     let (rate, channels) = file.sound.context("檔案沒有音效")?;
     let mut resampler = Resampler::new(rate, channels);
     let mut piece = Vec::new();

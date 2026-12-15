@@ -1383,7 +1383,7 @@ mod tests {
             .build()
             .unwrap();
         runtime.block_on(async {
-            let avatar = "https://cdn.discordapp.com/avatars/1/abc.png?size=128";
+            let avatar = "https://cdn.discordapp.com/avatars/1/abc.png?size=96";
             let preview =
                 "https://media.discordapp.net/attachments/2/3/a.png?ex=1&is=2&hm=3&width=400";
             let resigned =

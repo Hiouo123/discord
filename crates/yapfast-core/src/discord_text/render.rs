@@ -415,7 +415,7 @@ pub(super) async fn preview(discord: &Discord, url: &str) -> Option<Arc<Picture>
         let side = yapfast_discord::stickers::MESSAGE_SIZE;
         (side, side)
     } else {
-        (crate::chat::PREVIEW_WIDTH, crate::chat::PREVIEW_HEIGHT)
+        crate::perf::params().preview_size
     };
     tokio::task::spawn_blocking(move || decode(&url, &data, size))
         .await
@@ -518,6 +518,31 @@ pub(super) fn hits_in(
 /// The custom emoji in a message's text and reactions.
 pub(super) fn custom_emoji(message: &Message) -> Vec<CustomEmoji> {
     let mut found = emoji_in(&message.content);
+    // An embed's words show their emoji as pictures too, in every field.
+    for embed in &message.embeds {
+        let texts = [
+            embed.provider.as_deref(),
+            embed.author.as_deref(),
+            embed.title.as_deref(),
+            embed.description.as_deref(),
+            embed.footer.as_deref(),
+        ]
+        .into_iter()
+        .flatten()
+        .chain(
+            embed
+                .fields
+                .iter()
+                .flat_map(|field| [field.name.as_str(), field.value.as_str()]),
+        );
+        for text in texts {
+            for emoji in emoji_in(text) {
+                if !found.iter().any(|known| known.id == emoji.id) {
+                    found.push(emoji);
+                }
+            }
+        }
+    }
     for card in &message.components {
         for text in card.texts().chain(card.rows.iter().flat_map(button_emoji)) {
             for emoji in emoji_in(text) {
@@ -551,7 +576,7 @@ pub(super) fn custom_emoji(message: &Message) -> Vec<CustomEmoji> {
                 picture: yapfast_discord::ready::custom_emoji(
                     id,
                     animated,
-                    crate::chat::EMOJI_PICTURE_SIZE,
+                    crate::chat::emoji_picture_size(),
                 ),
             });
         }
@@ -588,7 +613,7 @@ fn emoji_in(content: &str) -> Vec<CustomEmoji> {
             picture: yapfast_discord::ready::custom_emoji(
                 &emoji.id,
                 emoji.animated,
-                crate::chat::EMOJI_PICTURE_SIZE,
+                crate::chat::emoji_picture_size(),
             ),
             id: emoji.id,
             animated: emoji.animated,
@@ -940,12 +965,11 @@ pub(super) fn chat_card(
 ) -> Card {
     use yapfast_discord::components::{Beside as DiscordBeside, Row, Style};
     let button = |button: &yapfast_discord::components::Button| CardButton {
-        label: match &button.emoji {
-            Some(emoji) => format!("{} {}", discord.render(server, emoji), button.label)
-                .trim_end()
-                .to_owned(),
-            None => button.label.clone(),
-        },
+        label: button.label.clone(),
+        emoji: button
+            .emoji
+            .as_ref()
+            .map(|emoji| discord.render(server, emoji)),
         style: match button.style {
             Style::Primary => ButtonStyle::Primary,
             Style::Secondary => ButtonStyle::Secondary,
@@ -1024,23 +1048,26 @@ pub(super) fn chat_embed(
     server: Option<&yapfast_discord::ready::Server>,
     embed: &yapfast_discord::embed::Embed,
 ) -> Embed {
-    let text = |text: &Option<String>| text.clone().unwrap_or_default();
+    // Every field's mentions and custom emoji are written as the body
+    // writes them (`:name:`), so no raw `<:name:id>` shows; the pictures
+    // are the message's `emoji`, collected in `custom_emoji`.
+    let text = |text: &Option<String>| {
+        text.as_deref()
+            .map(|text| discord.render(server, text))
+            .unwrap_or_default()
+    };
     Embed {
         color: embed.color,
         provider: text(&embed.provider),
         author: text(&embed.author),
         title: text(&embed.title),
         url: text(&embed.url),
-        description: embed
-            .description
-            .as_deref()
-            .map(|description| discord.render(server, description))
-            .unwrap_or_default(),
+        description: text(&embed.description),
         fields: embed
             .fields
             .iter()
             .map(|field| EmbedField {
-                name: field.name.clone(),
+                name: discord.render(server, &field.name),
                 value: discord.render(server, &field.value),
                 inline: field.inline,
             })

@@ -15,6 +15,8 @@ pub mod application;
 mod audio_io;
 pub use audio_io::{set_windows_effects, silence_audio};
 pub mod backend;
+#[cfg(feature = "discord")]
+pub mod bg_music;
 pub mod blocks;
 pub mod call_details;
 #[cfg(feature = "matrix")]
@@ -70,7 +72,9 @@ pub mod meter;
 pub mod network;
 pub mod new_tags;
 pub mod noise;
+pub mod perf;
 pub mod picture;
+pub mod profiles;
 #[cfg(feature = "discord")]
 pub mod playback;
 #[cfg(feature = "plugins")]

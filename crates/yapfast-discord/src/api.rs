@@ -999,7 +999,7 @@ impl Api {
     ) -> Result<Upload> {
         let file = tokio::fs::File::open(path)
             .await
-            .with_context(|| format!("Yapfast 無法開啟 {filename}。"))?;
+            .with_context(|| format!("幸運術 無法開啟 {filename}。"))?;
         if file.metadata().await?.len() != size {
             bail!("{filename} 的大小已變更。請重新附加後再傳送。");
         }
@@ -1302,7 +1302,7 @@ impl Api {
                 let icon = guild["icon"]
                     .as_str()
                     .filter(|hash| !hash.is_empty())
-                    .map(|hash| format!("{cdn}/icons/{id}/{hash}.png?size=128"));
+                    .map(|hash| format!("{cdn}/icons/{id}/{hash}.png?size=96"));
                 let splash = guild["discovery_splash"]
                     .as_str()
                     .or_else(|| guild["splash"].as_str())
@@ -2726,6 +2726,15 @@ impl Api {
             .await
     }
 
+    /// The CDN address of a stream's still preview, as Discord's client
+    /// shows on a live tile nobody watches yet; none while the streamer
+    /// hasn't uploaded one.
+    pub async fn stream_preview_url(&self, stream_key: &str) -> Result<Option<String>> {
+        let path = format!("/streams/{stream_key}/preview");
+        let answer = self.json(self.request(Method::GET, &path)).await?;
+        Ok(answer["url"].as_str().map(str::to_owned))
+    }
+
     /// Discord's own soundboard sounds, which every account may play.
     pub async fn default_soundboard_sounds(&self) -> Result<Vec<crate::soundboard::Sound>> {
         let sounds = self
@@ -2968,7 +2977,7 @@ impl Api {
                 Ok(()) => {}
                 Err(Stopped::Unauthorized) => bail!(UNAUTHORIZED),
                 Err(Stopped::Refused(wait)) => bail!(
-                    "Discord 最近拒絕了太多 Yapfast 的請求，因此 Yapfast 已停止傳送。請在 {} 分鐘後再試一次。",
+                    "Discord 最近拒絕了太多 幸運術 的請求，因此 幸運術 已停止傳送。請在 {} 分鐘後再試一次。",
                     wait.as_secs().div_ceil(60)
                 ),
             }
@@ -2981,7 +2990,7 @@ impl Api {
                     ..limits::RateNote::default()
                 });
                 bail!(
-                    "Discord 要求 Yapfast 放慢速度。請在 {} 秒後再試一次。",
+                    "Discord 要求 幸運術 放慢速度。請在 {} 秒後再試一次。",
                     wait.as_secs()
                 );
             }
@@ -3157,7 +3166,7 @@ fn refusal(status: StatusCode, body: &Value) -> anyhow::Error {
         (_, Some(UNKNOWN_EVENT)) => anyhow!("此活動不存在。"),
         (_, Some(mfa::INVALID_MFA)) => anyhow!("那沒有作用。請檢查後再試一次。"),
         (_, Some(mfa::MFA_REQUIRED)) => {
-            anyhow!("Discord 要求雙重驗證，但 Yapfast 無法在此完成。")
+            anyhow!("Discord 要求雙重驗證，但 幸運術 無法在此完成。")
         }
         (_, Some(MISSING_PERMISSIONS)) => {
             anyhow!("你沒有在此伺服器執行此操作的權限。")
@@ -3181,7 +3190,7 @@ fn refusal(status: StatusCode, body: &Value) -> anyhow::Error {
             }
             StatusCode::TOO_MANY_REQUESTS => {
                 let wait = body["retry_after"].as_f64().unwrap_or(1.0).ceil();
-                anyhow!("Discord 要求 Yapfast 放慢速度。請在 {wait} 秒後再試一次。")
+                anyhow!("Discord 要求 幸運術 放慢速度。請在 {wait} 秒後再試一次。")
             }
             StatusCode::BAD_REQUEST if body["captcha_key"].is_array() => {
                 let message = "Discord 要求驗證碼。請先在 Discord 應用程式中完成。";

@@ -119,20 +119,20 @@ pub fn finish(room: &str) -> Result<RecordedVoice> {
         .unwrap_or_else(|poisoned| poisoned.into_inner())
         .take();
     let Some(session) = session else {
-        bail!("No voice recording is active.");
+        bail!("目前沒有進行中的語音錄製。");
     };
     if session.room != room {
         session.cancelled.store(true, Ordering::Relaxed);
         session.stop.store(true, Ordering::Relaxed);
         let _ = session.handle.join();
-        bail!("Voice recording belonged to another channel.");
+        bail!("語音錄製屬於其他頻道。");
     }
     session.stop.store(true, Ordering::Relaxed);
     match session.handle.join() {
         Ok(Ok(Some(recorded))) => Ok(recorded),
-        Ok(Ok(None)) => bail!("Voice recording was empty."),
+        Ok(Ok(None)) => bail!("語音錄製是空的。"),
         Ok(Err(error)) => Err(error),
-        Err(_) => bail!("Voice recording thread panicked."),
+        Err(_) => bail!("語音錄製執行緒發生錯誤。"),
     }
 }
 

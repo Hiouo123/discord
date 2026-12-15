@@ -573,7 +573,7 @@ async fn voice(
         Ok(bytes) => bytes,
         Err(_) => {
             return HostReturn::Error {
-                message: "Invalid recording waveform".into(),
+                message: "錄音波形無效".into(),
             };
         }
     };

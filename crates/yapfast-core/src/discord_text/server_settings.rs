@@ -367,7 +367,7 @@ async fn bans(
                 .stepping_up(|| discord.unban(guild, &user))
                 .await
                 .map_err(|error| {
-                    tracing::info!(error = format!("{error:#}"), "Discord kept a ban");
+                    tracing::info!(error = format!("{error:#}"), "Discord 保留了封鎖");
                     format!("無法撤銷封鎖：{error}")
                 });
             let _ = events.send(Event::Unbanned {

@@ -420,7 +420,7 @@ pub fn check(files: &Files, strictness: Strictness) -> Report {
             Ok(variant) => {
                 match crate::theme::find(&variant.base) {
                     None => report.errors.push(format!(
-                        "{} 變體的基礎 \"{}\" 不是 Yapfast 內建的主題",
+                        "{} 變體的基礎 \"{}\" 不是 幸運術 內建的主題",
                         mode.name(),
                         variant.base
                     )),
@@ -735,7 +735,7 @@ fn display_type(resolved: &[Resolved], files: &Files) -> Option<String> {
     (!found.is_empty()).then(|| {
         format!(
             "閱讀文字使用了展示字型：{}。有些人覺得難以閱讀；\
-             設定 → 外觀 → 易讀文字會保留主題，並以 Yapfast 自己的字型繪製訊息、\
+             設定 → 外觀 → 易讀文字會保留主題，並以 幸運術 自己的字型繪製訊息、\
              名稱與標籤，不套用文字效果",
             found.join(", ")
         )
@@ -1440,7 +1440,7 @@ pub fn check_font(bytes: &[u8]) -> Result<(), String> {
     }
     let parsed = std::panic::catch_unwind(|| {
         let face = ttf_parser::Face::parse(bytes, 0)
-            .map_err(|error| format!("不是 Yapfast 能讀取的字型（{error}）"))?;
+            .map_err(|error| format!("不是 幸運術 能讀取的字型（{error}）"))?;
         if face.number_of_glyphs() == 0 {
             return Err("不含任何字形".to_owned());
         }
@@ -1459,7 +1459,7 @@ pub fn check_font(bytes: &[u8]) -> Result<(), String> {
     match parsed {
         Ok(Ok(_)) => Ok(()),
         Ok(Err(error)) => Err(error),
-        Err(_) => Err("不是 Yapfast 能讀取的字型".into()),
+        Err(_) => Err("不是 幸運術 能讀取的字型".into()),
     }
 }
 
@@ -1470,12 +1470,12 @@ pub fn check_image(bytes: &[u8]) -> Result<(), String> {
         return Err("圖片最多 2 MiB".into());
     }
     let format =
-        image::guess_format(bytes).map_err(|_| "不是 Yapfast 能讀取的圖片".to_owned())?;
+        image::guess_format(bytes).map_err(|_| "不是 幸運術 能讀取的圖片".to_owned())?;
     if !matches!(
         format,
         image::ImageFormat::Png | image::ImageFormat::Jpeg | image::ImageFormat::WebP
     ) {
-        return Err("是 Yapfast 不接受的圖片：請使用 PNG、JPEG 或 WebP".into());
+        return Err("是 幸運術 不接受的圖片：請使用 PNG、JPEG 或 WebP".into());
     }
     let mut reader = image::ImageReader::with_format(std::io::Cursor::new(bytes), format);
     let mut limits = image::Limits::default();
@@ -1521,7 +1521,7 @@ pub fn check_svg(bytes: &[u8]) -> Result<(), String> {
         ..Default::default()
     };
     let document = resvg::usvg::roxmltree::Document::parse_with_options(text, options)
-        .map_err(|error| format!("不是 Yapfast 能讀取的 SVG（{error}）"))?;
+        .map_err(|error| format!("不是 幸運術 能讀取的 SVG（{error}）"))?;
     for node in document.descendants().filter(|node| node.is_element()) {
         let name = node.tag_name().name();
         if SVG_REFUSED.contains(&name) {
@@ -1897,7 +1897,7 @@ mod tests {
             report
                 .errors
                 .iter()
-                .any(|error| error.contains("不是 Yapfast 內建的主題"))
+                .any(|error| error.contains("不是 幸運術 內建的主題"))
         );
     }
 
@@ -1922,7 +1922,7 @@ mod tests {
             report
                 .errors
                 .iter()
-                .any(|error| error.contains("不是 Yapfast 能讀取的字型")),
+                .any(|error| error.contains("不是 幸運術 能讀取的字型")),
             "{:?}",
             report.errors
         );
@@ -2637,7 +2637,7 @@ mod tests {
         assert!(report.passed(), "{:?}", report.errors);
         let notes = report.notes.join("\n");
         assert!(
-            notes.contains("\"cursors\"：Yapfast 不使用自訂游標"),
+            notes.contains("\"cursors\"：幸運術 不使用自訂游標"),
             "{notes}"
         );
         assert!(notes.contains("\"variants.dark.cursors\""), "{notes}");
