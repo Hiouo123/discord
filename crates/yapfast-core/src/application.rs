@@ -11,7 +11,7 @@ use crate::{
         DiscordCommand, Event, ForwardFailure, MemberRows, MentionGroup, Picture, Profile,
         ProfileRole, Reaction, Reacts, Reply, Role,
     },
-    discord,
+    discord, perf,
     mention::{self, Candidate, Target},
     network::Network,
     voice::{self, JoinSound, Phase},
@@ -141,7 +141,7 @@ const ARE_TYPING: &str = " 正在輸入…";
 /// Discord's client starts a slowmode's wait this much past its length.
 const SLOWMODE_MARGIN_MS: u64 = 100;
 
-const STOPPED: &str = "連線已停止。重新啟動 Yapfast 以還原你的工作階段。";
+const STOPPED: &str = "連線已停止。重新啟動 幸運術 以還原你的工作階段。";
 
 /// Reactions offered before someone has used any, in order, outside
 /// Discord.
@@ -809,6 +809,11 @@ pub struct AppState {
     pub reply_ping: bool,
     /// Tracking parameters come out of the links in sent messages.
     pub strip_tracking: bool,
+    /// Nitro simulation: another server's emoji goes out as its picture
+    /// link, and its sticker as a picture message, as without Nitro
+    /// Discord would refuse both. Off unless settings turn them on.
+    pub fake_nitro_emoji: bool,
+    pub fake_nitro_stickers: bool,
     /// Nameplates aren't fetched or shown, in member lists or on the
     /// account's card.
     pub hide_nameplates: bool,
@@ -2163,6 +2168,10 @@ pub enum Action {
     /// Mark a listed conversation read, or every conversation of a listed
     /// server, as their menus do.
     MarkRead(String),
+    /// Mark every listed conversation with unread messages or mentions
+    /// read, DMs and muted ones included: the inbox's Mark All as Read
+    /// and a middle click on the rail's home tile.
+    MarkAllRead,
     /// Go to wherever a conversation is listed and open it.
     Open(String),
     /// [`Action::Open`], showing the conversation's messages: a voice
@@ -3053,6 +3062,12 @@ pub enum Action {
         room: String,
         user: String,
     },
+    /// The pointer rests on a streaming person's row in the channel
+    /// list: fetch their stream's still preview for the sidebar.
+    StreamPreview {
+        room: String,
+        user: String,
+    },
     DismissVoiceError,
     Voice(voice::Command),
     /// Watch someone's stream beside those watched already, by their id,
@@ -3080,6 +3095,9 @@ pub enum Action {
     },
     /// Take tracking parameters out of links in sent messages.
     StripTracking(bool),
+    /// Switch the Nitro simulation for emoji / stickers.
+    FakeNitroEmoji(bool),
+    FakeNitroStickers(bool),
     /// Turns nameplates off, or on again.
     HideNameplates(bool),
     /// Leave out messages from people this account blocked, rather than
@@ -3536,19 +3554,26 @@ struct Shown {
     member_rows: Option<Arc<MemberRows>>,
 }
 
-/// Discord channels whose last view is kept, as many as the Discord side
-/// keeps loaded.
-const SHOWN: usize = discord::KEPT_CHANNELS;
+/// The picture caps below are the balanced preset's values (tests count
+/// by them); live caps follow [`perf::params`].
 /// DM pictures downloaded for the list. An account can have hundreds of
 /// DMs, and the ones further down keep their initials.
-const LISTED_PICTURES: usize = 150;
+#[cfg(test)]
+const LISTED_PICTURES: usize = 60;
 /// Server icons and avatars kept beyond those on screen. One is 64 KB
 /// decoded, and the window keeps a copy of each it shows. The rail, the DMs
 /// listed, a member list and a timeline show a few hundred at most.
-const KEPT_PICTURES: usize = 400;
+#[cfg(test)]
+const KEPT_PICTURES: usize = 120;
+/// Custom emoji pictures kept beyond those on screen. One is 16 KB decoded
+/// at the size text shows it; the picker lets go of its own when it closes,
+/// but emoji in messages would otherwise pile up for the whole session.
+#[cfg(test)]
+const KEPT_EMOJI_PICTURES: usize = 200;
 /// Timeline rows either side of those on screen whose avatars stay when
 /// pictures go.
-const PICTURED_AROUND: usize = 30;
+#[cfg(test)]
+const PICTURED_AROUND: usize = 20;
 
 /// Where the messages on screen are in `timeline`: from the first to the
 /// last of `visible`, the items the timeline said show; none before it said,
@@ -3619,7 +3644,7 @@ fn pictures_on_screen<'a>(
                     ]
                 })
                 .flatten()
-                .take(LISTED_PICTURES),
+                .take(perf::params().listed_pictures),
         )
         .chain(state.selected_room().into_iter().flat_map(|room| {
             room.avatar.as_deref().into_iter().chain(
@@ -3932,7 +3957,7 @@ fn is_custom_emoji(url: &str) -> bool {
 /// Preview ownership stays in the backend's shared byte-bounded cache.
 /// Rows without previews stay shared with the timeline.
 fn shelved(messages: &[Arc<ChatMessage>]) -> Vec<Arc<ChatMessage>> {
-    let mut kept = messages[messages.len().saturating_sub(discord::KEPT_MESSAGES)..].to_vec();
+    let mut kept = messages[messages.len().saturating_sub(discord::kept_messages())..].to_vec();
     for message in &mut kept {
         if message
             .attachments
@@ -4309,8 +4334,8 @@ impl Application {
         let messages = &self.state.messages;
         let timeline =
             visible_range(messages, &self.visible_messages).map_or(&messages[..], |range| {
-                let start = range.start().saturating_sub(PICTURED_AROUND);
-                &messages[start..(range.end() + 1 + PICTURED_AROUND).min(messages.len())]
+                let start = range.start().saturating_sub(perf::params().pictured_around);
+                &messages[start..(range.end() + 1 + perf::params().pictured_around).min(messages.len())]
             });
         let aside = self
             .state
@@ -4376,10 +4401,10 @@ impl Application {
     /// Keeps a picture that arrived, and once more than [`KEPT_PICTURES`]
     /// have, forgets those off screen, which are asked for again when they
     /// show. So that pictures on screen don't make it go through them each
-    /// time one arrives, it waits for twice as many as it kept last. Custom
-    /// emoji stay: the emoji picker asks for hundreds at once, and they're
-    /// small. They don't count towards when the others go, or the emoji of a
-    /// few servers would let thousands of avatars pile up.
+    /// time one arrives, it waits for half again as many as it kept last. Custom
+    /// emoji don't count towards when the others go, or the emoji of a few
+    /// servers would let thousands of avatars pile up; past
+    /// [`KEPT_EMOJI_PICTURES`] the ones off screen go too.
     fn keep_picture(&mut self, url: String, picture: Arc<Picture>) {
         // A late result for a closed picker or avatar viewer shows nowhere.
         if self.let_go_emoji.remove(&url)
@@ -4400,7 +4425,10 @@ impl Application {
         }
         self.state.picture_changes += 1;
         let others = self.state.pictures.len() - self.emoji_pictures;
-        if others <= KEPT_PICTURES.max(2 * self.pictures_kept) {
+        let caps = perf::params();
+        if others <= caps.kept_pictures.max(self.pictures_kept + self.pictures_kept / 4)
+            && self.emoji_pictures <= caps.kept_emoji_pictures
+        {
             return;
         }
         let aside = self
@@ -4414,8 +4442,8 @@ impl Application {
         let messages = &self.state.messages;
         let timeline =
             visible_range(messages, &self.visible_messages).map_or(&messages[..], |range| {
-                let start = range.start().saturating_sub(PICTURED_AROUND);
-                &messages[start..(range.end() + 1 + PICTURED_AROUND).min(messages.len())]
+                let start = range.start().saturating_sub(perf::params().pictured_around);
+                &messages[start..(range.end() + 1 + perf::params().pictured_around).min(messages.len())]
             });
         let shown: HashSet<String> = pictures_on_screen(&self.state, timeline, true, true)
             .chain(
@@ -4437,13 +4465,22 @@ impl Application {
             shown
         };
         // The viewer releases its enlarged avatar as soon as it closes.
+        let keep_emoji = self.emoji_pictures <= caps.kept_emoji_pictures;
         let kept = |url: &String| {
-            shown.contains(url) || is_custom_emoji(url) || url.ends_with(chat::VIEW_AVATAR)
+            shown.contains(url)
+                || (keep_emoji && is_custom_emoji(url))
+                || url.ends_with(chat::VIEW_AVATAR)
         };
         self.state.pictures.retain(|url, _| kept(url));
         let pictures = &self.state.pictures;
         self.requested_pictures
             .retain(|url| kept(url) || pictures.contains_key(url));
+        self.emoji_pictures = self
+            .state
+            .pictures
+            .keys()
+            .filter(|url| is_custom_emoji(url))
+            .count();
         self.pictures_kept = self.state.pictures.len() - self.emoji_pictures;
     }
 
@@ -4663,6 +4700,7 @@ impl Application {
                 self.select_room(id)
             }
             Action::MarkRead(id) => self.mark_read(id),
+            Action::MarkAllRead => self.mark_all_read(),
             Action::EditLast => self.edit_last(),
             Action::OpenNewDm => self.open_new_dm(),
             Action::NewDmQuery(query) => {
@@ -5606,6 +5644,21 @@ impl Application {
                 vec![]
             }
             Action::ShowVoicePerson { room, user } => self.show_voice_person(room, user),
+            Action::StreamPreview { room, user } => {
+                if self
+                    .state
+                    .voice
+                    .stream_previews
+                    .iter()
+                    .any(|(id, _)| *id == user)
+                {
+                    vec![]
+                } else {
+                    vec![Effect::Backend(Command::Discord(
+                        DiscordCommand::StreamPreview { room, user },
+                    ))]
+                }
+            }
             Action::DismissVoiceError => {
                 self.state.voice.error = None;
                 vec![]
@@ -5629,6 +5682,14 @@ impl Application {
             }
             Action::StripTracking(strip) => {
                 self.state.strip_tracking = strip;
+                vec![]
+            }
+            Action::FakeNitroEmoji(on) => {
+                self.state.fake_nitro_emoji = on;
+                vec![]
+            }
+            Action::FakeNitroStickers(on) => {
+                self.state.fake_nitro_stickers = on;
                 vec![]
             }
             Action::HideNameplates(hide) => {
@@ -6057,6 +6118,20 @@ impl Application {
             Event::Profile { user, result } => return self.show_fetched_profile(user, result),
             Event::ActivityFeed(entries) => return self.show_activity_feed(entries),
             Event::ActivityFeedDue => return self.activity_feed_due(),
+            Event::StreamPreview { user, url } => {
+                // Hovering across channels asks for previews one by one;
+                // keep only the newest few, or their pictures (each a
+                // decoded still) pile up for the whole session.
+                let kept_stream_previews = perf::params().kept_stream_previews;
+                let previews = &mut self.state.voice.stream_previews;
+                previews.retain(|(id, _)| *id != user);
+                if let Some(url) = url {
+                    previews.push((user, url));
+                    if previews.len() > kept_stream_previews {
+                        previews.drain(..previews.len() - kept_stream_previews);
+                    }
+                }
+            }
             Event::ActivityPeople { room, people } => self.show_activity_people(room, people),
             Event::KeptProfile { user, profile } => return self.show_kept_profile(user, profile),
             Event::Wishlist { id, wishlist } => self.wishlist_loaded(&id, wishlist),
@@ -6802,7 +6877,7 @@ impl Application {
                                 picture: yapfast_discord::ready::custom_emoji(
                                     &emoji.id,
                                     emoji.animated,
-                                    chat::EMOJI_PICTURE_SIZE,
+                                    chat::emoji_picture_size(),
                                 ),
                             })
                             .collect(),
@@ -6890,7 +6965,7 @@ impl Application {
                     picture: yapfast_discord::ready::custom_emoji(
                         &emoji.id,
                         emoji.animated,
-                        chat::EMOJI_PICTURE_SIZE,
+                        chat::emoji_picture_size(),
                     ),
                 })
                 .collect();
@@ -7100,7 +7175,7 @@ impl Application {
             members: self.state.members.clone(),
             member_rows: self.state.member_rows.clone(),
         });
-        if self.shown.len() > SHOWN {
+        if self.shown.len() > discord::kept_channels() {
             self.shown.remove(0);
         }
     }

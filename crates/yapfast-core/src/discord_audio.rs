@@ -703,7 +703,7 @@ pub fn speakers(
         .context("could not start Discord speakers")?;
     result
         .recv_timeout(Duration::from_secs(5))
-        .map_err(|_| anyhow!("The speakers didn't open in time."))?
+        .map_err(|_| anyhow!("喇叭來不及開啟。"))?
         .context("Could not open your speakers. Choose another device.")?;
     Ok((Speakers { stop }, frames))
 }
@@ -1030,7 +1030,7 @@ pub fn capture(
     })?;
     result
         .recv_timeout(Duration::from_secs(5))
-        .map_err(|_| anyhow!("The microphone didn't open in time."))?
+        .map_err(|_| anyhow!("麥克風來不及開啟。"))?
         .context("Could not open your microphone. Check permissions or choose another device.")?;
     Ok(Capture {
         stop,

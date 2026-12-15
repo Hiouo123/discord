@@ -141,7 +141,7 @@ pub struct ChatRoom {
     /// Unix milliseconds, while it lasts.
     pub timed_out_until: Option<u64>,
     /// The Discord category the channel is listed under, or for a message
-    /// request "Message requests" or "Spam"; empty for none.
+    /// request "訊息邀請" or "Spam"; empty for none.
     pub category: String,
     /// The room id of that Discord category, which tells it from others of
     /// the same name; shared by its channels.
@@ -375,7 +375,7 @@ impl Staged {
         let metadata = std::fs::metadata(&path)
             .ok()
             .filter(std::fs::Metadata::is_file)
-            .ok_or_else(|| format!("Yapfast 無法讀取 {name}。"))?;
+            .ok_or_else(|| format!("幸運術 無法讀取 {name}。"))?;
         if metadata.len() > limit {
             return Err(format!(
                 "{name} 大小為 {}；這裡的檔案上限為 {}。",
@@ -1496,8 +1496,10 @@ pub struct ListedThread {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub struct PostStarter {
     pub author: ThreadPerson,
-    /// Its text on one line, mentions and custom emoji as text.
+    /// Its text on one line, mentions by name and custom emoji as `:name:`,
+    /// whose pictures `emoji` carries.
     pub text: String,
+    pub emoji: Vec<CustomEmoji>,
     /// The reaction most given, and how many gave it.
     pub reaction: Option<(ShownEmoji, u64)>,
     /// The address of its first picture, as a thumbnail, and whether it's a
@@ -1543,12 +1545,14 @@ pub struct RecentMessage {
     /// The server tag its author wears, which a message's thread card shows
     /// after the name.
     pub tag: Option<ServerTag>,
-    /// Its text on one line, mentions and custom emoji as text.
+    /// Its text on one line, mentions by name and custom emoji as `:name:`,
+    /// whose pictures `emoji` carries.
     pub text: String,
+    pub emoji: Vec<CustomEmoji>,
 }
 
 /// A Discord custom emoji, which shows as `text` until its picture arrives.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub struct CustomEmoji {
     /// Its name between colons, such as `:pog:`, as message bodies and
     /// reaction keys show it.
@@ -1652,7 +1656,10 @@ pub struct Topic {
 
 /// The size custom emoji pictures are downloaded at: enough for text's emoji on
 /// a doubled display, and for a message of nothing but emoji.
-pub const EMOJI_PICTURE_SIZE: u32 = 64;
+/// 自訂表情符號抓圖邊長，依效能預設（效能 32／平衡 48／品質 64）。
+pub fn emoji_picture_size() -> u32 {
+    crate::perf::params().emoji_side
+}
 
 /// A server's custom emoji that this account may use where it's writing.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -1668,6 +1675,18 @@ pub struct EmojiSet {
 /// `text` with each `:name:` of a usable custom emoji, outside code, in Discord's
 /// form, `<:name:id>`. The first emoji of a name wins.
 pub fn wire_emoji(text: &str, usable: &[CustomEmoji]) -> String {
+    wire_emoji_inner(text, usable, false)
+}
+
+/// As [`wire_emoji`], but a `:name:` only another server's emoji answers to
+/// goes out as that emoji's picture link, which Discord embeds as an image:
+/// without Nitro it would refuse the emoji itself. A usable emoji of the
+/// name wins over another server's.
+pub fn wire_emoji_fake_nitro(text: &str, all: &[CustomEmoji]) -> String {
+    wire_emoji_inner(text, all, true)
+}
+
+fn wire_emoji_inner(text: &str, emoji: &[CustomEmoji], fake_nitro: bool) -> String {
     let mut out = String::with_capacity(text.len());
     let mut code = false;
     let mut rest = text;
@@ -1683,12 +1702,32 @@ pub fn wire_emoji(text: &str, usable: &[CustomEmoji]) -> String {
             && let name = &rest[1..1 + end]
             && name.len() >= 2
             && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
-            && let Some(emoji) = usable
+            && let Some(found) = emoji
                 .iter()
-                .find(|emoji| emoji.text[1..emoji.text.len() - 1] == *name)
+                .find(|found| found.usable && found.text[1..found.text.len() - 1] == *name)
+                .or_else(|| {
+                    emoji
+                        .iter()
+                        .find(|found| found.text[1..found.text.len() - 1] == *name)
+                })
+            && (found.usable || fake_nitro)
         {
-            let animated = if emoji.animated { "a" } else { "" };
-            let _ = write!(out, "<{animated}:{name}:{}>", emoji.id);
+            if found.usable {
+                let animated = if found.animated { "a" } else { "" };
+                let _ = write!(out, "<{animated}:{name}:{}>", found.id);
+            } else {
+                let kind = if found.animated { "gif" } else { "png" };
+                let _ = write!(
+                    out,
+                    "https://cdn.discordapp.com/emojis/{}.{kind}?size=48",
+                    found.id
+                );
+                // A link run into what follows wouldn't be a link.
+                let after = &rest[end + 2..];
+                if after.chars().next().is_some_and(|c| !c.is_whitespace()) {
+                    out.push(' ');
+                }
+            }
             rest = &rest[end + 2..];
             continue;
         }
@@ -2214,8 +2253,10 @@ pub enum Beside {
 /// would ask the app, which Yapfast can't yet.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CardButton {
-    /// Its emoji, a custom one by `:name:`, then its label.
     pub label: String,
+    /// Shown before its label: the emoji itself, or a custom one by
+    /// `:name:` (its picture is in the message's emoji).
+    pub emoji: Option<String>,
     pub style: ButtonStyle,
     /// Where a link button leads.
     pub url: Option<String>,
@@ -2476,11 +2517,20 @@ impl ChatMessage {
         self.mentions_me || (self.replies_to_me && new)
     }
 
-    /// Custom emoji shown by this message's body, reactions and reply quote.
+    /// Custom emoji shown by this message's body, embeds, reactions, reply
+    /// quote and thread card's preview.
     pub fn all_emoji(&self) -> impl Iterator<Item = &CustomEmoji> {
-        self.emoji
-            .iter()
-            .chain(self.reply.iter().flat_map(|reply| &reply.emoji))
+        self.emoji.iter().chain(
+            self.reply
+                .iter()
+                .flat_map(|reply| &reply.emoji)
+                .chain(
+                    self.thread
+                        .iter()
+                        .filter_map(|thread| thread.recent.as_ref())
+                        .flat_map(|recent| &recent.emoji),
+                ),
+        )
     }
 }
 
@@ -3399,6 +3449,12 @@ pub enum DiscordCommand {
     /// Fetches the Activity panel's feed; [`Event::ActivityFeed`] follows,
     /// and [`Event::ActivityFeedDue`] when it's time to ask again.
     ActivityFeed,
+    /// Fetches the still preview of `user`'s stream in `room`, for the
+    /// sidebar's voice list; [`Event::StreamPreview`] follows.
+    StreamPreview {
+        room: String,
+        user: String,
+    },
     /// Who of these people a channel's Activity panel may show;
     /// [`Event::ActivityPeople`] follows.
     ActivityPeople {
@@ -5182,6 +5238,12 @@ pub enum Event {
     ActivityFeed(Arc<[FeedEntry]>),
     /// It's time to ask for the Activity panel's feed again.
     ActivityFeedDue,
+    /// The answer to [`DiscordCommand::StreamPreview`]: the preview's
+    /// CDN address, none while the streamer uploaded none.
+    StreamPreview {
+        user: String,
+        url: Option<String>,
+    },
     /// The answer to [`DiscordCommand::ActivityPeople`].
     ActivityPeople {
         room: String,
@@ -6082,6 +6144,25 @@ fn decode_animation(
     })
 }
 
+/// A moving picture's frame delays (from its headers, without decoding)
+/// and its frames, decoded as they're taken, for the theme creator's
+/// background sheet; none for a still picture or another format.
+pub(crate) fn animation_frames<'a>(
+    data: &'a [u8],
+    format: image::ImageFormat,
+) -> Option<(Vec<u32>, (u32, u32), image::Frames<'a>)> {
+    let format = match format {
+        image::ImageFormat::Gif => AnimationFormat::Gif,
+        image::ImageFormat::Png => AnimationFormat::Png,
+        image::ImageFormat::WebP => AnimationFormat::WebP,
+        _ => return None,
+    };
+    let delays = frame_delays(data, format)?;
+    (delays.len() > 1).then_some(())?;
+    let (size, frames) = image_frames(std::io::Cursor::new(data), format)?;
+    Some((delays, size, frames))
+}
+
 /// How long each frame of a GIF, an animated PNG or a WebP shows, in
 /// milliseconds, read from the frames' headers without decoding a picture,
 /// as the image crate gives them.
@@ -6533,7 +6614,7 @@ pub async fn run(
     #[cfg(not(feature = "matrix"))]
     {
         let refused = match start {
-            Start::Login { .. } => Some("此版本的 Yapfast 沒有 Matrix 登入功能。"),
+            Start::Login { .. } => Some("此版本的 幸運術 沒有 Matrix 登入功能。"),
             #[cfg(feature = "discord")]
             Start::Restore if discord.is_none() => Some(
                 discord_error
@@ -6541,7 +6622,7 @@ pub async fn run(
                     .unwrap_or("連結你的 Discord 帳號以登入。"),
             ),
             #[cfg(not(feature = "discord"))]
-            Start::Restore => Some("此版本的 Yapfast 沒有任何網路功能。"),
+            Start::Restore => Some("此版本的 幸運術 沒有任何網路功能。"),
             #[allow(
                 unreachable_patterns,
                 reason = "reached in builds without one of the networks"
@@ -6561,7 +6642,7 @@ pub async fn run(
     };
     let Ok(mut voice) = voice::Controller::start_remembering(calls, Some(remembered)) else {
         let _ = events.send(Event::Error(
-            "無法啟動語音工作程序。請重新啟動 Yapfast 後再試一次。".into(),
+            "無法啟動語音工作程序。請重新啟動 幸運術 後再試一次。".into(),
         ));
         return;
     };
@@ -7170,6 +7251,30 @@ mod tests {
             ),
             "gg <:pog:5> <a:party:6><:pog:5> `:pog:` <:pog:5> :nope: 10:30:45"
         );
+    }
+
+    #[test]
+    fn sends_other_servers_emoji_as_picture_links() {
+        let emoji = |name: &str, id: &str, animated, usable| CustomEmoji {
+            usable,
+            text: format!(":{name}:"),
+            id: id.into(),
+            animated,
+            picture: String::new(),
+        };
+        let all = [
+            emoji("pog", "9", false, false),
+            emoji("pog", "5", false, true),
+            emoji("party", "6", true, false),
+            emoji("wave", "7", false, false),
+        ];
+        assert_eq!(
+            wire_emoji_fake_nitro("gg :pog: :party::wave: `:wave:`", &all),
+            "gg <:pog:5> https://cdn.discordapp.com/emojis/6.gif?size=48 \
+             https://cdn.discordapp.com/emojis/7.png?size=48 `:wave:`"
+        );
+        // Without the fake, another server's stays as typed.
+        assert_eq!(wire_emoji(":wave:", &all), ":wave:");
     }
 
     fn png(width: u32, height: u32) -> Vec<u8> {

@@ -6,7 +6,7 @@ use anyhow::{Result, bail};
 
 use super::Format;
 
-const UNSUPPORTED: &str = "Yapfast has no sound on this system yet.";
+const UNSUPPORTED: &str = "幸運術在這個系統上還沒有聲音。";
 
 #[cfg_attr(not(feature = "discord"), allow(dead_code))]
 pub fn raise_priority(_: super::Priority) -> Result<&'static str, String> {

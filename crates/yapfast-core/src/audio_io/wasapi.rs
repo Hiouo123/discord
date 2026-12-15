@@ -667,11 +667,11 @@ mod others {
         };
         anyhow::ensure!(
             thread != 0 && process != 0,
-            "The selected audio window is no longer available"
+            "所選的音訊視窗已無法使用"
         );
         anyhow::ensure!(
             process != yapfast_process()? && process != std::process::id(),
-            "Cannot share Yapfast's own audio"
+            "無法分享幸運術自己的音訊"
         );
         capture(Some(process), heard, stop)
     }
@@ -778,7 +778,7 @@ mod others {
             Ok(Ok(())) => Ok(thread),
             Ok(Err(error)) => {
                 let _ = thread.join();
-                Err(error.context("Windows won't share other applications' sound"))
+                Err(error.context("Windows 不允許分享其他應用程式的聲音"))
             }
             Err(_) => {
                 let _ = thread.join();

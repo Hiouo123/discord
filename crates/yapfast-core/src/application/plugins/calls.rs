@@ -844,7 +844,7 @@ impl Application {
     /// and the window isn't showing the preview that has no account behind it.
     pub(super) fn ready_for_discord(&self) -> Result<(), String> {
         if self.state.preview || self.state.discord_user.is_none() {
-            return Err("此 Yapfast 尚未登入 Discord 帳號".to_owned());
+            return Err("此 幸運術 尚未登入 Discord 帳號".to_owned());
         }
         Ok(())
     }

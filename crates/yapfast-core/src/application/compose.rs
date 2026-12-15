@@ -361,13 +361,20 @@ impl Application {
         candidates.extend(kept);
         let wired = mention::wire(&text, &candidates);
         if Network::of(room) == Network::Discord && wired.contains(':') {
-            let usable: Vec<chat::CustomEmoji> = self
+            let all: Vec<chat::CustomEmoji> = self
                 .emoji_sets_for(Some(room))
                 .into_iter()
                 .flat_map(|set| set.emoji)
-                .filter(|emoji| emoji.usable)
                 .collect();
-            chat::wire_emoji(&wired, &usable)
+            if self.state.fake_nitro_emoji {
+                // Every server's emoji: usable ones go in Discord's form,
+                // the rest as picture links.
+                chat::wire_emoji_fake_nitro(&wired, &all)
+            } else {
+                let usable: Vec<chat::CustomEmoji> =
+                    all.into_iter().filter(|emoji| emoji.usable).collect();
+                chat::wire_emoji(&wired, &usable)
+            }
         } else {
             wired
         }

@@ -239,7 +239,7 @@ impl AppState {
                     lines.push(format!("之後 Discord 會將你送往 {host}。"));
                 }
                 Some(url) => lines.push(format!(
-                    "之後 Discord 會把回應交給 {url}，Yapfast 不會開啟它。"
+                    "之後 Discord 會把回應交給 {url}，幸運術 不會開啟它。"
                 )),
                 None => {}
             }
@@ -275,7 +275,7 @@ impl AppState {
         } else if dialog.authorizing {
             "授權中…"
         } else if dialog.done && dialog.next.is_some() {
-            "已授權。Discord 會將你送往這個地址，它不是網頁，因此 Yapfast 不會開啟它。若應用程式要求，請複製它。"
+            "已授權。Discord 會將你送往這個地址，它不是網頁，因此 幸運術 不會開啟它。若應用程式要求，請複製它。"
         } else if dialog.done {
             "已授權。"
         } else if !locked
@@ -333,8 +333,8 @@ pub fn permission_names(bits: u64) -> String {
     let more = (bits & !named).count_ones();
     let more = match (more, names.is_empty()) {
         (0, _) => None,
-        (1, true) => Some("有 1 項 Yapfast 無法命名的權限".to_owned()),
-        (count, true) => Some(format!("有 {count} 項 Yapfast 無法命名的權限")),
+        (1, true) => Some("有 1 項 幸運術 無法命名的權限".to_owned()),
+        (count, true) => Some(format!("有 {count} 項 幸運術 無法命名的權限")),
         (1, false) => Some("還有 1 項權限".to_owned()),
         (count, false) => Some(format!("還有 {count} 項權限")),
     };

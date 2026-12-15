@@ -661,11 +661,13 @@ impl Application {
             .into_iter()
             .flat_map(|collection| collection.stickers)
             .find(|(sticker, _)| sticker.id == id)
-            .filter(|(_, usable)| *usable)
-            .map(|(sticker, _)| sticker.clone());
-        let Some(sticker) = picked else {
+            .map(|(sticker, usable)| (sticker.clone(), usable));
+        let Some((sticker, usable)) = picked else {
             return vec![];
         };
+        if !usable && !self.state.fake_nitro_stickers {
+            return vec![];
+        }
         // The account's own count too, as Discord's client counts a send, so
         // Frequently Used lists it at once; the account's settings aren't
         // written, as an emoji's aren't.
@@ -717,14 +719,27 @@ impl Application {
                 return effects;
             }
         }
-        effects.push(Effect::Backend(Command::Discord(
-            DiscordCommand::SendSticker {
-                room,
-                id,
-                reply,
-                quiet_reply,
-            },
-        )));
+        if usable {
+            effects.push(Effect::Backend(Command::Discord(
+                DiscordCommand::SendSticker {
+                    room,
+                    id,
+                    reply,
+                    quiet_reply,
+                },
+            )));
+        } else {
+            // FakeNitro: without Nitro Discord refuses another server's
+            // sticker, so its picture goes as a message of its own and
+            // Discord embeds it. Lottie stickers have no picture form on
+            // the CDN; the media host serves a still of them.
+            let url = match sticker.format {
+                4 => format!("https://media.discordapp.net/stickers/{id}.gif?size=320"),
+                3 => format!("https://media.discordapp.net/stickers/{id}.png?size=320"),
+                _ => format!("https://cdn.discordapp.com/stickers/{id}.png?size=320"),
+            };
+            effects.extend(self.send_text_in(room, url));
+        }
         effects
     }
 

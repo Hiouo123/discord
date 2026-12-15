@@ -429,7 +429,7 @@ fn custom_emoji_kept_do_not_let_other_pictures_pile_up() {
         });
     };
     // A few servers' emoji, as the picker asks for them.
-    for index in 0..2 * KEPT_PICTURES {
+    for index in 0..KEPT_EMOJI_PICTURES {
         arrive(format!("https://cdn.discordapp.com/emojis/{index}.png"));
     }
     for index in 0..=KEPT_PICTURES {
@@ -437,7 +437,7 @@ fn custom_emoji_kept_do_not_let_other_pictures_pile_up() {
     }
     assert_eq!(
         app.state.pictures.len(),
-        2 * KEPT_PICTURES,
+        KEPT_EMOJI_PICTURES,
         "only the emoji stay"
     );
 }

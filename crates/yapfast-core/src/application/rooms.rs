@@ -762,6 +762,41 @@ impl Application {
             .collect()
     }
 
+    /// Marks every listed conversation with unread messages or mentions
+    /// read, DMs and muted ones included. Unlike [`Self::mark_read`] it
+    /// doesn't ask a menu first: a muted room's menu offers no Mark as
+    /// Read, so its unread would otherwise never clear. The backend
+    /// batches the acknowledgements (one bulk request per hundred), so
+    /// this stays one command per room and no burst of requests.
+    pub(super) fn mark_all_read(&mut self) -> Vec<Effect> {
+        if self.state.preview {
+            return vec![];
+        }
+        let sync = self.state.sync_discord_reads;
+        let mut seen = std::collections::HashSet::new();
+        let rooms: Vec<String> = self
+            .state
+            .rooms
+            .iter()
+            .map(Arc::as_ref)
+            .filter(|room| unread(room) && seen.insert(room.id.clone()))
+            .map(|room| room.id.clone())
+            .collect();
+        if rooms
+            .iter()
+            .any(|room| self.state.selected.as_deref() == Some(room.as_str()))
+        {
+            self.state.caught_up = true;
+        }
+        for room in &rooms {
+            self.state.unreads.remove(room);
+        }
+        rooms
+            .into_iter()
+            .map(|room| Effect::Backend(Command::MarkRead { room, sync }))
+            .collect()
+    }
+
     /// Adds or removes one Discord reference in the account's Favorites.
     pub(super) fn favorite_channel(&self, room: String, favorite: bool) -> Vec<Effect> {
         let choice = if favorite {

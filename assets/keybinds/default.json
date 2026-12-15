@@ -1,84 +1,267 @@
 {
   "bindings": [
-    { "modifiers": "ctrl", "key": "/", "action": "help" },
-    { "modifiers": "ctrl_shift", "key": "/", "action": "help" },
-    { "modifiers": "ctrl", "key": "'", "action": "start_call" },
-    { "modifiers": "ctrl_shift", "key": "'", "action": "start_call" },
-    { "modifiers": "ctrl", "key": "enter", "action": "answer" },
-    { "modifiers": "ctrl_alt", "key": "arrow_up", "action": "previous_server" },
-    { "modifiers": "ctrl_alt", "key": "arrow_down", "action": "next_server" },
-    { "modifiers": "ctrl", "key": "p", "action": "pins" },
-    { "modifiers": "ctrl", "key": "i", "action": "inbox" },
-    { "modifiers": "ctrl_shift", "key": "e", "action": "mark_top_inbox" },
-    { "modifiers": "ctrl", "key": "u", "action": "members" },
-    { "modifiers": "ctrl", "key": "e", "action": "emoji" },
-    { "modifiers": "ctrl", "key": "s", "action": "stickers" },
-    { "modifiers": "ctrl_shift", "key": "m", "action": "mute" },
-    { "modifiers": "ctrl_shift", "key": "d", "action": "deafen" },
-    { "modifiers": "ctrl_shift", "key": "u", "action": "upload" },
-    { "modifiers": "ctrl_shift", "key": "l", "action": "copy_link" },
-    { "modifiers": "ctrl_shift", "key": "n", "action": "join_server" },
-    { "modifiers": "ctrl_alt_shift", "key": "v", "action": "current_call" }
+    {
+      "modifiers": "ctrl",
+      "key": "/",
+      "action": "help"
+    },
+    {
+      "modifiers": "ctrl_shift",
+      "key": "/",
+      "action": "help"
+    },
+    {
+      "modifiers": "ctrl",
+      "key": "'",
+      "action": "start_call"
+    },
+    {
+      "modifiers": "ctrl_shift",
+      "key": "'",
+      "action": "start_call"
+    },
+    {
+      "modifiers": "ctrl",
+      "key": "enter",
+      "action": "answer"
+    },
+    {
+      "modifiers": "ctrl_alt",
+      "key": "arrow_up",
+      "action": "previous_server"
+    },
+    {
+      "modifiers": "ctrl_alt",
+      "key": "arrow_down",
+      "action": "next_server"
+    },
+    {
+      "modifiers": "ctrl",
+      "key": "p",
+      "action": "pins"
+    },
+    {
+      "modifiers": "ctrl",
+      "key": "i",
+      "action": "inbox"
+    },
+    {
+      "modifiers": "ctrl_shift",
+      "key": "e",
+      "action": "mark_top_inbox"
+    },
+    {
+      "modifiers": "ctrl",
+      "key": "u",
+      "action": "members"
+    },
+    {
+      "modifiers": "ctrl",
+      "key": "e",
+      "action": "emoji"
+    },
+    {
+      "modifiers": "ctrl",
+      "key": "s",
+      "action": "stickers"
+    },
+    {
+      "modifiers": "ctrl_shift",
+      "key": "m",
+      "action": "mute"
+    },
+    {
+      "modifiers": "ctrl_shift",
+      "key": "d",
+      "action": "deafen"
+    },
+    {
+      "modifiers": "ctrl_shift",
+      "key": "u",
+      "action": "upload"
+    },
+    {
+      "modifiers": "ctrl_shift",
+      "key": "l",
+      "action": "copy_link"
+    },
+    {
+      "modifiers": "ctrl_shift",
+      "key": "n",
+      "action": "join_server"
+    },
+    {
+      "modifiers": "ctrl_alt_shift",
+      "key": "v",
+      "action": "current_call"
+    }
   ],
-  "help": ["Show Keyboard Shortcuts List", "Ctrl + /"],
+  "help": [
+    "顯示快捷鍵清單",
+    "Ctrl + /"
+  ],
   "groups": [
     {
-      "heading": "Messages",
-      "description": "These shortcuts work when focused on a message. Alt + Up from the composer focuses messages.",
+      "heading": "訊息",
+      "description": "這些快捷鍵在焦點位於訊息上時有效。在輸入框按 Alt + 上 可將焦點移到訊息。",
       "shortcuts": [
-        ["Edit Message", "E"],
-        ["Delete Message", "Backspace"],
-        ["Pin Message", "P"],
-        ["Add Reaction", "A or +"],
-        ["Reply", "R"],
-        ["Forward Message", "F"],
-        ["Open or Create Thread", "T"],
-        ["Copy Text", "Ctrl + C"],
-        ["Copy Message Link", "L"],
-        ["Mark Unread", "U or Alt + Enter"],
-        ["Focus text area", "Esc"]
+        [
+          "編輯訊息",
+          "E"
+        ],
+        [
+          "刪除訊息",
+          "Backspace"
+        ],
+        [
+          "釘選訊息",
+          "P"
+        ],
+        [
+          "加入反應",
+          "A 或 +"
+        ],
+        [
+          "回覆",
+          "R"
+        ],
+        [
+          "轉傳訊息",
+          "F"
+        ],
+        [
+          "開啟或建立討論串",
+          "T"
+        ],
+        [
+          "複製文字",
+          "Ctrl + C"
+        ],
+        [
+          "複製訊息連結",
+          "L"
+        ],
+        [
+          "標示為未讀",
+          "U 或 Alt + Enter"
+        ],
+        [
+          "聚焦輸入框",
+          "Esc"
+        ]
       ]
     },
     {
-      "heading": "Navigation",
+      "heading": "導覽",
       "shortcuts": [
-        ["Navigate between servers", "Ctrl + Alt + Up / Down"],
-        ["Navigate forward and backward in page history", "Alt + Left / Right"],
-        ["Navigate to current call", "Ctrl + Shift + Alt + V"],
-        ["Toggle QuickSwitcher", "Ctrl + K"],
-        ["Create or join a server", "Ctrl + Shift + N"]
+        [
+          "在伺服器之間移動",
+          "Ctrl + Alt + Up / Down"
+        ],
+        [
+          "在頁面歷史中往前／往後",
+          "Alt + Left / Right"
+        ],
+        [
+          "前往目前通話",
+          "Ctrl + Shift + Alt + V"
+        ],
+        [
+          "開關快速切換器",
+          "Ctrl + K"
+        ],
+        [
+          "建立或加入伺服器",
+          "Ctrl + Shift + N"
+        ]
       ]
     },
     {
-      "heading": "Chat",
+      "heading": "聊天",
       "shortcuts": [
-        ["Toggle pins popout", "Ctrl + P"],
-        ["Toggle inbox popout", "Ctrl + I"],
-        ["Mark top inbox channel read", "Ctrl + Shift + E"],
-        ["Toggle channel member list or voice text chat", "Ctrl + U"],
-        ["Toggle emoji picker", "Ctrl + E"],
-        ["Toggle GIF picker", "Ctrl + G"],
-        ["Toggle sticker picker", "Ctrl + S"],
-        ["Mark channel as read", "Esc or Shift + Page Down"],
-        ["Scroll chat up or down", "Page Up / Page Down"],
-        ["Jump to oldest unread message", "Shift + Page Up"],
-        ["Focus text area", "Type anywhere"],
-        ["Upload a file", "Ctrl + Shift + U"],
-        ["Copy channel link", "Ctrl + Shift + L"]
+        [
+          "開關釘選彈出視窗",
+          "Ctrl + P"
+        ],
+        [
+          "開關收件匣彈出視窗",
+          "Ctrl + I"
+        ],
+        [
+          "將收件匣最上方的頻道標示為已讀",
+          "Ctrl + Shift + E"
+        ],
+        [
+          "開關頻道成員清單或語音文字聊天",
+          "Ctrl + U"
+        ],
+        [
+          "開關表情符號選擇器",
+          "Ctrl + E"
+        ],
+        [
+          "開關 GIF 選擇器",
+          "Ctrl + G"
+        ],
+        [
+          "開關貼圖選擇器",
+          "Ctrl + S"
+        ],
+        [
+          "將頻道標示為已讀",
+          "Esc 或 Shift + Page Down"
+        ],
+        [
+          "上下捲動聊天",
+          "Page Up / Page Down"
+        ],
+        [
+          "跳到最舊的未讀訊息",
+          "Shift + Page Up"
+        ],
+        [
+          "聚焦輸入框",
+          "直接打字"
+        ],
+        [
+          "上傳檔案",
+          "Ctrl + Shift + U"
+        ],
+        [
+          "複製頻道連結",
+          "Ctrl + Shift + L"
+        ]
       ]
     },
     {
-      "heading": "Voice and Video",
+      "heading": "語音與視訊",
       "shortcuts": [
-        ["Toggle mute", "Ctrl + Shift + M"],
-        ["Toggle deafen", "Ctrl + Shift + D"],
-        ["Answer incoming call", "Ctrl + Enter"],
-        ["Start call in private message or group", "Ctrl + '"]
+        [
+          "開關靜音",
+          "Ctrl + Shift + M"
+        ],
+        [
+          "開關拒聽",
+          "Ctrl + Shift + D"
+        ],
+        [
+          "接聽來電",
+          "Ctrl + Enter"
+        ],
+        [
+          "在私訊或群組中開始通話",
+          "Ctrl + '"
+        ]
       ]
     },
     {
-      "heading": "Miscellaneous",
-      "shortcuts": [["Search", "Ctrl + F"]]
+      "heading": "其他",
+      "shortcuts": [
+        [
+          "搜尋",
+          "Ctrl + F"
+        ]
+      ]
     }
   ]
 }

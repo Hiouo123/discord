@@ -405,7 +405,7 @@ impl Application {
                     picture: yapfast_discord::ready::custom_emoji(
                         &emoji.id,
                         emoji.animated,
-                        chat::EMOJI_PICTURE_SIZE,
+                        chat::emoji_picture_size(),
                     ),
                 })
                 .ok_or("你的伺服器中沒有那個表情符號。");

@@ -109,6 +109,9 @@ pub struct SelectChoice {
     /// Shown before its label: the emoji itself, or a custom one by
     /// `:name:`; empty for none.
     pub emoji: String,
+    /// A custom emoji's picture, when the choice itself carries it (a
+    /// form's options do; a message menu's are the message's `emoji`).
+    pub emoji_picture: String,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -161,6 +164,9 @@ pub struct ModalField {
     pub min_values: usize,
     pub max_values: usize,
     pub channel_types: Vec<u64>,
+    /// The custom emoji in a text display's words, for their pictures;
+    /// its `value` keeps them as `:name:`.
+    pub emoji: Vec<chat::CustomEmoji>,
     /// A checkbox's state.
     pub checked: bool,
     /// A file upload's files, in the order chosen.
@@ -230,9 +236,16 @@ impl InteractionModal {
                 Some(1) => (None, &row["components"][0]),
                 Some(LABEL) => (row["label"].as_str(), &row["component"]),
                 Some(TEXT_DISPLAY) => {
+                    // Custom emoji markup becomes `:name:` with its
+                    // picture kept, as a message's body shows it, rather
+                    // than raw `<:name:id>` in the form.
+                    let (value, emoji) = discord::emoji_markup(
+                        row["content"].as_str().unwrap_or_default(),
+                    );
                     parsed.push(ModalField {
                         kind: TEXT_DISPLAY,
-                        value: row["content"].as_str().unwrap_or_default().to_owned(),
+                        value,
+                        emoji,
                         required: false,
                         ..ModalField::default()
                     });
@@ -264,6 +277,7 @@ impl InteractionModal {
                             .to_owned(),
                         selected: option["default"].as_bool().unwrap_or(false),
                         emoji: emoji(&option["emoji"]),
+                        emoji_picture: emoji_picture(&option["emoji"]),
                     })
                 })
                 .collect();
@@ -295,11 +309,16 @@ impl InteractionModal {
                 min_values = min_values.max(1);
             }
             parsed.push(ModalField {
-                label: outer_label
-                    .or_else(|| inner["label"].as_str())
-                    .unwrap_or("答案")
-                    .to_owned(),
-                description: row["description"].as_str().unwrap_or_default().to_owned(),
+                label: discord::emoji_markup(
+                    outer_label
+                        .or_else(|| inner["label"].as_str())
+                        .unwrap_or("答案"),
+                )
+                .0,
+                description: discord::emoji_markup(
+                    row["description"].as_str().unwrap_or_default(),
+                )
+                .0,
                 custom_id: custom_id.to_owned(),
                 value: inner["value"].as_str().unwrap_or_default().to_owned(),
                 placeholder: inner["placeholder"].as_str().unwrap_or_default().to_owned(),
@@ -313,6 +332,7 @@ impl InteractionModal {
                 min_values,
                 max_values: inner["max_values"].as_u64().unwrap_or(max_values) as usize,
                 checked: kind == CHECKBOX && inner["default"].as_bool().unwrap_or(false),
+                emoji: Vec::new(),
                 files: Vec::new(),
                 channel_types: inner["channel_types"]
                     .as_array()
@@ -323,7 +343,7 @@ impl InteractionModal {
             });
         }
         Some(Self {
-            title: value["title"].as_str().unwrap_or_default().to_owned(),
+            title: discord::emoji_markup(value["title"].as_str().unwrap_or_default()).0,
             id: value["id"].as_str()?.to_owned(),
             application_id: value["application"]["id"]
                 .as_str()
@@ -431,6 +451,21 @@ fn emoji(emoji: &Value) -> String {
     }
 }
 
+/// A partial emoji object's picture, for a custom one; empty otherwise.
+fn emoji_picture(emoji: &Value) -> String {
+    let Some(id) = emoji["id"].as_str() else {
+        return String::new();
+    };
+    let animated = emoji["animated"].as_bool().unwrap_or(false);
+    #[cfg(feature = "discord")]
+    return yapfast_discord::ready::custom_emoji(id, animated, chat::emoji_picture_size());
+    #[cfg(not(feature = "discord"))]
+    {
+        let _ = animated;
+        String::new()
+    }
+}
+
 impl Application {
     pub(super) fn use_button(&mut self, item: String, custom_id: String) -> Vec<Effect> {
         if self.state.interactions.busy(&item) {
@@ -501,6 +536,7 @@ impl Application {
                 description: option.description.unwrap_or_default(),
                 selected: option.default,
                 emoji: option.emoji.unwrap_or_default(),
+                ..Default::default()
             })
             .collect();
         choices.extend(self.entity_choices(kind, &room, &channel_types));
@@ -920,7 +956,7 @@ impl Application {
             self.command_answered(nonce, None, false);
         }
         let Some(mut modal) = InteractionModal::parse(raw) else {
-            self.state.notice = Some("Yapfast 無法顯示此應用程式的表單。".into());
+            self.state.notice = Some("幸運術 無法顯示此應用程式的表單。".into());
             return;
         };
         if modal.guild_id.is_none() {
@@ -1138,6 +1174,7 @@ mod tests {
                     ids.iter()
                         .map(|id| chat::CardButton {
                             label: id.to_string(),
+                            emoji: None,
                             style: chat::ButtonStyle::Primary,
                             url: None,
                             custom_id: Some(id.to_string()),
@@ -1323,7 +1360,7 @@ mod tests {
         assert!(app.state.interaction_modal.is_none());
         assert_eq!(
             app.state.notice.as_deref(),
-            Some("Yapfast 無法顯示此應用程式的表單。")
+            Some("幸運術 無法顯示此應用程式的表單。")
         );
         assert!(app.state.interactions.pending.is_empty());
     }
@@ -1340,6 +1377,7 @@ mod tests {
             cards: vec![chat::Card {
                 rows: vec![chat::CardRow::Buttons(vec![chat::CardButton {
                     label: "Approve".into(),
+                    emoji: None,
                     style: chat::ButtonStyle::Success,
                     url: None,
                     custom_id: Some("approve".into()),

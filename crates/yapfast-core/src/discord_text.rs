@@ -23,6 +23,8 @@ use yapfast_discord::{
     service::{Discord, Live, Snapshot, Status},
 };
 
+#[cfg(test)]
+use crate::discord::{KEPT_CHANNELS, KEPT_MESSAGES};
 use crate::{
     chat::{
         Attachment, Beside, ButtonStyle, Card, CardButton, CardRow, ChatMember, ChatMessage,
@@ -32,7 +34,7 @@ use crate::{
         ProfileConnection, ProfileFriend, ProfileRole, ProfileServer, Reaction, Reply, Role,
         SearchHit, ThreadLink, Topic, Video, VideoCommand, VoicePlayback,
     },
-    discord::{self, KEPT_CHANNELS, KEPT_MESSAGES},
+    discord::{self, kept_channels, kept_messages},
     mention::{Mentioned, Target},
     network::Network,
 };
@@ -547,9 +549,9 @@ impl Chat {
                 tracing::warn!(error = format!("{error:#}"), "could not play a video");
                 video.loading = false;
                 video.error = Some(if audio {
-                    "Yapfast 無法播放此檔案。".into()
+                    "幸運術 無法播放此檔案。".into()
                 } else {
-                    "Yapfast 無法播放此影片。".into()
+                    "幸運術 無法播放此影片。".into()
                 });
                 let _ = events.send(Event::Video(Some(video)));
             }

@@ -36,9 +36,19 @@ use crate::{
 pub(crate) const PREFIX: &str = "discord:";
 /// Discord channels kept after closing, so going back to one shows it at
 /// once, and of each, the newest messages kept. Decoded previews use one
-/// eight MiB cache across these channels and come back from disk after eviction.
-pub const KEPT_CHANNELS: usize = 40;
-pub const KEPT_MESSAGES: usize = 200;
+/// two MiB cache across these channels and come back from disk after eviction.
+/// Balanced values; the live caps follow the 效能／平衡／品質 preset
+/// ([`crate::perf`]) through [`kept_channels`] / [`kept_messages`].
+pub const KEPT_CHANNELS: usize = 12;
+pub const KEPT_MESSAGES: usize = 60;
+
+pub fn kept_channels() -> usize {
+    crate::perf::params().kept_channels
+}
+
+pub fn kept_messages() -> usize {
+    crate::perf::params().kept_messages
+}
 
 /// The games this device names itself: an executable, by file name or full
 /// path, and the game to show for it. Detection running takes them at once.
@@ -87,17 +97,12 @@ pub fn detected_games() -> Vec<String> {
 use crate::chat::is_frame_layer;
 
 /// The categories message requests are listed under in the DM list.
-pub const REQUESTS: &str = "Message requests";
+pub const REQUESTS: &str = "訊息邀請";
 pub const SPAM: &str = "Spam";
 /// Icons and avatars are small; anything larger isn't one.
 #[cfg(feature = "discord")]
 const MAX_PICTURE_BYTES: usize = 4 * 1024 * 1024;
-/// Profile banners, at the full profile's width; Discord's are 5:2.
-#[cfg(feature = "discord")]
-const BANNER_SIZE: (u32, u32) = (600, 240);
-/// The size Discord serves them at; a larger one is shrunk to it.
-#[cfg(feature = "discord")]
-const PICTURE_SIZE: u32 = 128;
+/// 橫幅與頭像的解碼尺寸依效能預設（見 perf::Params）。
 /// Decorations and nameplates. A decoration is 288 pixels square, shrunk to
 /// show on the card's 96 pixels as sharply as an avatar on its 80. A nameplate,
 /// 448x84 or 672x126, is shrunk to the smaller, twice a row's height.
@@ -377,7 +382,7 @@ pub fn emoji_markup(text: &str) -> (String, Vec<crate::chat::CustomEmoji>) {
                     picture: yapfast_discord::ready::custom_emoji(
                         &emoji.id,
                         emoji.animated,
-                        chat::EMOJI_PICTURE_SIZE,
+                        chat::emoji_picture_size(),
                     ),
                     id: emoji.id,
                     animated: emoji.animated,
@@ -397,7 +402,7 @@ pub fn emoji_picture(id: &str) -> Option<String> {
     return Some(yapfast_discord::ready::custom_emoji(
         id,
         false,
-        crate::chat::EMOJI_PICTURE_SIZE,
+        crate::chat::emoji_picture_size(),
     ));
     #[cfg(not(feature = "discord"))]
     {
@@ -826,6 +831,7 @@ pub fn recent_message(
         text: one_line(&chat::notification_text(
             &names.render(Some(server), &recent.content),
         )),
+        emoji: preview_emoji(&recent.content),
     }
 }
 
@@ -856,6 +862,7 @@ pub fn post_starter(
         text: one_line(&chat::notification_text(
             &names.render(Some(server), &starter.content),
         )),
+        emoji: preview_emoji(&starter.content),
         reaction: starter
             .reaction
             .as_ref()
@@ -863,6 +870,13 @@ pub fn post_starter(
         picture: starter.picture.clone(),
         spoiler: starter.spoiler,
     }
+}
+
+/// The custom emoji in a preview's raw text, for their pictures beside the
+/// `:name:` its rendered text keeps.
+#[cfg(feature = "discord")]
+fn preview_emoji(content: &str) -> Vec<chat::CustomEmoji> {
+    emoji_markup(content).1
 }
 
 /// Text on one line, its runs of space as one.
@@ -1820,7 +1834,7 @@ impl PictureLoads {
         let (width, height) = if pending.url.ends_with(chat::VIEW_AVATAR) {
             (chat::VIEW_AVATAR_SIDE, chat::VIEW_AVATAR_SIDE)
         } else if pending.url.contains("/banners/") {
-            BANNER_SIZE
+            crate::perf::params().banner_size
         } else if pending.url.ends_with(chat::EFFECT_PICTURE) {
             EFFECT_SIZE
         } else if is_frame_layer(&pending.url) {
@@ -1830,7 +1844,8 @@ impl PictureLoads {
         } else if pending.url.contains("/badge-icons/") {
             (BADGE_SIZE, BADGE_SIZE)
         } else {
-            (PICTURE_SIZE, PICTURE_SIZE)
+            let side = crate::perf::params().picture_side;
+            (side, side)
         };
         let Some(decoding) = self.decodes.take(&pending.batch).await else {
             return;

@@ -58,9 +58,9 @@ pub fn keep_login_in_file() {
 /// Where the Discord login is kept, as the settings say it.
 pub fn login_storage() -> &'static str {
     if token::kept_in_file() {
-        "The Discord token is stored in a file on this computer that only your user can read."
+        "Discord token 存在這台電腦上只有你的使用者能讀取的檔案裡。"
     } else {
-        "The Discord token is stored in the OS credential store."
+        "Discord token 存在作業系統的憑證儲存區裡。"
     }
 }
 
@@ -99,7 +99,7 @@ async fn with_token(token: String, progress: impl Fn(Progress)) {
         Ok(()) => Progress::Linked,
         Err(error) => match error.downcast_ref::<Refused>() {
             Some(Refused(status)) if status.as_u16() == 401 => {
-                Progress::Failed("Discord didn't accept that token.".into())
+                Progress::Failed("Discord 不接受那個 token。".into())
             }
             _ => {
                 tracing::warn!(

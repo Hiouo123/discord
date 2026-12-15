@@ -123,7 +123,7 @@ fn windows_resources() -> io::Result<()> {
     })?;
     let status = match Command::new("llvm-rc")
         .current_dir("packaging/windows")
-        .args(["-no-preprocess", "-FO"])
+        .args(["-C", "65001", "-no-preprocess", "-FO"])
         .arg(&resources)
         .arg(&script)
         .status()
@@ -138,7 +138,7 @@ fn windows_resources() -> io::Result<()> {
             })?;
             Command::new(rc)
                 .current_dir("packaging/windows")
-                .args(["/fo"])
+                .args(["/c", "65001", "/fo"])
                 .arg(&resources)
                 .arg(&script)
                 .status()

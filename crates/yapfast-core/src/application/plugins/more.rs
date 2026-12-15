@@ -668,7 +668,7 @@ impl Application {
                             Vec::new(),
                             HostReturn::Error {
                                 message: format!(
-                                    "Yapfast 的警告使用 `{name}`，因此沒有外掛可以設定它"
+                                    "幸運術 的警告使用 `{name}`，因此沒有外掛可以設定它"
                                 ),
                             },
                         );
@@ -678,7 +678,7 @@ impl Application {
                             Vec::new(),
                             HostReturn::Error {
                                 message: format!(
-                                    "Yapfast 沒有名為 `{name}` 的顏色；ui.colors 會列出它們"
+                                    "幸運術 沒有名為 `{name}` 的顏色；ui.colors 會列出它們"
                                 ),
                             },
                         );
@@ -852,7 +852,7 @@ impl Application {
                     return (
                         Vec::new(),
                         HostReturn::Error {
-                            message: format!("`{}` 不是 Yapfast 的音效之一", asked.sound),
+                            message: format!("`{}` 不是 幸運術 的音效之一", asked.sound),
                         },
                     );
                 };

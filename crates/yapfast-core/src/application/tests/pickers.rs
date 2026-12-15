@@ -527,7 +527,7 @@ fn emoji_prefetch_fills_partial_accounts_without_repeating_picker_requests() {
 fn server_icons_are_fetched_ahead_once_for_the_pickers_rails() {
     use yapfast_discord::ready::Server;
     let mut app = connected();
-    let icon = "https://cdn.discordapp.com/icons/10/abc.png?size=128".to_string();
+    let icon = "https://cdn.discordapp.com/icons/10/abc.png?size=96".to_string();
     let snapshot = || {
         discord_event(yapfast_discord::service::Snapshot {
             status: yapfast_discord::service::Status::Online,

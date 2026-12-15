@@ -277,13 +277,13 @@ impl Camera {
         match result.recv() {
             Ok(Ok(())) => Ok(camera),
             Ok(Err(error)) => Err(error),
-            Err(_) => bail!("Could not start your camera."),
+            Err(_) => bail!("無法啟動相機。"),
         }
     }
 
     #[cfg(not(any(target_os = "linux", windows)))]
     fn native(_: &str, _: Size, _: Sink) -> Result<Self> {
-        bail!("Cameras work on Linux and Windows for now.")
+        bail!("相機目前只支援 Linux 與 Windows。")
     }
 
     /// Runs `film` on the camera's thread until it returns; it's told to

@@ -1037,7 +1037,7 @@ impl Application {
             }
         } else if !seeking.unread {
             self.state.notice =
-                Some("Yapfast 找不到該訊息。它可能已被刪除。".into());
+                Some("幸運術 找不到該訊息。它可能已被刪除。".into());
         }
         vec![]
     }

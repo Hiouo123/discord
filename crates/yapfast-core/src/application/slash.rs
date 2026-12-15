@@ -416,7 +416,7 @@ impl AppState {
                         .into()
                     })
             }
-            _ => Err("Yapfast 尚無法填寫此選項".into()),
+            _ => Err("幸運術 尚無法填寫此選項".into()),
         }
     }
 

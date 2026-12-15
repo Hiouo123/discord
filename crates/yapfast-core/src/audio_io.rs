@@ -470,7 +470,7 @@ pub fn window_audio(
     #[cfg(not(windows))]
     {
         let _ = (window, heard, stop);
-        anyhow::bail!("Application audio capture is only supported on Windows")
+        anyhow::bail!("應用程式音訊擷取只支援 Windows")
     }
 }
 

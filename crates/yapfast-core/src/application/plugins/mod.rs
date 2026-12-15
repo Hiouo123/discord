@@ -981,7 +981,7 @@ impl Application {
             Ok(true) => {}
             Err(error) => {
                 self.state.notice = Some(format!(
-                    "{plugin} 的執行位置已變更，但無法記錄下來，因此僅持續到 Yapfast 關閉為止：{error:#}"
+                    "{plugin} 的執行位置已變更，但無法記錄下來，因此僅持續到 幸運術 關閉為止：{error:#}"
                 ));
             }
         }
