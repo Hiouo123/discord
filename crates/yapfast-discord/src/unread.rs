@@ -322,6 +322,18 @@ impl Unreads {
                 else {
                     return false;
                 };
+                // A plain acknowledgement never moves the read mark back:
+                // one echoing an older read (a bulk ack landing after a
+                // newer message was already read here) would otherwise
+                // resurrect unread messages that were read. Mark Unread's
+                // manual acknowledgement is the one that may.
+                let manual = data["manual"].as_bool() == Some(true);
+                if !manual
+                    && let Some(known) = self.reads.get(channel)
+                    && known.last > id
+                {
+                    return false;
+                }
                 self.reads.insert(
                     channel.to_owned(),
                     Read {
@@ -516,10 +528,20 @@ impl Unreads {
         if !unread && mentions == 0 {
             return None;
         }
-        let last = self.last_messages.get(channel).copied()?;
+        // Mentions can outlive the channel's newest message here (a
+        // thread gone quiet, a channel READY didn't list a head for):
+        // clearing them must not wait for a head that may never come, or
+        // the badge sticks forever. Acknowledge up to the newest known
+        // point instead.
+        let last = self
+            .last_messages
+            .get(channel)
+            .copied()
+            .unwrap_or_default()
+            .max(self.read_state(guild, channel).last);
         self.reads
             .insert(channel.to_owned(), Read { last, mentions: 0 });
-        Some(last.to_string())
+        (last != 0).then(|| last.to_string())
     }
 
     /// Marks a channel unread after `last`, with `mentions` of the messages
@@ -845,5 +867,52 @@ mod tests {
         assert_eq!(merged.last_read("10", "11"), 500, "kept from cache");
         assert_eq!(merged.last_read("10", "12"), 600, "updated by partial");
         assert!(merged.settings["10"].mute.muted, "kept from cache");
+    }
+
+    #[test]
+    fn a_stale_ack_does_not_resurrect_read_messages() {
+        let ready = json!({
+            "guilds": [{"id": "10", "channels": [
+                {"id": "11", "type": 0, "last_message_id": "600"},
+            ]}],
+            "read_state": {"entries": [
+                {"id": "11", "last_message_id": "600", "mention_count": 0},
+            ], "partial": false, "version": 1},
+        });
+        let mut unreads = Unreads::from_ready(&ready);
+        let roles = HashMap::new();
+        // An acknowledgement echoing an older read arrives late.
+        assert!(!unreads.apply(
+            &Event::MessageAck,
+            &json!({"channel_id": "11", "message_id": "500", "mention_count": 2}),
+            "1",
+            &roles,
+        ));
+        assert_eq!(unreads.last_read("10", "11"), 600);
+        assert_eq!(unreads.state("10", "11"), (false, 0));
+        // Mark Unread's manual acknowledgement may move it back.
+        assert!(unreads.apply(
+            &Event::MessageAck,
+            &json!({"channel_id": "11", "message_id": "500", "mention_count": 1, "manual": true}),
+            "1",
+            &roles,
+        ));
+        assert_eq!(unreads.state("10", "11"), (true, 1));
+    }
+
+    #[test]
+    fn mentions_without_a_channel_head_still_clear() {
+        // A read state with mentions but no known newest message: marking
+        // read clears the badge instead of sticking forever.
+        let ready = json!({
+            "guilds": [{"id": "10", "channels": [{"id": "11", "type": 0}]}],
+            "read_state": {"entries": [
+                {"id": "11", "last_message_id": "500", "mention_count": 3},
+            ], "partial": false, "version": 1},
+        });
+        let mut unreads = Unreads::from_ready(&ready);
+        assert_eq!(unreads.state("10", "11"), (false, 3));
+        assert_eq!(unreads.mark_read("10", "11").as_deref(), Some("500"));
+        assert_eq!(unreads.state("10", "11"), (false, 0));
     }
 }

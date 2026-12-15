@@ -143,7 +143,9 @@ impl Shown {
                     .as_ref()
                     .is_none_or(|(value, _)| *value != field.value)
                 {
-                    let body = crate::markdown::parse(&field.value, &[], link, "modal", |_| true);
+                    let mut body =
+                        crate::markdown::parse(&field.value, &[], link, "modal", |_| true);
+                    crate::markdown::with_emoji(&mut body, &field.emoji);
                     *shown = Some((field.value.clone(), body));
                 }
             } else {
@@ -193,7 +195,7 @@ impl<'a> View<'a> {
         if !modal.supported {
             fields = fields.push(crate::form::error(
                 theme,
-                "此表單有 Yapfast 尚無法填寫的部分。請在 Discord 中使用。",
+                "此表單有 幸運術 尚無法填寫的部分。請在 Discord 中使用。",
             ));
         }
         let mut body = column![
@@ -273,7 +275,7 @@ impl<'a> View<'a> {
                 ),
                 None => Space::new().into(),
             },
-            UNSUPPORTED => text("Yapfast 尚無法填寫這一部分。")
+            UNSUPPORTED => text("幸運術 尚無法填寫這一部分。")
                 .size(14)
                 .color(theme.secondary)
                 .into(),
@@ -298,10 +300,32 @@ impl<'a> View<'a> {
                 } else {
                     "請選擇".to_owned()
                 };
+                let mut line = row![].spacing(6).align_y(Alignment::Center);
+                for option in field
+                    .options
+                    .iter()
+                    .filter(|option| field.values.contains(&option.value))
+                    .filter(|option| !option.emoji.is_empty())
+                {
+                    line = line.push(crate::bot_select::choice_emoji(
+                        self.cx,
+                        "",
+                        &option.emoji,
+                        &option.emoji_picture,
+                    ));
+                }
+                let words = line
+                    .push(
+                        text(shown)
+                            .font(crate::fonts::MEDIUM)
+                            .color(if picked { theme.text } else { theme.secondary })
+                            .wrapping(text::Wrapping::None),
+                    )
+                    .width(Length::Fill)
+                    .into();
                 let boxed = crate::components::select_box(
                     self.cx,
-                    shown,
-                    picked,
+                    words,
                     !saving,
                     (!saving).then_some(Message::Modal(Event::OpenSelect(index))),
                 );
@@ -383,6 +407,14 @@ impl<'a> View<'a> {
                         field.values.contains(&option.value),
                         round,
                         (!saving).then(|| edited(option.value.clone())),
+                        (!option.emoji.is_empty()).then(|| {
+                            crate::bot_select::choice_emoji(
+                                self.cx,
+                                "",
+                                &option.emoji,
+                                &option.emoji_picture,
+                            )
+                        }),
                     ));
                 }
                 choices.into()
@@ -393,6 +425,7 @@ impl<'a> View<'a> {
                 field.checked,
                 false,
                 (!saving).then(|| edited(String::new())),
+                None,
             ),
             FILE_UPLOAD => self.upload_field(index, field, saving),
             _ => Space::new().into(),
@@ -485,6 +518,7 @@ impl<'a> View<'a> {
         on: bool,
         round: bool,
         message: Option<Message>,
+        emoji: Option<Element<'a, Message>>,
     ) -> Element<'a, Message> {
         let theme = self.cx.look.theme;
         let (accent, edge) = (theme.accent, theme.secondary);
@@ -508,7 +542,12 @@ impl<'a> View<'a> {
                 },
                 ..Default::default()
             });
-        let mut words = column![text(label).size(15).color(theme.text)];
+        let mut head = row![].spacing(6).align_y(Alignment::Center);
+        if let Some(emoji) = emoji {
+            head = head.push(emoji);
+        }
+        head = head.push(text(label).size(15).color(theme.text));
+        let mut words = column![head];
         if !description.is_empty() {
             words = words.push(text(description).size(13).color(theme.secondary));
         }

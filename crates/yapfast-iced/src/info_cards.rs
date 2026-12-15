@@ -479,7 +479,7 @@ impl<'a> View<'a> {
         let note = match &role.members {
             None => Some("載入中..."),
             Some(members) if members.is_empty() => {
-                Some("Yapfast 還沒看過擁有此身分組的任何人。")
+                Some("幸運術 還沒看過擁有此身分組的任何人。")
             }
             Some(_) => None,
         };

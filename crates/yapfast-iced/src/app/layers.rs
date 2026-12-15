@@ -623,6 +623,43 @@ impl App {
 
     /// Escape where nothing else took it: the first open thing it closes.
     pub fn escape(&mut self) -> Task<Message> {
+        // A pending sticker over the composer cancels before anything
+        // else Escape would close, once no popup is over it.
+        if self.win.picker.is_open() == false
+            && (self
+                .composer
+                .sticker_here(self.client.state().selected.as_deref())
+                .is_some()
+                || !self.client.state().staged().is_empty())
+        {
+            let first = self.layers().find(|layer| layer.closes_on_escape());
+            if first.is_none()
+                || matches!(
+                    first,
+                    Some(
+                        Layer::Selection
+                            | Layer::Search
+                            | Layer::Editing
+                            | Layer::Compose
+                            | Layer::AsideForm
+                            | Layer::AsideReply
+                    )
+                )
+            {
+                if self
+                    .composer
+                    .sticker_here(self.client.state().selected.as_deref())
+                    .is_some()
+                {
+                    self.composer.pending_sticker = None;
+                }
+                for index in (0..self.client.state().staged().len()).rev() {
+                    self.client
+                        .dispatch(yapfast_core::application::Action::Unstage(index));
+                }
+                return self.sync();
+            }
+        }
         let first = self.layers().find(|layer| layer.closes_on_escape());
         match first {
             Some(layer) => self.shut(layer),

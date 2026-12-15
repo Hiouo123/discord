@@ -19,7 +19,7 @@ use iced::{
 };
 use yapfast_core::{
     application::{Action, ForumInfo, ForumPost, MenuChoice, POST_TAGS},
-    chat::{ForumTag, Permission, ShownEmoji, Topic},
+    chat::{CustomEmoji, ForumTag, Permission, ShownEmoji, Topic},
     network::Network,
 };
 
@@ -115,6 +115,8 @@ struct Card {
     /// Who wrote its first message, in their role colour, and its text.
     person: Option<(String, Option<u32>)>,
     text: String,
+    /// The preview text's custom emoji, for their pictures.
+    emoji: Vec<CustomEmoji>,
     reaction: Option<(ShownEmoji, String)>,
     replies: u64,
     time: String,
@@ -279,10 +281,11 @@ pub fn forum_sync(app: &mut App) {
             if !same {
                 let link = rgb(app.theme.mention);
                 app.forum_post.guidelines = topic.map(|topic| {
-                    let body =
+                    let mut body =
                         crate::markdown::parse(&topic.body, &topic.mentions, link, "topic", |_| {
                             true
                         });
+                    crate::markdown::with_emoji(&mut body, &topic.emoji);
                     (topic.clone(), body)
                 });
             }
@@ -485,6 +488,7 @@ pub fn forum_pictures(app: &App) -> Vec<&str> {
         for emoji in emoji.chain(card.reaction.as_ref().map(|(emoji, _)| emoji)) {
             urls.extend(emoji.picture.as_deref());
         }
+        urls.extend(card.emoji.iter().map(|emoji| emoji.picture.as_str()));
     }
     urls
 }
@@ -532,6 +536,7 @@ fn card(post: &ForumPost, info: &ForumInfo, by_creation: bool, now: u64) -> Card
             .collect(),
         more_tags: post.tags.len().saturating_sub(SHOWN_TAGS),
         person: person.map(|person| (person.name.clone(), person.color)),
+        emoji: first.map_or_else(Vec::new, |first| first.emoji.clone()),
         text: if person.is_some() && !words.is_empty() {
             format!(": {words}")
         } else {
@@ -930,7 +935,20 @@ fn gallery_card<'a>(
             }
             let snippet = card.text.strip_prefix(": ").unwrap_or(&card.text);
             if !snippet.is_empty() {
-                preview = preview.push(text(snippet).size(13).color(theme.secondary));
+                preview = preview.push(container(ctx.inline_emoji_line(
+                    &[],
+                    snippet,
+                    &card.emoji,
+                    Look {
+                        size: 13.0,
+                        line_height: 17.0,
+                        ink: theme.secondary,
+                    },
+                    18,
+                    false,
+                ))
+                .width(Length::Fill)
+                .clip(true));
             }
             container(preview)
                 .padding(12)
@@ -1118,7 +1136,22 @@ fn post_card<'a>(ctx: crate::ctx::Ctx<'a>, card: &'a Card) -> Element<'a, Messag
                 .shrink(),
         );
     }
-    said = said.push(elide(card.text.as_str()).size(14).color(ink));
+    said = said.push(
+        container(ctx.inline_emoji_line(
+            &[],
+            card.text.as_str(),
+            &card.emoji,
+            Look {
+                size: 14.0,
+                line_height: 18.0,
+                ink,
+            },
+            19,
+            false,
+        ))
+        .width(Length::Fill)
+        .clip(true),
+    );
     words = words.push(said);
     let mut foot = row![].spacing(8).height(22).align_y(Alignment::Center);
     if let Some((emoji, count)) = &card.reaction {

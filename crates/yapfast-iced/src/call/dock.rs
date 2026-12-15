@@ -345,7 +345,12 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
             ..Padding::ZERO
         }));
     }
-    let panel = theme.panel;
+    // Under a picture theme's glass the dock lies over the window's art
+    // at the glass opacity, as the panes do, instead of a solid block.
+    let panel = match ctx.themes.glass_style(&theme.id) {
+        Some(glass) => faded(theme.panel, glass.opacity),
+        None => theme.panel,
+    };
     Some(
         container(dock)
             .width(Length::Fill)

@@ -242,9 +242,9 @@ fn decrypt(key: &RsaPrivateKey, encrypted: &Value) -> Result<Vec<u8>> {
 
 fn login(key: &RsaPrivateKey, encrypted: &Value) -> Result<String> {
     let token = String::from_utf8(decrypt(key, encrypted)?)
-        .context("Discord 的登入服務傳送了 Yapfast 無法讀取的登入資訊")?;
+        .context("Discord 的登入服務傳送了 幸運術 無法讀取的登入資訊")?;
     if token.is_empty() || token.contains(char::is_whitespace) {
-        bail!("Discord 的登入服務傳送了 Yapfast 無法讀取的登入資訊");
+        bail!("Discord 的登入服務傳送了 幸運術 無法讀取的登入資訊");
     }
     Ok(token)
 }

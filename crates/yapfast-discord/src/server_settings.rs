@@ -656,7 +656,7 @@ mod tests {
         );
         assert_eq!(profile.name, "Crew");
         assert_eq!(profile.description, "");
-        assert!(profile.icon.unwrap().ends_with("/icons/1/abc.png?size=128"));
+        assert!(profile.icon.unwrap().ends_with("/icons/1/abc.png?size=96"));
     }
 
     #[test]

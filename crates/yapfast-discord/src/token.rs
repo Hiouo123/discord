@@ -38,6 +38,65 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 const SERVICE: &str = "io.github.yapfast.Yapfast";
+
+/// The multi-open profile this process runs, set once at start by
+/// [`set_profile`]; none is the default profile, whose credentials keep
+/// their original names.
+static PROFILE: OnceLock<String> = OnceLock::new();
+
+/// Runs this process on profile `name`: its logins and cache key live
+/// under `profile-<name>-` credential names, apart from every other
+/// window's. Call before anything reads a login.
+pub fn set_profile(name: &str) {
+    let _ = PROFILE.set(name.to_owned());
+}
+
+/// The profile this process runs, if not the default.
+pub fn profile() -> Option<&'static str> {
+    PROFILE.get().map(String::as_str)
+}
+
+/// A credential name in this profile's namespace.
+fn scoped(name: &str) -> String {
+    scoped_in(profile(), name)
+}
+
+fn scoped_in(profile: Option<&str>, name: &str) -> String {
+    match profile {
+        Some(profile) => format!("profile-{profile}-{name}"),
+        None => name.to_owned(),
+    }
+}
+
+/// A vault that keeps every name in one profile's namespace: this
+/// process's profile by default, or another's when removing it.
+struct Scoped<'a> {
+    vault: &'a dyn Vault,
+    profile: Option<String>,
+}
+
+impl<'a> Scoped<'a> {
+    fn current(vault: &'a dyn Vault) -> Self {
+        Self {
+            vault,
+            profile: profile().map(str::to_owned),
+        }
+    }
+}
+
+impl Vault for Scoped<'_> {
+    fn read(&self, name: &str) -> Result<Option<String>> {
+        self.vault.read(&scoped_in(self.profile.as_deref(), name))
+    }
+    fn write(&self, name: &str, value: &str) -> Result<()> {
+        self.vault
+            .write(&scoped_in(self.profile.as_deref(), name), value)
+    }
+    fn delete(&self, name: &str) -> Result<()> {
+        self.vault
+            .delete(&scoped_in(self.profile.as_deref(), name))
+    }
+}
 /// The linked accounts' ids, and which one is active.
 const INDEX: &str = "discord-accounts";
 /// The start of each account's credential, which its id ends.
@@ -143,11 +202,11 @@ impl std::fmt::Display for KeyringTrouble {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
             Self::Missing => {
-                "Yapfast 將你的登入資訊保存在系統鑰匙圈中，但目前沒有鑰匙圈在執行。\
-                 重新連結你的帳號以改存到檔案，或安裝鑰匙圈後重新啟動 Yapfast。"
+                "幸運術 將你的登入資訊保存在系統鑰匙圈中，但目前沒有鑰匙圈在執行。\
+                 重新連結你的帳號以改存到檔案，或安裝鑰匙圈後重新啟動 幸運術。"
             }
             Self::Locked => {
-                "系統鑰匙圈已鎖定，Yapfast 無法取得你的登入資訊。\
+                "系統鑰匙圈已鎖定，幸運術 無法取得你的登入資訊。\
                  請解鎖後再試一次。"
             }
         })
@@ -198,7 +257,7 @@ pub fn check() -> Result<()> {
     }
     match InFile::chosen() {
         Some(file) => file.items().map(drop),
-        None => named(INDEX).map(drop),
+        None => named(&scoped(INDEX)).map(drop),
     }
 }
 
@@ -221,7 +280,7 @@ pub fn keep_in_file() -> Result<()> {
     let _guard = GUARD
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
-    let file = InFile(crate::cache::logins_file().context("找不到 Yapfast 的資料資料夾")?);
+    let file = InFile(crate::cache::logins_file().context("找不到 幸運術 的資料資料夾")?);
     if file.0.exists() {
         return Ok(());
     }
@@ -282,7 +341,7 @@ impl InFile {
     /// Writes `items` in its place whole: a new file, readable by its owner
     /// only as a temporary file is made, moved over the old one.
     fn replace(&self, items: &HashMap<String, String>) -> Result<()> {
-        let folder = self.0.parent().context("找不到 Yapfast 的資料資料夾")?;
+        let folder = self.0.parent().context("找不到 幸運術 的資料資料夾")?;
         let mut file = tempfile::NamedTempFile::new_in(folder)
             .context("無法建立保存登入資訊的檔案")?;
         file.write_all(&serde_json::to_vec(items)?)
@@ -440,9 +499,9 @@ fn with_vault<T>(run: impl FnOnce(&dyn Vault) -> Result<T>) -> Result<T> {
     if crate::client::test_server().is_some() {
         run(test_vault())
     } else if let Some(file) = InFile::chosen() {
-        run(&file)
+        run(&Scoped::current(&file))
     } else {
-        run(&Os)
+        run(&Scoped::current(&Os))
     }
 }
 
@@ -838,7 +897,7 @@ pub(crate) fn cache_key() -> Result<crate::cache::Key> {
             Ok(key)
         });
     }
-    let entry = named(CACHE_KEY)?;
+    let entry = named(&scoped(CACHE_KEY))?;
     match entry.get_password() {
         Ok(hex) => {
             if let Some(key) = crate::cache::read_key(&hex) {
@@ -878,6 +937,48 @@ pub fn forget() -> Result<()> {
         }
         Ok(())
     })
+}
+
+/// Forgets every credential of profile `name` — its accounts, index and
+/// cache key — so removing the profile can't leave a login behind for a
+/// later profile of the same name to resurrect. The caller makes sure
+/// no window runs that profile. With logins kept in a file (Linux
+/// without a keyring), they live in the profile's own folder, which
+/// removing the profile deletes; the OS store is still swept in case
+/// an earlier run kept them there.
+pub fn forget_profile(name: &str) -> Result<()> {
+    let _guard = GUARD
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    let forget_in = |vault: &dyn Vault| -> Result<()> {
+        let vault = Scoped {
+            vault,
+            profile: Some(name.to_owned()),
+        };
+        for id in read_index(&vault)?.ids {
+            vault.delete(&account_name(&id))?;
+        }
+        for name in [INDEX, ACCOUNT, EARLIER_ACCOUNT, ORIGIN, CACHE_KEY] {
+            vault.delete(name)?;
+        }
+        Ok(())
+    };
+    if crate::client::test_server().is_some() {
+        forget_in(test_vault())
+    } else {
+        match forget_in(&Os) {
+            // No keyring running: nothing of this profile is in the OS
+            // store (its logins are in its folder's file, deleted with
+            // the folder), so removal isn't blocked by the sweep.
+            Err(error)
+                if error.downcast_ref::<KeyringTrouble>()
+                    == Some(&KeyringTrouble::Missing) =>
+            {
+                Ok(())
+            }
+            result => result,
+        }
+    }
 }
 
 /// Accept the header value as copied from browser developer tools, with or

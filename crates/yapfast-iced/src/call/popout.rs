@@ -239,7 +239,7 @@ pub fn title(app: &App, id: window::Id) -> String {
             .map(|name| format!("{name} 的直播")),
         Focus::Person(user) => name_of(voice.participants.iter().find(|person| &person.id == user)),
     });
-    named.unwrap_or_else(|| "Yapfast".to_owned())
+    named.unwrap_or_else(|| "幸運術".to_owned())
 }
 
 /// The window's view: its tile filling it, and a menu opened in it.
@@ -425,7 +425,7 @@ fn tile_view<'a>(app: &'a App, popout: &'a Popout, size: Size) -> Element<'a, Me
                 tile::glass_button(
                     look,
                     Icon::WindowReturn,
-                    "返回 Yapfast",
+                    "返回 幸運術",
                     Message::Call(Event::PopoutReturn(id)),
                 ),
             ]

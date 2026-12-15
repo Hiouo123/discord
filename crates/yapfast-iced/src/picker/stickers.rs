@@ -231,13 +231,27 @@ impl Picker {
 
     pub(super) fn sticker_pick(&self, index: usize, cx: &mut Cx<'_>) -> Task<Message> {
         let Some(Item::Sticker {
-            id, usable: true, ..
+            id,
+            name,
+            picture,
+            usable,
+            ..
         }) = self.sticker_item(index)
         else {
             return Task::none();
         };
-        let id = id.clone();
-        cx.dispatch(Action::PickSticker(id));
+        // Another server's sticker goes too while the Nitro simulation
+        // is on: the core sends its picture as a message instead.
+        if !usable && !cx.state().fake_nitro_stickers {
+            return Task::none();
+        }
+        let sticker = crate::composer::PendingSticker {
+            id: id.clone(),
+            name: name.clone(),
+            picture: picture.clone(),
+            room: cx.state().selected.clone().unwrap_or_default(),
+        };
+        cx.request(crate::ctx::Request::PendingSticker(sticker));
         self.ask_close(cx)
     }
 
@@ -250,7 +264,11 @@ impl Picker {
                 .grid
                 .tiles
                 .iter()
-                .position(|tile| matches!(tile.item, Item::Sticker { usable: true, .. }))
+                .position(|tile| {
+                    matches!(tile.item, Item::Sticker { usable: true, .. })
+                        || (cx.state().fake_nitro_stickers
+                            && matches!(tile.item, Item::Sticker { .. }))
+                })
         });
         match first {
             Some(first) => self.sticker_pick(first, cx),
@@ -353,7 +371,7 @@ impl<'a> View<'a> {
                                 .bare()
                         )
                     ];
-                    if !usable {
+                    if !usable && !state.fake_nitro_stickers {
                         // Greyed, as at 40%: the panel's ground over it.
                         let veil = crate::style::faded(theme.raised, 0.6);
                         face = face.push(
@@ -373,7 +391,10 @@ impl<'a> View<'a> {
                         .padding(0)
                         .width(TILE)
                         .height(TILE)
-                        .on_press_maybe(usable.then_some(Message::Picker(Event::Pick(index))))
+                        .on_press_maybe(
+                            (*usable || state.fake_nitro_stickers)
+                                .then_some(Message::Picker(Event::Pick(index))),
+                        )
                         .style(lit_style(None, hover, 8.0));
                     let mut layers = stack![tile];
                     if picker.hover == Some(index) {

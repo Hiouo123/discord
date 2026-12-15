@@ -9,7 +9,7 @@
 //! a field of its own beside the draft.
 
 use iced::{
-    Alignment, Element, Length, Padding, Task, keyboard,
+    Alignment, Element, Length, Padding, Size, Task, keyboard,
     widget::{Id, Space, button, column, container, operation, row, text, tooltip},
 };
 use yapfast_core::{
@@ -23,6 +23,7 @@ use crate::{
     controls::{self, lit_style},
     field::{self, Field, MenuEdit},
     fonts::{BOLD, MEDIUM},
+    media::{Fit, Shot},
     menus::{Menu, MenuAct, MenuRow},
     picker::{Tab, Target},
     pictures::Icon,
@@ -47,8 +48,31 @@ pub const INSET: f32 = 10.0;
 
 /// Which field is written in: the room's draft, or a message's edit.
 /// The composer, the edit in its row and the suggestions over them.
+/// A sticker picked but not sent yet: held over the composer, as an
+/// attachment is, until Enter sends it or Escape (or its X) cancels it.
+#[derive(Clone, Debug)]
+pub struct PendingSticker {
+    pub id: String,
+    pub name: String,
+    pub picture: String,
+    /// The room it was picked in: it shows and sends only there, so
+    /// switching rooms neither sends it elsewhere nor loses it.
+    pub room: String,
+}
+
+impl Composer {
+    /// The pending sticker, while the open room is the one it was picked in.
+    pub fn sticker_here(&self, room: Option<&str>) -> Option<&PendingSticker> {
+        self.pending_sticker
+            .as_ref()
+            .filter(|sticker| room == Some(sticker.room.as_str()))
+    }
+}
+
 #[derive(Default)]
 pub struct Composer {
+    /// The sticker waiting to go with the next send, if any.
+    pub pending_sticker: Option<PendingSticker>,
     /// The composer's text and history: the core's draft for the open room.
     pub draft: crate::field::Draft,
     /// The draft the core last had, to tell its own changes from ours.
@@ -91,6 +115,8 @@ pub enum Event {
     /// A suggestion clicked, by its place.
     Suggestion(usize),
     CancelReply,
+    /// The pending sticker's X.
+    CancelSticker,
     TogglePing,
     TogglePreview(Writing),
     /// The message request's Accept (true) or Ignore.
@@ -216,6 +242,10 @@ pub fn update(app: &mut App, event: Event) -> Task<Message> {
                 crate::suggest::choose_suggestion(app, which),
                 operation::focus(crate::thread::field_id(which)),
             ])
+        }
+        Event::CancelSticker => {
+            app.composer.pending_sticker = None;
+            Task::batch([app.sync(), refocus(app)])
         }
         Event::CancelReply => {
             app.client.dispatch(Action::CancelCompose);
@@ -446,6 +476,22 @@ fn field_event(app: &mut App, which: Writing, event: field::Event) -> Task<Messa
         }
         field::Event::Choose => crate::suggest::choose_suggestion(app, which),
         field::Event::Escape => {
+            if which == Writing::Draft
+                && app
+                    .composer
+                    .sticker_here(app.client.state().selected.as_deref())
+                    .is_some()
+            {
+                app.composer.pending_sticker = None;
+                return app.sync();
+            }
+            // Escape cancels the attachments waiting over the composer.
+            if which == Writing::Draft && !app.client.state().staged().is_empty() {
+                for index in (0..app.client.state().staged().len()).rev() {
+                    app.client.dispatch(Action::Unstage(index));
+                }
+                return app.sync();
+            }
             if crate::suggest::dismiss_suggestions(app) {
                 return Task::none();
             }
@@ -714,6 +760,22 @@ fn send(app: &mut App) -> Task<Message> {
         }
     }
     app.client.dispatch(Action::Send);
+    // The sticker goes only in the room it was picked in, and only when
+    // it can actually go: slowmode, no permission or a command draft
+    // keeps it waiting over the composer instead of silently eating it
+    // (the core would refuse the pick and it would be gone).
+    let state = app.client.state();
+    let sendable = !held
+        && !commanding
+        && state.can_write()
+        && state.can_pick_stickers()
+        && app
+            .composer
+            .sticker_here(state.selected.as_deref())
+            .is_some();
+    if sendable && let Some(sticker) = app.composer.pending_sticker.take() {
+        app.client.dispatch(Action::PickSticker(sticker.id));
+    }
     app.cue(yapfast_core::themes::media::SoundSlot::Send);
     app.themes.particle_event(
         &app.theme.id,
@@ -983,7 +1045,7 @@ pub fn composer_look(ctx: crate::ctx::Ctx<'_>) -> Look {
     } else if let Some(stopped) = state.discord_stopped.as_ref().filter(|_| discord) {
         stopped.reason.as_str()
     } else if discord && !state.discord_online {
-        "Discord 已中斷連線。Yapfast 正在重新連線。"
+        "Discord 已中斷連線。幸運術 正在重新連線。"
     } else if discord {
         ""
     } else if !state.trusted {
@@ -1124,6 +1186,9 @@ pub fn parts<'a>(ctx: crate::ctx::Ctx<'a>) -> (Element<'a, Message>, Element<'a,
     } else {
         if let Some(reply) = reply_bar_info(ctx.state.compose()) {
             compose = compose.push(reply_bar(ctx, reply));
+        }
+        if let Some(sticker) = ctx.composer.sticker_here(ctx.state.selected.as_deref()) {
+            compose = compose.push(sticker_bar(ctx, sticker));
         }
         compose = compose.push(if look.locked {
             locked_bar(ctx)
@@ -1729,6 +1794,60 @@ pub fn reply_bar_for<'a>(
     .clip(true)
     .align_y(Alignment::Center)
     .style(move |_| rounded(ground, corners([10.0, 10.0, 0.0, 0.0])))
+    .into()
+}
+
+/// The pending sticker over the composer, as an attachment's preview:
+/// its picture and name, with an X to cancel (Escape does the same).
+fn sticker_bar<'a>(ctx: crate::ctx::Ctx<'a>, sticker: &PendingSticker) -> Element<'a, Message> {
+    use yapfast_core::application::StickerPicture;
+    let theme = ctx.look.theme;
+    let shown = match ctx.state.stickers.pictures.get(&sticker.picture) {
+        Some(StickerPicture::Shown(picture)) => Some(picture),
+        _ => None,
+    };
+    let face = ctx.shot(
+        Shot::new(shown, Size::new(64.0, 64.0))
+            .animation_kind(crate::layout::AnimationKind::Sticker)
+            .fit(Fit::Contain)
+            .bare(),
+    );
+    container(
+        row![
+            face,
+            column![
+                text(sticker.name.clone())
+                    .size(14)
+                    .font(MEDIUM)
+                    .color(theme.text)
+                    .wrapping(text::Wrapping::None),
+                text(
+                    if ctx.state.selected.as_ref().is_some_and(|room| {
+                        ctx.state.slowmode_wait(room, yapfast_core::clock::now_ms()) > 0
+                    }) {
+                        "慢速模式中，稍後再按 Enter 送出，Esc 取消"
+                    } else if !ctx.state.can_write() || !ctx.state.can_pick_stickers() {
+                        "目前無法在此送出貼圖，Esc 取消"
+                    } else {
+                        "Enter 送出，Esc 取消"
+                    },
+                )
+                    .size(12)
+                    .color(theme.muted)
+                    .wrapping(text::Wrapping::None),
+            ]
+            .spacing(2)
+            .width(Length::Fill),
+            ctx.look
+                .icon_button(Icon::X, "取消貼圖", Message::Write(Event::CancelSticker))
+                .size(28.0, 16),
+        ]
+        .spacing(10)
+        .align_y(Alignment::Center),
+    )
+    .padding(Padding::ZERO.left(14).right(4).top(6).bottom(6))
+    .clip(true)
+    .style(move |_| rounded(theme.sidebar, corners([10.0, 10.0, 0.0, 0.0])))
     .into()
 }
 

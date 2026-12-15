@@ -182,6 +182,21 @@ impl App {
             tasks.push(self.settle_pass());
         }
         self.theme.reduced_motion = self.layout.reduced_motion();
+        // 背景音樂：開關開、視窗聚焦未最小化、不在語音才出聲；
+        // 失焦／最小化／關到系統匣暫停，進語音禁音，離開恢復。
+        {
+            let prefs = &self.layout.prefs;
+            let audible = prefs.bg_music
+                && self.shell.focused
+                && !self.shell.minimized
+                && self.shell.window.is_some()
+                && !self.client.state().voice.active();
+            let path = prefs
+                .bg_music_file
+                .as_ref()
+                .map(|name| self.client.root().join(name));
+            yapfast_core::bg_music::set(path, prefs.bg_music_volume.unwrap_or(30), audible);
+        }
         let videos = self
             .win
             .settings
@@ -224,6 +239,11 @@ impl App {
             for request in std::mem::take(&mut self.requests) {
                 match request {
                     Request::Close(screen) => self.close_screen(screen, Why::User),
+                    Request::PendingSticker(sticker) => {
+                        self.composer.pending_sticker = Some(sticker);
+                        focus = Some(Focus::Id(crate::composer::COMPOSER));
+                        self.focus_asked = true;
+                    }
                     Request::OpenSettings(section) => {
                         let mut cx = cx!(self);
                         let settings = self.win.settings.open(|| Settings::open(&mut cx));
@@ -259,6 +279,9 @@ impl App {
                     Request::SeeThrough => tasks.push(self.see_through_changed()),
                     Request::LookForUpdates(announce) => {
                         crate::updates::look_for_updates(self, announce);
+                    }
+                    Request::AutoInstallUpdate => {
+                        crate::updates::maybe_auto_install(self);
                     }
                     Request::Ask => tasks.push(self.ask()),
                     Request::KeepEmoji { near, first } => {

@@ -376,6 +376,19 @@ pub struct Prefs {
     pub plain_folder_icons: bool,
     pub reply_ping: Option<bool>,
     pub strip_tracking: Option<bool>,
+    /// Nitro simulation switches; off until turned on in settings.
+    pub fake_nitro: Option<bool>,
+    pub fake_nitro_emoji: Option<bool>,
+    pub fake_nitro_stickers: Option<bool>,
+    /// 效能／平衡／品質快速設定；未選為平衡。
+    pub perf_preset: Option<yapfast_core::perf::Preset>,
+    /// 影片背景開關（只管影片選取轉換，不影響圖片／GIF 主題）；
+    /// 未選為開。背景音樂開關／音量／檔案（複製到資料夾的檔名）；
+    /// 音樂預設關，失焦／最小化暫停、進語音禁音。
+    pub video_background: Option<bool>,
+    pub bg_music: bool,
+    pub bg_music_volume: Option<u8>,
+    pub bg_music_file: Option<String>,
     pub share_typing: Option<bool>,
     pub animate: Animate,
     pub animate_gifs: Option<bool>,
@@ -438,9 +451,11 @@ pub struct Prefs {
     /// Programs and games never shown as the game played, while each is
     /// on: an executable or the name shown after Playing.
     pub blocked_games: Vec<BlockedGame>,
-    /// About: looking for releases, nightlies among them, the release
-    /// skipped, and the last told of in a notification.
-    pub check_for_updates: bool,
+    /// About: looking for cloud updates (on unless turned off), installing
+    /// them without asking (off unless turned on), the build skipped, and
+    /// the last told of in a notification.
+    pub check_for_updates: Option<bool>,
+    pub auto_install_updates: bool,
     pub update_nightlies: bool,
     pub skipped_update: Option<String>,
     pub announced_update: Option<String>,
@@ -579,6 +594,11 @@ fn font_smoothing_reads_existing_layouts() {
 }
 
 impl Prefs {
+    /// 自動檢查更新：未設定時預設開啟。
+    pub fn check_updates(&self) -> bool {
+        self.check_for_updates.unwrap_or(true)
+    }
+
     pub fn font_smoothing(&self) -> FontSmoothing {
         self.font_smoothing.unwrap_or(match self.font_antialiasing {
             Some(false) => FontSmoothing::None,
@@ -958,6 +978,14 @@ impl Layout {
             Action::ReplyPing(self.prefs.reply_ping.unwrap_or(true)),
             Action::SetCosmetics(self.prefs.cosmetics()),
             Action::StripTracking(self.prefs.strip_tracking.unwrap_or(true)),
+            Action::FakeNitroEmoji(
+                self.prefs.fake_nitro.unwrap_or(false)
+                    && self.prefs.fake_nitro_emoji.unwrap_or(true),
+            ),
+            Action::FakeNitroStickers(
+                self.prefs.fake_nitro.unwrap_or(false)
+                    && self.prefs.fake_nitro_stickers.unwrap_or(true),
+            ),
             Action::HideNameplates(!self.prefs.nameplates.unwrap_or(true)),
         ]
     }

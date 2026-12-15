@@ -760,20 +760,20 @@ mod tests {
     fn only_a_nitro_avatar_has_a_moving_one() {
         let cdn = "https://cdn.discordapp.com";
         assert_eq!(
-            super::moving_avatar(&format!("{cdn}/avatars/5/a_abc.png?size=128")),
-            Some(format!("{cdn}/avatars/5/a_abc.gif?size=128"))
+            super::moving_avatar(&format!("{cdn}/avatars/5/a_abc.png?size=96")),
+            Some(format!("{cdn}/avatars/5/a_abc.gif?size=96"))
         );
         assert_eq!(
             super::moving_avatar(&format!(
-                "{cdn}/guilds/1/users/5/avatars/a_abc.png?size=128"
+                "{cdn}/guilds/1/users/5/avatars/a_abc.png?size=96"
             )),
-            Some(format!("{cdn}/guilds/1/users/5/avatars/a_abc.gif?size=128"))
+            Some(format!("{cdn}/guilds/1/users/5/avatars/a_abc.gif?size=96"))
         );
         for still in [
-            format!("{cdn}/avatars/5/abc.png?size=128"),
+            format!("{cdn}/avatars/5/abc.png?size=96"),
             format!("{cdn}/embed/avatars/2.png"),
             format!("{cdn}/banners/5/a_abc.png?size=600"),
-            format!("{cdn}/icons/1/a_abc.png?size=128"),
+            format!("{cdn}/icons/1/a_abc.png?size=96"),
         ] {
             assert_eq!(super::moving_avatar(&still), None, "{still}");
         }

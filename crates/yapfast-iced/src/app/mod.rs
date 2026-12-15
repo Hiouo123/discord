@@ -93,6 +93,8 @@ pub struct App {
     /// A look at the releases nobody asked for is under way, whose newer
     /// release a notification tells of (`settings/updates.rs`).
     pub announce_updates: bool,
+    /// 已自動安裝嘗試過的 build tag，失敗不重試同一版。
+    pub auto_update_attempted: Option<String>,
     /// What lives only as long as the window, torn down with it.
     pub win: Window,
     /// What's under the pointer, part by part.
@@ -403,6 +405,7 @@ impl App {
             mentions_seen: Default::default(),
             bar_drag: Default::default(),
             announce_updates: false,
+            auto_update_attempted: None,
             win: Window::new(crate::pictures::Pictures::new(fitter), theme_icons),
             pointed: Pointed::default(),
             layout,

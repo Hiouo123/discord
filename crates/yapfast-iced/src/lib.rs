@@ -289,6 +289,7 @@ pub fn run(
     let saved = layout::Layout::read(&root);
     // The network settings before the client connects anywhere.
     saved.network.apply_at_start();
+    yapfast_core::perf::set(saved.prefs.perf_preset.unwrap_or_default());
     iced::advanced::graphics::text::cosmic_text::set_window_font_smoothing(
         saved.prefs.font_smoothing().renderer_mode(),
     );

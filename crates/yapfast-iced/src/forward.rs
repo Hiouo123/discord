@@ -153,7 +153,7 @@ impl<'a> View<'a> {
             } else if !forwarding.query.is_empty() {
                 "沒有符合的對話。"
             } else {
-                "目前還沒有可以轉傳的地方。Yapfast 只會將 Matrix 訊息轉傳到\
+                "目前還沒有可以轉傳的地方。幸運術 只會將 Matrix 訊息轉傳到\
                  已加密的對話。"
             };
             list = list.push(container(text(empty).size(14).color(theme.secondary)).padding(8));

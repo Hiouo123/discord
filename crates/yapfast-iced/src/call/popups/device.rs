@@ -302,7 +302,7 @@ pub(super) fn input_level<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> 
     let note = if !yapfast_core::meter::AVAILABLE {
         Some("此系統尚不支援音量表。")
     } else if ctx.call.meter.as_ref().is_some_and(InputMeter::failed) {
-        Some("Yapfast 無法讀取此麥克風。請確認它已連接，或選擇其他麥克風。")
+        Some("幸運術 無法讀取此麥克風。請確認它已連接，或選擇其他麥克風。")
     } else if muted {
         Some("已靜音。你說的任何內容都不會傳送出去。")
     } else {

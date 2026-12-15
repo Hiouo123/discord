@@ -102,17 +102,6 @@ impl App {
                 .push(iced::time::every(Duration::from_millis(250)).map(Message::ThemeTrialTick));
         }
         let ctx = self.ctx();
-        if self
-            .win
-            .settings
-            .get()
-            .is_some_and(|settings| settings.section() == crate::settings::Section::Advanced)
-        {
-            subscriptions.push(
-                iced::time::every(Duration::from_secs(2))
-                    .map(|_| super::settings(crate::settings::Event::LogTick)),
-            );
-        }
         // A theme's status line or top bar with the time looks at the clock
         // every ten seconds, as Slint's does.
         if self.themes.chrome(&self.theme.id).is_some_and(shows_time) {
@@ -132,7 +121,7 @@ impl App {
             subscriptions.push(iced::time::every(every).map(Message::ThemeAccentTick));
         }
         // A look at the releases every six hours while the check is on.
-        if self.layout.prefs.check_for_updates {
+        if self.layout.prefs.check_updates() {
             subscriptions.push(
                 iced::time::every(crate::updates::EVERY)
                     .map(|_| Message::Updates(crate::updates::Event::Due)),

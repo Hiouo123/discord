@@ -15,7 +15,7 @@ use iced::{
 };
 use yapfast_core::{
     application::{Action, AppState},
-    chat::{ListedThread, Permission, Presence},
+    chat::{CustomEmoji, ListedThread, Permission, Presence},
 };
 
 use crate::{
@@ -25,7 +25,7 @@ use crate::{
     elide::elide,
     fonts::{BOLD, MEDIUM, SEMIBOLD},
     found::Found,
-    markdown::{self, Body},
+    markdown::{self, Body, Look},
     pictures::{Face, Icon},
     style::{hex, raised_shadow, scrollbar},
     theme::rgb,
@@ -132,13 +132,14 @@ impl Popovers {
                     && let (Some(room), Some(topic)) =
                         (state.selected.clone(), state.topic.as_ref())
                 {
-                    let body = markdown::parse(
+                    let mut body = markdown::parse(
                         &topic.body,
                         &topic.mentions,
                         rgb(cx.theme.mention),
                         "topic",
                         |_| true,
                     );
+                    markdown::with_emoji(&mut body, &topic.emoji);
                     self.topic = Some(TopicShown { room, under, body });
                 }
             }
@@ -336,6 +337,8 @@ struct ThreadRow {
     person: Option<(String, String, Option<u32>)>,
     lead: &'static str,
     text: String,
+    /// The preview text's custom emoji, for their pictures.
+    emoji: Vec<CustomEmoji>,
     time: String,
     members: u32,
     avatars: Vec<String>,
@@ -456,6 +459,7 @@ pub fn popover_pictures(app: &App) -> Vec<&str> {
     for entry in &app.popovers.threads {
         urls.extend(entry.person.as_ref().map(|(_, avatar, _)| avatar.as_str()));
         urls.extend(entry.avatars.iter().map(String::as_str));
+        urls.extend(entry.emoji.iter().map(|emoji| emoji.picture.as_str()));
     }
     urls.extend(
         app.popovers
@@ -934,18 +938,30 @@ impl<'a> View<'a> {
                     .shrink(),
             );
         }
-        let mut words = String::new();
         if !entry.text.is_empty() {
-            if entry.person.is_some() {
-                words.push_str(": ");
-            }
-            words.push_str(&entry.text);
+            let prefix: &[&str] = if entry.person.is_some() { &[": "] } else { &[] };
+            said = said.push(
+                container(self.cx.inline_emoji_line(
+                    prefix,
+                    entry.text.as_str(),
+                    &entry.emoji,
+                    Look {
+                        size: 13.0,
+                        line_height: 17.0,
+                        ink: theme.muted,
+                    },
+                    18,
+                    false,
+                ))
+                .clip(true),
+            );
         }
-        if entry.person.is_some() || !entry.text.is_empty() {
-            words.push_str(" • ");
-        }
-        words.push_str(&entry.time);
-        said = said.push(elide(words).size(13).color(theme.muted));
+        let time = if entry.person.is_some() || !entry.text.is_empty() {
+            format!(" • {}", entry.time)
+        } else {
+            entry.time.clone()
+        };
+        said = said.push(elide(time).size(13).color(theme.muted).shrink());
         line = line.push(container(said).width(Length::Fill));
         let mut content = row![column![name, line].spacing(6).width(Length::Fill)]
             .spacing(16)
@@ -1143,6 +1159,10 @@ fn thread_row(thread: &ListedThread, now: u64) -> ThreadRow {
         (_, Some(owner), true) => (Some(owner), "發起者：", "", format!("上次活躍：{ago}")),
         (_, None, true) => (None, "", "", format!("上次活躍：{ago}")),
     };
+    let emoji = match (&thread.recent, thread.archived) {
+        (Some(recent), false) => recent.emoji.clone(),
+        _ => Vec::new(),
+    };
     ThreadRow {
         room: thread.room.clone(),
         heading: None,
@@ -1152,6 +1172,7 @@ fn thread_row(thread: &ListedThread, now: u64) -> ThreadRow {
         person: person.map(|person| (person.name.clone(), person.avatar.clone(), person.color)),
         lead,
         text: words.to_owned(),
+        emoji,
         time,
         members: thread.members,
         avatars: thread.member_avatars.clone(),

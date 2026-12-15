@@ -93,7 +93,7 @@ pub fn dropdown<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
         }
         let mut line = row![].spacing(8).align_y(Alignment::Center);
         if !choice.emoji.is_empty() {
-            line = line.push(choice_emoji(ctx, &select.item, &choice.emoji));
+            line = line.push(choice_emoji(ctx, &select.item, &choice.emoji, &choice.emoji_picture));
         }
         line = line.push(container(words).width(Length::Fill).clip(true));
         if several {
@@ -176,9 +176,20 @@ pub fn dropdown<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
     iced::widget::opaque(panel)
 }
 
-/// An option's emoji: a Unicode one's picture, or one of the message's
-/// custom emoji by `:name:`.
-fn choice_emoji<'a>(ctx: crate::ctx::Ctx<'a>, item: &str, emoji: &str) -> Element<'a, Message> {
+/// An option's emoji: a Unicode one's picture, one of the message's
+/// custom emoji by `:name:`, or a form option's own picture.
+pub fn choice_emoji<'a>(
+    ctx: crate::ctx::Ctx<'a>,
+    item: &str,
+    emoji: &str,
+    picture: &str,
+) -> Element<'a, Message> {
+    if !picture.is_empty() {
+        return match ctx.picture(picture, 18, 18, false) {
+            Some(handle) => crate::widgets::Pic::square(handle, 18.0).into(),
+            None => Space::new().width(18).height(18).into(),
+        };
+    }
     let custom = ctx
         .state
         .message(item)

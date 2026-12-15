@@ -115,6 +115,11 @@ struct Inner {
     /// The input method's text, put into the editor at the caret: its first
     /// and last place, on one line.
     preedit: Option<(Position, Position)>,
+    /// A composition session is open, from the input method's Opened to
+    /// its Closed. It outlasts the preedit: a commit clears the preedit
+    /// first, and keys in between (the Enter that confirmed, an arrow to
+    /// the clause before) are still the input method's, not the field's.
+    ime_open: bool,
     /// The height last laid out, for what opens over the composer.
     height: f32,
     /// The text has runs in semibold, which a layout without pills undoes.
@@ -140,6 +145,7 @@ impl Default for Draft {
             redo: Vec::new(),
             last: None,
             preedit: None,
+            ime_open: false,
             height: 48.0,
             styled: false,
             scroll_x: 0.0,
@@ -229,6 +235,7 @@ impl Draft {
         inner.redo.clear();
         inner.last = None;
         inner.preedit = None;
+        inner.ime_open = false;
         inner.editor = Editor::with_text(text);
         inner.editor.perform(Action::Move(Motion::DocumentEnd));
     }
@@ -239,6 +246,7 @@ impl Draft {
         let mut inner = self.0.borrow_mut();
         inner.remember(Kind::Other);
         inner.preedit = None;
+        inner.ime_open = false;
         inner.editor = Editor::with_text(text);
         let at = position(text, caret);
         inner.editor.move_to(Cursor {
@@ -1085,6 +1093,14 @@ impl<M: Clone> Widget<M, Theme, Renderer> for Field<'_, M> {
     ) {
         let state = tree.state.downcast_mut::<State>();
         if !self.enabled || state.focus.as_ref().is_some_and(|focus| !focus.holds()) {
+            if state.focus.is_some() {
+                // The keys went elsewhere mid-composition: its Closed
+                // won't reach this field, so end the session here or the
+                // keyboard stays the input method's when focus returns.
+                let mut inner = self.draft.0.borrow_mut();
+                inner.drop_preedit();
+                inner.ime_open = false;
+            }
             state.focus = None;
             state.dragging = false;
             state.drag_scroll_at = None;
@@ -1199,6 +1215,11 @@ impl<M: Clone> Widget<M, Theme, Renderer> for Field<'_, M> {
                     }
                 }
                 let Some(at) = cursor.position_in(text_bounds.expand(self.pad)) else {
+                    if state.focus.is_some() {
+                        let mut inner = self.draft.0.borrow_mut();
+                        inner.drop_preedit();
+                        inner.ime_open = false;
+                    }
                     state.focus = None;
                     state.dragging = false;
                     state.pressed = None;
@@ -1208,6 +1229,7 @@ impl<M: Clone> Widget<M, Theme, Renderer> for Field<'_, M> {
                 let at = at - Vector::new(self.pad.left - inner.scroll_x, self.pad.top);
                 let click = mouse::Click::new(at, mouse::Button::Left, state.last_click);
                 inner.drop_preedit();
+                inner.ime_open = false;
                 inner.editor.perform(match click.kind() {
                     // With Shift held, the selection runs from where it
                     // was anchored (or the caret) to the click.
@@ -1256,6 +1278,7 @@ impl<M: Clone> Widget<M, Theme, Renderer> for Field<'_, M> {
                 let mut inner = self.draft.0.borrow_mut();
                 let at = at - Vector::new(self.pad.left - inner.scroll_x, self.pad.top);
                 inner.drop_preedit();
+                inner.ime_open = false;
                 inner.editor.perform(Action::Click(at));
                 match clipboard.read(clipboard::Kind::Primary) {
                     Some(pasted) => {
@@ -1357,35 +1380,97 @@ impl<M: Clone> Widget<M, Theme, Renderer> for Field<'_, M> {
             state.stop_wheel();
         }
         let Some(focus) = &mut state.focus else {
+            // A composition ending after the keys left still ends here.
+            if matches!(event, iced::Event::InputMethod(input_method::Event::Closed)) {
+                let mut inner = self.draft.0.borrow_mut();
+                inner.drop_preedit();
+                inner.ime_open = false;
+            }
             return;
         };
         match event {
             iced::Event::InputMethod(event) => {
                 let mut inner = self.draft.0.borrow_mut();
+                // Whether the field's height may have changed, so the
+                // window lays out again. A preedit that keeps the height
+                // is shaped in place below instead: invalidating on every
+                // composition keystroke relaid out the whole window, which
+                // is what made candidate selection feel stuck.
+                let mut relayout = false;
                 match event {
-                    input_method::Event::Opened => {}
-                    input_method::Event::Closed => inner.drop_preedit(),
-                    input_method::Event::Preedit(content, selection) => {
+                    input_method::Event::Opened => inner.ime_open = true,
+                    input_method::Event::Closed => {
+                        inner.ime_open = false;
+                        relayout = inner.preedit.is_some();
                         inner.drop_preedit();
-                        if !content.is_empty() {
-                            if inner.editor.copy().is_some() {
-                                inner.remember(Kind::Delete);
-                                inner.editor.perform(Action::Edit(Edit::Delete));
-                                self.edited(&inner, shell);
-                            }
-                            let start = inner.editor.cursor().position;
-                            inner
-                                .editor
-                                .perform(Action::Edit(Edit::Paste(Arc::new(content.clone()))));
-                            let end = inner.editor.cursor().position;
+                    }
+                    input_method::Event::Preedit(content, selection) => {
+                        inner.ime_open = true;
+                        // Stepping between clauses (an arrow back to the
+                        // character before) resends the same text with a
+                        // new selection: only the caret moves, so don't
+                        // take the preedit out and put it back.
+                        let same = inner.preedit.is_some_and(|(start, end)| {
+                            let text = whole(&inner.editor);
+                            let (from, to) =
+                                (offset(&inner.editor, start), offset(&inner.editor, end));
+                            text.get(from..to) == Some(content.as_str())
+                        });
+                        if same {
+                            let (start, _) = inner.preedit.expect("checked");
                             if let Some(selection) = selection {
-                                let column = start.column + selection.end.min(content.len());
+                                let mut at = selection.end.min(content.len());
+                                while !content.is_char_boundary(at) {
+                                    at -= 1;
+                                }
                                 inner.editor.move_to(Cursor {
-                                    position: Position { column, ..start },
+                                    position: Position {
+                                        column: start.column + at,
+                                        ..start
+                                    },
                                     selection: None,
                                 });
                             }
-                            inner.preedit = Some((start, end));
+                        } else {
+                            let height = inner.editor.min_bounds().height;
+                            inner.drop_preedit();
+                            if !content.is_empty() {
+                                if inner.editor.copy().is_some() {
+                                    inner.remember(Kind::Delete);
+                                    inner.editor.perform(Action::Edit(Edit::Delete));
+                                    self.edited(&inner, shell);
+                                }
+                                let start = inner.editor.cursor().position;
+                                inner
+                                    .editor
+                                    .perform(Action::Edit(Edit::Paste(Arc::new(content.clone()))));
+                                let end = inner.editor.cursor().position;
+                                if let Some(selection) = selection {
+                                    let mut at = selection.end.min(content.len());
+                                    while !content.is_char_boundary(at) {
+                                        at -= 1;
+                                    }
+                                    inner.editor.move_to(Cursor {
+                                        position: Position {
+                                            column: start.column + at,
+                                            ..start
+                                        },
+                                        selection: None,
+                                    });
+                                }
+                                inner.preedit = Some((start, end));
+                            }
+                            // Shape the editor here (iced's editor needs
+                            // its lines laid out to place the caret and
+                            // draw the preedit), at the bounds layout
+                            // last gave it.
+                            let bounds = inner.editor.bounds();
+                            if bounds.width > 0.0 {
+                                self.shape_editor(&mut inner.editor, bounds);
+                                relayout = (inner.editor.min_bounds().height - height).abs() > 0.5;
+                            } else {
+                                relayout = true;
+                            }
                         }
                     }
                     input_method::Event::Commit(content) => {
@@ -1395,14 +1480,14 @@ impl<M: Clone> Widget<M, Theme, Renderer> for Field<'_, M> {
                             .editor
                             .perform(Action::Edit(Edit::Paste(Arc::new(content.clone()))));
                         self.edited(&inner, shell);
+                        relayout = true;
                     }
                 }
                 focus.updated_at = Instant::now();
                 shell.capture_event();
-                // A preedit publishes nothing, so nothing else lays the
-                // text out again before it's drawn (iced's editor needs its
-                // lines laid out to place the caret).
-                shell.invalidate_layout();
+                if relayout {
+                    shell.invalidate_layout();
+                }
                 shell.request_redraw();
             }
             iced::Event::Keyboard(keyboard::Event::KeyPressed {
@@ -1414,8 +1499,12 @@ impl<M: Clone> Widget<M, Theme, Renderer> for Field<'_, M> {
                 ..
             }) => {
                 let mut inner = self.draft.0.borrow_mut();
-                // The input method has the keys while it composes.
-                if inner.preedit.is_some() {
+                // The input method has the keys while it composes, and
+                // for the whole session: between a commit clearing the
+                // preedit and the session closing, an arrow or Enter is
+                // still choosing a candidate, not moving the caret or
+                // sending.
+                if inner.preedit.is_some() || inner.ime_open {
                     shell.capture_event();
                     return;
                 }

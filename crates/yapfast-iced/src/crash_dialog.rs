@@ -1,6 +1,6 @@
 use std::path::Path;
 
-const TITLE: &str = "Yapfast 發生當機";
+const TITLE: &str = "幸運術 發生當機";
 const ISSUE: &str = "https://github.com/yapfast/yapfast/issues/new?template=bug_report.yml";
 
 /// The crash reporter starts without the main application or GPU renderer.

@@ -30,16 +30,7 @@ use crate::{
     widgets::{Renderer, draw_picture},
 };
 
-/// The most memory one moving picture's cached frames may take, at the
-/// window's pixels: 16 MiB.
-const MAX_FRAME_CACHE_BYTES: usize = 16 * 1024 * 1024;
-
-/// The most memory the cached frames of every moving picture playing may
-/// take together, in every window and picker: 32 MiB. One that doesn't fit
-/// in what is left decodes each frame as it falls due.
-const SHARED_FRAME_CACHE_BYTES: usize = 32 * 1024 * 1024;
-
-/// Bytes of [`SHARED_FRAME_CACHE_BYTES`] held by players' caches.
+/// Bytes of the shared frame cache held by players' caches.
 #[cfg(not(test))]
 fn frame_cache_held() -> &'static AtomicUsize {
     static HELD: AtomicUsize = AtomicUsize::new(0);
@@ -64,7 +55,7 @@ struct Reserved {
 impl Reserved {
     /// `bytes` of the shared frame cache, when that many are left.
     fn take(bytes: usize) -> Option<Self> {
-        Self::take_from(frame_cache_held(), bytes, SHARED_FRAME_CACHE_BYTES)
+        Self::take_from(frame_cache_held(), bytes, yapfast_core::perf::params().shared_frame_cache_bytes)
     }
 
     /// `bytes` added to `held` when the sum stays within `limit`.
@@ -407,7 +398,7 @@ impl Animated<'_> {
                 let player = Player::new(&self.picture)?;
                 let frame_bytes = (to_width as usize) * (to_height as usize) * 4;
                 let total_bytes = total_frames.saturating_mul(frame_bytes);
-                let reserved = (total_frames > 1 && total_bytes <= MAX_FRAME_CACHE_BYTES)
+                let reserved = (total_frames > 1 && total_bytes <= yapfast_core::perf::params().frame_cache_bytes)
                     .then(|| Reserved::take(total_bytes))
                     .flatten();
                 entry.insert(Playing {
@@ -643,7 +634,7 @@ mod tests {
         let at = Rectangle::with_size(size);
         let viewport = Rectangle::new(Point::ORIGIN, Size::new(500.0, 500.0));
         // Other pictures hold all but a little of the shared limit.
-        let others = Reserved::take(SHARED_FRAME_CACHE_BYTES - 1024).expect("free");
+        let others = Reserved::take(yapfast_core::perf::Preset::Balanced.params().shared_frame_cache_bytes - 1024).expect("free");
         let animated = players.animated(&picture, size, at, false, MediaLook::default());
         let key = animated.key();
         let mut now = Instant::now();
@@ -653,7 +644,7 @@ mod tests {
         assert!(!players.is_cached(&key), "it decodes each frame as on main");
         assert_eq!(
             frame_cache_held().load(Ordering::Relaxed),
-            SHARED_FRAME_CACHE_BYTES - 1024
+            yapfast_core::perf::Preset::Balanced.params().shared_frame_cache_bytes - 1024
         );
 
         // Once they go, a picture starting now caches.

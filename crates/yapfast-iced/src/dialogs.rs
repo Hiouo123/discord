@@ -614,7 +614,7 @@ pub fn leaving_view<'a>(
     #[cfg(not(feature = "plugins"))]
     let offers: Option<Element<'a, Message>> = None;
     let mut body = column![
-        text("即將離開 Yapfast")
+        text("即將離開 幸運術")
             .size(18)
             .font(BOLD)
             .color(theme.text),

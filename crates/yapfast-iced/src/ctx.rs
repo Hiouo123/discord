@@ -141,6 +141,8 @@ pub struct Open {
 pub enum Request {
     /// A screen the window opened closes, its own close run.
     Close(Screen),
+    /// A sticker picked, held over the composer until sent or cancelled.
+    PendingSticker(crate::composer::PendingSticker),
     /// Settings open on a section, as a profile's editor in them asks.
     OpenSettings(crate::settings::Section),
     /// The menu open, if any, closes.
@@ -163,6 +165,8 @@ pub enum Request {
     SeeThrough,
     /// A look at the releases, telling of a newer one if `true`.
     LookForUpdates(bool),
+    /// 自動下載安裝剛開啟：已檢查到新版就立刻安裝。
+    AutoInstallUpdate,
     /// The pictures in view are asked for, as a list scrolls.
     Ask,
     /// Of the custom emoji pictures in memory, only those `near` what the

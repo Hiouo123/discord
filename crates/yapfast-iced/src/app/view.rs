@@ -368,14 +368,15 @@ impl App {
         } else {
             navigation_inner
         };
-        let rail_ground = if paned
-            && self
-                .themes
-                .glass(
-                    &self.theme.id,
-                    yapfast_core::themes::package::art::ArtSurface::Rail,
-                )
-                .is_some()
+        // Under glass the window's art lies beneath the navigation, panes
+        // floating or meeting edge to edge alike: no solid ground over it.
+        let rail_ground = if self
+            .themes
+            .glass(
+                &self.theme.id,
+                yapfast_core::themes::package::art::ArtSurface::Rail,
+            )
+            .is_some()
         {
             iced::Color::TRANSPARENT
         } else {
@@ -431,9 +432,20 @@ impl App {
                 border: iced::Border::default().rounded(radius),
                 ..Default::default()
             }
-        } else if self.theme.clear > 0.0 {
+        } else if self.theme.clear > 0.0
+            || self
+                .themes
+                .glass(
+                    &self.theme.id,
+                    yapfast_core::themes::package::art::ArtSurface::Sidebar,
+                )
+                .is_some()
+            || rail_ground == iced::Color::TRANSPARENT
+        {
             // See-through, the rail's ground lies under the rail alone
-            // (below): under the sidebar too, the two would add up.
+            // (below): under the sidebar too, the two would add up. Under
+            // glass each surface lays its own pane over the window's art,
+            // so the navigation itself lays nothing.
             iced::widget::container::Style::default()
         } else {
             crate::style::fill(rail_ground)

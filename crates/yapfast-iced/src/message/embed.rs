@@ -10,7 +10,7 @@ use yapfast_core::chat::{self, ChatMessage, Placement};
 use crate::{
     app::Message,
     controls,
-    fonts::{MEDIUM, REGULAR, SEMIBOLD},
+    fonts::SEMIBOLD,
     markdown::Look,
     media::{self, Fit, Gallery, Shot},
     pictures::Icon,
@@ -114,39 +114,62 @@ pub(crate) fn embed<'a>(
             .min(EMBED_PARTS - 16);
     // As wide as what's in it, as Discord's card is, up to `EMBED_WIDTH`.
     let mut card = column![].spacing(8);
+    // A field's words with their custom emoji as pictures, as the
+    // description's Markdown shows them.
+    let words = |words: &'a str, size: f32, ink: Color| {
+        ctx.inline_emoji_line(
+            &[],
+            words,
+            &message.emoji,
+            small(size, ink),
+            (size * 1.375) as u32,
+            ctx.plays,
+        )
+    };
     if !embed.provider.is_empty() {
         card = card.push(
-            container(
-                text(embed.provider.as_str())
-                    .size(theme.type_size("small", 12.0))
-                    .font(theme.font("small", crate::fonts::REGULAR))
-                    .color(theme.text),
-            )
+            container(words(
+                embed.provider.as_str(),
+                theme.type_size("small", 12.0),
+                theme.text,
+            ))
             .padding(Padding::ZERO.bottom(1)),
         );
     }
     if !embed.author.is_empty() {
-        card = card.push(
-            text(embed.author.as_str())
-                .size(theme.type_size("names", 14.0))
-                .font(theme.font("names", MEDIUM))
-                .color(theme.text),
-        );
+        card = card.push(words(
+            embed.author.as_str(),
+            theme.type_size("names", 14.0),
+            theme.text,
+        ));
     }
     if !embed.title.is_empty() {
-        let title = text(theme.heading(&embed.title).into_owned())
-            .size(theme.type_size("headings", 16.0))
-            .font(theme.font("headings", SEMIBOLD));
+        let size = theme.type_size("headings", 16.0);
+        let ink = if embed.url.is_empty() {
+            theme.text
+        } else if theme_embeds {
+            theme.accent_text()
+        } else {
+            theme.link
+        };
+        // A title with custom emoji keeps its words as written, so their
+        // `:name:` still matches the pictures; another takes the theme's
+        // heading case.
+        let title: Element<'a, Message> =
+            if message.emoji.iter().any(|emoji| embed.title.contains(&emoji.text)) {
+                words(embed.title.as_str(), size, ink)
+            } else {
+                text(theme.heading(&embed.title).into_owned())
+                    .size(size)
+                    .font(theme.font("headings", SEMIBOLD))
+                    .color(ink)
+                    .into()
+            };
         card = card.push(
             container(if embed.url.is_empty() {
-                Element::from(title.color(theme.text))
+                title
             } else {
-                let link_ink = if theme_embeds {
-                    theme.accent_text()
-                } else {
-                    theme.link
-                };
-                button(title.color(link_ink))
+                button(title)
                     .padding(0)
                     .on_press(Message::Link(embed.url.clone(), Point::ORIGIN))
                     .style(|_, _| button::Style::default())
@@ -213,12 +236,11 @@ pub(crate) fn embed<'a>(
         );
     }
     if !embed.footer.is_empty() {
-        card = card.push(
-            text(embed.footer.as_str())
-                .size(theme.type_size("small", 12.0))
-                .font(theme.font("small", REGULAR))
-                .color(theme.text),
-        );
+        card = card.push(words(
+            embed.footer.as_str(),
+            theme.type_size("small", 12.0),
+            theme.text,
+        ));
     }
     let mut beside = row![card].spacing(16);
     if let Some(at) = thumbnail {

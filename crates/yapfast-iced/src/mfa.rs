@@ -144,7 +144,7 @@ pub fn view<'a>(mfa: &'a Mfa, cx: Ctx<'a>) -> Option<Element<'a, Message>> {
             "備用代碼",
         ),
         Some(MfaMethod::Passkey) | None => (
-            "Discord 要求使用通行金鑰或安全金鑰，但 Yapfast 無法使用。請在 \
+            "Discord 要求使用通行金鑰或安全金鑰，但 幸運術 無法使用。請在 \
              Discord 應用程式中確認，然後再試一次。"
                 .to_owned(),
             "",

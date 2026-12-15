@@ -71,22 +71,54 @@ pub fn estimate(card: &Card) -> f32 {
 /// A card's pieces in the selection start after the message's own.
 const _: () = assert!(CARD_PARTS > FIRST_PART);
 
-/// A menu's box: what it picked, or its placeholder, and a chevron.
+/// A menu box's words: what it picked, or its placeholder. A picked
+/// option's custom emoji in `shown` (by `:name:`) shows as its picture,
+/// from `emoji`.
+pub fn select_words<'a>(
+    ctx: crate::ctx::Ctx<'a>,
+    shown: &'a str,
+    emoji: &'a [yapfast_core::chat::CustomEmoji],
+    picked: bool,
+) -> Element<'a, Message> {
+    let theme = ctx.look.theme;
+    let ink = if picked { theme.text } else { theme.secondary };
+    if emoji.is_empty() {
+        text(shown)
+            .font(crate::fonts::MEDIUM)
+            .color(ink)
+            .wrapping(text::Wrapping::None)
+            .width(Length::Fill)
+            .into()
+    } else {
+        container(ctx.inline_emoji_line(
+            &[],
+            shown,
+            emoji,
+            Look {
+                size: 15.0,
+                line_height: 20.0,
+                ink,
+            },
+            18,
+            false,
+        ))
+        .width(Length::Fill)
+        .clip(true)
+        .into()
+    }
+}
+
+/// A menu's box: its words and a chevron.
 pub fn select_box<'a>(
     ctx: crate::ctx::Ctx<'a>,
-    shown: impl text::IntoFragment<'a>,
-    picked: bool,
+    words: Element<'a, Message>,
     enabled: bool,
     open: Option<Message>,
 ) -> Element<'a, Message> {
     let theme = ctx.look.theme;
     let (ground, edge) = (theme.field, theme.edge);
     let face = row![
-        text(shown)
-            .font(crate::fonts::MEDIUM)
-            .color(if picked { theme.text } else { theme.secondary })
-            .wrapping(text::Wrapping::None)
-            .width(Length::Fill),
+        words,
         ctx.look.glyph(Icon::ChevronDown, 18, theme.secondary),
     ]
     .spacing(8)
@@ -233,8 +265,12 @@ pub fn app_card<'a>(
                     ctx,
                     select_box(
                         ctx,
-                        shown,
-                        options.iter().any(|option| option.default),
+                        select_words(
+                            ctx,
+                            shown,
+                            &message.emoji,
+                            options.iter().any(|option| option.default),
+                        ),
                         enabled,
                         enabled.then(|| {
                             Message::BotSelect(crate::bot_select::Event::Open(
@@ -251,7 +287,7 @@ pub fn app_card<'a>(
             CardRow::Unknown => {
                 let accent = theme.accent;
                 container(
-                    text("Yapfast 還無法顯示訊息的這一部分。")
+                    text("幸運術 還無法顯示訊息的這一部分。")
                         .size(14)
                         .color(theme.secondary),
                 )
@@ -334,18 +370,42 @@ fn card_button<'a>(
             .clone()
             .map(|url| Message::Link(url, Point::ORIGIN))
     };
+    // Its emoji before its label: a custom one's picture (from the
+    // message's emoji, as a select option's), a Unicode one in the words.
+    // A custom one whose picture hasn't arrived shows nothing rather than
+    // its `:name:`.
+    let custom = card_button.emoji.as_deref().and_then(|emoji| {
+        message
+            .emoji
+            .iter()
+            .find(|custom| custom.text == emoji)
+            .map(|custom| ctx.picture(&custom.picture, 16, 16, false))
+    });
     let label = if card_button.style == ButtonStyle::Premium {
-        "在 Discord 中開啟"
+        "在 Discord 中開啟".to_owned()
     } else {
-        card_button.label.as_str()
+        match (&card_button.emoji, &custom) {
+            (Some(emoji), None) if !card_button.label.is_empty() => {
+                format!("{emoji} {}", card_button.label)
+            }
+            (Some(emoji), None) => emoji.clone(),
+            _ => card_button.label.clone(),
+        }
     };
     let mut face = action(theme, label, kind, press)
         .surface(theme, "card-button")
         .small();
-    match card_button.style {
-        ButtonStyle::Link => face = face.icon(ctx.look.icon(Icon::Link, 16, rgb(theme.text))),
-        ButtonStyle::Premium => face = face.icon(ctx.look.icon(Icon::Shop, 16, rgb(theme.text))),
-        _ => {}
+    match custom.flatten() {
+        Some(handle) => face = face.icon(handle),
+        None => match card_button.style {
+            ButtonStyle::Link => {
+                face = face.icon(ctx.look.icon(Icon::Link, 16, rgb(theme.text)))
+            }
+            ButtonStyle::Premium => {
+                face = face.icon(ctx.look.icon(Icon::Shop, 16, rgb(theme.text)))
+            }
+            _ => {}
+        },
     }
     face.into()
 }

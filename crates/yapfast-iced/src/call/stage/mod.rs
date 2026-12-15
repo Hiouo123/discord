@@ -10,7 +10,10 @@ use iced::{
     Alignment, Color, Element, Length, Padding, Rectangle, Size,
     widget::{Space, button, column, container, mouse_area, pin, row, stack, text},
 };
-use yapfast_core::voice::{self, SharePhase};
+use yapfast_core::{
+    voice::{self, SharePhase},
+    volume::{self, Kind},
+};
 
 use super::{Event, Popup, voice_ready};
 use crate::{
@@ -335,10 +338,10 @@ pub fn place_videos(app: &mut App) {
         // In a window of its own it shows whichever window has the focus.
         let window = out.contains(&Focus::OwnScreen);
         let visible = in_sight || corner == Pip::Shared || window;
-        sharing
-            .frames
-            .set_preview_paused(!visible || !(app.shell.focused || window));
-        // Keep the last frame in the visible tile while the window is unfocused.
+        // The preview keeps running while its tile shows, focused or
+        // not: pausing on unfocus left a frozen/black tile beside the
+        // game being shared. It still pauses off screen.
+        sharing.frames.set_preview_paused(!visible);
         if visible {
             sources
                 .mapped
@@ -690,7 +693,7 @@ fn join_view(app: &App) -> Element<'_, Message> {
             .is_some_and(|room| room.call_encrypted());
     if !encrypted {
         panel = panel.push(
-            text("此頻道未加密。Yapfast 只會加入已加密的語音頻道。")
+            text("此頻道未加密。幸運術 只會加入已加密的語音頻道。")
                 .size(15)
                 .color(theme.accent)
                 .align_x(Alignment::Center),
@@ -885,11 +888,7 @@ fn stage_tile(
             viewers = sharing.and_then(|sharing| stream_viewers(app, &sharing.viewers, None));
             let content =
                 framed.unwrap_or_else(|| tile::note(app.look(), Some(Icon::ScreenShare), status));
-            let content = if live && !app.shell.focused {
-                paused_share_preview(content)
-            } else {
-                content
-            };
+            let content = content;
             Tile::new(size, content, Some(Color::BLACK)).chip(tile::chip(
                 app.look(),
                 Vec::new(),
@@ -909,15 +908,56 @@ fn stage_tile(
                 framed.unwrap_or_else(|| tile::note(app.look(), None, watch_status(watching)))
             } else {
                 on_press = Message::Call(Event::Watch(person.id.clone()));
-                let column = column![
-                    app.look().glyph(Icon::ScreenShare, 30, NOTE),
-                    watch_offer(app, &person.id, watch_pill(app)),
-                ]
-                .spacing(10)
-                .align_x(Alignment::Center);
-                container(column).center(Length::Fill).into()
+                // The stream's still preview, cover over the tile, with
+                // the watch pill over it; until it comes (or if the
+                // streamer uploaded none) the avatar stands in.
+                let preview = voice
+                    .stream_previews
+                    .iter()
+                    .find(|(user, _)| *user == person.id)
+                    .and_then(|(_, url)| {
+                        app.ctx()
+                            .picture(url, size.width as u32, size.height as u32, true)
+                    });
+                if let Some(handle) = preview {
+                    stack![
+                        yapfast_iced_kit::widgets::Pic::new(handle, size)
+                            .radius(tile::RADIUS),
+                        container(watch_offer(app, &person.id, watch_pill(app)))
+                            .center_x(Length::Fill)
+                            .align_y(iced::alignment::Vertical::Bottom)
+                            .padding(Padding {
+                                bottom: CHIP_ROOM + 8.0,
+                                ..Padding::ZERO
+                            }),
+                    ]
+                    .into()
+                } else {
+                    let side = (size.height * 0.35).min(72.0).max(24.0).round();
+                    let column = column![
+                        app.ctx().avatar(
+                            person.avatar.as_deref(),
+                            &person.user,
+                            side,
+                            side / 2.0,
+                            1.0,
+                        ),
+                        watch_offer(app, &person.id, watch_pill(app)),
+                    ]
+                    .spacing(10)
+                    .align_x(Alignment::Center);
+                    container(column).center(Length::Fill).into()
+                }
             };
-            Tile::new(size, content, Some(Color::BLACK)).chip(tile::chip_in(
+            // A stream not watched yet (or still opening) is a raised
+            // tile with the streamer's picture, not a black block; only
+            // a showing picture gets the black ground.
+            let ground = if watched(&person.id).is_some() && zooms {
+                Color::BLACK
+            } else {
+                theme.raised
+            };
+            Tile::new(size, content, Some(ground)).chip(tile::chip_in(
                 app.look(),
                 vec![(Icon::ScreenShare, Color::WHITE)],
                 &person.user,
@@ -947,9 +987,27 @@ fn stage_tile(
                 stop = Some(person.id.clone());
                 let framed = stream_frame(app, &stream_key(&person.id), corners, large);
                 zooms = framed.is_some();
+                let ground = if zooms { Color::BLACK } else { theme.raised };
                 let content =
                     framed.unwrap_or_else(|| tile::note(app.look(), None, watch_status(watching)));
-                (content, Color::BLACK)
+                (content, ground)
+            } else if streams_here
+                && let Some(handle) = voice
+                    .stream_previews
+                    .iter()
+                    .find(|(user, _)| *user == person.id)
+                    .and_then(|(_, url)| {
+                        app.ctx()
+                            .picture(url, size.width as u32, size.height as u32, true)
+                    })
+            {
+                // Their stream's still preview until it's watched.
+                (
+                    yapfast_iced_kit::widgets::Pic::new(handle, size)
+                        .radius(tile::RADIUS)
+                        .into(),
+                    Color::BLACK,
+                )
             } else {
                 // Their picture until their camera's first frame, as
                 // without one; a camera whose frames stop keeps its
@@ -1049,15 +1107,62 @@ fn stage_tile(
     }
     // The stream's stop shows on the large tile, and on another while
     // the pointer is on it.
-    if let Some(user) = stop
+    if let Some(user) = &stop
         && (pointed || large)
     {
         tile = tile.top_right(tile::glass_button(
             app.look(),
             Icon::X,
             "停止觀看",
-            Message::Call(Event::StopWatching(user)),
+            Message::Call(Event::StopWatching(user.clone())),
         ));
+    }
+    // A watched stream's sound, on its tile where it's heard: one press
+    // mutes it, and the slider beside it sets how loud it plays, as the
+    // right-click menu does. Shown with the stop button, so a loud stream
+    // can be silenced without hunting through menus.
+    let mut corner: Vec<Element<'_, Message>> = Vec::new();
+    if let Some(user) = &stop
+        && (pointed || large)
+    {
+        let muted = volume::muted(Kind::Stream, user);
+        let (icon, label) = if muted {
+            (Icon::VolumeOff, "取消直播靜音")
+        } else {
+            (Icon::Volume, "將直播靜音")
+        };
+        corner.push(tile::glass_button(
+            app.look(),
+            icon,
+            label,
+            Message::Call(Event::StreamMute(user.clone())),
+        ));
+        if size.width >= 320.0 {
+            let percent =
+                volume::to_slider(volume::get(Kind::Stream, user)).round() as u32;
+            let slider_user = user.clone();
+            let release_user = user.clone();
+            let slider = super::volume_slider("直播音量", percent, move |value| {
+                Message::Call(Event::StreamVolume(slider_user.clone(), value, false))
+            })
+            .on_release(Message::Call(Event::StreamVolume(
+                release_user,
+                percent,
+                true,
+            )))
+            .view(theme);
+            corner.push(
+                container(slider)
+                    .width(190)
+                    .padding([2, 10])
+                    .style(|_| container::Style {
+                        background: Some(GLASS.into()),
+                        border: iced::Border::default().rounded(16),
+                        ..Default::default()
+                    })
+                    .into(),
+            );
+        }
     }
     if large && pointed {
         let (icon, label) = if full {
@@ -1065,12 +1170,20 @@ fn stage_tile(
         } else {
             (Icon::Maximize, "全螢幕")
         };
-        tile = tile.bottom_right(tile::glass_button(
+        corner.push(tile::glass_button(
             app.look(),
             icon,
             label,
             Message::Call(Event::Full(!full)),
         ));
+    }
+    if !corner.is_empty() {
+        tile = tile.bottom_right(
+            row(corner)
+                .spacing(8)
+                .align_y(Alignment::Center)
+                .into(),
+        );
     }
     if large {
         on_press = Message::Nothing;

@@ -523,8 +523,13 @@ impl Picker {
     }
 
     pub(super) fn emoji_pick(&self, index: usize, cx: &mut Cx<'_>) -> Task<Message> {
+        // Another server's emoji goes into a message while the Nitro
+        // simulation is on (it goes out as a picture link); a reaction,
+        // status or poll can't be faked that way.
+        let faking = cx.state().fake_nitro_emoji
+            && matches!(self.target, super::Target::Composer | super::Target::Edit);
         match self.emoji_cell(index) {
-            Some((face, true)) => {
+            Some((face, usable)) if usable || faking => {
                 let key = face.key();
                 // Shift and a click keeps the picker open for another, as
                 // in Discord's client, wherever more than one can go.
@@ -555,7 +560,15 @@ impl Picker {
                 .grid
                 .tiles
                 .iter()
-                .position(|tile| matches!(tile.item, Item::Cell { usable: true, .. }))
+                .position(|tile| {
+                    matches!(tile.item, Item::Cell { usable: true, .. })
+                        || (cx.state().fake_nitro_emoji
+                            && matches!(
+                                self.target,
+                                super::Target::Composer | super::Target::Edit
+                            )
+                            && matches!(tile.item, Item::Cell { .. }))
+                })
         });
         match first {
             Some(first) if searching => self.emoji_pick(first, cx),
@@ -646,6 +659,8 @@ impl<'a> View<'a> {
             theme,
         );
         let wash = theme.wash(0.12);
+        let faking = self.cx.state.fake_nitro_emoji
+            && matches!(picker.target, super::Target::Composer | super::Target::Edit);
         let rows = tab
             .grid
             .rows(picker.scroll, picker.built, |index, item, _| match item {
@@ -662,7 +677,7 @@ impl<'a> View<'a> {
                     usable,
                     favorite,
                 } => {
-                    let fade = if *usable { 1.0 } else { 0.4 };
+                    let fade = if *usable || faking { 1.0 } else { 0.4 };
                     // An animated custom emoji plays in its cell, greyed
                     // or not; the rail and the foot show its still.
                     let playing = match face {
@@ -676,7 +691,7 @@ impl<'a> View<'a> {
                         None => self.face_view(tab, face, CELL, GLYPH, fade),
                     };
                     let mut face_shown = stack![shown];
-                    if !usable {
+                    if !usable && !faking {
                         face_shown = face_shown.push(kit::pinned(
                             self.cx.look.glyph(Icon::Lock, 14, theme.text),
                             Alignment::End,
@@ -688,7 +703,10 @@ impl<'a> View<'a> {
                         .padding(0)
                         .width(CELL)
                         .height(CELL)
-                        .on_press_maybe(usable.then_some(Message::Picker(Event::Pick(index))))
+                        .on_press_maybe(
+                            (*usable || faking)
+                                .then_some(Message::Picker(Event::Pick(index))),
+                        )
                         .style(lit_style(None, wash, 6.0));
                     let mut layers = stack![cell];
                     if *favorite || picker.hover == Some(index) {

@@ -148,7 +148,7 @@ pub(super) async fn run(
             ))
         } else if error.downcast_ref::<TooManyIdentifies>().is_some() {
             Some((
-                "Discord 一直結束連線，因此 Yapfast 已停止重新連線。請重新啟動 Yapfast 後再試一次。",
+                "Discord 一直結束連線，因此 幸運術 已停止重新連線。請重新啟動 幸運術 後再試一次。",
                 false,
             ))
         } else {
@@ -424,6 +424,9 @@ impl Session<'_> {
     }
 
     fn save_ready_state(&mut self) {
+        // Reads still waiting out their batch go now, or Discord never
+        // hears of them and they come back unread next start.
+        self.acks.flush();
         self.shared.saved_unreads = self.tracker.unreads.save();
         self.shared.client_state.retain_servers(
             &self.tracker.servers,

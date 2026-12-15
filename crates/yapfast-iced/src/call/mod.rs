@@ -247,6 +247,11 @@ pub enum Event {
     /// Someone's voice or stream volume in their menu, and whether it's the
     /// drag's last.
     Volume(yapfast_core::volume::Kind, u32, bool),
+    /// A watched stream's volume on its tile, by the streamer's id, and
+    /// whether it's the drag's last.
+    StreamVolume(String, u32, bool),
+    /// A watched stream muted or unmuted from its tile, by the streamer's id.
+    StreamMute(String),
     /// Someone in a call right clicked, by the call's room and their id,
     /// where in the window.
     Person(String, String, Point),
@@ -457,6 +462,20 @@ pub fn update(app: &mut App, event: Event) -> Task<Message> {
         Event::Favorite(sound, on) => Action::Voice(Command::FavoriteSound(sound, on)),
         Event::Volume(kind, value, done) => {
             crate::call::popups::person::person_volume(app, kind, value, done);
+            return Task::none();
+        }
+        Event::StreamVolume(user, value, done) => {
+            crate::call::popups::person::set_person_volume(
+                app,
+                yapfast_core::volume::Kind::Stream,
+                &user,
+                value,
+                done,
+            );
+            return Task::none();
+        }
+        Event::StreamMute(user) => {
+            crate::call::popups::person::toggle_stream_mute(app, &user);
             return Task::none();
         }
         Event::Person(room, user, at) => {

@@ -676,7 +676,7 @@ mod tests {
         assert!(
             profile
                 .avatar
-                .ends_with("/avatars/1400000000000000200/abc.png?size=128")
+                .ends_with("/avatars/1400000000000000200/abc.png?size=96")
         );
         assert!(
             profile

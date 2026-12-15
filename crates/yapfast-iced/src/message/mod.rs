@@ -2070,7 +2070,21 @@ fn thread_card<'a>(
                     1.0,
                 ));
             }
-            bottom = bottom.push(words(recent.text.as_str(), theme.text));
+            bottom = bottom.push(
+                container(ctx.inline_emoji_line(
+                    &[],
+                    recent.text.as_str(),
+                    &recent.emoji,
+                    Look {
+                        size: 14.0,
+                        line_height: 18.0,
+                        ink: theme.text,
+                    },
+                    19,
+                    false,
+                ))
+                .clip(true),
+            );
         }
     }
     if !thread.archived && thread.messages.unwrap_or_default() > 0 {
@@ -2175,7 +2189,7 @@ fn delivery_line<'a>(
             (format!("上傳中... {percent}%").into(), false, false)
         }
         chat::Delivery::Waiting => (
-            "尚未傳送。連線恢復後，Yapfast 會傳送這則訊息。".into(),
+            "尚未傳送。連線恢復後，幸運術 會傳送這則訊息。".into(),
             false,
             true,
         ),

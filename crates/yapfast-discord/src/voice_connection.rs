@@ -42,7 +42,7 @@ fn gateway_url(endpoint: &str) -> Result<reqwest::Url> {
         return match url.host() {
             Some(url::Host::Ipv4(ip)) if ip.is_loopback() => Ok(url),
             Some(url::Host::Domain("localhost")) => Ok(url),
-            _ => bail!("Discord 給了一個 Yapfast 不會連線的語音伺服器"),
+            _ => bail!("Discord 給了一個 幸運術 不會連線的語音伺服器"),
         };
     }
     Ok(reqwest::Url::parse(&format!(
@@ -414,7 +414,7 @@ impl Connection {
                         .clone()
                         .any(|offered| offered.as_str() == Some(mode.as_wire()))
                 })
-                .context("語音伺服器沒有提供 Yapfast 認識的加密方式")?;
+                .context("語音伺服器沒有提供 幸運術 認識的加密方式")?;
             // Discord numbers the video SSRCs after the audio one.
             let stream = &ready["streams"][0];
             let video = stream["ssrc"]

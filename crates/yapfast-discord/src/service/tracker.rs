@@ -2677,7 +2677,7 @@ mod tests {
         let lounge = &snapshot.voice["11"];
         assert_eq!(lounge.len(), 1);
         assert_eq!(lounge[0].name, "Annie");
-        assert!(lounge[0].avatar.ends_with("/avatars/2/abc.png?size=128"));
+        assert!(lounge[0].avatar.ends_with("/avatars/2/abc.png?size=96"));
         assert!(lounge[0].muted);
         assert!(!lounge[0].speaking_blocked);
 
@@ -3052,7 +3052,7 @@ mod tests {
         let snapshot = tracker.snapshot();
         let call = &snapshot.voice["20"];
         assert_eq!((call[0].name.as_str(), call[0].muted), ("Ann", true));
-        assert!(call[0].avatar.ends_with("/avatars/2/abc.png?size=128"));
+        assert!(call[0].avatar.ends_with("/avatars/2/abc.png?size=96"));
         let ringing: Vec<_> = snapshot.conversations[0]
             .ringing
             .iter()
@@ -3646,7 +3646,7 @@ mod tests {
             ann.avatar
                 .as_deref()
                 .unwrap()
-                .ends_with("/avatars/2/abc.png?size=128")
+                .ends_with("/avatars/2/abc.png?size=96")
         );
         assert!(
             dm("22")
@@ -4387,10 +4387,10 @@ mod tests {
         let pair = five.group_avatars.as_ref().expect("two member avatars");
         assert_eq!(pair[0].id, "2");
         assert_eq!(pair[0].name, "Ann");
-        assert!(pair[0].avatar.ends_with("/avatars/2/a2.png?size=128"));
+        assert!(pair[0].avatar.ends_with("/avatars/2/a2.png?size=96"));
         assert_eq!(pair[1].id, "5");
         assert_eq!(pair[1].name, "Cy");
-        assert!(pair[1].avatar.ends_with("/avatars/5/a5.png?size=128"));
+        assert!(pair[1].avatar.ends_with("/avatars/5/a5.png?size=96"));
 
         // Custom icon overrides fallback pair even with >2 members.
         let custom = dm("102");

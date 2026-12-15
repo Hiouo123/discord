@@ -740,7 +740,7 @@ pub(super) fn side_list<'a>(
             }
             for (audio, title) in &share.audio_options {
                 let subtitle =
-                    (*audio == StreamAudio::All).then_some("不包含 Yapfast 本身的音訊".into());
+                    (*audio == StreamAudio::All).then_some("不包含 幸運術 本身的音訊".into());
                 rows = rows.push(choice(
                     title.as_str().into(),
                     subtitle,

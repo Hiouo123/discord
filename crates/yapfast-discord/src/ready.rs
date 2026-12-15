@@ -17,7 +17,7 @@ use crate::{
 
 /// Discord serves pictures in powers of two; this covers the 80px avatar in a
 /// call. Larger ones would cost memory for every person shown.
-const PICTURE_SIZE: u32 = 128;
+const PICTURE_SIZE: u32 = 96;
 
 const GUILD_TEXT: u64 = 0;
 const DM: u64 = 1;
@@ -2432,7 +2432,7 @@ mod tests {
         assert_eq!(servers[0].name, "Test");
         assert_eq!(
             servers[0].icon.as_deref(),
-            Some("https://cdn.discordapp.com/icons/10/abc.png?size=128")
+            Some("https://cdn.discordapp.com/icons/10/abc.png?size=96")
         );
         let names: Vec<_> = servers[0]
             .voice_channels
@@ -3160,7 +3160,7 @@ mod tests {
     fn falls_back_to_default_avatars() {
         assert_eq!(
             avatar("1", Some("abc")),
-            "https://cdn.discordapp.com/avatars/1/abc.png?size=128"
+            "https://cdn.discordapp.com/avatars/1/abc.png?size=96"
         );
         // (1400000000000000200 >> 22) % 6 == 2
         assert_eq!(

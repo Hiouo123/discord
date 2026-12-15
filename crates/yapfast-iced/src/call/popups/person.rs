@@ -43,6 +43,20 @@ pub(in crate::call) fn person_volume(app: &mut App, kind: Kind, value: u32, done
     };
     let value = value.min(u32::from(MAX_PERCENT));
     row.act = MenuAct::Volume(kind, value);
+    let person = person.clone();
+    set_person_volume(app, kind, &person, value, done);
+}
+
+/// Sets someone's voice or stream volume at once, remembering it on release:
+/// the menu slider's and the stream tile's controls share this.
+pub(in crate::call) fn set_person_volume(
+    app: &mut App,
+    kind: Kind,
+    person: &str,
+    value: u32,
+    done: bool,
+) {
+    let value = value.min(u32::from(MAX_PERCENT));
     let default = kind.default_gain();
     let gain = if (value as f32 - volume::to_slider(default)).abs() < 1.0 {
         default
@@ -60,10 +74,24 @@ pub(in crate::call) fn person_volume(app: &mut App, kind: Kind, value: u32, done
         if gain == default {
             kept.remove(person);
         } else {
-            kept.insert(person.clone(), gain);
+            kept.insert(person.to_owned(), gain);
         }
         crate::layout::store(app.client.root(), key, &*kept);
     }
+}
+
+/// Mutes or unmutes someone's stream from its tile, remembering the choice
+/// as the menu's checkbox does.
+pub(in crate::call) fn toggle_stream_mute(app: &mut App, person: &str) {
+    let muted = !volume::muted(Kind::Stream, person);
+    volume::mute(Kind::Stream, person, muted);
+    let streams = &mut app.layout.voice.muted_streams;
+    if muted {
+        streams.insert(person.to_owned());
+    } else {
+        streams.remove(person);
+    }
+    crate::layout::store(app.client.root(), "muted_streams", &*streams);
 }
 
 /// A right click on a stage tile, its pop-out, or a participant in a list.

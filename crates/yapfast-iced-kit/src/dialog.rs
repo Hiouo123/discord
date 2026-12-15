@@ -23,7 +23,7 @@ impl<'a> crate::look::Look<'a> {
         title: impl text::IntoFragment<'a>,
         close: M,
     ) -> Element<'a, M> {
-        self.dialog_head_saying(title, close, "Close")
+        self.dialog_head_saying(title, close, "關閉")
     }
 
     /// [`Self::dialog_head`] whose close button says `label` on hover: a

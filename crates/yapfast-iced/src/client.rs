@@ -385,9 +385,19 @@ impl Client {
             at_end,
         });
         self.dispatch(Action::Reading(reads));
-        // Near the top, the next page of history.
+        // Near the top, the next page of history. Not while sitting at
+        // the newest message, though: in a channel of short messages the
+        // first rows are in view from the bottom, and loading earlier
+        // history then only churns (and once cut the timeline off from
+        // the present). Scrolling up leaves the end and asks then; a
+        // timeline that fits the view whole still asks, to fill it.
         let state = &self.app.state;
-        if first < 5 && !state.loading_history && !state.history_start && !state.history_failed {
+        if first < 5
+            && (!at_end || last == end)
+            && !state.loading_history
+            && !state.history_start
+            && !state.history_failed
+        {
             self.dispatch(Action::Earlier);
         }
         let state = &self.app.state;

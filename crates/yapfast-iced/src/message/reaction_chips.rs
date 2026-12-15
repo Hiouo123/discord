@@ -184,7 +184,7 @@ pub(super) fn reactions<'a>(
                     },
                 ),
         ));
-        let tip = reaction_tip(ctx, &message.item, &reaction.key, clicks);
+        let tip = reaction_tip(ctx, message, &reaction.key, clicks);
         let has_tip = tip.is_some();
         let mut chip = chip.on_enter(Message::Timeline(crate::timeline::Event::PointReaction(
             message.item.clone(),
@@ -347,22 +347,38 @@ fn add_chip<'a>(
 /// where the chip takes a click too: Discord's read-only tooltip takes none.
 pub(super) fn reaction_tip<'a>(
     ctx: crate::ctx::Ctx<'a>,
-    item: &str,
+    message: &'a ChatMessage,
     key: &str,
     clicks: bool,
 ) -> Option<Element<'a, Message>> {
     let (tip_of, reaction) = ctx.state.reaction_tip()?;
-    if tip_of.item != item || tip_of.key != key {
+    if tip_of.item != message.item || tip_of.key != key {
         return None;
     }
     let theme = ctx.look.theme;
     let names = tip_of.names.as_deref().unwrap_or_default();
     let words = reaction_words(&shortcode(key), names, reaction.count);
-    let picture =
-        yapfast_core::emoji::unicode_glyph(key).and_then(|key| ctx.emoji_picture(key, 32));
-    let face: Element<'a, Message> = match picture {
-        Some(picture) => Pic::square(picture, 32.0).into(),
-        None => text(key.to_owned()).size(26).into(),
+    // A custom emoji shows its picture, as the chip and the reactions
+    // window have it; only a Unicode one comes from Twemoji. Without the
+    // picture yet, a custom emoji's `:name:` stays small words rather than
+    // a glyph blown up to the picture's size.
+    let custom = message.emoji.iter().find(|emoji| emoji.text == key);
+    let face: Element<'a, Message> = if let Some(playing) =
+        custom.and_then(|emoji| ctx.playing_emoji(&emoji.picture, 32, &ctx.pictures.players))
+    {
+        playing.into()
+    } else if let Some(picture) =
+        custom.and_then(|emoji| ctx.picture(&emoji.picture, 32, 32, false))
+    {
+        Pic::square(picture, 32.0).into()
+    } else if let Some(picture) =
+        yapfast_core::emoji::unicode_glyph(key).and_then(|key| ctx.emoji_picture(key, 32))
+    {
+        Pic::square(picture, 32.0).into()
+    } else if custom.is_some() {
+        text(key.to_owned()).size(14).into()
+    } else {
+        text(key.to_owned()).size(26).into()
     };
     let tip = container(
         row![
@@ -394,7 +410,7 @@ pub(super) fn reaction_tip<'a>(
     Some(
         mouse_area(tip)
             .on_press(Message::Timeline(crate::timeline::Event::OpenReactions(
-                item.to_owned(),
+                message.item.clone(),
                 key.to_owned(),
             )))
             .interaction(iced::mouse::Interaction::Pointer)

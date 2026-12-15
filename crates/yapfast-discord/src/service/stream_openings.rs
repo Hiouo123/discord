@@ -101,7 +101,7 @@ impl StreamOpenings {
             }
             None => {
                 let _ = reply.send(Err(anyhow!(
-                    "那不是 Yapfast 知道如何觀看的直播。"
+                    "那不是 幸運術 知道如何觀看的直播。"
                 )));
                 Ok(())
             }

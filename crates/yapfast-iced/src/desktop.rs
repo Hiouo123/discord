@@ -140,7 +140,6 @@ pub enum UpdateStatus {
 /// The choices about updates the layout keeps.
 #[derive(Clone, Debug, Default)]
 pub struct UpdateChoices {
-    pub nightlies: bool,
     pub skipped: Option<String>,
 }
 
@@ -155,7 +154,7 @@ pub struct Offered {
 
 /// Looks at the releases and installs one.
 pub trait Updates {
-    /// Asks GitHub for the releases, unless a look is under way; tells
+    /// Asks the cloud for its version, unless a look is under way; tells
     /// [`Heard::Updates`] when it's done.
     fn look(&self);
     fn shown(&self, choices: &UpdateChoices) -> UpdatesShown;
@@ -191,6 +190,9 @@ pub trait Desktop: Send + Sync {
     /// Starts what talks back to the window: later starts of Yapfast on this
     /// folder handing over, and updates' results.
     fn start(&self, _tell: Tell) {}
+    /// The main window opened: a cloud update's new build works, so its
+    /// backup of the old program can go.
+    fn window_opened(&self) {}
     /// Puts Yapfast's icon in the tray; none where there's no tray.
     fn tray(
         &self,

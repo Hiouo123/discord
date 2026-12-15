@@ -1453,20 +1453,20 @@ impl<M: Clone> Unsaved<M> {
         let (raised, edge, danger) = (theme.raised, theme.edge, theme.danger);
         let offset = shake.offset();
         let bar = row![
-            text("Careful — you have unsaved changes!")
+            text("注意 — 你有未儲存的變更！")
                 .size(14)
                 .font(SEMIBOLD)
                 .color(if red { theme.on_danger } else { theme.text })
                 .width(Length::Fill),
             controls::action(
                 theme,
-                "Reset",
+                "還原",
                 controls::Kind::Ghost,
                 (may_reset && !saving).then_some(undo),
             ),
             controls::action(
                 theme,
-                if saving { "Saving..." } else { "Save Changes" },
+                if saving { "儲存中…" } else { "儲存變更" },
                 controls::Kind::Primary,
                 (may_save && !saving).then_some(save),
             ),

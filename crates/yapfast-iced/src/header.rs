@@ -206,6 +206,7 @@ fn one_line(topic: &Topic, link: u32) -> Body {
         })
         .collect();
     let mut body = markdown::parse(&words, &mentions, link, "topic", |_| true);
+    markdown::with_emoji(&mut body, &topic.emoji);
     for run in body.parts.iter_mut().flat_map(|part| &mut part.runs) {
         if run.text.contains('\n') {
             run.text = run.text.replace('\n', " ");
@@ -426,7 +427,14 @@ pub fn view<'a>(ctx: crate::ctx::Ctx<'a>) -> Element<'a, Message> {
     }
     let border = theme.surface_border("header", 0.0, 0.0, iced::Color::TRANSPARENT);
     let shadow = theme.surface_shadow("header", iced::Shadow::default());
-    let background = theme.header_ground();
+    // Under a picture theme's glass the chat pane's translucent ground
+    // already lies beneath the header; a solid header ground over it
+    // would be a black bar across the picture.
+    let background = if ctx.themes.glass_style(&theme.id).is_some() {
+        None
+    } else {
+        theme.header_ground()
+    };
     let bar = container(head)
         .padding([0, 16])
         .width(Length::Fill)

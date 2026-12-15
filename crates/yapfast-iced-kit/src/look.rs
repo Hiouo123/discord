@@ -36,6 +36,11 @@ impl<'a> Look<'a> {
         }
     }
 
+    /// One of the kit's icons as a picture in its own colours.
+    pub fn own_glyph(self, icon: Icon, size: u32) -> Pic {
+        Pic::square(self.icons.own(icon, size), size as f32)
+    }
+
     /// Draws the muted glyph progressively across its live counterpart.
     pub fn device_glyph<M: 'a>(
         self,

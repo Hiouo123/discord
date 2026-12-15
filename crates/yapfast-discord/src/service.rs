@@ -1553,7 +1553,7 @@ impl Discord {
         files: Vec<Vec<u8>>,
     ) -> Result<bool> {
         if files.len() != run.files.len() {
-            bail!("Yapfast 遺失了此指令的檔案。請重新選擇。");
+            bail!("幸運術 遺失了此指令的檔案。請重新選擇。");
         }
         let files = run.files.iter().cloned().zip(files).collect();
         self.interact_with_files(&interactions::Interaction::Command(run), files)
@@ -1573,7 +1573,7 @@ impl Discord {
             bail!("只有表單能攜帶檔案。");
         };
         if files.len() != names.len() {
-            bail!("Yapfast 遺失了此表單的檔案。請重新選擇。");
+            bail!("幸運術 遺失了此表單的檔案。請重新選擇。");
         }
         let files = names.iter().cloned().zip(files).collect();
         self.interact_with_files(form, files).await
@@ -1637,7 +1637,7 @@ impl Discord {
         let (reply, answer) = oneshot::channel();
         self.requests
             .send(Request::Session(reply))
-            .map_err(|_| anyhow!("Discord 尚未連線。請重新啟動 Yapfast 後再試一次。"))?;
+            .map_err(|_| anyhow!("Discord 尚未連線。請重新啟動 幸運術 後再試一次。"))?;
         answer
             .await
             .ok()
@@ -1842,7 +1842,7 @@ impl Discord {
         let channel = match (in_server, channel) {
             (Some(_), _) => "",
             (None, Some(channel)) => channel,
-            (None, None) => bail!("Yapfast 無法判斷要搜尋哪個私訊。"),
+            (None, None) => bail!("幸運術 無法判斷要搜尋哪個私訊。"),
         };
         let params = self.search_query(guild, text).await.params();
         if params.is_empty() {
@@ -2203,7 +2203,7 @@ impl Discord {
                 .iter()
                 .find(|server| server.id == guild)
                 .and_then(|server| server.channel(forum))
-                .ok_or_else(|| anyhow!("Yapfast 不認識該論壇。"))?;
+                .ok_or_else(|| anyhow!("幸運術 不認識該論壇。"))?;
             match forum.archive_after {
                 0 => DEFAULT_ARCHIVE,
                 minutes => minutes,
@@ -3019,7 +3019,7 @@ impl Discord {
         self.ask_members(guild, std::iter::once(user)).await;
         let held = self.roles(guild, user);
         if !held.iter().any(|known| known == role) {
-            bail!("Yapfast 尚不知道該成員的身分組。請再試一次。");
+            bail!("幸運術 尚不知道該成員的身分組。請再試一次。");
         }
         let kept: Vec<String> = held.iter().filter(|held| *held != role).cloned().collect();
         self.api.set_member_roles(guild, user, &kept).await?;
@@ -3968,7 +3968,7 @@ impl Discord {
         let (reply, answer) = oneshot::channel();
         self.requests
             .send(Request::Session(reply))
-            .map_err(|_| anyhow!("Discord 尚未連線。請重新啟動 Yapfast 後再試一次。"))?;
+            .map_err(|_| anyhow!("Discord 尚未連線。請重新啟動 幸運術 後再試一次。"))?;
         let session = answer
             .await
             .ok()
@@ -4668,7 +4668,7 @@ impl Discord {
                 .iter()
                 .find(|server| server.id == guild)
                 .and_then(|server| server.channel(channel))
-                .ok_or_else(|| anyhow!("Yapfast 不認識該頻道。"))?;
+                .ok_or_else(|| anyhow!("幸運術 不認識該頻道。"))?;
             (parent.announcement, parent.archive_after)
         };
         let kind = match (private, announcement) {
@@ -4757,6 +4757,12 @@ impl Discord {
     /// JPEG as a data URI.
     pub async fn stream_preview(&self, stream_key: &str, thumbnail: &str) -> Result<()> {
         self.api.stream_preview(stream_key, thumbnail).await
+    }
+
+    /// The CDN address of another stream's still preview; see
+    /// [`crate::api::Api::stream_preview_url`].
+    pub async fn stream_preview_url(&self, stream_key: &str) -> Result<Option<String>> {
+        self.api.stream_preview_url(stream_key).await
     }
 
     /// Downloads a file from Discord's CDN, or a picture kept on disk.
@@ -5099,7 +5105,7 @@ impl Discord {
                 channel: channel.into(),
                 reply,
             })
-            .map_err(|_| anyhow!("Discord 尚未連線。請重新啟動 Yapfast 後再試一次。"))?;
+            .map_err(|_| anyhow!("Discord 尚未連線。請重新啟動 幸運術 後再試一次。"))?;
         answer
             .await
             .map_err(|_| anyhow!("Discord 在加入語音時中斷了連線。"))?
@@ -5164,7 +5170,7 @@ impl Discord {
                 channel: channel.into(),
                 reply,
             })
-            .map_err(|_| anyhow!("Discord 尚未連線。請重新啟動 Yapfast 後再試一次。"))?;
+            .map_err(|_| anyhow!("Discord 尚未連線。請重新啟動 幸運術 後再試一次。"))?;
         answer
             .await
             .map_err(|_| anyhow!("Discord 在開始直播時中斷了連線。"))?
@@ -5178,7 +5184,7 @@ impl Discord {
                 stream_key: stream_key.into(),
                 reply,
             })
-            .map_err(|_| anyhow!("Discord 尚未連線。請重新啟動 Yapfast 後再試一次。"))?;
+            .map_err(|_| anyhow!("Discord 尚未連線。請重新啟動 幸運術 後再試一次。"))?;
         answer
             .await
             .map_err(|_| anyhow!("Discord 在開啟直播時中斷了連線。"))?
