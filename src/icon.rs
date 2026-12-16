@@ -83,7 +83,7 @@ pub fn prepare(path: &Path) -> Result<Vec<u8>, String> {
 
 /// Replaces the saved copy only once the new file is complete.
 pub fn save(root: &Path, target: IconTarget, png: &[u8]) -> Result<(), String> {
-    let save = "無法將圖示儲存到 Yapfast 的資料資料夾。";
+    let save = "無法將圖示儲存到 幸運術 的資料資料夾。";
     std::fs::create_dir_all(root).map_err(|_| save)?;
     let mut file = tempfile::NamedTempFile::new_in(root).map_err(|_| save)?;
     file.write_all(png).map_err(|_| save)?;
@@ -135,40 +135,25 @@ impl Artwork {
     }
 
     pub fn tray(&self, size: u32, unread: bool) -> Option<Rgba> {
-        let accent = match self {
-            Self::Default => 0xffbf47,
-            Self::Theme(theme) => theme.accent.rgb_part(),
-            Self::Custom(image) => {
-                let mut pixels = scale(image, size);
-                if unread {
-                    let badge = rasterize(
-                        br##"<svg xmlns="http://www.w3.org/2000/svg" width="78" height="78">
-                            <circle cx="61" cy="61" r="16" fill="#202126"/>
-                            <circle cx="61" cy="61" r="12" fill="#f0545e"/>
-                        </svg>"##,
-                        size,
-                    )?;
-                    let badge = RgbaImage::from_raw(badge.width, badge.height, badge.pixels)?;
-                    imageops::overlay(&mut pixels, &badge, 0, 0);
-                }
-                return Some(rgba(pixels));
+        let mut pixels = match self {
+            Self::Custom(image) => scale(image, size),
+            _ => {
+                let base = rasterize(include_bytes!("../assets/icons/app/icon.svg"), size)?;
+                RgbaImage::from_raw(base.width, base.height, base.pixels)?
             }
         };
-        let mut svg = include_str!("../assets/icons/ui/logo.svg").replacen(
-            r##"fill="#fff" mask"##,
-            &format!("fill=\"#{accent:06x}\" mask"),
-            1,
-        );
         if unread {
-            svg = svg
-                .replacen("</mask>", r#"<circle cx="74" cy="74" r="21" /></mask>"#, 1)
-                .replacen(
-                    "</svg>",
-                    r##"<circle cx="74" cy="74" r="15" fill="#f0545e" /></svg>"##,
-                    1,
-                );
+            let badge = rasterize(
+                br##"<svg xmlns="http://www.w3.org/2000/svg" width="78" height="78">
+                    <circle cx="61" cy="61" r="16" fill="#202126"/>
+                    <circle cx="61" cy="61" r="12" fill="#f0545e"/>
+                </svg>"##,
+                size,
+            )?;
+            let badge = RgbaImage::from_raw(badge.width, badge.height, badge.pixels)?;
+            imageops::overlay(&mut pixels, &badge, 0, 0);
         }
-        rasterize(svg.as_bytes(), size)
+        Some(rgba(pixels))
     }
 }
 

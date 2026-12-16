@@ -114,6 +114,7 @@ fn main() -> Result<()> {
     }
     // First, so nothing a desktop handed over with the link is read as an option.
     let handed = handed_link(&mut arguments);
+    let profile = profile_argument(&mut arguments)?;
     let renderer = renderer_argument(&mut arguments)?;
     let background = flag_argument(&mut arguments, "--background");
     // Safe mode must be read before anything opens the plugin store or helper.
@@ -154,10 +155,21 @@ fn main() -> Result<()> {
     let open_link = links.last().and_then(|link| written_link(link));
     let link_notice = (handed.err(), !links.is_empty() && open_link.is_none());
     if let Some((path, preview)) = window {
-        let root = match path {
-            Some(path) => path.into(),
-            None => yapfast_core::default_directory()?,
+        let root = match (path, &profile) {
+            (Some(path), _) => path.into(),
+            (None, Some(name)) => {
+                yapfast_core::profiles::root(&yapfast_core::default_directory()?, name)
+            }
+            (None, None) => yapfast_core::default_directory()?,
         };
+        if let Some(name) = &profile {
+            #[cfg(feature = "discord")]
+            yapfast_core::yapfast_discord::token::set_profile(name);
+            // The window reads it back for the account menu, and a restart
+            // or a spawned window inherits the same profile.
+            // SAFETY: still single-threaded, before the runtime starts.
+            unsafe { std::env::set_var("YAPFAST_PROFILE", name) };
+        }
         let start = Start {
             #[cfg(feature = "desktop")]
             console,
@@ -185,8 +197,8 @@ fn main() -> Result<()> {
         [argument] if argument == "--smoke-test" => {
             runtime.block_on(runtime.spawn(yapfast_core::check_build()))?;
             println!(
-                "Yapfast {}：Tokio、LiveKit{}{} 建置檢查通過。",
-                env!("CARGO_PKG_VERSION"),
+                "幸運術 build {}：Tokio、LiveKit{}{} 建置檢查通過。",
+                build_info::BUILD_NUMBER,
                 if cfg!(feature = "matrix") {
                     "、Matrix SDK、MatrixRTC"
                 } else {
@@ -262,12 +274,13 @@ fn has_console() -> bool {
 /// in this build's window.
 fn help() -> String {
     let window = if cfg!(feature = "desktop") {
-        "不帶參數時，開啟 Yapfast 視窗並還原已儲存的工作階段。\n\
+        "不帶參數時，開啟 幸運術 視窗並還原已儲存的工作階段。\n\
          --renderer 為本次啟動選擇 tiny-skia（software）或 wgpu（gpu），優先於設定。\n\
-         若 wgpu 啟動失敗，Yapfast 會以 tiny-skia 重新啟動。\n\
+         若 wgpu 啟動失敗，幸運術 會以 tiny-skia 重新啟動。\n\
          --background 以已儲存的工作階段在系統匣中啟動，如同登入時自動啟動。\n\
+         --profile NAME 以獨立的帳號設定檔（資料夾與登入）開啟，可多開不同帳號；也可用 YAPFAST_PROFILE 環境變數。\n\
          --no-plugins 本次啟動不載入外掛系統，並保留下次啟用的外掛設定。\n\
-         LINK 在 Yapfast 中開啟 Discord 伺服器、頻道、訊息、個人檔案或邀請連結。\n\
+         LINK 在 幸運術 中開啟 Discord 伺服器、頻道、訊息、個人檔案或邀請連結。\n\
          --release-discord-links 將 discord:// 連結交還原本處理的應用程式，如同解除安裝時。\n"
     } else {
         "此建置沒有視窗；只能執行下方不需要視窗的指令。\n"
@@ -278,7 +291,7 @@ fn help() -> String {
         ""
     };
     format!(
-        "用法：yapfast [--preview] [--data-dir PATH] [--renderer gpu|software] [--background] [--no-plugins] [--default-theme] [--theme-dev FOLDER] [LINK]\n\
+        "用法：yapfast [--preview] [--data-dir PATH] [--profile NAME] [--renderer gpu|software] [--background] [--no-plugins] [--default-theme] [--theme-dev FOLDER] [LINK]\n\
          \x20      yapfast [--smoke-test | --version | --help{links}]\n\
          \x20      yapfast --call-experiment [--resume PATH]\n\
          \x20      yapfast [--voice-demo | --audio-devices]\n\
@@ -293,10 +306,10 @@ fn help() -> String {
          \n\
          {window}\
          --theme-dev FOLDER 顯示 FOLDER 中的主題，並在其中檔案每次儲存時重新顯示。\n\
-         --default-theme 以預設外觀啟動，並保留所選主題；Yapfast 執行時按 Ctrl+Shift+T 可關閉主題。\n\
+         --default-theme 以預設外觀啟動，並保留所選主題；幸運術 執行時按 Ctrl+Shift+T 可關閉主題。\n\
          --preview 開啟本機範例對話，不連接 Matrix。\n\
          --smoke-test 檢查連結的技術堆疊，不登入也不開啟音訊裝置。\n\
-         --version 印出此建置的資訊：版本、屬於穩定版、每夜版或開發版，以及其 commit。\n\
+         --version 印出此建置的資訊：build 號、屬於穩定版、每夜版或開發版，以及其 commit。\n\
          --call-experiment 建立可拋棄的本機帳號並檢查加密合成音訊。請先執行 scripts/test-stack up。\n\
          --voice-demo 建立兩個本機帳號，以及一個具有加密文字與語音頻道的伺服器。\n\
          --audio-devices 列出原生音訊裝置與相機，不進行錄製。\n\
@@ -360,29 +373,21 @@ impl Start<'_> {
     }
 }
 
-/// Starts the program an update put in place. An AppImage is replaced already,
-/// so its new file starts; an installer runs once this process is gone, and
-/// starts the program again itself. If it can't run, the old program starts
-/// again, which is what the update promised on failure.
+/// Starts the program a cloud update put in place (the new exe already
+/// sits at the old path, the old one beside it as `.old`). The arguments
+/// carry `--data-dir` and friends; the profile rides in `YAPFAST_PROFILE`,
+/// which the new process inherits. If the new program can't start, the
+/// old one is put back and started instead.
 #[cfg(feature = "desktop")]
-fn finish_update(prepared: update::install::Prepared, arguments: &[String]) -> Result<()> {
-    use update::install::Prepared;
-    match prepared {
-        Prepared::Replaced(program) => relaunch_program(&program, arguments, None, None),
-        Prepared::Installer {
-            mut installer,
-            program,
-        } => {
-            match update::install::run_installer(&installer, &program, arguments) {
-                Ok(()) => {
-                    // The installer command deletes the file once it has run.
-                    installer.disable_cleanup(true);
-                    Ok(())
-                }
-                Err(error) => {
-                    tracing::error!(%error, "could not run the installer; starting the old version");
-                    relaunch(arguments, None, None)
-                }
+fn finish_update(prepared: update::Prepared, arguments: &[String]) -> Result<()> {
+    match relaunch_program(&prepared.program, arguments, None, None) {
+        Ok(()) => Ok(()),
+        Err(error) => {
+            tracing::error!(%error, "new version could not start; rolling back");
+            if update::rollback(&prepared.program) {
+                relaunch_program(&prepared.program, arguments, None, None)
+            } else {
+                Err(error)
             }
         }
     }
@@ -394,7 +399,7 @@ fn finish_update(prepared: update::install::Prepared, arguments: &[String]) -> R
 /// [`Start::restart_arguments`].
 #[cfg(feature = "desktop")]
 fn relaunch(arguments: &[String], gpu_failure: Option<&str>, link: Option<&str>) -> Result<()> {
-    let program = std::env::current_exe().context("找不到 Yapfast，無法重新啟動")?;
+    let program = std::env::current_exe().context("找不到 幸運術，無法重新啟動")?;
     relaunch_program(&program, arguments, gpu_failure, link)
 }
 
@@ -426,13 +431,13 @@ fn relaunch_program(
     #[cfg(unix)]
     {
         use std::os::unix::process::CommandExt;
-        Err(command.exec()).context("無法重新啟動 Yapfast")
+        Err(command.exec()).context("無法重新啟動 幸運術")
     }
     #[cfg(not(unix))]
     {
         // Waiting for the replacement would keep this process and its stopped
         // window alive until the new client closes.
-        command.spawn().context("無法重新啟動 Yapfast")?;
+        command.spawn().context("無法重新啟動 幸運術")?;
         std::process::exit(0);
     }
 }
@@ -459,6 +464,16 @@ fn launch(
         .and_then(|level| serde_json::from_value(level).ok());
     // Before the single-instance check, so what it says is kept.
     logging::init_desktop(&root, start.console, log_level);
+    if !preview {
+        // 新版連續啟動都沒開成窗：已回滾舊版，重新啟動它。
+        if update::rollback_unconfirmed(start.background) {
+            let program =
+                std::env::current_exe().context("找不到 幸運術，無法重新啟動舊版")?;
+            return relaunch_program(&program, &start.restart_arguments(), None, None);
+        }
+        // 清理更新殘檔；待確認新版的 .old 備份留到成功開窗才刪。
+        update::cleanup_old();
+    }
     log_link_notice(link_notice);
     let instance = if preview {
         instance::Instance::default()
@@ -630,6 +645,33 @@ fn theme_dev_argument(arguments: &mut Vec<String>) -> Result<Option<std::path::P
     };
     arguments.drain(index..index + 2);
     Ok(Some(folder.into()))
+}
+
+/// `--profile NAME`, taken out of `arguments`, or `YAPFAST_PROFILE`: the
+/// multi-open profile this start runs, with its own folder and logins.
+fn profile_argument(arguments: &mut Vec<String>) -> Result<Option<String>> {
+    let name = match arguments.iter().position(|argument| argument == "--profile") {
+        Some(index) => {
+            let Some(name) = arguments
+                .get(index + 1)
+                .filter(|name| !name.starts_with("--"))
+                .cloned()
+            else {
+                bail!("--profile 需要設定檔名稱");
+            };
+            arguments.drain(index..index + 2);
+            if arguments.iter().any(|argument| argument == "--profile") {
+                bail!("--profile 只能指定一次");
+            }
+            Some(name)
+        }
+        None => std::env::var("YAPFAST_PROFILE").ok().filter(|name| !name.is_empty()),
+    };
+    match name {
+        Some(name) if yapfast_core::profiles::valid_name(&name) => Ok(Some(name)),
+        Some(_) => bail!("--profile 名稱只能用英文字母、數字、- 與 _，最多 32 字"),
+        None => Ok(None),
+    }
 }
 
 /// The renderer `--renderer` asks for; without it, the setting decides.

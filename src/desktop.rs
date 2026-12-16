@@ -20,10 +20,7 @@ use yapfast_iced::{
 use crate::{
     icon::Artwork,
     keybinds, paste,
-    update::{
-        self, Outcome, Release, Version,
-        install::{self, Prepared, Progress, Stage},
-    },
+    update::{self, CloudVersion, Outcome, Prepared, Progress, Stage},
 };
 
 /// What the window asks of the desktop, for one start of Yapfast.
@@ -44,8 +41,8 @@ pub struct Shell {
 /// tasks write their results here.
 #[derive(Default)]
 struct Updating {
-    /// The releases GitHub listed, or why it couldn't.
-    found: Option<Result<Vec<Release>, String>>,
+    /// 雲端 version.json 的內容，或讀不到的原因。
+    found: Option<Result<CloudVersion, String>>,
     checking: bool,
     /// The last look's task and the last update's: dropping one stops it,
     /// and a finished one is replaced by the next.
@@ -162,6 +159,13 @@ impl yapfast_iced::Notifier for Notifier {
 impl yapfast_iced::Desktop for Shell {
     fn app_id(&self) -> &'static str {
         crate::APP_ID
+    }
+
+    fn window_opened(&self) {
+        // 新版成功開窗，更新備份可以刪了。
+        if !self.preview {
+            update::confirm_started();
+        }
     }
 
     fn start(&self, tell: Tell) {
@@ -507,34 +511,14 @@ pub fn release_memory() {
     tracing::info!("memory released");
 }
 
-/// What the releases mean for this build under the layout's choices.
-fn outcome(choices: &UpdateChoices, found: &[Release]) -> Option<Outcome> {
-    let build = crate::build_info::current();
-    let current = Version::parse(build.version())?;
-    Some(update::decide(
-        found,
-        &current,
-        build.channel(),
-        choices.nightlies,
-        choices.skipped.as_deref(),
-    ))
-}
-
-/// Whether Update and restart is offered for `release`, and the line under it:
-/// what it will do, or why this copy can't update itself. A package manager's
-/// copy says so elsewhere on the page.
-fn install_offer(release: &Release) -> (bool, String) {
-    match install::target(release) {
-        Ok(target) => {
-            let megabytes = target.asset().size.div_ceil(1_000_000);
-            (
-                true,
-                format!("{megabytes} MB。完成後 Yapfast 會重新啟動。"),
-            )
-        }
-        Err(_) if update::source().manager().is_some() => (false, String::new()),
-        Err(reason) => (false, reason),
+/// 雲端版本對目前 build 的意義（略過的 build 不提示）。
+fn outcome(choices: &UpdateChoices, found: &CloudVersion) -> Outcome {
+    // 這個 build 曾經開窗失敗被回滾過：不再提供安裝，避免更新迴圈；
+    // 等更新的 build 出現才會再提示。
+    if update::failed_build() == Some(found.build) {
+        return Outcome::Skipped(found.clone());
     }
+    update::decide(found, choices.skipped.as_deref())
 }
 
 impl yapfast_iced::Updates for Shell {
@@ -572,7 +556,6 @@ impl yapfast_iced::Updates for Shell {
     fn shown(&self, choices: &UpdateChoices) -> UpdatesShown {
         let updating = self.lock_updates();
         let mut shown = UpdatesShown {
-            manager: update::source().manager().unwrap_or_default().to_owned(),
             install_error: updating.install_error.clone(),
             installing: updating.installing.is_some() || updating.prepared.is_some(),
             ..UpdatesShown::default()
@@ -585,19 +568,16 @@ impl yapfast_iced::Updates for Shell {
                 UpdateStatus::Failed
             }
             Some(Ok(found)) => match outcome(choices, found) {
-                None | Some(Outcome::UpToDate) => UpdateStatus::Current,
-                Some(Outcome::FromSource) => UpdateStatus::Source,
-                Some(Outcome::Available(release)) => {
-                    let (can_install, note) = install_offer(&release);
+                Outcome::UpToDate => UpdateStatus::Current,
+                Outcome::Available(found) => {
+                    let (can_install, note) = update::install_offer();
                     shown.can_install = can_install && updating.installing.is_none();
                     shown.install_note = note;
-                    shown.latest = release.tag;
-                    shown.notes = release.notes;
+                    shown.latest = found.label();
                     UpdateStatus::Available
                 }
-                Some(Outcome::Skipped(release)) => {
-                    shown.latest = release.tag;
-                    shown.notes = release.notes;
+                Outcome::Skipped(found) => {
+                    shown.latest = found.label();
                     UpdateStatus::Skipped
                 }
             },
@@ -610,7 +590,7 @@ impl yapfast_iced::Updates for Shell {
                     (format!("下載中 {:.0}%", done * 100.0), done)
                 }
                 (Stage::Downloading, None) => ("下載中".to_owned(), -1.0),
-                (Stage::Testing, _) => ("正在檢查更新…".to_owned(), -1.0),
+                (Stage::Testing, _) => ("正在解壓並換上新版本…".to_owned(), -1.0),
                 (Stage::Installing, _) => ("重新啟動中…".to_owned(), 1.0),
                 (Stage::Cancelled, _) => (String::new(), -1.0),
             };
@@ -626,14 +606,14 @@ impl yapfast_iced::Updates for Shell {
         let Some(Ok(found)) = &updating.found else {
             return None;
         };
-        let (release, skipped) = match outcome(choices, found)? {
-            Outcome::Available(release) => (release, false),
-            Outcome::Skipped(release) => (release, true),
-            Outcome::UpToDate | Outcome::FromSource => return None,
+        let (found, skipped) = match outcome(choices, found) {
+            Outcome::Available(found) => (found, false),
+            Outcome::Skipped(found) => (found, true),
+            Outcome::UpToDate => return None,
         };
         Some(Offered {
-            tag: release.tag,
-            page: release.page,
+            tag: found.tag(),
+            page: update::PAGE.to_owned(),
             skipped,
         })
     }
@@ -646,21 +626,16 @@ impl yapfast_iced::Updates for Shell {
         let Some(Ok(found)) = &updating.found else {
             return;
         };
-        let Some(Outcome::Available(release)) = outcome(choices, found) else {
+        let Outcome::Available(found) = outcome(choices, found) else {
             return;
         };
         updating.install_error.clear();
-        let started = install::target(&release)
-            .and_then(|target| update::client().map(|client| (target, client)));
-        let (target, client) = match started {
-            Ok(started) => started,
-            Err(why) => {
-                updating.install_error = why;
-                drop(updating);
-                self.tell(Heard::Updates);
-                return;
-            }
-        };
+        if let (false, why) = update::install_offer() {
+            updating.install_error = why;
+            drop(updating);
+            self.tell(Heard::Updates);
+            return;
+        }
         let progress = Arc::new(Progress::default());
         let (runtime, shared, tell) = (
             self.runtime.clone(),
@@ -669,8 +644,7 @@ impl yapfast_iced::Updates for Shell {
         );
         let reading = progress.clone();
         updating.install = Some(self.runtime.spawn(async move {
-            let result =
-                install::prepare(&runtime, &client, &release, &target, reading.clone()).await;
+            let result = update::prepare(&runtime, reading.clone(), &found).await;
             let mut updating = shared
                 .lock()
                 .unwrap_or_else(std::sync::PoisonError::into_inner);

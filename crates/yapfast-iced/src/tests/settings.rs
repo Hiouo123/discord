@@ -2129,7 +2129,7 @@ fn a_new_setting_is_tagged_until_its_page_is_left() {
     open(&mut app, Section::Account);
     assert!(shows(&app, "NEW"), "About's row says so");
     let _ = app.update(crate::app::settings(Settings::Open(Section::About)));
-    assert!(shows(&app, "Check for updates") && shows(&app, "NEW"));
+    assert!(shows(&app, "自動檢查更新") && shows(&app, "NEW"));
     // Leaving About sees them, and the layout keeps it.
     let _ = app.update(crate::app::settings(Settings::Open(Section::Account)));
     assert!(!shows(&app, "NEW"));
@@ -2144,7 +2144,7 @@ fn a_new_setting_is_tagged_until_its_page_is_left() {
         .iter()
         .filter_map(|key| key.as_str())
         .collect();
-    assert_eq!(seen, ["check-updates", "update-nightlies"]);
+    assert_eq!(seen, ["check-updates", "auto-install-updates"]);
     // A fresh install has met them all.
     let (mut fresh, _folder) = preview();
     let _ = fresh.update(crate::app::settings(Settings::Open(Section::About)));

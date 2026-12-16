@@ -397,8 +397,14 @@ pub struct ArtLayer {
 
 #[derive(Clone)]
 pub struct GlassPane {
-    /// The reduced, preblurred window art.
+    /// The reduced, preblurred window art. Empty for clear glass (no
+    /// blur, or a moving window picture): the pane then lays only its
+    /// ground at the glass opacity over the live window art beneath, so
+    /// the picture runs unbroken — and keeps moving — behind every pane,
+    /// and no copy is decoded or kept.
     pub blurred: yapfast_iced_kit::widgets::BlurredWindow,
+    /// Clear glass, as above: a resize has nothing to bake again.
+    clear: bool,
     pub style: art::Glass,
     grounds: HashMap<ArtSurface, u32>,
     /// The window art decoded, blurred, blended and dimmed once, which a
@@ -1802,6 +1808,9 @@ impl Themes {
             .packages_mut()
             .filter_map(|installed| {
                 let pane = installed.art.glass.as_ref()?;
+                if pane.clear {
+                    return None;
+                }
                 Some(GlassJob {
                     id: installed.id.clone(),
                     source: pane.source.clone(),
@@ -2725,7 +2734,9 @@ fn tile_art_image(
     tile: &yapfast_core::themes::lists::TileArt,
     ground: u32,
 ) -> Option<TileArtImage> {
-    let picture = baked_art_image(folder, &tile.layer, ground)?;
+    // Same resident cap as `art_layer`: frames are kept each as its own
+    // picture here, so the sheet's pixels are the floor either way.
+    let picture = shrink_to_pixels(baked_art_image(folder, &tile.layer, ground)?, yapfast_core::perf::params().sheet_pixels);
     let mut frames = Vec::new();
     if let Some(sheet) = tile.layer.frames.filter(|sheet| sheet.count > 1) {
         let columns = sheet.columns.max(1).min(sheet.count);
@@ -2830,6 +2841,20 @@ fn art_layer(
     frame_pictures: bool,
 ) -> Option<ArtLayer> {
     let picture = baked_art_image(folder, layer, ground)?;
+    // Decoded art stays resident whole (the handle keeps its pixels), so
+    // cap what a layer may hold, by the 效能／平衡／品質 preset: at
+    // balanced a moving picture's sheet is 16 MiB of RGBA (a 48-frame
+    // sheet was ~50 MB), a fitted still 9 MiB — both still past a 1080p
+    // window once a frame is stretched over it. Themes saved before the
+    // caps shrink here on load, no re-save needed.
+    let caps = yapfast_core::perf::params();
+    let picture = match layer.frames.filter(|sheet| sheet.count > 1) {
+        Some(_) => shrink_to_pixels(picture, caps.sheet_pixels),
+        None if matches!(layer.fit, art::Fit::Cover | art::Fit::Stretch) => {
+            shrink_to_pixels(picture, caps.still_pixels)
+        }
+        None => picture,
+    };
     let (mut width, mut height) = picture.dimensions();
     let mut frames = Vec::new();
     let mut sheet = None;
@@ -3088,6 +3113,25 @@ fn baked_art_image(folder: &Path, layer: &art::Layer, ground: u32) -> Option<ima
     Some(image)
 }
 
+/// `picture` shrunk to at most `pixels` pixels, aspect kept; unchanged
+/// when already under.
+fn shrink_to_pixels(picture: image::RgbaImage, pixels: u64) -> image::RgbaImage {
+    let (width, height) = picture.dimensions();
+    let area = u64::from(width) * u64::from(height);
+    if area <= pixels {
+        return picture;
+    }
+    let scale = (pixels as f64 / area as f64).sqrt();
+    let width = ((f64::from(width) * scale).floor() as u32).max(1);
+    let height = ((f64::from(height) * scale).floor() as u32).max(1);
+    image::imageops::resize(
+        &picture,
+        width,
+        height,
+        image::imageops::FilterType::Triangle,
+    )
+}
+
 fn rgba_handle(image: image::RgbaImage) -> iced::advanced::image::Handle {
     let (width, height) = image.dimensions();
     let mut rgba = image.into_raw();
@@ -3148,7 +3192,27 @@ fn glass_pane(
     style: &art::Glass,
     window: (u32, u32),
 ) -> GlassPane {
-    let source = Arc::new(glass_source(folder, resolved, palette, style));
+    // Clear glass: nothing to blur, or a window picture that moves — a
+    // baked copy would freeze it under the panes. The live art beneath
+    // shows through the panes' grounds instead, and nothing is decoded
+    // or kept for the copy.
+    let moving = resolved
+        .art
+        .surfaces
+        .get(&ArtSurface::Window)
+        .into_iter()
+        .flatten()
+        .any(|layer| layer.frames.is_some_and(|frames| frames.count > 1));
+    let clear = style.blur <= 0.0 || moving;
+    let source = Arc::new(if clear {
+        GlassSource {
+            ground: [0, 0, 0],
+            blur: 0.0,
+            layers: Vec::new(),
+        }
+    } else {
+        glass_source(folder, resolved, palette, style)
+    });
     let grounds = style
         .surfaces
         .iter()
@@ -3156,7 +3220,12 @@ fn glass_pane(
         .map(|surface| (surface, surface_ground(resolved, palette, surface)))
         .collect();
     GlassPane {
-        blurred: bake_glass(&source, window),
+        blurred: if clear {
+            yapfast_iced_kit::widgets::BlurredWindow::new(0, 0, Vec::new(), window)
+        } else {
+            bake_glass(&source, window)
+        },
+        clear,
         style: style.clone(),
         grounds,
         source,

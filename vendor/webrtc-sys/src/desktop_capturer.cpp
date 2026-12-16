@@ -50,8 +50,11 @@ std::unique_ptr<DesktopCapturer> new_desktop_capturer(
       break;
     case SourceType::Window:
       webrtc_options.set_allow_wgc_window_capturer(true);
-      // https://github.com/webrtc-sdk/webrtc/blob/m137_release/modules/desktop_capture/desktop_capture_options.h#L133-L142
-      webrtc_options.set_enumerate_current_process_windows(false);
+      // Upstream LiveKit sets this false, which hides the app's own
+      // windows from the share menu (the menu lists sources in the main
+      // process). Yapfast wants its own window shareable, as Discord's
+      // is; the capture itself runs in the stream worker process.
+      webrtc_options.set_enumerate_current_process_windows(true);
       break;
     default:
       break;

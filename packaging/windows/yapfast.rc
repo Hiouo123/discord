@@ -11,11 +11,11 @@ BEGIN
     BEGIN
         BLOCK "040904B0"
         BEGIN
-            VALUE "FileDescription", "Yapfast\0"
+            VALUE "FileDescription", "幸運術\0"
             VALUE "FileVersion", "@VERSION_STRING@\0"
-            VALUE "ProductName", "Yapfast\0"
+            VALUE "ProductName", "幸運術\0"
             VALUE "ProductVersion", "@VERSION_STRING@\0"
-            VALUE "OriginalFilename", "yapfast.exe\0"
+            VALUE "OriginalFilename", "幸運術.exe\0"
         END
     END
     BLOCK "VarFileInfo"

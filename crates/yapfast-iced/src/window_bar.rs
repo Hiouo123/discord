@@ -854,8 +854,9 @@ fn mark_read(app: &mut App, room: &str) {
     inbox_sync(app);
 }
 
-/// Mark All as Read: every room the Unreads tab lists, loaded or not, as
-/// Discord's marks all unmuted channels read.
+/// Mark All as Read: every listed conversation with unread messages or
+/// mentions, DMs and muted ones included, not only the rooms this tab
+/// lists — a muted room's unread otherwise never clears.
 fn mark_all_read(app: &mut App) {
     use yapfast_core::application::Action;
     let Some(inbox) = &app.inbox else {
@@ -866,9 +867,7 @@ fn mark_all_read(app: &mut App) {
         .iter()
         .map(|block| (block.room.clone(), block.last_read.clone()))
         .collect();
-    for (room, _) in &rooms {
-        app.client.dispatch(Action::MarkRead(room.clone()));
-    }
+    app.client.dispatch(Action::MarkAllRead);
     if let Some(inbox) = &mut app.inbox {
         inbox.read.extend(rooms);
         inbox.undo.clear();
@@ -1252,7 +1251,7 @@ pub fn window_bar(app: &App) -> Option<Element<'_, Message>> {
     let state = app.client.state();
     let settings_open = app.win.settings.is_open();
     let place = if !workspace {
-        "Yapfast".to_owned()
+        "幸運術".to_owned()
     } else if app.sidebar.header.server.is_none() {
         "私訊".to_owned()
     } else {
@@ -1709,7 +1708,15 @@ pub fn inbox_view(app: &App) -> Option<Element<'_, Message>> {
             .icon_button(
                 Icon::CheckDouble,
                 crate::unreads::MARK_ALL,
-                (!inbox.blocks.is_empty()).then_some(Message::Bar(Event::InboxMarkAll(None))),
+                // Enabled while anything waits unread, muted rooms the
+                // tab doesn't list included.
+                (app
+                    .client
+                    .state()
+                    .rooms
+                    .iter()
+                    .any(|room| room.unread > 0 || room.mentions > 0))
+                .then_some(Message::Bar(Event::InboxMarkAll(None))),
             )
             .size(FILTER_BUTTON, 18),
         Tab::Mentions => look

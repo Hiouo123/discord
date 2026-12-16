@@ -436,7 +436,11 @@ pub fn message_body(
 }
 
 pub fn embed_text(message: &ChatMessage, mention: u32) -> Vec<EmbedText> {
-    let laid = |markdown: &str| markdown::parse(markdown, &[], mention, &message.item, |_| true);
+    let laid = |markdown: &str| {
+        let mut body = markdown::parse(markdown, &[], mention, &message.item, |_| true);
+        markdown::with_emoji(&mut body, &message.emoji);
+        body
+    };
     message
         .embeds
         .iter()

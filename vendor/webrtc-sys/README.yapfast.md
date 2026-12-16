@@ -1,7 +1,7 @@
 # Yapfast patches
 
 This is webrtc-sys 0.3.35 from crates.io under its original Apache-2.0 license.
-Five changes differ from it.
+Six changes differ from it.
 
 ## Windows link fix
 
@@ -51,3 +51,10 @@ it is. Window captures are as upstream.
 
 `Cargo.toml` drops `log`, which nothing used. Otherwise the Rust API, media
 code, dependency versions and libwebrtc archive stay pinned.
+
+## Own windows in the share menu
+
+src/desktop_capturer.cpp sets `enumerate_current_process_windows(true)`
+where upstream LiveKit sets false, so Yapfast's own window lists among
+the windows a screen share can pick. Capture runs in the stream worker
+process, where the main window is another process's either way.

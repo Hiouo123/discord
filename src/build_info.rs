@@ -11,6 +11,11 @@
 //! every other build is a development build. A nightly's version names it.
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+/// 幸運術自用版的 build 號：Google 雲端自動更新以它與雲端
+/// version.json 的 build 比較，較新才提示更新。每次交付新版時遞增，
+/// 並同步更新雲端的 version.json 與 zip。
+pub const BUILD_NUMBER: u32 = 36;
 const COMMIT: Option<&str> = option_env!("YAPFAST_BUILD_COMMIT");
 const DATE: Option<&str> = option_env!("YAPFAST_BUILD_DATE");
 const RELEASE: bool = option_env!("YAPFAST_BUILD_RELEASE").is_some();
@@ -162,15 +167,10 @@ impl<'a> BuildInfo<'a> {
         }
     }
 
-    /// The first line: a release's version, as its tag names it, or a
-    /// development build's commit, which says more than the version of the
-    /// release it grew from.
+    /// The first line: only the build number, which is how this fork
+    /// identifies a release; the package version stays internal.
     pub fn headline(&self) -> String {
-        match (self.channel(), self.commit) {
-            (Channel::Development, Some(commit)) => format!("Yapfast {commit}"),
-            (Channel::Development, None) => "Yapfast".into(),
-            _ => format!("Yapfast v{}", self.version),
-        }
+        format!("幸運術 build {BUILD_NUMBER}")
     }
 
     /// What follows the channel's label on the second line: the commit, which
@@ -189,7 +189,7 @@ impl<'a> BuildInfo<'a> {
 
     /// Everything on one line, for a bug report and `--version`.
     pub fn summary(&self) -> String {
-        let version = format!("Yapfast v{}", self.version);
+        let version = format!("幸運術 build {BUILD_NUMBER}");
         [
             Some(version.as_str()),
             Some(self.channel().label()),
@@ -222,12 +222,12 @@ mod tests {
     fn a_release_without_a_prerelease_part_is_stable() {
         let info = build("0.4.0", true, Some(COMMIT_FULL), Some("2026-11-07"));
         assert_eq!(info.channel(), Channel::Stable);
-        assert_eq!(info.headline(), "Yapfast v0.4.0");
-        assert_eq!(info.channel().label(), "Stable");
+        assert_eq!(info.headline(), format!("幸運術 build {BUILD_NUMBER}"));
+        assert_eq!(info.channel().label(), "穩定版");
         assert_eq!(info.details(), "59391f96 · 2026-11-07");
         assert_eq!(
             info.summary(),
-            "Yapfast v0.4.0 · Stable · 59391f96 · 2026-11-07"
+            format!("幸運術 build {BUILD_NUMBER} · 穩定版 · 59391f96 · 2026-11-07")
         );
     }
 
@@ -240,11 +240,11 @@ mod tests {
             Some("2026-11-07"),
         );
         assert_eq!(info.channel(), Channel::Nightly);
-        assert_eq!(info.headline(), "Yapfast v0.4.0-nightly.20261107.12");
+        assert_eq!(info.headline(), format!("幸運術 build {BUILD_NUMBER}"));
         assert_eq!(info.details(), "59391f96 · 2026-11-07");
         assert_eq!(
             info.summary(),
-            "Yapfast v0.4.0-nightly.20261107.12 · Nightly · 59391f96 · 2026-11-07"
+            format!("幸運術 build {BUILD_NUMBER} · 每夜版 · 59391f96 · 2026-11-07")
         );
     }
 
@@ -258,7 +258,7 @@ mod tests {
     fn another_prerelease_is_a_prerelease() {
         let info = build("0.5.0-rc.1", true, None, None);
         assert_eq!(info.channel(), Channel::Prerelease);
-        assert_eq!(info.channel().label(), "Pre-release");
+        assert_eq!(info.channel().label(), "預覽版");
         assert_eq!(info.channel().tone(), 1);
     }
 
@@ -267,26 +267,26 @@ mod tests {
         // Cargo.toml's version is a stable release's, so it can't tell.
         let info = build("0.4.0", false, Some(COMMIT_FULL), Some("2026-11-09"));
         assert_eq!(info.channel(), Channel::Development);
-        assert_eq!(info.channel().label(), "Development build");
+        assert_eq!(info.channel().label(), "開發版");
         assert_eq!(info.channel().tone(), 2);
-        assert_eq!(info.headline(), "Yapfast 59391f96");
+        assert_eq!(info.headline(), format!("幸運術 build {BUILD_NUMBER}"));
         // The commit is in the headline already.
         assert_eq!(info.details(), "2026-11-09");
         assert_eq!(
             info.summary(),
-            "Yapfast v0.4.0 · Development build · 59391f96 · 2026-11-09"
+            format!("幸運術 build {BUILD_NUMBER} · 開發版 · 59391f96 · 2026-11-09")
         );
     }
 
     #[test]
     fn a_build_that_knows_no_commit_leaves_it_out() {
         let development = build("0.4.0", false, None, None);
-        assert_eq!(development.headline(), "Yapfast");
+        assert_eq!(development.headline(), format!("幸運術 build {BUILD_NUMBER}"));
         assert_eq!(development.details(), "");
-        assert_eq!(development.summary(), "Yapfast v0.4.0 · Development build");
+        assert_eq!(development.summary(), format!("幸運術 build {BUILD_NUMBER} · 開發版"));
         let release = build("0.4.0", true, None, Some("2026-11-07"));
         assert_eq!(release.details(), "2026-11-07");
-        assert_eq!(release.summary(), "Yapfast v0.4.0 · Stable · 2026-11-07");
+        assert_eq!(release.summary(), format!("幸運術 build {BUILD_NUMBER} · 穩定版 · 2026-11-07"));
     }
 
     #[test]
@@ -304,7 +304,7 @@ mod tests {
     #[test]
     fn this_build_describes_itself() {
         let info = current();
-        assert!(info.summary().starts_with("Yapfast v"));
+        assert!(info.summary().starts_with("幸運術 build "));
         assert!(info.summary().contains(info.channel().label()));
     }
 }

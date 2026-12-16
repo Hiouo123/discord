@@ -1,11 +1,11 @@
-//! Updates: the desktop's `Updates` looks at the releases and installs one
-//! (`desktop.rs`); this asks for a look when the check is turned on, on
-//! Check now, once at start with the check on and every six hours after,
-//! shows what it found, and tells of a newer release once in a
-//! notification that opens About. Nothing installs unless Update and
-//! restart is pressed; once the update is ready, the window ends so `main`
-//! can finish it. It runs with Settings closed; About only shows it
-//! (`settings/updates.rs`).
+//! Updates: the desktop's `Updates` checks the Google Drive cloud version
+//! and installs it (`desktop.rs`); this asks for a look when the check is
+//! turned on, on Check now, once at start with the check on (the default)
+//! and every six hours after, shows what it found, and tells of a newer
+//! build once in a notification that opens About. Nothing installs unless
+//! Update and restart is pressed, or auto-install is turned on; once the
+//! update is ready, the window ends so `main` can finish it. It runs with
+//! Settings closed; About only shows it (`settings/updates.rs`).
 
 use std::time::Duration;
 
@@ -18,8 +18,7 @@ use crate::{
     settings::Section,
 };
 
-/// How long between looks while Yapfast runs. GitHub allows an address 60
-/// requests an hour without an account.
+/// How long between looks while Yapfast runs.
 pub const EVERY: Duration = Duration::from_secs(6 * 60 * 60);
 
 #[derive(Clone, Debug)]
@@ -34,12 +33,10 @@ pub enum Event {
     View,
 }
 
-/// What the person chose of updates: nightlies or not, and the release
-/// skipped.
+/// What the person chose of updates: the build skipped.
 pub fn choices(layout: &Layout) -> UpdateChoices {
     let prefs = &layout.prefs;
     UpdateChoices {
-        nightlies: prefs.update_nightlies,
         skipped: prefs.skipped_update.clone(),
     }
 }
@@ -79,6 +76,7 @@ pub fn updates_heard(app: &mut App) -> Task<Message> {
         app.announce_updates = false;
         announce_update(app, updates.offered(&choices));
     }
+    maybe_auto_install(app);
     Task::none()
 }
 
@@ -101,8 +99,8 @@ fn announce_update(app: &mut App, offered: Option<desktop::Offered>) {
         notifier.show(
             yapfast_core::chat::Alert {
                 room: ABOUT.into(),
-                title: format!("Yapfast {} 新版本已推出", offered.tag),
-                body: "點擊查看更新內容。".into(),
+                title: format!("幸運術有新版 {}", offered.tag.replace("build", "build ")),
+                body: "點擊前往關於頁更新。".into(),
                 picture: None,
                 call: false,
                 mention: false,
@@ -115,6 +113,30 @@ fn announce_update(app: &mut App, offered: Option<desktop::Offered>) {
     }
 }
 
+/// 自動下載安裝開啟時：檢查到未略過的新版就直接安裝，同一版只試一次
+/// （失敗就等使用者手動按，不反覆下載）。
+pub fn maybe_auto_install(app: &mut App) {
+    if !app.layout.prefs.auto_install_updates {
+        return;
+    }
+    let Some(updates) = desktop::desktop().updates() else {
+        return;
+    };
+    if updates.installing() || updates.ready() {
+        return;
+    }
+    let choices = update_choices(app);
+    let Some(offered) = updates.offered(&choices).filter(|offered| !offered.skipped) else {
+        return;
+    };
+    if app.auto_update_attempted.as_deref() == Some(offered.tag.as_str()) {
+        return;
+    }
+    app.auto_update_attempted = Some(offered.tag);
+    tracing::info!("auto-installing the cloud update");
+    updates.install(&choices);
+}
+
 pub fn update(app: &mut App, event: Event) -> Task<Message> {
     let Some(updates) = desktop::desktop().updates() else {
         return Task::none();
@@ -122,7 +144,7 @@ pub fn update(app: &mut App, event: Event) -> Task<Message> {
     let choices = update_choices(app);
     match event {
         Event::Due => {
-            if app.layout.prefs.check_for_updates {
+            if app.layout.prefs.check_updates() {
                 look_for_updates(app, true);
             }
         }

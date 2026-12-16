@@ -92,11 +92,6 @@ impl Tray {
 /// Yapfast's logo with the Windows taskbar count cut into its corner.
 #[cfg(windows)]
 pub(crate) fn taskbar_badge(size: u32, count: u8) -> Option<crate::icon::Rgba> {
-    let svg = include_str!("../assets/icons/ui/logo.svg").replacen(
-        r##"fill="#fff" mask"##,
-        r##"fill="#ffbf47" mask"##,
-        1,
-    );
     // Stroked digits stay readable at small sizes and need no font.
     const DIGITS: [&str; 9] = [
         "M2 4L7 0V16M3 16H11",
@@ -116,12 +111,19 @@ pub(crate) fn taskbar_badge(size: u32, count: u8) -> Option<crate::icon::Rgba> {
         (57, 66.5, "")
     };
     let badge = format!(
-        r#"<rect x="{left}" y="12" width="{}" height="31" rx="15.5""#,
+        r##"<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect x="{left}" y="12" width="{}" height="31" rx="15.5" fill="#d12c43"/><path transform="translate({x} 18) scale(1.18)" d="{digit}{plus}" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>"##,
         90 - left
     );
-    let svg = svg.replacen("</mask>", &format!(r##"{badge} stroke="#000" stroke-width="6"/></mask>"##), 1)
-        .replacen("</svg>", &format!(r##"{badge} fill="#d12c43"/><path transform="translate({x} 18) scale(1.18)" d="{digit}{plus}" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>"##), 1);
-    crate::icon::rasterize(svg.as_bytes(), size)
+    let base = crate::icon::rasterize(include_bytes!("../assets/icons/app/icon.svg"), size)?;
+    let mut pixels = image::RgbaImage::from_raw(base.width, base.height, base.pixels)?;
+    let badge = crate::icon::rasterize(badge.as_bytes(), size)?;
+    let badge = image::RgbaImage::from_raw(badge.width, badge.height, badge.pixels)?;
+    image::imageops::overlay(&mut pixels, &badge, 0, 0);
+    Some(crate::icon::Rgba {
+        width: pixels.width(),
+        height: pixels.height(),
+        pixels: pixels.into_raw(),
+    })
 }
 
 #[cfg(target_os = "linux")]
@@ -266,7 +268,7 @@ mod linux {
         }
 
         fn title(&self) -> String {
-            "Yapfast".into()
+            "幸運術".into()
         }
 
         fn category(&self) -> ksni::Category {
@@ -279,7 +281,7 @@ mod linux {
 
         fn tool_tip(&self) -> ksni::ToolTip {
             ksni::ToolTip {
-                title: "Yapfast".into(),
+                title: "幸運術".into(),
                 description: if self.shown.unread {
                     "有未讀訊息".into()
                 } else {
@@ -302,13 +304,12 @@ mod linux {
                 }
                 .into()
             };
-            let mut menu = vec![item("開啟 Yapfast", Choice::Open)];
+            let mut menu = vec![item("開啟 幸運術", Choice::Open)];
             if self.shown.call {
                 menu.push(item("中斷連線", Choice::Disconnect));
             }
             menu.push(MenuItem::Separator);
-            menu.push(item("檢查更新", Choice::CheckForUpdates));
-            menu.push(item("重新啟動 Yapfast", Choice::Restart));
+            menu.push(item("重新啟動 幸運術", Choice::Restart));
             menu.push(MenuItem::Separator);
             menu.push(item("結束", Choice::Quit));
             menu
@@ -412,7 +413,7 @@ mod windows {
                 let window = CreateWindowExW(
                     0,
                     w!("YapfastTray"),
-                    w!("開啟 Yapfast"),
+                    w!("開啟 幸運術"),
                     WS_OVERLAPPED,
                     0,
                     0,
@@ -437,7 +438,7 @@ mod windows {
                     hIcon: icons[0].0,
                     ..std::mem::zeroed()
                 };
-                for (place, unit) in data.szTip.iter_mut().zip("Yapfast".encode_utf16()) {
+                for (place, unit) in data.szTip.iter_mut().zip("幸運術".encode_utf16()) {
                     *place = unit;
                 }
                 let added = notify(NIM_ADD, &data);
@@ -572,13 +573,12 @@ mod windows {
                     ..std::mem::zeroed()
                 },
             );
-            AppendMenuW(menu, MF_STRING, OPEN, w!("開啟 Yapfast"));
+            AppendMenuW(menu, MF_STRING, OPEN, w!("開啟 幸運術"));
             if call {
                 AppendMenuW(menu, MF_STRING, DISCONNECT, w!("中斷連線"));
             }
             AppendMenuW(menu, MF_SEPARATOR, 0, std::ptr::null());
-            AppendMenuW(menu, MF_STRING, CHECK_FOR_UPDATES, w!("檢查更新"));
-            AppendMenuW(menu, MF_STRING, RESTART, w!("重新啟動 Yapfast"));
+            AppendMenuW(menu, MF_STRING, RESTART, w!("重新啟動 幸運術"));
             AppendMenuW(menu, MF_SEPARATOR, 0, std::ptr::null());
             AppendMenuW(menu, MF_STRING, QUIT, w!("結束"));
             SetMenuDefaultItem(menu, OPEN as u32, 0);

@@ -13,7 +13,7 @@ pub const SUPPORTED: bool = cfg!(any(target_os = "linux", windows));
 /// The name the entry goes by: the Run key's value, and the Inno Setup
 /// installer's, which writes the same one.
 #[cfg(windows)]
-const NAME: &str = "Yapfast";
+const NAME: &str = "幸運術";
 
 /// How Yapfast starts when the person signs in.
 pub fn mode() -> Autostart {
@@ -209,7 +209,7 @@ mod linux {
             .collect();
         let text = format!(
             "[Desktop Entry]\nType=Application\nName=Yapfast\n\
-             Comment=登入時啟動 Yapfast\n\
+             Comment=登入時啟動 幸運術\n\
              Exec={}\nIcon={}\nTerminal=false\nX-GNOME-Autostart-enabled=true\n",
             exec.join(" "),
             crate::icon::APP_ID,

@@ -170,12 +170,12 @@ mod windows {
     /// Registers Yapfast's own scheme for this copy, as the installer
     /// does, so a portable copy can be handed `yapfast:` links too.
     fn register_yapfast(root: &Path, ours: &str) -> io::Result<()> {
-        set_string(YAPFAST_PROTOCOL, None, "URL:Yapfast 通訊協定")?;
+        set_string(YAPFAST_PROTOCOL, None, "URL:幸運術 通訊協定")?;
         set_string(YAPFAST_PROTOCOL, Some("URL Protocol"), "")?;
         let program = super::command(root)?
             .into_iter()
             .next()
-            .ok_or_else(|| io::Error::other("無法取得 Yapfast 本身的路徑"))?;
+            .ok_or_else(|| io::Error::other("無法取得 幸運術 本身的路徑"))?;
         set_string(
             YAPFAST_ICON,
             None,
@@ -389,7 +389,7 @@ mod linux {
         if enabled {
             desktop_entry::install();
             if !desktop_exists() {
-                return Err(io::Error::other("Yapfast 的桌面項目尚未安裝"));
+                return Err(io::Error::other("幸運術 的桌面項目尚未安裝"));
             }
         }
         apply(&list, &root.join(PREVIOUS), enabled)

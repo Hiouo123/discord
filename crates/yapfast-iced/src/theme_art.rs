@@ -3692,6 +3692,13 @@ impl Under {
             && !art
             && !glass
             && ctx.look.theme.package_paint("label").is_none();
+        // The docked profile's card lays its own ground, faded to the
+        // glass opacity under a picture theme; a solid ground under it
+        // (the profile pane is in no creator theme's glass surfaces)
+        // would hide the window's art the card is meant to let through.
+        let bare_profile = surface == ArtSurface::ProfilePane
+            && !glass
+            && ctx.themes.glass_style(id).is_some();
         Some(Self {
             // The composer lays its art over its own field (see
             // `art_layers`), and its glass under its field alone (see
@@ -3713,7 +3720,7 @@ impl Under {
             // See-through, the panes' grounds are laid once, as the stock
             // look lays them (`see_through`): a package's under them too
             // would stack, window over pane over list, to near solid.
-            ground: !(glass || bare_header || bare_label || bare_composer)
+            ground: !(glass || bare_header || bare_label || bare_composer || bare_profile)
                 && (ctx.look.theme.clear <= 0.0 || !window_pane(surface)),
         })
     }

@@ -2375,6 +2375,7 @@ fn a_threads_card_shows_its_count_and_newest_message_as_discords_does() {
         },
         tag: None,
         text: "yeah, I take it".into(),
+        emoji: Vec::new(),
     };
     change(&mut app, |state| {
         state.messages = Arc::new(vec![message(Some(1), Some(recent.clone()))]);
@@ -2578,8 +2579,8 @@ fn a_follow_up_messages_clock_with_seconds_stays_clear_of_its_text() {
 fn a_nitro_avatar_plays_while_any_message_of_its_group_is_pointed_at() {
     use yapfast_core::chat::ChatMessage;
     let (mut app, _folder) = preview();
-    let still = "https://cdn.discordapp.com/avatars/7/a_sam.png?size=128";
-    let gif = "https://cdn.discordapp.com/avatars/7/a_sam.gif?size=128";
+    let still = "https://cdn.discordapp.com/avatars/7/a_sam.png?size=96";
+    let gif = "https://cdn.discordapp.com/avatars/7/a_sam.gif?size=96";
     let party = super::animated_emoji();
     let said = |item: &str, timestamp: u64| {
         Arc::new(ChatMessage {
